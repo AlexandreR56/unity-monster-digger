@@ -1,0 +1,75 @@
+{
+  "reference_root": "art-source/environments/cemetery/3d-references",
+  "assets": [
+    {
+      "id": "rounded-tombstone",
+      "reference": "tombs/rounded-front.png",
+      "description": "Rounded purple-gray stone headstone, with a solid arched top, carved detail, a flat base and small moss accents."
+    },
+    {
+      "id": "broken-tombstone",
+      "reference": "tombs/broken-front.png",
+      "description": "Broken purple-gray stone headstone, with the reference's deliberately shattered top, chipped edges, a flat base and olive moss."
+    },
+    {
+      "id": "rock-small",
+      "reference": "rocks/rock-small.png",
+      "description": "Single small purple-gray rock with a broad resting surface, chipped faces and restrained moss."
+    },
+    {
+      "id": "rock-medium",
+      "reference": "rocks/rock-medium.png",
+      "description": "Single medium purple-gray rock matching the reference's blocky silhouette and moss accents."
+    },
+    {
+      "id": "rock-large",
+      "reference": "rocks/rock-large.png",
+      "description": "Single large purple-gray boulder matching the layered chunks and moss in the reference."
+    },
+    {
+      "id": "dead-tree-01",
+      "reference": "vegetation/dead-tree-01.png",
+      "description": "One bare cemetery tree. Preserve the intentional irregular silhouette, solid roots and gaps between the main branches."
+    },
+    {
+      "id": "dead-tree-02",
+      "reference": "vegetation/dead-tree-02.png",
+      "description": "Second bare cemetery tree. Preserve its distinct main trunk, branching silhouette, solid roots and open gaps between branches."
+    },
+    {
+      "id": "stone-wall",
+      "reference": "architecture/stone-wall.png",
+      "description": "One straight modular graveyard wall module, purple-gray masonry and subtle olive moss. Keep the ground contact flat and the two ends usable for joins."
+    },
+    {
+      "id": "stone-post",
+      "reference": "architecture/stone-post.png",
+      "description": "One freestanding purple-gray masonry post with a broad cap, simple weathered stone and flat bottom."
+    },
+    {
+      "id": "iron-fence-panel",
+      "reference": "architecture/iron-fence-panel.png",
+      "description": "One freestanding dark iron fence panel, with open spaces between bars and no extra posts or background wall."
+    },
+    {
+      "id": "iron-gate",
+      "reference": "architecture/iron-gate.png",
+      "description": "One matching pair of dark iron gate leaves. Preserve the center separation and open spaces between bars. Leave out any surrounding masonry."
+    },
+    {
+      "id": "stone-gate-arch",
+      "reference": "architecture/stone-gate-arch.png",
+      "description": "One purple-gray stone entrance arch, with a fully open passage, lightly chipped edges and two flat bases."
+    },
+    {
+      "id": "gothic-lamppost",
+      "reference": "lighting/gothic-lamppost.png",
+      "description": "One dark gothic cemetery lamppost with amber glass panels, clear structural openings and a flat base. Keep glow out of the albedo."
+    },
+    {
+      "id": "hanging-lantern",
+      "reference": "lighting/hanging-lantern.png",
+      "description": "One gothic wall lantern and its mounting bracket, with dark metal and amber glass panels. Keep glow out of the albedo."
+    }
+  ]
+}

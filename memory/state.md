@@ -14,6 +14,10 @@
   droite de l’allée. Maillage Meshy décimé à 1 200 triangles, albédo Unity 1K,
   QuickOutline à `1.5` et collision latérale.
   [Production de la pierre tombale](../art-exports/meshy/classic-tombstone/README.md)
+- Un lot Meshy de 14 accessoires isolés du cimetière est prêt à lancer
+  après accord sur les 210 crédits estimés. Le script télécharge les modèles
+  un par un en arrière-plan sous WSL. L’intégration Unity se fait ensuite.
+  [Procédure du lot](../docs/PRODUCTION_3D.md#lot-séquentiel-du-cimetière)
 - Brototo héberge le joystick, la locomotion, les animations, le portefeuille,
   les réglages, le Daily Reward et l’adaptateur de publicités existant.
 - EverMaker et ses fournisseurs sont installés. Leur configuration de production

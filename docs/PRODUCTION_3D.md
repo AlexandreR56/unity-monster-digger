@@ -37,6 +37,35 @@ facturée, à déclencher pendant une intervention de production.
 Sources : [solde Meshy](https://docs.meshy.ai/en/api/balance),
 [Image to 3D](https://docs.meshy.ai/en/api/image-to-3d).
 
+### Lot séquentiel du cimetière
+
+La [liste de production](../tools/meshy/cemetery-props.json) contient les
+14 accessoires du cimetière qui disposent chacun d’une référence isolée. Tout
+nouveau modèle vise 1 200 triangles avec Meshy T2.5 et un albédo source 2K.
+Les 14 nouvelles tâches coûtent 210 crédits, au tarif de 15 crédits par modèle.
+La tombe classique est déjà intégrée. La tombe à crâne requiert une
+harmonisation de ses vues. Le sarcophage et les autres éléments de la planche
+de groupe demandent une référence isolée avant production. Les accessoires du
+laboratoire feront l’objet d’un autre lot. [Tarifs Meshy](https://docs.meshy.ai/en/api/pricing)
+
+Depuis WSL, afficher d’abord l’estimation, puis indiquer le budget approuvé à
+la commande de lancement.
+
+```bash
+python3 tools/meshy/batch.py estimate
+python3 tools/meshy/batch.py start --approve-credits 210
+python3 tools/meshy/batch.py status
+```
+
+Le lanceur rend la main avec le PID et le chemin du journal. Le processus
+attend la fin de chaque tâche et télécharge ses fichiers dans
+`art-exports/meshy/<asset>/` avant de passer à la suivante. Une reprise
+retrouve les tâches enregistrées et les téléchargements terminés. Une
+soumission incertaine bloque la reprise afin d’éviter une double facturation.
+Les tâches en échec restent disponibles pour examen. L’intégration Unity
+se fait lors d’une intervention séparée après contrôle du maillage et de
+l’albédo.
+
 ## Blender, Auto-Rig Pro et Unity
 
 Le pipeline utilise Blender 5.1.2 (Windows) et Auto-Rig Pro 3.79.14 activé dans

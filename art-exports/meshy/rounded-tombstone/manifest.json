@@ -1,0 +1,28 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 720,
+    "monthly_credits": 630,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "IN_PROGRESS",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/tombs/rounded-front.png",
+      "sha256": "ed563d901fa2ad30de97bb2afc0868e368f54c76b0a789837c2c80bd0e5d9eda"
+    }
+  ],
+  "submitted_at": "2026-11-28T17:16:43.850378+00:00",
+  "task_id": "01a22328-c29f-7543-81b3-fef2f0e7335b",
+  "progress": 1,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795886207968,
+  "finished_at": 0,
+  "observed_at": "2026-11-28T17:16:49.267342+00:00"
+}
