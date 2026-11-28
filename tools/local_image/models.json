@@ -1,0 +1,16 @@
+{
+  "engine_commit": "fc350be2ceeeb859bcc201ac435591ed7d46821d",
+  "engine_tag": "master-1068-fc350be",
+  "assets": {
+    "flux2-base": {"repo": "leejet/FLUX.2-klein-base-4B-GGUF", "revision": "d12671125306ca6b5f6db1b33ed4c80c8511a53f", "file": "flux-2-klein-base-4b-Q8_0.gguf", "license": "Apache-2.0 (original FLUX.2 Klein Base 4B)"},
+    "flux2-encoder": {"repo": "unsloth/Qwen3-4B-GGUF", "revision": "22c9fc8a8c7700b76a1789366280a6a5a1ad1120", "file": "Qwen3-4B-Q8_0.gguf", "license": "Apache-2.0"},
+    "flux2-vae": {"repo": "Comfy-Org/flux2-klein-4B", "revision": "5b3abca5c0dc1ecd4eaf3340868d09063fc1c965", "file": "split_files/vae/flux2-vae.safetensors", "license": "See upstream FLUX.2 Klein 4B license"},
+    "z-turbo": {"repo": "leejet/Z-Image-Turbo-GGUF", "revision": "c61c0e422dc8b541b7548cf33a4ef8302b0f8085", "file": "z_image_turbo-Q8_0.gguf", "license": "Apache-2.0 (original Z-Image-Turbo)"},
+    "z-encoder": {"repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF", "revision": "a06e946bb6b655725eafa393f4a9745d460374c9", "file": "Qwen3-4B-Instruct-2507-Q8_0.gguf", "license": "Apache-2.0"},
+    "z-vae": {"repo": "Comfy-Org/z_image_turbo", "revision": "6fc90a3b1b653e935a0d175e260736de25b84df5", "file": "split_files/vae/ae.safetensors", "license": "See upstream model card"}
+  },
+  "profiles": {
+    "flux2-base": {"label": "FLUX.2 Klein Base 4B · Q8", "diffusion": "flux2-base", "encoder": "flux2-encoder", "vae": "flux2-vae", "steps": 50, "cfg": 4.0, "sampler": "euler", "reference_images": true},
+    "z-turbo": {"label": "Z-Image Turbo · Q8", "diffusion": "z-turbo", "encoder": "z-encoder", "vae": "z-vae", "steps": 8, "cfg": 1.0, "sampler": "euler", "reference_images": false}
+  }
+}

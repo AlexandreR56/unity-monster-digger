@@ -1,0 +1,224 @@
+using System;
+using Brototo.Recording;
+using Brototo.Gameplay;
+using EverMakerSDK;
+using UnityEngine;
+
+namespace Brototo.Monetization
+{
+    /// <summary>Handles one fullscreen ad at a time for the game's offers.</summary>
+    public sealed class FullscreenAds : IDisposable
+    {
+        private const double RewardAfterCloseSeconds = 2d;
+#if UNITY_EDITOR
+        private bool previewInitialized;
+#else
+        private AdsManager manager;
+#endif
+        private string interstitialId, rewardedId, activeId;
+        private string placement;
+        private bool rewarded, displayed, earned, subscribed;
+        private double requestedAt;
+        private double rewardDeadline;
+        private Action onEarned;
+        private Action<bool> onClosed;
+        private readonly BackgroundPause pause;
+        private readonly Action onRewardedDisplayed;
+        public bool Busy => activeId != null;
+        public bool RewardedReady => !Busy && SdkInitialized
+            && !string.IsNullOrEmpty(rewardedId) && MaxSdk.IsRewardedAdReady(rewardedId);
+
+        private bool SdkInitialized
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return previewInitialized;
+#else
+                return manager != null && manager.IsInitialized;
+#endif
+            }
+        }
+
+        public FullscreenAds(GameplayRecorder recorder, BackgroundPause pause, Action onRewardedDisplayed)
+        {
+            this.pause = pause != null ? pause : throw new ArgumentNullException(nameof(pause));
+            this.onRewardedDisplayed = onRewardedDisplayed;
+#if UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS
+#if UNITY_EDITOR
+            // This is the same scene setting the recorder reads when entering Play Mode.
+            if (recorder != null && recorder.RecordOnPlay) return;
+            var settings = Resources.Load<EverMakerSettings>("EverMakerSettings");
+            if (settings == null) return;
+            // The official MAX Editor preview also works when the active build target is desktop.
+            interstitialId = settings.androidInterstitialAdunit;
+            rewardedId = settings.androidRewardedAdunit;
+            if (string.IsNullOrWhiteSpace(interstitialId) && string.IsNullOrWhiteSpace(rewardedId)) return;
+            MaxSdk.InvokeEventsOnUnityMainThread = true;
+#else
+            var publisher = EverMakerManager.Instance;
+            if (publisher == null || publisher.settings == null) return;
+            manager = AdsManager.Instance;
+#if UNITY_ANDROID
+            interstitialId = publisher.settings.androidInterstitialAdunit;
+            rewardedId = publisher.settings.androidRewardedAdunit;
+#else
+            interstitialId = publisher.settings.iosInterstitialAdunit;
+            rewardedId = publisher.settings.iosRewardedAdunit;
+#endif
+#endif
+            MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent += InterstitialDisplayed;
+            MaxSdkCallbacks.Interstitial.OnAdHiddenEvent += InterstitialHidden;
+            MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent += InterstitialFailed;
+            MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent += RewardedDisplayed;
+            MaxSdkCallbacks.Rewarded.OnAdHiddenEvent += RewardedHidden;
+            MaxSdkCallbacks.Rewarded.OnAdDisplayFailedEvent += RewardedFailed;
+            MaxSdkCallbacks.Rewarded.OnAdReceivedRewardEvent += RewardReceived;
+            subscribed = true;
+#if UNITY_EDITOR
+            MaxSdkCallbacks.OnSdkInitializedEvent += OnPreviewInitialized;
+            MaxSdk.InitializeSdk();
+#endif
+#endif
+        }
+
+#if UNITY_EDITOR
+        private void OnPreviewInitialized(MaxSdk.SdkConfiguration _)
+        {
+            MaxSdkCallbacks.OnSdkInitializedEvent -= OnPreviewInitialized;
+            previewInitialized = true;
+            if (!string.IsNullOrWhiteSpace(interstitialId)) MaxSdk.LoadInterstitial(interstitialId);
+            if (!string.IsNullOrWhiteSpace(rewardedId)) MaxSdk.LoadRewardedAd(rewardedId);
+        }
+#endif
+
+        public bool TryShowInterstitial(string location, Action<bool> closed)
+        {
+            if (Busy || !SdkInitialized || string.IsNullOrEmpty(interstitialId)
+                || !MaxSdk.IsInterstitialReady(interstitialId)) return false;
+            Begin(interstitialId, false, location, closed);
+            try
+            {
+                // EverMaker still initializes, loads and reloads the unit. Pass the in-game placement to MAX.
+                MaxSdk.ShowInterstitial(interstitialId, location);
+            }
+            catch (Exception error) { Debug.LogException(error); Complete("exception"); }
+            return true;
+        }
+
+        public bool TryShowRewarded(string location, Action reward, Action<bool> closed)
+        {
+            if (!RewardedReady) return false;
+            Begin(rewardedId, true, location, closed);
+            onEarned = reward;
+            try
+            {
+                MaxSdk.ShowRewardedAd(rewardedId, location);
+            }
+            catch (Exception error) { Debug.LogException(error); Complete("exception"); }
+            return true;
+        }
+
+        private void Begin(string id, bool isRewarded, string location, Action<bool> closed)
+        {
+            activeId = id;
+            placement = location;
+            rewarded = isRewarded;
+            displayed = earned = false;
+            rewardDeadline = 0d;
+            requestedAt = Time.realtimeSinceStartupAsDouble;
+            onClosed = closed;
+            pause.SetFullscreenAdPaused(true);
+        }
+
+        public void Tick()
+        {
+            if (!Busy) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (rewardDeadline > 0d)
+            {
+                if (now >= rewardDeadline) Complete();
+            }
+            else if (!displayed && now - requestedAt > 10d) Complete("timeout");
+        }
+
+        private bool Matches(string id, bool isRewarded, MaxSdk.AdInfo info) => Busy && rewarded == isRewarded
+            && activeId == id && (string.IsNullOrEmpty(info?.Placement) || placement == info.Placement);
+        private void InterstitialDisplayed(string id, MaxSdk.AdInfo info) { if (Matches(id, false, info)) MarkDisplayed(); }
+        private void InterstitialHidden(string id, MaxSdk.AdInfo info) { if (Matches(id, false, info)) Complete(); }
+        private void InterstitialFailed(string id, MaxSdk.ErrorInfo _, MaxSdk.AdInfo info) { if (Matches(id, false, info)) Complete("display_failed"); }
+        private void RewardedDisplayed(string id, MaxSdk.AdInfo info) { if (Matches(id, true, info)) MarkDisplayed(); }
+        private void RewardedHidden(string id, MaxSdk.AdInfo info)
+        {
+            if (!Matches(id, true, info)) return;
+            MarkDisplayed();
+            if (earned) Complete();
+            // Some networks can confirm the reward after the ad closes. Keep the original offer open briefly.
+            else if (rewardDeadline == 0d) rewardDeadline = Time.realtimeSinceStartupAsDouble + RewardAfterCloseSeconds;
+        }
+        private void RewardedFailed(string id, MaxSdk.ErrorInfo _, MaxSdk.AdInfo info) { if (Matches(id, true, info)) Complete("display_failed"); }
+
+        private void RewardReceived(string id, MaxSdk.Reward _, MaxSdk.AdInfo info)
+        {
+            if (!Matches(id, true, info) || earned) return;
+            MarkDisplayed();
+            earned = true;
+            try { onEarned?.Invoke(); }
+            finally { if (rewardDeadline > 0d) Complete(); }
+        }
+
+        private void MarkDisplayed()
+        {
+            if (displayed) return;
+            displayed = true;
+            if (rewarded) onRewardedDisplayed?.Invoke();
+        }
+
+        private void Complete(string failure = null)
+        {
+            if (!Busy) return;
+            var closed = onClosed;
+            bool succeeded = rewarded ? earned : displayed && failure == null;
+#if UNITY_EDITOR
+            string idToReload = activeId;
+#endif
+            activeId = null;
+            placement = null;
+            onClosed = null;
+            onEarned = null;
+            pause.SetFullscreenAdPaused(false);
+#if UNITY_EDITOR
+            // EverMaker handles reloading on devices. The Editor preview uses MAX directly.
+            if (previewInitialized && idToReload != null)
+            {
+                if (rewarded) MaxSdk.LoadRewardedAd(idToReload);
+                else MaxSdk.LoadInterstitial(idToReload);
+            }
+#endif
+            closed?.Invoke(succeeded);
+        }
+
+        public void Dispose()
+        {
+            if (subscribed)
+            {
+                MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent -= InterstitialDisplayed;
+                MaxSdkCallbacks.Interstitial.OnAdHiddenEvent -= InterstitialHidden;
+                MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent -= InterstitialFailed;
+                MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent -= RewardedDisplayed;
+                MaxSdkCallbacks.Rewarded.OnAdHiddenEvent -= RewardedHidden;
+                MaxSdkCallbacks.Rewarded.OnAdDisplayFailedEvent -= RewardedFailed;
+                MaxSdkCallbacks.Rewarded.OnAdReceivedRewardEvent -= RewardReceived;
+#if UNITY_EDITOR
+                MaxSdkCallbacks.OnSdkInitializedEvent -= OnPreviewInitialized;
+                previewInitialized = false;
+#endif
+                subscribed = false;
+            }
+            if (Busy) pause.SetFullscreenAdPaused(false);
+            activeId = null;
+            onEarned = null;
+            onClosed = null;
+        }
+    }
+}

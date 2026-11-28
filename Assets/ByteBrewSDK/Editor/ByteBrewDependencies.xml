@@ -1,0 +1,9 @@
+<dependencies>
+  <androidPackages>
+    <androidPackage spec="androidx.appcompat:appcompat:1.1.0" />
+    <androidPackage spec="androidx.media3:media3-exoplayer:1.4.1" />
+    <androidPackage spec="androidx.media3:media3-ui:1.4.1" />
+    <androidPackage spec="com.android.installreferrer:installreferrer:2.2" />
+    <androidPackage spec="com.google.firebase:firebase-messaging:23.0.0" />
+  </androidPackages>
+</dependencies>

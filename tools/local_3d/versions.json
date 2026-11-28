@@ -1,0 +1,16 @@
+{
+  "spar3d_repository": "https://github.com/Stability-AI/stable-point-aware-3d.git",
+  "spar3d_commit": "fdc311b16809e6a8adc2f5a3407ebb3db1a95bd1",
+  "model_repository": "stabilityai/stable-point-aware-3d",
+  "model_revision": "5699918cb34f55cd7d828493d2725f3038313761",
+  "dino_repository": "facebook/dinov2-large",
+  "dino_revision": "47b73eefe95e8d44ec3623f8890bd894b6ea2d6c",
+  "clip_url": "https://openaipublic.azureedge.net/clip/models/3035c92b350959924f9f00213499208652fc7ea050643e8b385c2dac08641f02/ViT-L-14-336px.pt",
+  "clip_sha256": "3035c92b350959924f9f00213499208652fc7ea050643e8b385c2dac08641f02",
+  "background_url": "https://github.com/plemeri/transparent-background/releases/download/1.2.12/ckpt_base.pth",
+  "background_md5": "d692e3dd5fa1b9658949d452bebf1cda",
+  "python": "3.10",
+  "torch": "2.5.1",
+  "torchvision": "0.20.1",
+  "cuda": "12.4"
+}

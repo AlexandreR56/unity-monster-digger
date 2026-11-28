@@ -1,0 +1,94 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.OnScreen;
+using UnityEngine.UI;
+
+namespace Brototo.Movement
+{
+    /// <summary>Routes a single pointer to Unity's stick, with its origin fixed at first contact.</summary>
+    public sealed class FloatingJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler,
+        IPointerUpHandler, IInitializePotentialDragHandler
+    {
+        [SerializeField] private OnScreenStick stick;
+        [SerializeField] private Image background;
+        [SerializeField] private Image handle;
+        private PointerEventData activePointer;
+        private int activePointerId;
+        private bool movedBeyondTapThreshold;
+
+        public event Action<Vector2, Vector2> Tapped;
+
+        // PlayerMovement owns the dead zone; avoid applying the Gamepad's dead zone as well.
+        public bool HasPointer => activePointer != null;
+        public Vector2 Value => HasPointer && stick.control is Vector2Control control
+            ? control.ReadUnprocessedValue() : Vector2.zero;
+
+        public void Configure(OnScreenStick inputStick, Image baseImage, Image handleImage)
+        {
+            stick = inputStick;
+            background = baseImage;
+            handle = handleImage;
+        }
+
+        private void OnEnable() => Show(false);
+
+        public void OnInitializePotentialDrag(PointerEventData eventData) => eventData.useDragThreshold = false;
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (!isActiveAndEnabled || stick == null || activePointer != null || eventData.button != PointerEventData.InputButton.Left ||
+                !Screen.safeArea.Contains(eventData.position)) return;
+            activePointer = eventData;
+            activePointerId = eventData.pointerId;
+            movedBeyondTapThreshold = false;
+            stick.OnPointerDown(eventData);
+            background.rectTransform.anchoredPosition = handle.rectTransform.anchoredPosition;
+            Show(true);
+        }
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (activePointer == null || activePointerId != eventData.pointerId) return;
+            movedBeyondTapThreshold |= MovedBeyondTapThreshold(eventData);
+            stick.OnDrag(eventData);
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (activePointer == null || activePointerId != eventData.pointerId) return;
+            // The full-screen joystick receives taps on the ground through the UI event system.
+            bool tapped = !movedBeyondTapThreshold && !MovedBeyondTapThreshold(eventData)
+                && eventData.pointerCurrentRaycast.gameObject == gameObject
+                && Screen.safeArea.Contains(eventData.position);
+            Vector2 pressed = eventData.pressPosition;
+            Vector2 released = eventData.position;
+            CancelInput();
+            if (tapped) Tapped?.Invoke(pressed, released);
+        }
+
+        private static bool MovedBeyondTapThreshold(PointerEventData eventData)
+        {
+            int threshold = EventSystem.current != null ? EventSystem.current.pixelDragThreshold : 5;
+            return (eventData.position - eventData.pressPosition).sqrMagnitude > threshold * threshold;
+        }
+
+        public void CancelInput()
+        {
+            if (activePointer != null && stick != null) stick.OnPointerUp(activePointer);
+            activePointer = null;
+            Show(false);
+        }
+
+        private void Show(bool visible)
+        {
+            if (background != null) background.enabled = visible;
+            if (handle != null) handle.enabled = visible;
+        }
+
+        private void OnDisable() => CancelInput();
+        private void OnApplicationPause(bool paused) { if (paused) CancelInput(); }
+        private void OnApplicationFocus(bool focused) { if (!focused) CancelInput(); }
+    }
+}

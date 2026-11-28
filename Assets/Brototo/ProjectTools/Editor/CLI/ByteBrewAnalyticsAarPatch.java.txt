@@ -1,0 +1,121 @@
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
+import jdk.internal.org.objectweb.asm.ClassReader;
+import jdk.internal.org.objectweb.asm.ClassVisitor;
+import jdk.internal.org.objectweb.asm.ClassWriter;
+import jdk.internal.org.objectweb.asm.MethodVisitor;
+import jdk.internal.org.objectweb.asm.Opcodes;
+
+// Run with Unity's JDK 17 when updating the vendored ByteBrew Android AAR:
+// java --add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED ByteBrewAnalyticsAarPatch.java input.aar output.aar
+// SDK 0.2.4 sends SSAID and AAID together. Use its existing empty-ID path,
+// retain the host's backup setting, and protect the SDK's JNI names under R8.
+public class ByteBrewAnalyticsAarPatch {
+    private static final String PACKAGE = "com/bytebrew/bytebrewlibrary/";
+
+    public static void main(String[] args) throws IOException {
+        if (args.length != 2) throw new IllegalArgumentException("Specify the upstream and patched AAR paths.");
+        byte[] input = Files.readAllBytes(Path.of(args[0]));
+        byte[] output = rewrite(input, "classes.jar", jar -> rewrite(jar,
+            PACKAGE + "ByteBrewInitializer.class", ByteBrewAnalyticsAarPatch::disableAdvertisingId, false), false);
+        output = rewrite(output, "AndroidManifest.xml", ByteBrewAnalyticsAarPatch::updateManifest, false);
+        output = rewrite(output, "proguard.txt", ByteBrewAnalyticsAarPatch::includeConsumerRules, true);
+        Files.write(Path.of(args[1]), output, StandardOpenOption.CREATE_NEW);
+    }
+
+    private static byte[] updateManifest(byte[] source) {
+        String manifest = new String(source, StandardCharsets.UTF_8).replace("\r\n", "\n");
+        manifest = manifest.replace("    <uses-permission android:name=\"com.google.android.gms.permission.AD_ID\" />\n", "")
+            .replace("<application\n        android:allowBackup=\"false\"\n        tools:replace=\"android:allowBackup\" >", "<application>");
+        if (manifest.contains("android:allowBackup") || manifest.contains("com.google.android.gms.permission.AD_ID"))
+            throw new IllegalArgumentException("ByteBrew's backup or advertising ID declaration changed.");
+        return manifest.getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static byte[] includeConsumerRules(byte[] source) {
+        String rules = new String(source, StandardCharsets.UTF_8);
+        String keep = "-keep class com.bytebrew.** { *; }";
+        if (!rules.contains(keep)) rules = rules.stripTrailing() + "\n" + keep + "\n";
+        return rules.getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static byte[] disableAdvertisingId(byte[] original) {
+        ClassWriter writer = new ClassWriter(0);
+        var visitor = new ClassVisitor(Opcodes.ASM8, writer) {
+            private boolean replaced;
+
+            @Override
+            public void visitInnerClass(String name, String outerName, String innerName, int access) {
+                // The removed method was the only use of AdvertisingIdClient.Info.
+                if (!name.startsWith("com/google/android/gms/ads/identifier/AdvertisingIdClient"))
+                    super.visitInnerClass(name, outerName, innerName, access);
+            }
+
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor,
+                    String signature, String[] exceptions) {
+                MethodVisitor method = super.visitMethod(access, name, descriptor, signature, exceptions);
+                if (!name.equals("GetUserAdvertisingID") ||
+                        !descriptor.equals("(Landroid/content/Context;)Ljava/lang/String;")) return method;
+                replaced = true;
+                method.visitCode();
+                method.visitLdcInsn("");
+                method.visitInsn(Opcodes.DUP);
+                method.visitMethodInsn(Opcodes.INVOKESTATIC, PACKAGE + "ByteBrewHandler", "SetAdID",
+                    "(Ljava/lang/String;)V", false);
+                method.visitInsn(Opcodes.ARETURN);
+                method.visitMaxs(2, 2);
+                method.visitEnd();
+                return null;
+            }
+        };
+        new ClassReader(original).accept(visitor, 0);
+        byte[] patched = writer.toByteArray();
+        if (!visitor.replaced || new String(patched, StandardCharsets.ISO_8859_1).contains("AdvertisingIdClient"))
+            throw new IllegalArgumentException("ByteBrew's advertising ID implementation changed.");
+        return patched;
+    }
+
+    @FunctionalInterface
+    private interface Patch {
+        byte[] apply(byte[] bytes) throws IOException;
+    }
+
+    private static byte[] rewrite(byte[] source, String target, Patch patch, boolean allowNewEntry) throws IOException {
+        ByteArrayOutputStream result = new ByteArrayOutputStream();
+        boolean found = false;
+        try (var input = new ZipInputStream(new ByteArrayInputStream(source));
+                var output = new ZipOutputStream(result)) {
+            for (ZipEntry entry; (entry = input.getNextEntry()) != null;) {
+                var copy = new ZipEntry(entry.getName());
+                if (entry.getTime() >= 0) copy.setTime(entry.getTime());
+                output.putNextEntry(copy);
+                byte[] content = input.readAllBytes();
+                if (entry.getName().equals(target)) {
+                    content = patch.apply(content);
+                    found = true;
+                }
+                output.write(content);
+                output.closeEntry();
+            }
+            if (!found && allowNewEntry) {
+                var entry = new ZipEntry(target);
+                entry.setTimeLocal(java.time.LocalDateTime.of(1980, 2, 1, 0, 0));
+                output.putNextEntry(entry);
+                output.write(patch.apply(new byte[0]));
+                output.closeEntry();
+                found = true;
+            }
+        }
+        if (!found) throw new IllegalArgumentException("Missing SDK archive entry " + target);
+        return result.toByteArray();
+    }
+}

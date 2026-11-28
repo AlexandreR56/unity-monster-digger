@@ -1,0 +1,132 @@
+using System;
+using System.IO;
+using UnityEngine;
+
+namespace Brototo.Gameplay
+{
+    /// <summary>Local wallet and optional daily rewards, committed together before notifying presentation.</summary>
+    [DisallowMultipleComponent]
+    public sealed class EconomyState : MonoBehaviour
+    {
+        public const int DailyRewardDays = 7;
+        private const int SchemaVersion = 1;
+
+        [SerializeField] private bool persist;
+        [SerializeField] private string saveSlot = "economy";
+        [SerializeField] private bool dailyRewardsEnabled;
+        [SerializeField, Min(1)] private int coinsPerRewardDay = 20;
+        [SerializeField, Min(0)] private int startingCoins;
+        private Snapshot state;
+        private string path;
+        private bool canWrite = true;
+        private bool preservePrimary;
+
+        [Serializable]
+        private sealed class Snapshot : VersionedSnapshot
+        {
+            public int coins;
+            public int claims;
+            public long lastClaimDay;
+        }
+
+        public int Coins => state.coins;
+        public int Revision { get; private set; }
+        public bool DailyRewardsEnabled => dailyRewardsEnabled;
+        public static long TodayUtc => DateTime.UtcNow.Ticks / TimeSpan.TicksPerDay;
+        public event Action Changed;
+
+        private void Awake()
+        {
+            state = new Snapshot { schemaVersion = SchemaVersion, coins = Mathf.Max(0, startingCoins) };
+            if (!persist) return;
+            if (string.IsNullOrWhiteSpace(saveSlot) || saveSlot.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+                || saveSlot.Contains('/') || saveSlot.Contains('\\') || saveSlot == "." || saveSlot == "..")
+            {
+                canWrite = false;
+                Debug.LogError("[Brototo] Save slot must be a filename without a path.", this);
+                return;
+            }
+            path = Path.Combine(Application.persistentDataPath, "Brototo", saveSlot + ".json");
+            var loaded = SessionFileStore<Snapshot>.Load(path, SchemaVersion, IsValid);
+            canWrite = loaded.CanWrite;
+            preservePrimary = loaded.PreservePrimary;
+            if (loaded.Data != null) state = loaded.Data;
+            if (!string.IsNullOrEmpty(loaded.Message)) Debug.LogWarning(loaded.Message, this);
+        }
+
+        public void SetDailyRewardsEnabled(bool value)
+        {
+            if (dailyRewardsEnabled == value) return;
+            dailyRewardsEnabled = value;
+            NotifyChanged();
+        }
+
+        public bool CanCreditCoins(int amount) => canWrite && amount > 0 && Coins <= int.MaxValue - amount;
+
+        public bool TryCreditCoins(int amount) => CanCreditCoins(amount)
+            && Commit(Coins + amount, state.claims, state.lastClaimDay);
+
+        public bool TrySpendCoins(int amount) => canWrite && amount > 0 && Coins >= amount
+            && Commit(Coins - amount, state.claims, state.lastClaimDay);
+
+        public int DailyRewardCoins(int day) => Mathf.Clamp(coinsPerRewardDay, 1, int.MaxValue / DailyRewardDays)
+            * Mathf.Clamp(day, 1, DailyRewardDays);
+
+        public int DailyRewardsClaimed(long today) =>
+            state.claims == DailyRewardDays && today > state.lastClaimDay ? 0 : state.claims;
+
+        public bool HasUnclaimedDailyReward(long today) => dailyRewardsEnabled && today > state.lastClaimDay;
+
+        public bool CanClaimDailyReward(long today) => HasUnclaimedDailyReward(today)
+            && CanCreditCoins(DailyRewardCoins(DailyRewardsClaimed(today) + 1));
+
+        public bool TryClaimDailyReward(long today, out int amount)
+        {
+            amount = 0;
+            if (!CanClaimDailyReward(today)) return false;
+            int day = DailyRewardsClaimed(today) + 1;
+            int reward = DailyRewardCoins(day);
+            if (!Commit(Coins + reward, day, today)) return false;
+            amount = reward;
+            return true;
+        }
+
+        private bool Commit(int coins, int claims, long lastClaimDay)
+        {
+            var next = new Snapshot
+            {
+                schemaVersion = SchemaVersion, sequence = state.sequence + 1,
+                coins = coins, claims = claims, lastClaimDay = lastClaimDay
+            };
+            if (persist)
+            {
+                try
+                {
+                    SessionFileStore<Snapshot>.Write(path, next, preservePrimary);
+                    preservePrimary = false;
+                }
+                catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+                {
+                    // A complete temporary snapshot may already be on disk. Reload before accepting another transaction.
+                    canWrite = false;
+                    Debug.LogError("[Brototo] Economy could not be saved. Restart to reopen the last complete snapshot. " + error.GetType().Name, this);
+                    return false;
+                }
+            }
+            state = next;
+            NotifyChanged();
+            return true;
+        }
+
+        private void NotifyChanged()
+        {
+            Revision++;
+            Changed?.Invoke();
+        }
+
+        private static bool IsValid(Snapshot data) => data.schemaVersion == SchemaVersion
+            && data.sequence >= 0 && data.sequence < long.MaxValue && data.coins >= 0
+            && data.claims >= 0 && data.claims <= DailyRewardDays
+            && (data.claims == 0 ? data.lastClaimDay == 0 : data.lastClaimDay > 0);
+    }
+}

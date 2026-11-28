@@ -1,0 +1,4 @@
+- Import the given package
+- In the folder Resources, open the EverMakerSettings config file and fill the IDs
+- To show an interstitial, use EverMakerSDK.AdsManager.Instance.ShowInterstitial();
+- To show a rewarded ad, use EverMakerSDK.AdsManager.Instance.ShowRewarded(() => Debug.Log("Give Reward"));

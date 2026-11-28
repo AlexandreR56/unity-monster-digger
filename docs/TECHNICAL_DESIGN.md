@@ -1,0 +1,119 @@
+# Dossier technique
+
+## Point de départ
+
+La copie de Monster Kitchen contenait le projet Unity 6000.5.3f1, URP 17.5.0,
+Input System 1.19.0 et uGUI 2.5.0. Deux scènes de jeu structuraient l’ancien
+projet. Main composait le monde, le joueur, les stocks et chaudrons, les clients,
+le combat et la progression. PlayerMovement, initialement conçue pour le
+contrôle, avait reçu des éléments de cuisine en cours de développement. Les deux
+scènes héritées ont été retirées du projet actif, ainsi que leurs outils
+d’auteur et leurs dépendances métier.
+
+La sauvegarde Monster Kitchen liait la position, les achats, les recettes et les
+résultats du combat. Le code de dépense et de crédit était dans `ArenaCombat`,
+le calendrier dans `PlayerProgression` et le cadrage du joueur dans un composant
+qui pilotait aussi l’arène et la cuisine. Les outils d’auteur utilisaient les
+chemins et GUID des recettes. Cette cartographie a guidé le transfert.
+
+## Structure de Monster Digger
+
+| Emplacement | Responsabilité |
+| --- | --- |
+| `Assets/Brototo/Movement` | Capture d’un doigt, moteur avec CharacterController, animation de locomotion, suivi horizontal et prefab du joystick |
+| `Assets/Brototo/Gameplay` | Portefeuille, calendrier, stockage atomique, survol et paiement en pièces, effet de stock, feedback UI, pause modale, mélange audio et contours |
+| `Assets/Brototo/Monetization` | Adaptateur d’interstitiel et de Rewarded, suivi du cycle d’affichage et démarrage optionnel d’EverMaker |
+| `Assets/EverMakerSDK` | SDK du publisher, unités pub, cache MAX, consentement et attribution Tenjin |
+| `Assets/MaxSdk`, `Assets/Tenjin`, `Assets/Plugins`, `Assets/ExternalDependencyManager` | Fournisseurs et intégration native de monétisation |
+| `Assets/Brototo/ProjectTools`, `Assets/Brototo/GameplayRecorder`, `Assets/ByteBrewSDK` | Build, export, versionnement explicite, capture de jeu et instrumentation optionnelle |
+| `Assets/_Foundation` | Scène de validation, personnage et prefab historiques, contrôles de test et outils éditoriaux |
+| `Assets/Settings`, `ProjectSettings`, `Packages` | URP, portrait, configuration Input System et verrou UPM |
+| `tools/meshy`, `tools/rigging`, `tools/unity` | Génération autorisée, import/export 3D, orchestration d’auteur |
+| `tools/local_3d`, `tools/local_image`, `tools/local_multiview`, `tools/local_art` | Outils locaux hérités, réservés à une demande dédiée |
+
+Les kits fournisseurs (Layer Lab, TextMesh Pro, QuickOutline, Cartoon FX,
+props, environnements, collectibles) restent importés avec leurs métadonnées.
+Les clips Humanoid Idle/Walk/Run et le feedback de transformation reprennent des
+ressources existantes. Leur présence permet de choisir et réutiliser les assets
+approuvés pendant des interventions futures. La scène technique réutilise le
+sorcier et ses clips pour établir un point de comparaison observable.
+
+Git LFS a laissé des pointeurs dans la copie. Les 5 003 ressources conservées
+concernées ont été rematérialisées à partir de la source locale avec contrôle
+SHA-256. Les previews MAX ont été reliées aux composants uGUI actuels. Des
+modèles et décorations fournisseurs ont retrouvé leurs références de maillage,
+texture ou sprite. Les démos héritées incomplètes et leurs profils de rendu
+obsolètes sont consultables dans la source Monster Kitchen. Le scan de GUID
+sur les assets sérialisés complète la validation Unity des références de la
+scène et des prefabs du socle.
+
+Les contenus sortis du projet actif comprennent les recettes et stocks de
+cuisine, les clients et leurs commandes, la file d’attente, la présentation du
+village et de l’arène, le combat spécifique, le Monstodex, les offers et le
+reporting liés aux recettes, les modèles et exports des créatures de cuisine,
+la progression et le format de sauvegarde de Monster Kitchen, son identité
+d’application, sa fiche Store et ses instructions d’auteur. La copie locale
+d’origine reste disponible dans le projet frère. Le socle conserve les pièces
+et mécanismes de présentation qui avaient une utilité indépendante.
+
+## Déplacement Brototo
+
+La surface transparente de FloatingJoystick reste derrière les contrôles UI.
+Le module Input System transmet à OnScreenStick les événements du premier doigt.
+Le joystick montre sa base au point de contact et lit la valeur analogique sans
+traitement intermédiaire. PlayerMovement applique la zone morte, la courbe à
+deux vitesses, l’accélération, le freinage et le pivot. CharacterController
+calcule le contact et la vitesse réelle utilisée par PlayerAnimation. La caméra
+garde son angle et suit au sol avec le lissage hérité.
+
+`Press → capture → lecture analogique → déplacement/rotation → animation → relâchement`
+
+Les vitesses, le seuil, la rotation, la gravité, le rayon du joystick et le
+lissage s’éditent dans l’Inspector. La scène active PlayerMovement et la
+commande clavier de l’éditeur. Un jeu qui désactive le moteur conserve son
+CharacterController et son prefab. Le moteur possède le joystick qu’il
+référence et le désactive en même temps. Les fenêtres modales prennent la pause
+et interrompent le geste actif, qui peut reprendre avec une nouvelle pression.
+
+## Économie, fenêtres et persistance du socle
+
+`Action → validation → écriture du snapshot → changement publié → animation`
+
+Le solde est géré par EconomyState. Les crédits et paiements refusent les
+montants invalides et les dépassements. Les effets de pièces partent de la
+valeur déjà engagée. Le calendrier local utilise la journée UTC et enregistre
+ensemble le solde et la date de réclamation. Le septième jour reste visible
+jusqu’au jour UTC suivant. Le calendrier demeure consultable après réclamation.
+Chaque jeu décide quand autoriser ce système via `SetDailyRewardsEnabled`.
+
+La pause modale appartient au composant qui ouvre la fenêtre. La fermeture
+rend la main à l’exploration. Le mixage persiste séparément dans PlayerPrefs.
+Le portefeuille de démonstration utilise `Brototo/foundation-economy.json`
+dans `Application.persistentDataPath`. Le snapshot contient version, séquence,
+solde, nombre de réclamations et jour UTC. L’enveloppe JSON ajoute un checksum.
+L’écriture transite par `.tmp` et conserve le snapshot précédent sous `.bak`.
+Un fichier incompatible ou irrécupérable reste disponible pour diagnostic et
+suspend les écritures. Le cycle quotidien suit l’horloge locale de l’appareil.
+
+Le snapshot du futur jeu et ses transactions d’inventaire, de réanimation,
+d’achat et de combat relèvent du lot 1 et des lots suivants. La référence
+fonctionnelle détaille les invariants et les transitions. La séparation des
+meshes et de l’armature commune permettra de laisser un slot vide tout en
+gardant les os nécessaires. Les cas à mesurer sont les coutures entre familles,
+les variantes gauche/droite, le poids des meshes et les animations indépendantes
+de locomotion, d’attaque et de désorientation. Le FBX historique du contrôle de
+production prouve l’import d’un Humanoid complet. La convention modulaire et
+les tests des 16 masques valides restent à établir au premier lot.
+
+## Monétisation et identité
+
+L’identifiant technique provisoire est `com.brototo.monsterdigger` sur
+Android, iOS et Standalone, version `0.1.0`. Identité Unity et icônes
+de la copie ont été réinitialisées. La configuration de production demandera
+des unités, clés fournisseur et paramètres d’attribution propres à ce projet.
+Le démarrage automatique d’EverMaker sur mobile est conditionné par
+`BROTOTO_ENABLE_EVERMAKER`. L’assemblage actuel garde les fournisseurs en place
+avec des champs d’identification vides et une scène technique locale. ByteBrew
+lit sa configuration facultative dans le dossier ignoré `Assets/BrototoLocal`. Le connecteur Google MAX est transférable via
+`tools/monetization/max-google.dependencies.xml`. Son activation demandera
+l’identifiant AdMob du produit et une recette sur appareil.

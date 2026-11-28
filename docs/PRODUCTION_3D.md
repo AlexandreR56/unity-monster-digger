@@ -1,0 +1,66 @@
+# Pipeline de production 3D
+
+## Meshy
+
+Le CLI `tools/meshy/image_to_3d.py` utilise Python 3 et le service Meshy. La clé
+se trouve dans `MESHY_API_KEY`, `~/.config/meshy/api-key` ou la variable
+utilisateur Windows. Vérifier l’accès depuis la racine avec
+`python3 tools/meshy/image_to_3d.py balance`, lecture gratuite qui confirme la
+réponse. Les réponses de tâche avec URL signée restent dans
+`task-result.local.json`, ignoré par Git.
+
+Pour les futurs assets :
+
+1. Faire valider la référence, préparer une T-pose pour un bipède et identifier
+   le profil de génération. Garder une source en haute définition.
+2. Placer la requête dans `request.json` et noter le coût annoncé, l’approbation
+   du dessin et l’autorisation de soumission dans `manifest.json`. Le CLI
+   réserve la requête avant envoi pour éviter une double facturation.
+3. Utiliser `submit <dossier>`, puis `status <dossier>` et
+   `download <dossier>` avec la même commande. Une soumission dont le résultat
+   est incertain se vérifie avant toute tentative.
+4. Garder la source GLB/FBX et sa texture. Préparer une copie mobile après
+   approbation du maillage. Cibles héritées : 5 000 triangles environ,
+   diffuse 1K dans Unity, normales lissées.
+
+Le contrôle a utilisé un solde authentifié, un historique de générations
+image et multivue et la lecture d’une tâche terminée. L’URL historique de
+l’essai à image unique a renvoyé HTTP 403. Le GLB complet d’une tâche multivue historique a été téléchargé et sa taille a été vérifiée à partir de l’en-tête glTF. Une nouvelle soumission serait une opération
+facturée, à déclencher pendant une intervention de production.
+
+Sources : [solde Meshy](https://docs.meshy.ai/en/api/balance),
+[Image to 3D](https://docs.meshy.ai/en/api/image-to-3d).
+
+## Blender, Auto-Rig Pro et Unity
+
+Le pipeline utilise Blender 5.1.2 (Windows) et Auto-Rig Pro 3.79.14 activé dans
+les préférences Blender. Le plugin et sa licence restent sur le poste. La
+convention d’entrée de l’outil suit Blender, Z haut, face vers −Y, origine au
+sol. Vérifier l’orientation et l’échelle de l’export dans Unity, qui utilise Y
+haut. Conserver les références du rig et ajuster les repères anatomiques avant
+le bind. Les utilitaires existent pour les profils Humanoid, Generic,
+arachnides et certains appendices.
+
+```sh
+python3 tools/rigging/build_creature.py <dossier>/rig.json --stage refs
+python3 tools/rigging/build_creature.py <dossier>/rig.json --stage build
+python3 tools/rigging/build_creature.py <dossier>/rig.json --stage export --unity
+```
+
+`--blender` ou `BLENDER_EXECUTABLE` peut désigner une autre installation locale.
+Le build utilise `references.blend` ou crée les références si besoin. Après
+retouches, `export` réutilise le `.blend` éditable. Avec `--unity`, préciser
+`unity.model` sous `Assets` et, si nécessaire, les paires
+`unity.source_texture` / `unity.texture`, `unity.source_icon` / `unity.icon`.
+Les métadonnées d’un asset déjà importé sont conservées. Un projet peut
+configurer son propre menu d’auteur via `unity.menu` et `unity.execute_method`.
+Dans Unity, vérifier matériau, taille, Avatar, skin et retargeting. Utiliser
+Humanoid pour un bipède compatible et Generic pour une morphologie atypique.
+
+Pour la recette, un modèle Meshy historique et ses repères ont été copiés dans
+un dossier local. Blender a ajusté le rig, lié le maillage et produit un FBX de
+5 000 triangles. L’option `--unity` a copié le FBX. Unity a ensuite créé un
+Avatar Humanoid valide avec 82 os dans le skin. Le modèle d’essai reste local. Les profils de studio
+ne suffisent pas à établir les conventions du futur rig modulaire du jeu.
+
+Source : [documentation Auto-Rig Pro](https://www.lucky3d.fr/auto-rig-pro/doc/auto_rig.html).

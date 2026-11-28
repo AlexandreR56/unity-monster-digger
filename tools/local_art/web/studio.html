@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier local — Créer une créature</title>
+<link rel="stylesheet" href="/studio.css">
+<header><a class="brand" href="/studio"><span class="mark">A</span><span>Atelier local<small>DU PROMPT À LA CRÉATURE</small></span></a><div><span id="connection" role="status">Connexion…</span><a class="button" href="/">Bibliothèque ↗</a></div></header>
+<div class="layout">
+<aside><label for="project">Votre créature</label><select id="project"><option value="">Nouvelle créature…</option></select>
+<form id="new-project"><label for="name">Nouvelle fiche</label><input id="name" required maxlength="100" placeholder="Ex. Dino à deux crânes"><button>Créer la fiche</button></form>
+<button id="delete-project" class="secondary danger" type="button">Supprimer la fiche</button>
+<div class="engine"><span class="eyebrow">IMAGE → MODÈLE 3D</span><b>SPAR3D · une image</b><p id="engine-status">Lecture de l’installation…</p><a href="https://huggingface.co/stabilityai/stable-point-aware-3d" target="_blank" rel="noopener">Accès SPAR3D ↗</a><button id="fetch-models" class="secondary">Reprendre les téléchargements</button></div>
+<p class="muted">Calculs sur votre PC, une tâche GPU à la fois. Chaque étape démarre à votre demande.</p>
+<p class="muted">Une image choisie suffit pour lancer la 3D. Les captures du modèle apparaissent après la génération.</p></aside>
+<main><div class="eyebrow">CRÉER · CHOISIR · CONTINUER</div><h1 id="title">Votre prochaine créature</h1>
+<p class="intro">Gardez les versions qui vous plaisent. Revenez à chaque étape sans perdre les précédentes.</p>
+<div id="message" role="status" hidden></div>
+<nav class="steps" aria-label="Étapes de création"><button data-step="image" aria-current="step"><b>01</b> Prompt → Image</button><button data-step="mesh"><b>02</b> Image → Modèle 3D</button><button data-step="rig"><b>03</b> Rig & aperçu</button></nav>
+<div id="no-project" class="empty">Créez une fiche pour commencer, ou choisissez une créature à gauche.</div>
+<section id="workspace" hidden>
+<div id="lineage" class="lineage"></div>
+<div id="source-preview" class="source-preview" aria-label="Références choisies pour cette étape"></div>
+<div id="production-settings" class="panel">
+<label for="pose-mode">Pose de production</label>
+<select id="pose-mode"><option value="t_pose">T-pose stricte · bras horizontaux à hauteur des épaules</option><option value="a_pose">A-pose ouverte · bras à 45°</option><option value="anatomical">Pose neutre adaptée à la morphologie</option></select>
+<p id="pose-source-note" class="muted">Appliquée dès la première image : vue de face, corps entier et membres dégagés.</p>
+<details><summary>Précisions anatomiques facultatives</summary><label for="pose-prompt">Détails pour conserver l’anatomie</label><textarea id="pose-prompt" rows="3" maxlength="8000" placeholder="Ex. Conserver les huit pattes et deux bras ; ne pas ajouter de queue."></textarea></details>
+</div>
+<section data-panel="image"><form id="image-form" class="panel"><div class="panel-heading"><h2>Imaginez votre créature</h2><span>FLUX.2 · qualité Q8</span></div><label for="prompt">Description</label><textarea id="prompt" rows="6" maxlength="16000" placeholder="Décrivez la créature, ses couleurs, sa silhouette et sa matière…"></textarea>
+<div class="reference-input">
+<label>Images de référence <span class="muted">· facultatives</span></label>
+<div id="reference-drop" class="drop-zone" role="button" tabindex="0" aria-label="Ajouter des images de référence" aria-describedby="reference-help">
+<strong>Glissez vos images ici</strong><span>ou cliquez pour choisir des fichiers</span>
+</div>
+<input id="reference-files" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+<p id="reference-help" class="muted">Jusqu’à 4 images · PNG, JPEG ou WebP · 20 Mo par image. Décrivez dans le prompt ce qu’il faut conserver ou modifier.</p>
+<div id="reference-list" class="reference-list" aria-live="polite"></div>
+<p id="reference-mode" class="muted">Aucune référence : génération depuis le texte seul.</p>
+</div>
+<div class="actions"><label>Seed<input type="number" id="image-seed" min="0" max="2147483647" value="56" required></label><button id="generate-image">Générer une image</button><button type="button" id="save-prompt" class="secondary">Enregistrer le prompt</button></div><p class="muted">Le texte et les images déposées guident FLUX.2. Choisissez ensuite l’image à convertir en modèle 3D avec SPAR3D.</p></form></section>
+<section data-panel="mesh" hidden><form id="mesh-form" class="panel"><h2>De l’image au modèle 3D</h2><p id="mesh-source"></p><div class="actions"><label>Profil SPAR3D<select id="mesh-profile"><option value="hypercasual">Mobile · ≈ 5 000 triangles · texture 1K</option><option value="source">Source · géométrie native · texture 2K</option></select></label><label>Seed<input type="number" id="mesh-seed" min="0" max="2147483647" value="56" required></label><button id="generate-mesh">Générer avec SPAR3D</button></div><p class="muted">Une seule image en entrée. Le profil Mobile utilise des normales lissées sans normal map. Le budget de triangles est une cible ; examinez les captures avant le rig.</p></form></section>
+<section data-panel="rig" hidden><form id="rig-form" class="panel"><h2>Donner une articulation au modèle</h2><p id="rig-source"></p><div class="actions"><label>Anatomie<select id="profile"><option value="biped">Bipède · bras et jambes</option><option value="floating">Fantôme flottant · bras sans jambes</option><option value="quadruped">Quadrupède · quatre pattes</option><option value="arachnid">Arachnide · huit pattes</option><option value="arachnid-biped">Hybride · huit pattes et bras</option><option value="winged">Ailé · ailes et deux pattes</option><option value="body">Corps simple · sans membres</option></select></label><button id="generate-rig">Créer le rig et son aperçu</button></div><p class="muted">Premier placement automatique à examiner : il peut demander un ajustement selon la morphologie. La boucle de déformation sert à juger le skinning ; les animations finales viendront ensuite.</p></form></section>
+<div class="results-title"><h2 id="results-title">Images & variantes</h2><span id="result-count"></span></div><div id="results" class="grid"></div>
+</section>
+</main></div>
+<dialog id="preview"><div class="dialog-head"><h2 id="preview-title">Aperçu</h2><button id="close-preview" class="secondary">Fermer</button></div><div id="preview-content"></div><div id="preview-tabs" class="actions"></div><div id="preview-links" class="actions"></div></dialog>
+<script src="/studio.js" defer></script>
+</html>

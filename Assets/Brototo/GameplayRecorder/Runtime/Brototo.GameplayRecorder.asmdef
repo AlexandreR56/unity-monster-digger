@@ -1,0 +1,6 @@
+{
+    "name": "Brototo.GameplayRecorder",
+    "rootNamespace": "Brototo.Recording",
+    "references": [],
+    "autoReferenced": true
+}

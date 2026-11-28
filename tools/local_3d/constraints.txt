@@ -1,0 +1,13 @@
+# Compatible with the upstream SPAR3D requirements; independent of system Python.
+torch==2.5.1
+torchvision==0.20.1
+numpy==1.26.4
+setuptools==69.5.1
+wheel==0.45.1
+opencv-python==4.10.0.84
+opencv-python-headless==4.10.0.84
+timm==0.9.16
+# transparent-background 1.3.3 imports the Flet 0.23 GUI API at module load.
+flet==0.23.2
+packaging==23.2
+oauthlib==3.3.1

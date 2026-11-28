@@ -1,0 +1,7 @@
+<linker>
+  <assembly fullname="Brototo.ByteBrew">
+    <type fullname="ByteBrewSDK.ByteBrew" preserve="nothing">
+      <method name="ByteBrewSDKInitialized" />
+    </type>
+  </assembly>
+</linker>

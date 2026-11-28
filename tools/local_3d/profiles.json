@@ -1,0 +1,16 @@
+{
+  "source": {
+    "description": "Source haute fidélité : géométrie native, texture 2K. À corriger et optimiser dans Blender.",
+    "texture_resolution": 2048,
+    "remesh": "none",
+    "target_vertices": -1
+  },
+  "hypercasual": {
+    "description": "Cible mobile : environ 5000 triangles, texture 1K, normales lissées et aucune normal map générée. Rig à préparer séparément.",
+    "texture_resolution": 1024,
+    "remesh": "triangle",
+    "target_vertices": 2500,
+    "smooth_normals": true,
+    "normal_map": false
+  }
+}

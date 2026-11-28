@@ -1,0 +1,67 @@
+# Unity generated files
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Bb]uild/
+/[Bb]uilds/
+/UserSettings/
+/MemoryCaptures/
+# Captured videos and their recording metadata
+/[Rr]ecordings/
+
+# IDE generated files
+/.vs/
+/.idea/
+/.vscode/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.pdb
+*.opendb
+*.VC.db
+
+# Local credentials and signing
+/.signing/
+/Assets/BrototoLocal/
+/Assets/BrototoLocal.meta
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# Local tooling and OS files
+.gradle/
+.DS_Store
+Thumbs.db
+sysinfo.txt
+*.log
+__pycache__/
+
+# Temporary Meshy responses contain expiring asset URLs
+/art-exports/meshy/**/task-result.local.json
+
+# Local SPAR3D runtime configuration points to shared model weights, outside the game.
+/art-exports/local-3d/**/runtime-model/
+/art-exports/local-3d/**/process.pid
+/art-exports/local-3d/**/preview-plan.local.json
+/art-exports/local-art/**/preview-plan.local.json
+
+# Upload archives remain local except packages explicitly shared through Git LFS.
+/art-exports/packages/*.unitypackage
+
+# Local editor runs, ad resolver state and untracked source outputs
+/Temp-agent/
+/temp-dev/
+/ProjectSettings/AndroidResolverDependencies.xml
+/ProjectSettings/AppLovinInternalSettings.json
+/art-exports/meshy/**/*.tmp
+/Assets/_Foundation/Scenes/FoundationValidation.local.unity
+/Assets/_Foundation/Scenes/FoundationValidation.local.unity.meta

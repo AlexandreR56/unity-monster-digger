@@ -1,0 +1,7 @@
+{
+  "engine": "32987f5966330f70dac19182be1d92ad760a8506",
+  "cumesh": "12289e1062f0603f2f0d0771b02e1395d247f26f",
+  "flexgemm": "6dd94a859c26ee8246888502eada3dd8ad85532e",
+  "trellis2": "75fbf0183001ed9876c8dbb35de6b68552ee08bd",
+  "natten": "0.21.1+torch280cu128 (official Linux cp312 wheel)"
+}
