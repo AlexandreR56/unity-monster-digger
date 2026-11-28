@@ -69,6 +69,9 @@ végétation en touffes et des touches chaudes près des lieux d’interaction.
 La [référence de composition du sol](../art-source/environments/cemetery/2d/ground-composition-reference.png)
 montre une allée de terre irrégulière, des bordures végétales et des tronçons de
 pavés violets qui laissent le centre dégagé.
+La [vue d’ensemble du cimetière](../art-source/environments/cemetery/2d/cemetery-overview-reference.png)
+situe l’entrée au sud, le laboratoire au fond du premier enclos et une grille
+latérale. La [carte Unity](CEMETERY_MAP.md) reprend cette organisation.
 
 - Les cinq sources de terrain sont l’[herbe](../art-source/environments/cemetery/2d/grass.png),
   la [terre](../art-source/environments/cemetery/2d/dirt.png), la [terre sombre](../art-source/environments/cemetery/2d/dark-dirt.png),

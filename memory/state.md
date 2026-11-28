@@ -2,23 +2,24 @@
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
 - La scène `Assets/MonsterDigger/Scenes/Foundation.unity` exerce le socle réutilisé.
-- La scène `Assets/MonsterDigger/Scenes/Main.unity` présente le premier sol du
-  cimetière avec cinq couches peintes sur un Terrain plat et une caméra inclinée
-  pour le portrait. Le fossoyeur utilise le joystick Brototo, les commandes
-  clavier d’éditeur et le suivi caméra. Des colliders provisoires délimitent
-  la zone d’exploration. Le déplacement dans `Main` se fait sur un plan
-  horizontal, gravité désactivée. Le sol reste retouchable via Paint Texture.
+- La scène `Assets/MonsterDigger/Scenes/Main.unity` contient la carte du
+  cimetière en trois secteurs. Le départ est compact, les deux extensions
+  sont fermées par leurs groupes de grilles. Le calcul des traversées sur la
+  carte ouverte donne environ 60 à 61 secondes en sprint. Le fossoyeur utilise
+  le joystick Brototo, les commandes clavier d’éditeur et le suivi caméra.
+  Le déplacement reste sur un plan horizontal, gravité désactivée.
+  [Carte du cimetière](../docs/CEMETERY_MAP.md) ·
   [Reprise du sol](../docs/DEV_HANDOFF.md#sol-de-la-scène-principale) ·
   [Référence de composition](../art-source/environments/cemetery/2d/ground-composition-reference.png)
 - La première pierre tombale classique est placée dans `Main`, sur la lisière
   droite de l’allée. Maillage Meshy décimé à 1 200 triangles, albédo Unity 1K,
   QuickOutline à `1.5` et collision latérale.
   [Production de la pierre tombale](../art-exports/meshy/classic-tombstone/README.md)
-- Les 14 accessoires du lot Meshy du cimetière sont téléchargés dans
-  `art-exports/meshy/`. Le lot a consommé 210 crédits. Utiliser le
-  [panneau de grille corrigé](../art-exports/meshy/iron-fence-panel/README.md)
-  à 1 198 triangles pour l’intégration Unity. Ses quatre ouvertures sont
-  dégagées. L’intégration du lot reste à faire.
+- Les 14 accessoires du lot Meshy du cimetière sont intégrés sous
+  `Assets/MonsterDigger/Art/Cemetery/Props/`, avec albédo 1K, QuickOutline à
+  `1.5` et 1 200 triangles au plus. La grille utilise le
+  [panneau corrigé](../art-exports/meshy/iron-fence-panel/README.md).
+  Les sources Meshy et les résultats du lot restent dans `art-exports/meshy/`.
   [Procédure du lot](../docs/PRODUCTION_3D.md#lot-séquentiel-du-cimetière)
 - Brototo héberge le joystick, la locomotion, les animations, le portefeuille,
   les réglages, le Daily Reward et l’adaptateur de publicités existant.
