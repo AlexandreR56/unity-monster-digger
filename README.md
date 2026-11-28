@@ -8,5 +8,6 @@ autorisation du développeur.
 
 - [Lancement et parcours de recette](docs/DEV_HANDOFF.md)
 - [Architecture et inventaire du transfert](docs/TECHNICAL_DESIGN.md)
+- [Direction artistique validée](docs/ART_DIRECTION.md) et [références originales](art-source/)
 - [Pipeline Meshy, Blender et Auto-Rig Pro](docs/PRODUCTION_3D.md)
 - [Spécifications fonctionnelles](docs/GAME_DESIGN.md) et [roadmap](docs/ROADMAP.md)

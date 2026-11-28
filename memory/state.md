@@ -12,4 +12,18 @@
   l’entrée, le moteur, les fenêtres, le portefeuille, la sauvegarde et MAX local.
 - Pipeline ARP → FBX → Avatar Humanoid validé sur un modèle historique. Accès
   Meshy et téléchargement multivue confirmés. Contrôle physique sur mobile à faire.
+- Direction artistique validée. Cartoon gothique nocturne, contours sombres,
+  textures peintes, électricité violette et énergie surnaturelle verte.
+  Les 39 images et les deux briefs d’origine sont classés dans `art-source/`.
+  Les contours noirs proviennent du maillage ou de son rendu. La texture de
+  couleur reste sans contours. Le fossoyeur a un seul visage, à l’avant.
+  Les quinze références ajoutées décrivent des modèles distincts du cimetière.
+  La [charte](../docs/ART_DIRECTION.md) fixe aussi les règles du laboratoire
+  en vue exploration et assemblage. Les vues divergentes sont à harmoniser
+  avant une production multivue.
+- Le fossoyeur Meshy/Auto-Rig Pro est intégré au prefab joueur de Foundation.
+  Le sourire et les crocs sont encrés sur un sous-maillage skinné. QuickOutline
+  trace la silhouette à partir du modèle avec une épaisseur de `1.5`, référence
+  commune à tous les modèles. Le rendu mobile reste à valider.
+  [Production du fossoyeur](../art-exports/meshy/gravedigger/README.md)
 - Le lot 1 est à démarrer après autorisation explicite.

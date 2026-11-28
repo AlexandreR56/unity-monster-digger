@@ -1,0 +1,3 @@
+- les t-pose servirons à généré le personnage principal avec meshy puis sera finalisé de rig grâce au processus déjà utilisé pour monster-kitchen : blender (rig pro).
+- facial-expression est une map d'expression facial permettant au joueur de comprendre mieux les émotions du protagoniste. Elles seront utilisé de cette manière : selon le cas de figure elle popera au dessus de la tête du protagoniste avec effet smooth en adequation avec le sentiment évoque. exemple la colere l'image popera et vibrera un peu.+
+- detecteur et pelle sont les images de toutes les vue. faudra éventuellement les scindé pour que meshy comprenne exactement ce qu'on veut généré

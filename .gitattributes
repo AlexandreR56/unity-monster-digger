@@ -13,3 +13,9 @@
 *.mp3 filter=lfs diff=lfs merge=lfs -text
 "Assets/Layer Lab/GUI Pro-FantasyRPG/**/*.png" filter=lfs diff=lfs merge=lfs -text
 *.unitypackage filter=lfs diff=lfs merge=lfs -text
+
+# Monster Digger art references
+art-source/**/*.png filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.txt -text
+art-exports/meshy/**/*.png filter=lfs diff=lfs merge=lfs -text
+Assets/_Foundation/Art/Gravedigger/*.png filter=lfs diff=lfs merge=lfs -text

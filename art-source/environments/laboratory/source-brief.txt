@@ -1,0 +1,255 @@
+# Monster Digger - Laboratoire, assemblage et transition de caméra
+
+## 1. Objectif
+
+Les deux images jointes représentent le même laboratoire à deux moments différents du gameplay.
+
+- Image 1 : vue du laboratoire pendant l'exploration du cimetière.
+- Image 2 : vue rapprochée du laboratoire pendant l'assemblage d'une créature.
+
+L'objectif est de reproduire cette expérience dans Unity en privilégiant la fluidité, la qualité visuelle et les performances sur mobile.
+
+Il ne s'agit pas de deux scènes distinctes, mais de deux modes de visualisation d'un même environnement.
+
+## 2. Vue exploration - Image 1
+
+Lorsque le joueur se déplace dans le cimetière :
+
+- La caméra utilise une projection perspective avec une vue plongeante.
+- Le laboratoire est physiquement présent dans le cimetière.
+- Le joueur peut librement s'en approcher ou s'en éloigner.
+- La table d'expérimentation, les bobines électriques et le générateur sont visibles.
+- Les éléments secondaires du laboratoire restent relativement simplifiés.
+- Le laboratoire doit être immédiatement identifiable comme un lieu d'interaction.
+- L'interface d'assemblage n'est pas affichée.
+
+Les modèles 3D doivent être optimisés pour cette distance de visualisation. Il est inutile de représenter des détails qui ne seront pas perceptibles avec la caméra d'exploration.
+
+## 3. Transition vers le laboratoire
+
+Lorsque le joueur entre dans la zone d'interaction du laboratoire :
+
+1. Le personnage termine naturellement son déplacement.
+2. Les contrôles de déplacement sont temporairement désactivés.
+3. La caméra se rapproche progressivement de la véritable table d'expérimentation.
+4. Son inclinaison et son orientation évoluent pour atteindre le cadrage de l'image 2.
+5. Les éléments décoratifs supplémentaires apparaissent progressivement.
+6. L'interface d'assemblage apparaît de manière animée.
+7. Le joueur peut commencer à assembler sa créature.
+
+La transition doit être particulièrement fluide, naturelle et satisfaisante.
+
+Contraintes impératives :
+
+- Aucun écran de chargement.
+- Aucun changement brutal de caméra.
+- Aucun écran noir.
+- Aucune téléportation visuellement perceptible.
+- Aucun changement brutal d'éclairage.
+- Aucun repositionnement visible des éléments principaux du laboratoire.
+
+Utiliser une interpolation avec easing pour la position, la rotation et le champ de vision de la caméra.
+
+La durée initiale recommandée est comprise entre 0,7 et 1 seconde. Elle devra rester configurable.
+
+Le joueur doit avoir le sentiment de se rapprocher physiquement du laboratoire, et non d'ouvrir un menu indépendant.
+
+## 4. Vue assemblage - Image 2
+
+Cette vue constitue un mode d'interaction dédié, en orientation portrait.
+
+La table d'expérimentation et la créature doivent occuper une place centrale et dominante à l'écran.
+
+L'interface comprend :
+
+- Un inventaire des parties anatomiques disponibles.
+- Des catégories anatomiques.
+- Le nombre d'exemplaires disponibles pour chaque partie.
+- Les emplacements anatomiques directement visibles sur la table.
+- Les statistiques de la créature en cours de création.
+- Les commandes de mise sous tension et de décharge électrique.
+- Un bouton permettant de revenir à l'exploration.
+
+L'interface doit respecter les principes d'un jeu hypercasual : gros éléments interactifs, peu de texte, lisibilité immédiate et interactions simples.
+
+## 5. Assemblage par drag and drop
+
+Le joueur sélectionne une partie anatomique dans son inventaire et la glisse directement vers la créature présente sur la table.
+
+Pendant le déplacement :
+
+- Les emplacements compatibles sont mis en évidence.
+- Les emplacements incompatibles restent inactifs.
+- La partie anatomique suit le doigt du joueur.
+- Une aimantation automatique facilite le placement.
+- Une animation satisfaisante accompagne l'assemblage.
+- Les statistiques sont actualisées immédiatement.
+
+La créature visible sur la table est un véritable assemblage de modèles 3D.
+
+Le joueur peut remplacer les parties déjà positionnées avant la réanimation.
+
+Respecter les règles de game design précédemment définies :
+
+- Six emplacements anatomiques : tête, torse, deux bras et deux jambes.
+- Torse obligatoire.
+- Deux éléments manquants au maximum.
+- Membres asymétriques autorisés.
+- Membres volontairement disproportionnés autorisés.
+- Aucun emplacement dorsal.
+- Armes et reliques débloquées ultérieurement.
+- Consommation définitive des parties uniquement lors de la réanimation.
+
+Les éléments anatomiques supplémentaires visibles dans les illustrations, comme les yeux isolés, les mâchoires ou les ailes, ne constituent pas de nouvelles fonctionnalités à implémenter.
+
+## 6. Approche hybride 2D et 3D
+
+Il est primordial de ne pas chercher à reproduire intégralement en 3D la richesse du décor de l'image 2.
+
+Nous souhaitons obtenir une illusion de richesse visuelle en combinant des modèles 3D et des illustrations 2D.
+
+### Éléments réellement modélisés en 3D
+
+- Table d'expérimentation.
+- Créature et parties anatomiques.
+- Bobines Tesla.
+- Générateur électrique.
+- Levier de mise sous tension.
+- Bouton de décharge.
+- Câbles principaux.
+- Structure extérieure principale du laboratoire.
+
+Ces éléments doivent conserver leur cohérence spatiale entre les deux vues.
+
+### Éléments pouvant être représentés en 2D
+
+- Étagères secondaires.
+- Livres.
+- Fioles décoratives.
+- Croquis anatomiques.
+- Outils suspendus.
+- Bougies décoratives.
+- Structures secondaires en bois.
+- Tissus et bannières secondaires.
+- Décor lointain du cimetière.
+- Arrière-plan nocturne.
+
+Ces éléments pourront être représentés par des illustrations peintes à la main, des plans texturés ou plusieurs couches 2D permettant de simuler une légère parallaxe.
+
+### Gestion de l'arrière-plan
+
+Les illustrations détaillées doivent être conçues spécifiquement pour le cadrage de la caméra en mode assemblage.
+
+Elles ne doivent pas apparaître artificiellement dans la vue d'exploration.
+
+Pendant la transition de caméra, leur apparition doit être progressive et intervenir lorsque l'angle de visualisation devient suffisamment proche du cadrage final.
+
+Les illustrations doivent s'intégrer naturellement aux éléments 3D, sans raccord visible ni incohérence de perspective.
+
+Éviter notamment qu'une image d'arrière-plan contenant une étagère ou une machine fasse doublon avec un modèle 3D.
+
+L'objectif est de donner l'impression d'un environnement beaucoup plus riche que sa géométrie réelle.
+
+## 7. Réanimation électrique
+
+Respecter la séquence de gameplay validée :
+
+1. La configuration anatomique minimale est atteinte.
+2. Le bouton de mise sous tension devient disponible.
+3. Le joueur active le chargement.
+4. Les bobines électriques se chargent progressivement.
+5. Le bouton de décharge devient disponible.
+6. Le joueur déclenche la décharge.
+7. La caméra se rapproche davantage de la créature.
+8. Une puissante décharge électrique traverse son corps.
+9. La créature prend vie et s'anime selon sa configuration anatomique.
+10. Sa puissance apparaît.
+11. Elle rejoint la zone de rassemblement des combattants.
+
+Les effets électriques, particules, halos, vibrations et variations lumineuses doivent être générés dynamiquement dans Unity.
+
+Ils ne doivent pas être intégrés définitivement aux textures des modèles 3D.
+
+## 8. Retour à l'exploration
+
+Lorsque le joueur quitte le laboratoire :
+
+- L'interface d'assemblage disparaît progressivement.
+- Les illustrations spécifiques à la vue rapprochée disparaissent naturellement.
+- La caméra effectue la transition inverse.
+- Le personnage récupère ses contrôles.
+- Le joueur reprend son exploration exactement là où il se trouvait.
+
+Aucune partie anatomique ne doit être perdue ou dupliquée lors de cette transition.
+
+## 9. Direction artistique
+
+Respecter la direction artistique validée pour Monster Digger :
+
+- Cartoon gothique.
+- Textures peintes à la main.
+- Grain léger.
+- Contours sombres prononcés.
+- Géométrie simplifiée.
+- Proportions exagérées.
+- Dominantes bleues et violettes.
+- Électricité violette.
+- Énergie surnaturelle verte.
+- Éclairage secondaire orange et chaleureux.
+
+Le rendu doit rester parfaitement lisible sur un téléphone, malgré l'ambiance nocturne.
+
+## 10. Architecture technique
+
+Prévoir une architecture modulaire permettant notamment de dissocier :
+
+- LaboratoryController
+- LaboratoryInteractionZone
+- LaboratoryCameraController
+- LaboratoryDecorationController
+- CreatureAssemblyController
+- AnatomicalSlot
+- InventoryDragAndDropController
+- RevivalMachineController
+- LaboratoryUIController
+
+Ces noms sont indicatifs et devront être adaptés à l'architecture existante.
+
+Réutiliser autant que possible les fonctionnalités génériques des frameworks Brototo et Evermaker.
+
+Les différents états du laboratoire doivent être explicitement contrôlés afin d'éviter les conflits entre déplacement, transitions de caméra, assemblage et réanimation.
+
+## 11. Performances mobiles
+
+L'objectif cible est de maintenir 60 FPS sur les appareils mobiles de milieu de gamme, sous réserve de validation par profilage.
+
+Privilégier :
+
+- Des modèles low-poly.
+- Des textures et matériaux mutualisés.
+- Des illustrations 2D pour les détails statiques.
+- Des matériaux émissifs.
+- Un nombre limité de lumières dynamiques.
+- Des effets électriques optimisés.
+- Le pooling des effets visuels.
+- La désactivation des éléments spécifiques au laboratoire lorsqu'ils ne sont pas nécessaires.
+
+Éviter les effets de post-traitement coûteux et la multiplication excessive des objets 3D décoratifs.
+
+## 12. Critères de validation
+
+La fonctionnalité sera considérée comme validée lorsque :
+
+- Le laboratoire est visible pendant l'exploration.
+- L'approche du laboratoire déclenche correctement la transition.
+- La transition est fluide dans les deux sens.
+- La table reste spatialement cohérente.
+- Les décors 2D ne présentent aucun raccord visible.
+- L'assemblage par drag and drop est fonctionnel.
+- Les règles anatomiques sont respectées.
+- La réanimation électrique respecte la séquence validée.
+- Le retour à l'exploration fonctionne sans perte de données.
+- Le rendu est cohérent avec les deux images de référence.
+- Les performances ont été contrôlées sur mobile.
+
+Les images constituent une référence visuelle et fonctionnelle, mais ne doivent pas être reproduites aveuglément lorsque certains détails contredisent les spécifications de gameplay précédemment validées.

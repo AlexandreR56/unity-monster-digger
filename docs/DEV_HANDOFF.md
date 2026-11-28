@@ -20,8 +20,8 @@
    calendrier et créditer la somme une seule fois. Relancer Play pour vérifier
    la reprise du solde, des réglages et de la réclamation.
 
-Dans la scène, le personnage **Reference Humanoid** utilise la locomotion
-historique pour la recette technique. Pour réemployer le module dans un autre
+Dans la scène, le fossoyeur utilise le nouveau visuel Humanoid sur le prefab
+**ReferenceHumanoid**, avec la locomotion existante. Pour réemployer le module dans un autre
 projet, importer `Assets/Brototo/Movement` avec ses `.meta`, les deux sprites
 Layer Lab référencés par le prefab ou des visuels de remplacement, uGUI et
 Input System. Installer le prefab flottant dans un Canvas avec GraphicRaycaster

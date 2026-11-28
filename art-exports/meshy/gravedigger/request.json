@@ -1,0 +1,18 @@
+{
+  "reference_images": [
+    "art-source/characters/gravedigger/turnaround/t-pose-front.png",
+    "art-source/characters/gravedigger/turnaround/t-pose-side.png",
+    "art-source/characters/gravedigger/turnaround/t-pose-back.png"
+  ],
+  "ai_model": "meshy-7.1",
+  "geometry_resolution": "2k",
+  "image_enhancement": false,
+  "pose_mode": "t-pose",
+  "should_remesh": false,
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "texture_resolution": "2k",
+  "enable_pbr": false,
+  "target_formats": ["glb"],
+  "texture_prompt": "Faithful flat hand-painted albedo of the three reference views: plum patched top hat, brass goggles with acid-green glass, pointy ears, pale skin, yellow eyes, two ivory fangs, warm brown leather, gold edging, red scarf, violet coat, skull buckle, satchel and green bottle. One front face; back of head is violet hair. Preserve the painted color transitions and soft grain. All black ink outlines, silhouette strokes and interior edge strokes are separate geometry or mesh rendering added after generation. Absolutely no painted outlines, black edge bands, contour ink, baked shadows at edges, or projected black strokes in the albedo. Keep natural dark violet hair and dark leather soles. Keep face details clean and readable."
+}

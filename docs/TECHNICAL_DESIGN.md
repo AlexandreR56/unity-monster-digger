@@ -35,8 +35,9 @@ Les kits fournisseurs (Layer Lab, TextMesh Pro, QuickOutline, Cartoon FX,
 props, environnements, collectibles) restent importés avec leurs métadonnées.
 Les clips Humanoid Idle/Walk/Run et le feedback de transformation reprennent des
 ressources existantes. Leur présence permet de choisir et réutiliser les assets
-approuvés pendant des interventions futures. La scène technique réutilise le
-sorcier et ses clips pour établir un point de comparaison observable.
+approuvés pendant des interventions futures. La scène technique affiche le nouveau fossoyeur sur le prefab joueur existant.
+Les clips Humanoid et le moteur servent de base à sa locomotion.
+Voir [la production du personnage](../art-exports/meshy/gravedigger/README.md).
 
 Git LFS a laissé des pointeurs dans la copie. Les 5 003 ressources conservées
 concernées ont été rematérialisées à partir de la source locale avec contrôle

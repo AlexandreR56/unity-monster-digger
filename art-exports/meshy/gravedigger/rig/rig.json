@@ -1,0 +1,372 @@
+{
+  "asset": "Gravedigger",
+  "profile": "humanoid",
+  "source": "art-exports/meshy/gravedigger/character-source.glb",
+  "height": 1.18,
+  "hover": 0.0,
+  "target_triangles": 6500,
+  "bake_base_color": true,
+  "limbs": [
+    "spine",
+    "head",
+    "arm.l",
+    "arm.r",
+    "leg.l",
+    "leg.r"
+  ],
+  "head_blend": [
+    0.592,
+    0.655
+  ],
+  "bones": {
+    "root_ref.x": {
+      "head": [
+        0,
+        0.019,
+        0.351
+      ],
+      "tail": [
+        0,
+        0.015,
+        0.405
+      ]
+    },
+    "spine_01_ref.x": {
+      "head": [
+        0,
+        0.015,
+        0.405
+      ],
+      "tail": [
+        0,
+        0.004,
+        0.467
+      ]
+    },
+    "spine_02_ref.x": {
+      "head": [
+        0,
+        0.004,
+        0.467
+      ],
+      "tail": [
+        0,
+        -0.023,
+        0.538
+      ]
+    },
+    "neck_ref.x": {
+      "head": [
+        0,
+        -0.023,
+        0.538
+      ],
+      "tail": [
+        0,
+        -0.063,
+        0.625
+      ],
+      "parent": "spine_02_ref.x"
+    },
+    "head_ref.x": {
+      "head": [
+        0,
+        -0.063,
+        0.625
+      ],
+      "tail": [
+        0,
+        -0.063,
+        1.075
+      ]
+    },
+    "shoulder_ref.l": {
+      "head": [
+        0.036,
+        -0.022,
+        0.535
+      ],
+      "tail": [
+        0.143,
+        -0.028,
+        0.525
+      ],
+      "parent": "spine_02_ref.x"
+    },
+    "arm_ref.l": {
+      "head": [
+        0.143,
+        -0.028,
+        0.525
+      ],
+      "tail": [
+        0.257,
+        -0.038,
+        0.516
+      ]
+    },
+    "forearm_ref.l": {
+      "head": [
+        0.257,
+        -0.038,
+        0.516
+      ],
+      "tail": [
+        0.339,
+        -0.049,
+        0.512
+      ]
+    },
+    "hand_ref.l": {
+      "head": [
+        0.339,
+        -0.049,
+        0.512
+      ],
+      "tail": [
+        0.486,
+        -0.059,
+        0.511
+      ]
+    },
+    "thigh_ref.l": {
+      "head": [
+        0.089,
+        0.006,
+        0.332
+      ],
+      "tail": [
+        0.12,
+        -0.002,
+        0.198
+      ],
+      "parent": "root_ref.x"
+    },
+    "leg_ref.l": {
+      "head": [
+        0.12,
+        -0.002,
+        0.198
+      ],
+      "tail": [
+        0.128,
+        0.015,
+        0.082
+      ]
+    },
+    "foot_ref.l": {
+      "head": [
+        0.128,
+        0.015,
+        0.082
+      ],
+      "tail": [
+        0.128,
+        -0.12,
+        0.028
+      ]
+    },
+    "toes_ref.l": {
+      "head": [
+        0.128,
+        -0.12,
+        0.028
+      ],
+      "tail": [
+        0.128,
+        -0.178,
+        0.027
+      ]
+    },
+    "foot_heel_ref.l": {
+      "head": [
+        0.128,
+        0.092,
+        0.028
+      ],
+      "tail": [
+        0.128,
+        0.12,
+        0.028
+      ]
+    },
+    "foot_bank_01_ref.l": {
+      "head": [
+        0.205,
+        -0.04,
+        0.028
+      ],
+      "tail": [
+        0.207,
+        -0.081,
+        0.028
+      ]
+    },
+    "foot_bank_02_ref.l": {
+      "head": [
+        0.06,
+        -0.04,
+        0.028
+      ],
+      "tail": [
+        0.057,
+        -0.081,
+        0.028
+      ]
+    },
+    "shoulder_ref.r": {
+      "head": [
+        -0.036,
+        -0.022,
+        0.535
+      ],
+      "tail": [
+        -0.143,
+        -0.028,
+        0.525
+      ],
+      "parent": "spine_02_ref.x"
+    },
+    "arm_ref.r": {
+      "head": [
+        -0.143,
+        -0.028,
+        0.525
+      ],
+      "tail": [
+        -0.257,
+        -0.038,
+        0.516
+      ]
+    },
+    "forearm_ref.r": {
+      "head": [
+        -0.257,
+        -0.038,
+        0.516
+      ],
+      "tail": [
+        -0.339,
+        -0.049,
+        0.512
+      ]
+    },
+    "hand_ref.r": {
+      "head": [
+        -0.339,
+        -0.049,
+        0.512
+      ],
+      "tail": [
+        -0.486,
+        -0.059,
+        0.511
+      ]
+    },
+    "thigh_ref.r": {
+      "head": [
+        -0.089,
+        0.006,
+        0.332
+      ],
+      "tail": [
+        -0.12,
+        -0.002,
+        0.198
+      ],
+      "parent": "root_ref.x"
+    },
+    "leg_ref.r": {
+      "head": [
+        -0.12,
+        -0.002,
+        0.198
+      ],
+      "tail": [
+        -0.128,
+        0.015,
+        0.082
+      ]
+    },
+    "foot_ref.r": {
+      "head": [
+        -0.128,
+        0.015,
+        0.082
+      ],
+      "tail": [
+        -0.128,
+        -0.12,
+        0.028
+      ]
+    },
+    "toes_ref.r": {
+      "head": [
+        -0.128,
+        -0.12,
+        0.028
+      ],
+      "tail": [
+        -0.128,
+        -0.178,
+        0.027
+      ]
+    },
+    "foot_heel_ref.r": {
+      "head": [
+        -0.128,
+        0.092,
+        0.028
+      ],
+      "tail": [
+        -0.128,
+        0.12,
+        0.028
+      ]
+    },
+    "foot_bank_01_ref.r": {
+      "head": [
+        -0.205,
+        -0.04,
+        0.028
+      ],
+      "tail": [
+        -0.207,
+        -0.081,
+        0.028
+      ]
+    },
+    "foot_bank_02_ref.r": {
+      "head": [
+        -0.06,
+        -0.04,
+        0.028
+      ],
+      "tail": [
+        -0.057,
+        -0.081,
+        0.028
+      ]
+    }
+  },
+  "unity": {
+    "model": "Assets/_Foundation/Art/Gravedigger/Gravedigger.fbx",
+    "source_texture": "art-exports/meshy/gravedigger/rig/BaseColor.png",
+    "texture": "Assets/_Foundation/Art/Gravedigger/GravediggerBaseColor.png"
+  },
+  "rigid_regions": [
+    {
+      "bone": "spine_02.x",
+      "min": [
+        -0.22,
+        0.137,
+        0.31
+      ],
+      "max": [
+        0.22,
+        0.294,
+        0.67
+      ]
+    }
+  ]
+}

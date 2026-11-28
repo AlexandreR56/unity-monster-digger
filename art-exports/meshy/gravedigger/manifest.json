@@ -1,0 +1,48 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 35,
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/characters/gravedigger/turnaround/t-pose-front.png",
+      "sha256": "89ca1adee8616efc612c500a9325dce89a4e1a43ab509d914de8a309ed7d25ae"
+    },
+    {
+      "path": "art-source/characters/gravedigger/turnaround/t-pose-side.png",
+      "sha256": "4eaa72901638411c2d378bdc360260c2e096ac7fb43824e5633a8d8133cd2cac"
+    },
+    {
+      "path": "art-source/characters/gravedigger/turnaround/t-pose-back.png",
+      "sha256": "48b0c3ba66a47e16b1a7f7f4f252534433c20a5345ead2805a126a3b880e3c3b"
+    }
+  ],
+  "submitted_at": "2026-11-28T12:45:14.115406+00:00",
+  "task_id": "01a22230-312a-70be-a514-1c2e038493bc",
+  "progress": 100,
+  "consumed_credits": 35,
+  "task_error": null,
+  "created_at": 1795869921891,
+  "finished_at": 1795870020857,
+  "observed_at": "2026-11-28T12:47:15.904220+00:00",
+  "files": [
+    {
+      "file": "character-source.glb",
+      "bytes": 37266028,
+      "sha256": "e19ae79bdd06b1ad9d29409a0706634f454cf9a9b34b46744a61d386d2d12edb"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 6515887,
+      "sha256": "502656af520cce594eacc7a2ee224c4b73e50a97f2fee5d45c1e36ec286d78f9"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 219766,
+      "sha256": "a17c0683c5b42c587cec89f30aba48133ed192f2d6c31916d180a754288d256d"
+    }
+  ],
+  "downloaded_at": "2026-11-28T12:47:19.379413+00:00"
+}

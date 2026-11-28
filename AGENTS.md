@@ -63,7 +63,17 @@ Ne pas annoncer un nombre de tokens économisés sans mesure disponible.
 - Choisir les optimisations selon la fréquence et les mesures : pas de recherche globale,
   allocation ou création répétée inutile dans les chemins fréquents.
 
-## Génération de créatures — workflow validé
+## Direction artistique et production de créatures
+
+- La [direction artistique validée](docs/ART_DIRECTION.md) et les références
+  originales de `art-source/` guident toutes les futures productions visuelles.
+  Les notes du laboratoire détaillent ses deux cadrages dans la même scène.
+  Le game design fait autorité sur les mécaniques et l’ordre des déblocages.
+- Appliquer tous les contours artistiques sur le maillage ou dans son rendu.
+  Les traits de contour sont exclus des textures. Préciser cette contrainte
+  à Meshy et vérifier la couleur de base seule avant intégration.
+  Utiliser une épaisseur de silhouette de `1.5` dans QuickOutline pour
+  tous les modèles de Monster Digger.
 
 - Images : génération par l’agent avec son outil de génération d’images.
 - Modèles 3D : Meshy par défaut, à partir des références retenues par l’utilisateur.

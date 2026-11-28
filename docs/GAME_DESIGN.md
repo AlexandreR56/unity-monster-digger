@@ -2,7 +2,12 @@
 
 > Référence maîtresse fournie pour les futurs lots. Pendant l'intervention d'initialisation,
 > les demandes de démarrage du lot 1 des sections 0.2, 9 et 11 sont différées jusqu'à
-> l'autorisation explicite du développeur. Les décisions fonctionnelles restent la référence.
+> l’autorisation explicite du développeur. Les décisions fonctionnelles restent la référence.
+>
+> La [direction artistique validée](ART_DIRECTION.md) et le
+> [brief du laboratoire](../art-source/environments/laboratory/source-brief.txt)
+> complètent cette spécification pour le rendu, le cadrage et la transition
+> dans la même scène. La charte recense les écarts visuels à arbitrer.
 
 PROMPT CODEX - Prototype Unity hypercasual : fossoyeur / nécro-bricoleur
 0. Mission
@@ -19,7 +24,7 @@ Objectif de cette mission : produire un prototype fonctionnel sur téléphone co
 - Le jeu doit fonctionner sans serveur ni connexion obligatoire pour ce prototype.
 - Pas de direction artistique finale à ce stade. Utiliser des placeholders simples, cohérents, différenciables, avec des couleurs, silhouettes et effets temporaires lisibles. Pas de génération massive d'assets, d'achat d'assets, de changement de pipeline graphique ou de travail de polish artistique prématuré.
 - Le cimetière, le laboratoire, les tombes et les fantômes errants font partie de l'univers. Les fantômes sont décoratifs dans ce prototype ; ne pas leur inventer une mécanique de quête, d'attaque ou de dialogue.
-- Le protagoniste possède conceptuellement un visage en colère à l'avant et un visage joyeux à l'arrière. Réserver cette caractéristique à la future DA ; aucun modèle final n'est demandé.
+- Le protagoniste possède un seul visage, à l’avant. Le dos reprend la coiffure, le chapeau et le sac du turnaround validé.
 - Aucun système publicitaire, IAP, multijoueur, classement, gacha payant, énergie, attente réelle, compte utilisateur ou service tiers à implémenter dans cette mission. Ne pas ajouter de fonctionnalités non demandées.
 - Le nom du jeu n'est pas arrêté. Utiliser un identifiant technique neutre si nécessaire, sans décider du nom commercial.
 0.2. Méthode de travail obligatoire

@@ -1,5 +1,9 @@
 # Pipeline de production 3D
 
+Les références validées de Monster Digger sont dans `art-source/`. Consulter
+[la direction artistique](ART_DIRECTION.md) avant de préparer une requête
+pour le fossoyeur, ses outils, les tombes ou les accessoires du laboratoire.
+
 ## Meshy
 
 Le CLI `tools/meshy/image_to_3d.py` utilise Python 3 et le service Meshy. La clé
@@ -21,7 +25,9 @@ Pour les futurs assets :
    est incertain se vérifie avant toute tentative.
 4. Garder la source GLB/FBX et sa texture. Préparer une copie mobile après
    approbation du maillage. Cibles héritées : 5 000 triangles environ,
-   diffuse 1K dans Unity, normales lissées.
+   diffuse 1K dans Unity, normales lissées. Réserver les traits de contour au
+   maillage et à son rendu. Demander à Meshy un albédo sans encrage de contour,
+   puis contrôler l’albédo seul et le rendu final séparément.
 
 Le contrôle a utilisé un solde authentifié, un historique de générations
 image et multivue et la lecture d’une tâche terminée. L’URL historique de
