@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 540,
+    "monthly_credits": 450,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/lighting/gothic-lamppost.png",
+      "sha256": "eb11059059b57face049d6d3e44e45acfc3eb710c18be9bc06492e56e69d606d"
+    }
+  ],
+  "submitted_at": "2026-11-28T17:28:31.436858+00:00",
+  "task_id": "01a22333-8f1a-71b7-8ed7-8a943a81fd1d",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795886913846,
+  "finished_at": 1795886934630,
+  "observed_at": "2026-11-28T17:29:15.285533+00:00",
+  "balance_after": {
+    "balance": 525,
+    "monthly_credits": 435,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5115276,
+      "sha256": "1ad40b8de234af76eb141f6029897fcf3d8873121deb142c81476d62b511dea2"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2594644,
+      "sha256": "68a0bf571ed5513c3ba84434bcc2281b30cb785866050797c5d324f601d8e7e8"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5055453,
+      "sha256": "77fa1ce0fb60a8e06431171bc2129a4d25a2ae11ade0fb5ad188f2477244ce6f"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 117898,
+      "sha256": "44b861f7bbe3ab707921157bf78af0a4be8dd6ab78ed25d6ca83504c03cdeed7"
+    }
+  ],
+  "downloaded_at": "2026-11-28T17:29:17.360252+00:00"
+}

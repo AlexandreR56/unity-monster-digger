@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 600,
+    "monthly_credits": 510,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/architecture/stone-post.png",
+      "sha256": "46d5ca459f1ca3b2fa6abc8b5d5587e824015c8f5ec2a12e48344953c2d343a5"
+    }
+  ],
+  "submitted_at": "2026-11-28T17:25:04.202337+00:00",
+  "task_id": "01a22330-6439-7786-b9de-0fa85675d9d4",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795886706776,
+  "finished_at": 1795886736992,
+  "observed_at": "2026-11-28T17:25:47.274953+00:00",
+  "balance_after": {
+    "balance": 585,
+    "monthly_credits": 495,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5931116,
+      "sha256": "2163258a3b0664b75ae3f87b1e179a19173b2c399ebf0bb545d9e2f6d66ea21a"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2898524,
+      "sha256": "4a0f86b04a231ec635ac0da73fda20960cd7ffff05f259b5254d73ee03ed7e36"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5870695,
+      "sha256": "5886e9c886a2c937b760db57b1f7ea3ff173ae6e6f5b49576605d3aaf4c6330f"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 146947,
+      "sha256": "3ce3780fa43cec4a1a0a1eff93d4092deaabe757c9b45b2c02e8d1bd5a42b398"
+    }
+  ],
+  "downloaded_at": "2026-11-28T17:25:50.412804+00:00"
+}

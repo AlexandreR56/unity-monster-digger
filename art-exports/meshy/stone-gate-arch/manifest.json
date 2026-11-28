@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 555,
+    "monthly_credits": 465,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/architecture/stone-gate-arch.png",
+      "sha256": "dc3a01485a34b1b8b75a795818c2bb40a7cc9d979e2603e62283d4b4f7150312"
+    }
+  ],
+  "submitted_at": "2026-11-28T17:27:24.835072+00:00",
+  "task_id": "01a22332-8bbc-711f-9a0e-594610452cd9",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795886848177,
+  "finished_at": 1795886891905,
+  "observed_at": "2026-11-28T17:28:28.651940+00:00",
+  "balance_after": {
+    "balance": 540,
+    "monthly_credits": 450,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 6185420,
+      "sha256": "4f0b504c64173936ac27650554087f3e4212e24eeb28725843b15e25680f2961"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3305412,
+      "sha256": "4fc91d9d9c2728bf2fd6b37a88ab5379fdb466b956601de23db905783d3f7822"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 6124086,
+      "sha256": "611e9de24320d9ecee580a7a647bcbb0c880b23892f6e4257311aeed4e57f52c"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 219778,
+      "sha256": "df8b550b76da3e7734580165a5d124730daf1138dce19ef3633821415e304fcd"
+    }
+  ],
+  "downloaded_at": "2026-11-28T17:28:31.007955+00:00"
+}

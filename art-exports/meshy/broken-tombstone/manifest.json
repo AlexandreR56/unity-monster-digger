@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 705,
+    "monthly_credits": 615,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/tombs/broken-front.png",
+      "sha256": "b5c0bc6272835f862543f27692cce68a4fc08b305759a421a713eb04706e1638"
+    }
+  ],
+  "submitted_at": "2026-11-28T17:18:10.986698+00:00",
+  "task_id": "01a2232a-17de-7623-9545-572f217456a3",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795886294917,
+  "finished_at": 1795886326508,
+  "observed_at": "2026-11-28T17:18:56.350857+00:00",
+  "balance_after": {
+    "balance": 690,
+    "monthly_credits": 600,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 6884796,
+      "sha256": "2e2fd8916ab9dec387a87f989e5bf5f3c42a8f1cfde955bffdb4f17f9e713da0"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3418444,
+      "sha256": "bff3ea5d6c46f643f04b00e1e4e419a50d229b68886d697cf05c130272434918"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 6824354,
+      "sha256": "ee57463a32bd170cdc5100fdb2d33aa4036af363bd96ac5493efebfde0aa5a37"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 260013,
+      "sha256": "c39735b99eaeb35a047f909b3854cf942f4eac1fc9c2d6d22d01fb9fb4c35d8c"
+    }
+  ],
+  "downloaded_at": "2026-11-28T17:18:58.601171+00:00"
+}

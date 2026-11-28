@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 675,
+    "monthly_credits": 585,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/rocks/rock-medium.png",
+      "sha256": "8773b2395f589355cd8535af71d643a0d2f93e6f21737478a59fd556dd2e1bdd"
+    }
+  ],
+  "submitted_at": "2026-11-28T17:20:04.886117+00:00",
+  "task_id": "01a2232b-d175-770f-a703-82cdae6dd65a",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795886407505,
+  "finished_at": 1795886448103,
+  "observed_at": "2026-11-28T17:21:09.026103+00:00",
+  "balance_after": {
+    "balance": 660,
+    "monthly_credits": 570,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 3662908,
+      "sha256": "cc56143a864470baa387807a7296198a29ce1a22438e741d265cb97edb97b206"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 1591008,
+      "sha256": "48a1e20b555b403f54553e9abe8e915d47c19cacdec9007c5b1b9275299ca2e8"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 3603531,
+      "sha256": "fdeeee95a90d2643c6a322746a6129c24f4f2d623acfb5192d9644ce6f76774f"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 221457,
+      "sha256": "ab8681707499cbacecf64f1a249f0f3ef93079eec735dc3504caa094aacc43c0"
+    }
+  ],
+  "downloaded_at": "2026-11-28T17:21:09.629958+00:00"
+}

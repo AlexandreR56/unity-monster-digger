@@ -1,0 +1,17 @@
+{
+  "reference_images": [
+    "art-source/environments/cemetery/3d-references/vegetation/dead-tree-02.png"
+  ],
+  "model_type": "smart-topology",
+  "ai_model": "meshy-t2.5",
+  "topology": "triangle",
+  "target_polycount": 1200,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "texture_prompt": "Second bare cemetery tree. Preserve its distinct main trunk, branching silhouette, solid roots and open gaps between branches. Hand-painted cartoon gothic cemetery prop, with solid materials and detailed bevels. Keep the base color free of painted black outlines, stroke lines, dark silhouette borders, and baked shadows or glow. Let the geometry and lighting define the edges.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 570,
+    "monthly_credits": 480,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/architecture/iron-gate.png",
+      "sha256": "65cc66b28e12416c037bf27e3bbe88027ad406f218cc011c2a99bd347342e8fb"
+    }
+  ],
+  "submitted_at": "2026-11-28T17:26:38.568476+00:00",
+  "task_id": "01a22331-d48f-741f-a3b3-85979287c46d",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795886801051,
+  "finished_at": 1795886833619,
+  "observed_at": "2026-11-28T17:27:21.928415+00:00",
+  "balance_after": {
+    "balance": 555,
+    "monthly_credits": 465,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 6163276,
+      "sha256": "99ce78fd9fd776e9de9c67578e8178aca4e54bf896e0cc9a6ae507e6c86ff17c"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3426884,
+      "sha256": "c98cd3205cb32f3daf1c1ec44a866abc911f132782476cbcc09f85a9c9e7503c"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 6103250,
+      "sha256": "ec9edc55bf228fae62b119c674b36cdd0ae2e8bb9b3a6c584496784b72e85e9a"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 237598,
+      "sha256": "de5aa76e4c7bc14b8cb5a0473403816d2a8c8541d7ff15c8d8f0e4625f675b47"
+    }
+  ],
+  "downloaded_at": "2026-11-28T17:27:24.382168+00:00"
+}

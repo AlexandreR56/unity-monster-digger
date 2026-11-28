@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 525,
+    "monthly_credits": 435,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/lighting/hanging-lantern.png",
+      "sha256": "5b1245ff6658ad7cb48c5f1b21bcf22827c7ece4b7613e18b24e1b07a15abfb4"
+    }
+  ],
+  "submitted_at": "2026-11-28T17:29:17.784983+00:00",
+  "task_id": "01a22334-41bb-73a7-bf29-19a68a16b0a8",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795886960417,
+  "finished_at": 1795886998287,
+  "observed_at": "2026-11-28T17:30:01.342694+00:00",
+  "balance_after": {
+    "balance": 510,
+    "monthly_credits": 420,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 4484828,
+      "sha256": "4889fca004f8369aa68e92a4d5854fffd326d5b6f78296ea2c44e534ebc05ef4"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2325284,
+      "sha256": "c85ebbd92fe372b197ff3cd8342aba6bc5610dedb07e919b968ab3e68c988c39"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 4424603,
+      "sha256": "a239bca4ae96b28f32fb3910a80625d4dbaca54c74696cf34daaae34f9e456da"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 168026,
+      "sha256": "38db0fb5bdd9c5e634ab489b4718d07f11ebd712649be2c1df22846c6ec368eb"
+    }
+  ],
+  "downloaded_at": "2026-11-28T17:30:04.067556+00:00"
+}

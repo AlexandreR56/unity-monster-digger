@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 645,
+    "monthly_credits": 555,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/vegetation/dead-tree-01.png",
+      "sha256": "263baad17c058371235d729b0851824f2cf83b6144337e4b6c22ef4608bdf7aa"
+    }
+  ],
+  "submitted_at": "2026-11-28T17:21:57.946597+00:00",
+  "task_id": "01a2232d-8cc5-7616-9723-f70eb076e1ab",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795886520979,
+  "finished_at": 1795886562322,
+  "observed_at": "2026-11-28T17:23:01.944079+00:00",
+  "balance_after": {
+    "balance": 630,
+    "monthly_credits": 540,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5099820,
+      "sha256": "d658773f1e2be64f10045c78f665bff6648ed969c66b0feec0b4b7dd23653c4c"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2726504,
+      "sha256": "3249e4961e5148cec3c0b7c441973e2a7aebfef5d90574a37e87df9c274c40bd"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5037301,
+      "sha256": "d1dfbabcd6047f1ad203a481ba47c9bda40c0729aeacaa42cd25446b9ab34ecc"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 175159,
+      "sha256": "4f5ea8f1d609b17937988cb9d8f3c76f6f639c6fe948f98890e5c25d27a7a1e9"
+    }
+  ],
+  "downloaded_at": "2026-11-28T17:23:04.110976+00:00"
+}

@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 585,
+    "monthly_credits": 495,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/architecture/iron-fence-panel.png",
+      "sha256": "e47bd84fb2ef98059873103ec408871a6ae74ca955e8f2d479a97877ceed84d5"
+    }
+  ],
+  "submitted_at": "2026-11-28T17:25:50.857400+00:00",
+  "task_id": "01a22331-1cd4-75f3-b576-cad0b5c15e14",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795886754641,
+  "finished_at": 1795886784777,
+  "observed_at": "2026-11-28T17:26:35.932861+00:00",
+  "balance_after": {
+    "balance": 570,
+    "monthly_credits": 480,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5588956,
+      "sha256": "a774e832256ef7d78346f044f8446f3beea091983095da0a0d2955ef5a451c82"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2901808,
+      "sha256": "828dced9ab3e07e5fb10c8d88d8231107a8b8759ed2c3494bd02d919dd40929d"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5528831,
+      "sha256": "e3eca9dba4b8a9e08373f1e16d3a54396d6e9683fdc17153ef4b87768a55e01a"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 260708,
+      "sha256": "ab2b15653a4a173e8dff263213064588b475aaaf7b64ad023ae3db9bc2fd5823"
+    }
+  ],
+  "downloaded_at": "2026-11-28T17:26:38.106511+00:00"
+}

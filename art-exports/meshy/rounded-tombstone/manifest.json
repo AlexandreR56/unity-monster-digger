@@ -10,7 +10,7 @@
     "monthly_resets_at": 1798286358000
   },
   "submission_started": true,
-  "status": "IN_PROGRESS",
+  "status": "SUCCEEDED",
   "references": [
     {
       "path": "art-source/environments/cemetery/3d-references/tombs/rounded-front.png",
@@ -19,10 +19,39 @@
   ],
   "submitted_at": "2026-11-28T17:16:43.850378+00:00",
   "task_id": "01a22328-c29f-7543-81b3-fef2f0e7335b",
-  "progress": 1,
+  "progress": 100,
   "consumed_credits": 15,
   "task_error": null,
   "created_at": 1795886207968,
-  "finished_at": 0,
-  "observed_at": "2026-11-28T17:16:49.267342+00:00"
+  "finished_at": 1795886272936,
+  "observed_at": "2026-11-28T17:18:08.068828+00:00",
+  "balance_after": {
+    "balance": 705,
+    "monthly_credits": 615,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 7279340,
+      "sha256": "9a3a07be66836e07a7385f0d1efe7e60fedb1473e5d86e31267bcaf1d9bd9bfc"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3629476,
+      "sha256": "dabcbdf83ca494366429d6a6cb4897883e204bc23b0b39204ccd372c78a6ccc9"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 7217309,
+      "sha256": "90b4f9b0c07d8f34c326ba7bed93a168c9e26f776b52307efa773620b8d53eeb"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 257503,
+      "sha256": "67e77ed6ee096255993722ca4c6f4da0eac20f793569d960a39a0b20181e753e"
+    }
+  ],
+  "downloaded_at": "2026-11-28T17:18:10.553608+00:00"
 }
