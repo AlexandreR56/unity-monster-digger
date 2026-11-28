@@ -1,0 +1,58 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "design_reference": "Variante classique des références validées du cimetière, choisie pour la première tombe simple.",
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 735,
+    "monthly_credits": 645,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/tombs/classic-front.png",
+      "sha256": "ab7be1e27fd331a3efefdb1077cc246a682886d31978835dcb2e19a0c1539f6c"
+    }
+  ],
+  "submitted_at": "2026-11-28T17:05:22.682942+00:00",
+  "task_id": "01a2231e-5dd6-70fc-a32a-f41bbec83eba",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795885526656,
+  "finished_at": 1795885570861,
+  "observed_at": "2026-11-28T17:06:33.458072+00:00",
+  "balance_after": {
+    "balance": 720,
+    "monthly_credits": 630,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 7074444,
+      "sha256": "ed4f538ea96573de2a250901efe8e13082a52af1f2d94ba8dfa6442ec2ad3705"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3437388,
+      "sha256": "c2aabc262b15dcaba696c25910c7a4ba4d065e9af2c587dfc1a48e43ffc91489"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 6890232,
+      "sha256": "8a5a65a3da281fb7e91bce8244ad9abd1acbc4ac5e741f63d40b95afa3815d88"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 287893,
+      "sha256": "0f9046a3d8e1e3e6e6a9c91c38ca558a84e97e9aa0cbc14d4f550ae77fda5a82"
+    }
+  ],
+  "downloaded_at": "2026-11-28T17:06:36.107165+00:00"
+}

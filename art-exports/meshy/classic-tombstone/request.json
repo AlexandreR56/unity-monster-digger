@@ -1,0 +1,17 @@
+{
+  "reference_images": [
+    "art-source/environments/cemetery/3d-references/tombs/classic-front.png"
+  ],
+  "model_type": "smart-topology",
+  "ai_model": "meshy-t2.5",
+  "topology": "triangle",
+  "target_polycount": 5000,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "texture_prompt": "Hand-painted cartoon gothic cemetery headstone made of purple-gray stone, with a recessed cross, chipped stone bevels and small olive moss accents at its base. Keep the base color free of all painted black outlines, stroke lines, rim strokes, baked contact shadows, and dark silhouette borders, including around the cross and moss. The crevices, rim, and recessed cross must read from the geometry and lighting. Use softly varied purple stone and moss colors all around. Keep a plain solid beveled stone back and a flat stone base.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

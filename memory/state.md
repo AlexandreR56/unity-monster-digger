@@ -10,6 +10,10 @@
   horizontal, gravité désactivée. Le sol reste retouchable via Paint Texture.
   [Reprise du sol](../docs/DEV_HANDOFF.md#sol-de-la-scène-principale) ·
   [Référence de composition](../art-source/environments/cemetery/2d/ground-composition-reference.png)
+- La première pierre tombale classique est placée dans `Main`, sur la lisière
+  droite de l’allée. Maillage Meshy décimé à 1 200 triangles, albédo Unity 1K,
+  QuickOutline à `1.5` et collision latérale.
+  [Production de la pierre tombale](../art-exports/meshy/classic-tombstone/README.md)
 - Brototo héberge le joystick, la locomotion, les animations, le portefeuille,
   les réglages, le Daily Reward et l’adaptateur de publicités existant.
 - EverMaker et ses fournisseurs sont installés. Leur configuration de production
