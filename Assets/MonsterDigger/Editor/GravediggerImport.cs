@@ -86,6 +86,10 @@ namespace MonsterDigger.Foundation
                 outline.OutlineColor = new Color32(26, 16, 29, 255);
                 outline.OutlineWidth = 1.5f;
                 driver.Configure(movement, animator);
+                var feet = player.GetComponent<GravediggerFootAlignment>();
+                if (feet == null)
+                    feet = player.AddComponent<GravediggerFootAlignment>();
+                feet.Configure(movement, animator);
                 UnityEngine.Object.DestroyImmediate(oldVisual.gameObject);
                 PrefabUtility.SaveAsPrefabAsset(player, FoundationScene.PlayerPath, out bool saved);
                 if (!saved) throw new InvalidOperationException("Could not save the player prefab.");

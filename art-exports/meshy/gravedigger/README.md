@@ -1,6 +1,6 @@
 # Fossoyeur
 
-Personnage principal installé sur le prefab joueur de la scène Foundation.
+Personnage principal installé sur le prefab joueur de `Main` et `Foundation`.
 La [planche de direction artistique](../../../docs/ART_DIRECTION.md) donne
 les références des trois vues et la règle d’encrage.
 
@@ -17,6 +17,11 @@ les références des trois vues et la règle d’encrage.
   dessine le contour de silhouette sur le maillage skinné avec QuickOutline.
 - Le modèle issu de Meshy porte le sac. Le détecteur et la pelle ont leurs
   références de production séparées.
+- Le prefab calibre l’axe des semelles dans la pose de référence. À la marche
+  et à la course, `GravediggerFootAlignment` limite le pivot horizontal des
+  bottes après le retargeting Humanoid. La flexion verticale et l’animation
+  de repos sont conservées. L’outil d’import recalcule cette calibration lors
+  d’un remplacement du visuel.
 
 ## Reproduire l’export local
 

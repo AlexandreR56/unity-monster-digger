@@ -45,4 +45,7 @@
   trace la silhouette à partir du modèle avec une épaisseur de `1.5`, référence
   commune à tous les modèles. Le rendu mobile reste à valider.
   [Production du fossoyeur](../art-exports/meshy/gravedigger/README.md)
+- Le prefab du fossoyeur corrige le pivot horizontal des bottes à la marche
+  et à la course après le retargeting Humanoid. La correction a été vérifiée
+  sur 216 poses de marche, de course et de mélange dans Unity.
 - Le lot 1 est à démarrer après autorisation explicite.
