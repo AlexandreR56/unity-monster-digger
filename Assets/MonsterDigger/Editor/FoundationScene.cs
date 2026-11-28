@@ -12,8 +12,8 @@ namespace MonsterDigger.Foundation
 {
     public static class FoundationScene
     {
-        public const string ScenePath = "Assets/_Foundation/Scenes/Foundation.unity";
-        internal const string PlayerPath = "Assets/_Foundation/Prefabs/ReferenceHumanoid.prefab";
+        public const string ScenePath = "Assets/MonsterDigger/Scenes/Foundation.unity";
+        internal const string PlayerPath = "Assets/MonsterDigger/Prefabs/ReferenceHumanoid.prefab";
         private const string JoystickPath = "Assets/Brototo/Movement/Prefabs/FloatingJoystick.prefab";
         private const string CoinPath = "Assets/Brototo/Gameplay/Prefabs/RewardCoin.prefab";
 
@@ -29,7 +29,7 @@ namespace MonsterDigger.Foundation
             floor.name = "Test floor";
             floor.transform.SetPositionAndRotation(new Vector3(0, -.15f, 0), Quaternion.identity);
             floor.transform.localScale = new Vector3(14, .3f, 16);
-            var floorMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Foundation/Art/PrototypeFloor.mat");
+            var floorMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/MonsterDigger/Art/PrototypeFloor.mat");
             if (floorMaterial != null) floor.GetComponent<Renderer>().sharedMaterial = floorMaterial;
             Boundary("North", new Vector3(0, 1, 8), new Vector3(14, 2, .2f));
             Boundary("South", new Vector3(0, 1, -8), new Vector3(14, 2, .2f));

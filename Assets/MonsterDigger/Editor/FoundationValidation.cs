@@ -24,7 +24,7 @@ namespace MonsterDigger.Foundation
         private const string ActiveKey = "MonsterDigger.FoundationValidation";
         private const string ResultKey = ActiveKey + ".result";
         private const string ExitKey = ActiveKey + ".batch";
-        private const string TestScene = "Assets/_Foundation/Scenes/FoundationValidation.local.unity";
+        private const string TestScene = "Assets/MonsterDigger/Scenes/FoundationValidation.local.unity";
         private const string SoundKey = "Brototo.Audio.SoundEffectsVolume";
         private static IEnumerator check;
         private static double deadline;
@@ -148,7 +148,7 @@ namespace MonsterDigger.Foundation
         private static void ValidateAssets(IEnumerable<GameObject> roots)
         {
             foreach (var root in roots) ValidateTree(root);
-            var paths = new[] { "Assets/Brototo", "Assets/_Foundation", "Assets/EverMakerSDK", "Assets/MaxSdk/Prefabs" };
+            var paths = new[] { "Assets/Brototo", "Assets/MonsterDigger", "Assets/EverMakerSDK", "Assets/MaxSdk/Prefabs" };
             var prefabs = AssetDatabase.FindAssets("t:Prefab", paths).Select(AssetDatabase.GUIDToAssetPath);
             foreach (string path in prefabs)
                 ValidateTree(AssetDatabase.LoadAssetAtPath<GameObject>(path));

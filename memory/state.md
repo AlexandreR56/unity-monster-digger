@@ -1,7 +1,7 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
-- La scène `Assets/_Foundation/Scenes/Foundation.unity` exerce le socle réutilisé.
+- La scène `Assets/MonsterDigger/Scenes/Foundation.unity` exerce le socle réutilisé.
 - Brototo héberge le joystick, la locomotion, les animations, le portefeuille,
   les réglages, le Daily Reward et l’adaptateur de publicités existant.
 - EverMaker et ses fournisseurs sont installés. Leur configuration de production

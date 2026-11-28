@@ -1,7 +1,7 @@
 # Monster Digger
 
 Socle Unity **6000.5.3f1** en 3D, URP et portrait. La scène
-[Foundation](Assets/_Foundation/Scenes/Foundation.unity) permet d’essayer le
+[Foundation](Assets/MonsterDigger/Scenes/Foundation.unity) permet d’essayer le
 déplacement Brototo, le portefeuille, les animations de pièces, les réglages audio
 et le cadeau quotidien. Le prototype fonctionnel commence au lot 1, après
 autorisation du développeur.

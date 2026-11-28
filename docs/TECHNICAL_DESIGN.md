@@ -26,7 +26,7 @@ chemins et GUID des recettes. Cette cartographie a guidé le transfert.
 | `Assets/EverMakerSDK` | SDK du publisher, unités pub, cache MAX, consentement et attribution Tenjin |
 | `Assets/MaxSdk`, `Assets/Tenjin`, `Assets/Plugins`, `Assets/ExternalDependencyManager` | Fournisseurs et intégration native de monétisation |
 | `Assets/Brototo/ProjectTools`, `Assets/Brototo/GameplayRecorder`, `Assets/ByteBrewSDK` | Build, export, versionnement explicite, capture de jeu et instrumentation optionnelle |
-| `Assets/_Foundation` | Scène de validation, personnage et prefab historiques, contrôles de test et outils éditoriaux |
+| `Assets/MonsterDigger` | Scène de validation, personnage et prefab historiques, contrôles de test et outils éditoriaux |
 | `Assets/Settings`, `ProjectSettings`, `Packages` | URP, portrait, configuration Input System et verrou UPM |
 | `tools/meshy`, `tools/rigging`, `tools/unity` | Génération autorisée, import/export 3D, orchestration d’auteur |
 | `tools/local_3d`, `tools/local_image`, `tools/local_multiview`, `tools/local_art` | Outils locaux hérités, réservés à une demande dédiée |

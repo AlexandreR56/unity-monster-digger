@@ -37,4 +37,4 @@ CharacterController, son moteur et le contrôleur d’animations existant. Le
 matériau Unity limite la couleur de base à 1K et affecte un matériau distinct
 au sous-maillage d’encrage.
 
-[Aperçu Blender](rig/icon.png) · [Prefab joueur](../../../Assets/_Foundation/Prefabs/ReferenceHumanoid.prefab)
+[Aperçu Blender](rig/icon.png) · [Prefab joueur](../../../Assets/MonsterDigger/Prefabs/ReferenceHumanoid.prefab)

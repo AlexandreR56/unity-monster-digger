@@ -9,7 +9,7 @@ namespace MonsterDigger.Foundation
     /// <summary>Replaces the visual on the existing player prefab, preserving scene overrides.</summary>
     public static class GravediggerImport
     {
-        private const string Folder = "Assets/_Foundation/Art/Gravedigger";
+        private const string Folder = "Assets/MonsterDigger/Art/Gravedigger";
         private const string ModelPath = Folder + "/Gravedigger.fbx";
         private const string TexturePath = Folder + "/GravediggerBaseColor.png";
         private const string MaterialPath = Folder + "/Gravedigger.mat";

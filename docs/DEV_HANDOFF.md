@@ -5,7 +5,7 @@
 1. Depuis le répertoire du projet, ouvrir la copie Monster Digger dans Unity Hub
    avec l’éditeur **6000.5.3f1**. Après un futur clonage, installer Git LFS pour
    matérialiser les binaires et attendre la résolution UPM.
-2. Ouvrir `Assets/_Foundation/Scenes/Foundation.unity`. Cette scène est inscrite
+2. Ouvrir `Assets/MonsterDigger/Scenes/Foundation.unity`. Cette scène est inscrite
    dans la liste de build. Passer la fenêtre Game en portrait (9:16).
 3. Lancer Play. Appuyer et glisser dans une zone libre. Vérifier la marche près
    du centre, la course plus loin, le retour à l’arrêt au relâchement et le suivi

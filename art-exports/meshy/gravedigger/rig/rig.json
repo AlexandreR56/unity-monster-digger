@@ -350,9 +350,9 @@
     }
   },
   "unity": {
-    "model": "Assets/_Foundation/Art/Gravedigger/Gravedigger.fbx",
+    "model": "Assets/MonsterDigger/Art/Gravedigger/Gravedigger.fbx",
     "source_texture": "art-exports/meshy/gravedigger/rig/BaseColor.png",
-    "texture": "Assets/_Foundation/Art/Gravedigger/GravediggerBaseColor.png"
+    "texture": "Assets/MonsterDigger/Art/Gravedigger/GravediggerBaseColor.png"
   },
   "rigid_regions": [
     {

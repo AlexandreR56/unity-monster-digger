@@ -63,5 +63,5 @@ __pycache__/
 /ProjectSettings/AndroidResolverDependencies.xml
 /ProjectSettings/AppLovinInternalSettings.json
 /art-exports/meshy/**/*.tmp
-/Assets/_Foundation/Scenes/FoundationValidation.local.unity
-/Assets/_Foundation/Scenes/FoundationValidation.local.unity.meta
+/Assets/MonsterDigger/Scenes/FoundationValidation.local.unity
+/Assets/MonsterDigger/Scenes/FoundationValidation.local.unity.meta
