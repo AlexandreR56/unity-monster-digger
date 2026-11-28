@@ -2,6 +2,14 @@
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
 - La scène `Assets/MonsterDigger/Scenes/Foundation.unity` exerce le socle réutilisé.
+- La scène `Assets/MonsterDigger/Scenes/Main.unity` présente le premier sol du
+  cimetière avec cinq couches peintes sur un Terrain plat et une caméra inclinée
+  pour le portrait. Le fossoyeur utilise le joystick Brototo, les commandes
+  clavier d’éditeur et le suivi caméra. Des colliders provisoires délimitent
+  la zone d’exploration. Le déplacement dans `Main` se fait sur un plan
+  horizontal, gravité désactivée. Le sol reste retouchable via Paint Texture.
+  [Reprise du sol](../docs/DEV_HANDOFF.md#sol-de-la-scène-principale) ·
+  [Référence de composition](../art-source/environments/cemetery/2d/ground-composition-reference.png)
 - Brototo héberge le joystick, la locomotion, les animations, le portefeuille,
   les réglages, le Daily Reward et l’adaptateur de publicités existant.
 - EverMaker et ses fournisseurs sont installés. Leur configuration de production

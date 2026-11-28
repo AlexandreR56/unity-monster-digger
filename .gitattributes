@@ -19,3 +19,5 @@ art-source/**/*.png filter=lfs diff=lfs merge=lfs -text
 art-source/**/*.txt -text
 art-exports/meshy/**/*.png filter=lfs diff=lfs merge=lfs -text
 Assets/MonsterDigger/Art/Gravedigger/*.png filter=lfs diff=lfs merge=lfs -text
+Assets/MonsterDigger/Art/Cemetery/Ground/*.png filter=lfs diff=lfs merge=lfs -text
+Assets/MonsterDigger/Art/Cemetery/Ground/CemeteryGround.asset filter=lfs diff=lfs merge=lfs -text

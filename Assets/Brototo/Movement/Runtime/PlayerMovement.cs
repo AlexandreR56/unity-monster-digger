@@ -18,6 +18,7 @@ namespace Brototo.Movement
         [SerializeField, Min(0.1f)] private float acceleration = 12f;
         [SerializeField, Min(0.1f)] private float deceleration = 18f;
         [SerializeField, Min(0.1f)] private float turnSpeed = 720f;
+        [SerializeField] private bool useGravity = true;
         [SerializeField] private float gravity = -20f;
 #if UNITY_EDITOR
         [SerializeField] private bool useEditorKeyboard;
@@ -86,9 +87,14 @@ namespace Brototo.Movement
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
                     Quaternion.LookRotation(direction), turnSpeed * Time.deltaTime);
 
-            if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-            verticalVelocity += gravity * Time.deltaTime;
-            controller.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
+            Vector3 velocity = horizontalVelocity;
+            if (useGravity)
+            {
+                if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+                verticalVelocity += gravity * Time.deltaTime;
+                velocity.y = verticalVelocity;
+            }
+            controller.Move(velocity * Time.deltaTime);
             Speed = Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude;
         }
 

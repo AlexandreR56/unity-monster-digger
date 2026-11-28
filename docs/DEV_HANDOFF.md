@@ -1,5 +1,26 @@
 # Reprise et recette du socle
 
+## Sol de la scène principale
+
+Ouvrir [Main.unity](../Assets/MonsterDigger/Scenes/Main.unity) et régler la fenêtre
+Game en portrait (9:16). Le cadrage montre l’arrivée pavée, la clairière de terre
+et les bordures d’herbe. Cette scène est ouverte séparément de la recette
+Foundation et sera inscrite au build lorsqu’elle accueillera la boucle jouable.
+
+Le fossoyeur démarre près de l’arrivée pavée. En Play Mode, maintenir et
+glisser dans la vue Game pour faire apparaître le joystick flottant. Les flèches
+et WASD pilotent aussi le joueur dans l’éditeur. La caméra suit ses déplacements
+et les colliders d’**Exploration Bounds** délimitent la zone de départ. Le
+déplacement est horizontal et le Terrain sert au rendu du sol.
+
+Sélectionner **Cemetery Ground**, puis **Paint Terrain → Paint Texture** pour
+déplacer les lisières, prolonger le pavage ou reprendre une tache de terre.
+Les cinq `TerrainLayer` règlent l’échelle et le décalage des textures. Le relief
+reste plat et la composition est enregistrée dans `CemeteryGround.asset`.
+L’outil **Tools → Monster Digger → Create main ground scene** crée la première
+composition si la scène est absente. Les retouches se font directement dans
+Unity, et le jeu charge les couches peintes depuis l’asset.
+
 ## Ouvrir le projet
 
 1. Depuis le répertoire du projet, ouvrir la copie Monster Digger dans Unity Hub

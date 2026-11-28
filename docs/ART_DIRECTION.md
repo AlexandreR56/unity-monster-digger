@@ -66,13 +66,15 @@ pour le sourire et les crocs. Le bind Humanoid réutilise la locomotion existant
 
 Le cimetière combine un sol peint, des silhouettes de pierre violette, de la
 végétation en touffes et des touches chaudes près des lieux d’interaction.
+La [référence de composition du sol](../art-source/environments/cemetery/2d/ground-composition-reference.png)
+montre une allée de terre irrégulière, des bordures végétales et des tronçons de
+pavés violets qui laissent le centre dégagé.
 
 - Les cinq sources de terrain sont l’[herbe](../art-source/environments/cemetery/2d/grass.png),
   la [terre](../art-source/environments/cemetery/2d/dirt.png), la [terre sombre](../art-source/environments/cemetery/2d/dark-dirt.png),
   la [transition terre-herbe](../art-source/environments/cemetery/2d/dirt-and-grass.png)
   et le [pavage violet avec mousse](../art-source/environments/cemetery/2d/stone-and-grass.png).
-  Le raccord des bords et la répétition à distance caméra restent à vérifier
-  lors de la préparation Unity.
+  Ces cinq textures sont intégrées en couches peintes dans la scène `Main`.
 - La [planche de décor 2D](../art-source/environments/cemetery/2d/decoration-sheet.png)
   regroupe touffes, fissures, mousse, cailloux, os, feuilles, branches,
   champignons et toiles. Elle sert aux petits détails statiques au sol.
