@@ -9,6 +9,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private string siteId;
         [SerializeField] private GameObject sectorGates;
         [SerializeField] private GameObject mound;
+        [SerializeField] private GameObject findGlow;
         [SerializeField] private SpriteRenderer hole;
         [SerializeField] private LineRenderer hint;
         [SerializeField] private LineRenderer progress;
@@ -94,6 +95,8 @@ namespace MonsterDigger.Exploration
             SetActive(mound, stage == Stage.Revealed && open);
             hole.enabled = stage >= Stage.Unearthed && open;
             hint.enabled = stage == Stage.Revealed && open;
+            if (findGlow != null)
+                SetActive(findGlow, open && (stage == Stage.Revealed || stage == Stage.Unearthed));
             SetActive(find.gameObject, stage == Stage.Carried || (stage == Stage.Unearthed && open));
         }
 

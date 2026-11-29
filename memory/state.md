@@ -50,6 +50,13 @@
   Les trois vues source sont classées dans
   [la structure du laboratoire](../art-source/environments/laboratory/structure).
   [Production du laboratoire](../docs/PRODUCTION_3D.md#laboratoire-dexploration)
+- `Main` utilise un éclairage nocturne bleu-violet réglable dans
+  **CemeteryNight**, en qualité **Medium**. Les halos des lanternes et
+  repères statiques sont regroupés par zone. Ceux du joueur, du radar,
+  des fouilles et des portails suivent leurs sources. Il reste une
+  directionnelle active et six ponctuelles désactivées. La comparaison
+  en édition est réalisée. Les mesures sur téléphone restent à faire.
+  [Éclairage nocturne](../docs/LIGHTING.md)
 - La première pierre tombale classique est placée dans `Main`, sur la lisière
   droite de l’allée. Maillage Meshy décimé à 1 200 triangles, albédo Unity 1K,
   QuickOutline à `1.5` et collision latérale.

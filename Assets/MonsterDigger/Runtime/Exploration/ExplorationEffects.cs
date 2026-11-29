@@ -9,6 +9,7 @@ namespace MonsterDigger.Exploration
 
         [SerializeField] private LineRenderer wave;
         [SerializeField] private LineRenderer halo;
+        [SerializeField] private DetectorLightController detectorLight;
         [SerializeField] private ParticleSystem dust;
         [SerializeField] private ParticleSystem sparks;
         [SerializeField] private SpriteRenderer expression;
@@ -102,6 +103,8 @@ namespace MonsterDigger.Exploration
 
         internal void Radar(Vector3 center, float radius, float normalized, float proximity)
         {
+            if (detectorLight != null)
+                detectorLight.Show(center, radius, normalized, proximity);
             bool active = normalized < 1f;
             wave.enabled = halo.enabled = active;
             if (!active)
@@ -210,6 +213,7 @@ namespace MonsterDigger.Exploration
         {
             if (wave != null) wave.enabled = false;
             if (halo != null) halo.enabled = false;
+            if (detectorLight != null) detectorLight.Hide();
             if (expression != null) expression.enabled = false;
             if (view != null && CameraFovIsAdjusted)
                 view.fieldOfView = baseFov;

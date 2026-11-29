@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9019948650ca9e4b82bbd7d1723c6dc, type: 3}
+  m_Name: CemeteryNight
+  m_EditorClassIdentifier: Assembly-CSharp::Brototo.Lighting.LightingSettings
+  quality: 1
+  ambient: {r: 0.32, g: 0.37, b: 0.56, a: 1}
+  directionColor: {r: 0.7, g: 0.77, b: 1, a: 1}
+  directionIntensity: 0.4
+  shadowStrength: 0.24
+  reflectionIntensity: 0.5
+  haloMaterial: {fileID: 2100000, guid: 0c5bec4e964422e4b90bbd804703e87a, type: 2}
+  groundHalo: {fileID: 4300000, guid: 52d67c8d512def645ad056f68a170214, type: 2}
+  billboardHalo: {fileID: 4300000, guid: d69a8fdbbecd69b44af16eaf5c97aa35, type: 2}
+  allowHighPlayerLight: 0
