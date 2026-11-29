@@ -438,6 +438,8 @@ namespace MonsterDigger.Editor
             DisableRaycasts(visual);
             var background = visual.GetComponent<Image>();
             var handle = visual.Find("PlayPostion").GetComponent<Image>();
+            SetBackgroundOpacity(background, .4f);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(background);
             background.enabled = handle.enabled = false;
             controls.FindProperty("background").objectReferenceValue = background;
             controls.FindProperty("handle").objectReferenceValue = handle;

@@ -5,7 +5,8 @@
   les prefabs natifs GUI-TheStone avec quêtes, compteurs d’or et de diamants
   superposés, réglages et quatre raccourcis ronds imagés sur une barre
   plein écran à 50 % d’opacité. Le joystick reprend
-  aussi le prefab natif du kit. L’inventaire affiche les os, crânes
+  aussi le prefab natif du kit, avec sa base à 40 % d’opacité et son repère
+  doré à 100 %. L’inventaire affiche les os, crânes
   et crânes rares collectés. Les pages monstres, combat et compétences
   indiquent un verrou tant que leurs systèmes ne sont pas raccordés.
 - La scène `Assets/MonsterDigger/Scenes/Foundation.unity` exerce le socle réutilisé.
