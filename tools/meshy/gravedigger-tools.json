@@ -1,0 +1,15 @@
+{
+  "reference_root": "art-source/characters/gravedigger/accessories/fronts",
+  "assets": [
+    {
+      "id": "gravedigger-detector",
+      "reference": "detector.png",
+      "description": "One handheld metal detector, square brass radar screen with bright green glass, two leather grips, single shaft and flat round coil at the bottom with green glass. Preserve a symmetric silhouette and the open spaces around the shaft. Output the tool alone."
+    },
+    {
+      "id": "gravedigger-shovel",
+      "reference": "shovel.png",
+      "description": "One upright hand shovel, open yellow brass D-handle, warm wood and white wraps, broad pointed iron blade and an engraved skull. Preserve the handle opening and thin blade profile. Output the tool alone."
+    }
+  ]
+}

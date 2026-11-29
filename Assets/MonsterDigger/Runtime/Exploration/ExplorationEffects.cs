@@ -1,0 +1,204 @@
+using Brototo.Gameplay;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MonsterDigger.Exploration
+{
+    public sealed class ExplorationEffects : MonoBehaviour
+    {
+        internal enum Reaction { Surprise, Focus, Effort, Delight, Frustration }
+
+        [SerializeField] private LineRenderer wave;
+        [SerializeField] private LineRenderer halo;
+        [SerializeField] private ParticleSystem dust;
+        [SerializeField] private ParticleSystem sparks;
+        [SerializeField] private SpriteRenderer expression;
+        [SerializeField] private Sprite[] faces;
+        [SerializeField] private Transform head;
+        [SerializeField] private Camera view;
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField] private AudioClip pulseSound, strikeSound, discoverySound, pickupSound, depositSound;
+        [SerializeField] private Text caption, counter;
+
+        private Reaction face;
+        private float faceElapsed;
+        private float faceDuration;
+        private float captionDuration;
+        private float originalFov;
+        private float kick;
+        private bool focus;
+
+        public void Configure(LineRenderer ring, LineRenderer glow, ParticleSystem earth, ParticleSystem shards,
+            SpriteRenderer billboard, Sprite[] portraits, Transform headBone, Camera camera, AudioSource audio,
+            AudioClip[] sounds, Text message, Text bag)
+        {
+            wave = ring;
+            halo = glow;
+            dust = earth;
+            sparks = shards;
+            expression = billboard;
+            faces = portraits;
+            head = headBone;
+            view = camera;
+            audioSource = audio;
+            pulseSound = sounds[0];
+            strikeSound = sounds[1];
+            discoverySound = sounds[2];
+            pickupSound = sounds[3];
+            depositSound = sounds[4];
+            caption = message;
+            counter = bag;
+        }
+
+        private void Start()
+        {
+            GameAudioMix.ApplySavedLevels();
+            originalFov = view.fieldOfView;
+        }
+
+        private void LateUpdate()
+        {
+            float dt = Time.deltaTime;
+            kick = Mathf.MoveTowards(kick, 0f, dt * 8.5f);
+            float targetFov = originalFov - (focus ? 1.8f : 0f) + kick;
+            view.fieldOfView = Mathf.Lerp(view.fieldOfView, targetFov, 1f - Mathf.Exp(-dt * 12f));
+            if (captionDuration > 0)
+            {
+                captionDuration -= dt;
+                if (captionDuration <= 0)
+                    caption.enabled = false;
+            }
+            if (faceElapsed >= faceDuration)
+                return;
+            faceElapsed += dt;
+            float t = Mathf.Clamp01(faceElapsed / faceDuration);
+            float appear = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, .19f, t));
+            float fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.70f, 1f, t));
+            float jitter = face == Reaction.Frustration ? Mathf.Sin(faceElapsed * 52f) * .028f * fade : 0f;
+            Transform bubble = expression.transform;
+            bubble.position = head.position + Vector3.up * .15f +
+                view.transform.up * (.64f + .14f * t) + view.transform.right * jitter;
+            bubble.rotation = view.transform.rotation;
+            bubble.localScale = Vector3.one * (.66f + .34f * appear + .13f * Mathf.Sin(Mathf.PI * appear));
+            expression.color = new Color(1f, 1f, 1f, appear * fade);
+            expression.enabled = t < 1f;
+        }
+
+        internal void Radar(Vector3 center, float radius, float normalized, float proximity)
+        {
+            bool active = normalized < 1f;
+            wave.enabled = halo.enabled = active;
+            if (!active)
+                return;
+            GroundTrace.Arc(wave, center, radius, 1f, 64);
+            GroundTrace.Arc(halo, center + Vector3.up * .002f, Mathf.Max(.04f, radius - .11f), 1f, 64);
+            wave.widthMultiplier = Mathf.Lerp(.047f, .067f, proximity);
+            halo.widthMultiplier = wave.widthMultiplier * 2.65f;
+            float fade = (1f - normalized) * Mathf.Lerp(.62f, .98f, proximity);
+            SetLineColor(wave, new Color(.61f, 1f, .26f, fade));
+            SetLineColor(halo, new Color(.23f, 1f, .43f, fade * .43f));
+        }
+
+        internal void Ping(float proximity)
+        {
+            Play(pulseSound, Mathf.Lerp(1.05f, 1.35f, proximity), Mathf.Lerp(.14f, .34f, proximity));
+        }
+
+        internal void Reveal(Vector3 point, bool first)
+        {
+            Emit(sparks, point + Vector3.up * .06f, 8, new Color(.7f, 1f, .33f));
+            if (first)
+            {
+                Play(discoverySound, 1.18f, .71f);
+                React(Reaction.Surprise, .77f);
+            }
+        }
+
+        internal void Hit(Vector3 point, bool second)
+        {
+            kick = second ? .92f : .6f;
+            Emit(dust, point + Vector3.up * .05f, second ? 22 : 13, new Color(.74f, .44f, .22f));
+            Play(strikeSound, second ? .92f : 1.07f, second ? 1f : .78f);
+            if (!second)
+                React(Reaction.Effort, .57f);
+        }
+
+        internal void Unearth(Vector3 point, bool rare)
+        {
+            Emit(dust, point + Vector3.up * .08f, 24, new Color(.83f, .54f, .3f));
+            Emit(sparks, point + Vector3.up * .18f, rare ? 30 : 14,
+                rare ? new Color(.92f, .45f, 1f) : new Color(1f, .8f, .33f));
+            Play(discoverySound, rare ? 1.25f : .97f, 1f);
+            React(Reaction.Delight, .98f);
+        }
+
+        internal void Pickup()
+        {
+            Play(pickupSound, 1.1f, .9f);
+        }
+
+        internal void Deposit(Vector3 point)
+        {
+            Emit(sparks, point + Vector3.up * .35f, 26, new Color(.94f, .76f, .39f));
+            Play(depositSound, 1f, .86f);
+            React(Reaction.Delight, 1f);
+        }
+
+        internal void React(Reaction emotion, float duration)
+        {
+            face = emotion;
+            faceElapsed = 0f;
+            faceDuration = duration;
+            expression.sprite = faces[(int)emotion];
+        }
+
+        internal void Show(string text, float duration)
+        {
+            caption.text = text;
+            caption.enabled = true;
+            captionDuration = duration;
+        }
+
+        internal void Bag(int count, int capacity) => counter.text = $"{count} / {capacity}";
+        internal void Focus(bool enabled) => focus = enabled;
+
+        private void Play(AudioClip clip, float pitch, float volume)
+        {
+            audioSource.pitch = pitch;
+            audioSource.PlayOneShot(clip, volume);
+        }
+
+        private static void Emit(ParticleSystem system, Vector3 where, int count, Color color)
+        {
+            if (!system.isPlaying)
+                system.Play(false);
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 spread = Random.insideUnitCircle;
+                system.Emit(new ParticleSystem.EmitParams
+                {
+                    position = where,
+                    velocity = new Vector3(spread.x, Random.Range(.54f, 1.48f), spread.y) * Random.Range(.72f, 1.35f),
+                    startSize = Random.Range(.025f, .084f),
+                    startLifetime = Random.Range(.24f, .6f),
+                    startColor = color * Random.Range(.77f, 1.15f)
+                }, 1);
+            }
+        }
+
+        private static void SetLineColor(LineRenderer line, Color color)
+        {
+            line.startColor = color;
+            line.endColor = color;
+        }
+
+        private void OnDisable()
+        {
+            if (wave != null) wave.enabled = false;
+            if (halo != null) halo.enabled = false;
+            if (expression != null) expression.enabled = false;
+            if (view != null && originalFov > 0f)
+                view.fieldOfView = originalFov;
+        }
+    }
+}

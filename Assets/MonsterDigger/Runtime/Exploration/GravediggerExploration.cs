@@ -1,0 +1,415 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Brototo.Gameplay;
+using Brototo.Movement;
+using UnityEngine;
+using Stage = MonsterDigger.Exploration.ExcavationSite.Stage;
+
+namespace MonsterDigger.Exploration
+{
+    public sealed class GravediggerExploration : MonoBehaviour
+    {
+        [SerializeField] private PlayerMovement player;
+        [SerializeField] private GravediggerToolPose tools;
+        [SerializeField] private ExplorationEffects effects;
+        [SerializeField] private Transform bag;
+        [SerializeField] private Transform laboratory;
+        [SerializeField] private ExcavationSite[] sites;
+        [SerializeField] private ExcavationHolePalette holePalette;
+        public const float DefaultRadarRange = 5.8f / 3f;
+        [SerializeField, Min(.5f)] private float radarRange = DefaultRadarRange;
+        [SerializeField, Min(.1f)] private float waveDuration = .53f;
+        [SerializeField, Min(.1f)] private float slowPulse = 1.75f;
+        [SerializeField, Min(.1f)] private float fastPulse = .65f;
+        [SerializeField, Min(.2f)] private float digReach = .88f;
+        [SerializeField, Min(.2f)] private float digDuration = 1.03f;
+        [SerializeField, Min(1)] private int capacity = 6;
+        [SerializeField, Min(.5f)] private float depositRange = 1.55f;
+        [SerializeField] private bool persist = true;
+
+        private readonly List<ExcavationSite> pulseTargets = new();
+        private readonly List<ExcavationSite> carried = new();
+        private ExcavationSite nearby;
+        private ExcavationSite digging;
+        private float digTime;
+        private float stillTime;
+        private float sampleTime;
+        private float pulseTimer;
+        private float waveAge;
+        private float proximity;
+        private bool waveActive;
+        private bool revealedOnWave;
+        private bool explained;
+        private bool bagFullReported;
+        private Vector3 waveCenter;
+        private long sequence;
+        private bool dirty;
+        private bool canWrite = true;
+        private bool preservePrimary;
+        private string savePath;
+        private static string DefaultSavePath =>
+            Path.Combine(Application.persistentDataPath, "Brototo", "cemetery-finds.json");
+        private const int Schema = 1;
+
+        [Serializable] private sealed class StoredFind
+        {
+            public string id;
+            public int stage;
+        }
+
+        [Serializable] private sealed class Snapshot : VersionedSnapshot
+        {
+            public StoredFind[] finds;
+        }
+
+        public void Configure(PlayerMovement motor, GravediggerToolPose heldTools, ExplorationEffects feedback,
+            Transform backpack, Transform dropOff, ExcavationSite[] excavationSites)
+        {
+            player = motor;
+            tools = heldTools;
+            effects = feedback;
+            bag = backpack;
+            laboratory = dropOff;
+            sites = excavationSites;
+        }
+
+        public void ConfigureHoles(ExcavationHolePalette palette) => holePalette = palette;
+
+        private void Start()
+        {
+            savePath ??= DefaultSavePath;
+            foreach (ExcavationSite site in sites)
+                site.Prepare();
+            Restore();
+            effects.Bag(carried.Count, capacity);
+            effects.Show("Avance pour sonder le sol", 4.5f);
+            pulseTimer = .2f;
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f)
+                return;
+            if ((sampleTime -= dt) <= 0f)
+            {
+                sampleTime = .10f;
+                SampleNearby();
+            }
+            AdvanceWave(dt);
+            if (digging == null && (pulseTimer -= dt) <= 0)
+                StartWave();
+            AdvanceDig(dt);
+        }
+
+        private void SampleNearby()
+        {
+            Vector3 position = player.transform.position;
+            nearby = null;
+            float nearest = digReach * digReach;
+            if (carried.Count > 0 && DistanceSquared(position, laboratory.position) <= depositRange * depositRange)
+                DropOff();
+
+            foreach (ExcavationSite site in sites)
+            {
+                site.RefreshVisibility();
+                if (!site.Accessible)
+                    continue;
+                float distance = DistanceSquared(position, site.Surface);
+                if (site.State == Stage.Revealed && distance <= nearest)
+                {
+                    nearby = site;
+                    nearest = distance;
+                }
+                else if (site.ReadyToCollect && distance <= 1.17f * 1.17f)
+                    Collect(site);
+            }
+        }
+
+        private void StartWave()
+        {
+            waveCenter = tools.ScanOrigin;
+            waveCenter.y = .041f;
+            pulseTargets.Clear();
+            float nearest = radarRange;
+            foreach (ExcavationSite site in sites)
+            {
+                if (site.State >= Stage.Unearthed || !site.Accessible)
+                    continue;
+                float distance = Mathf.Sqrt(DistanceSquared(waveCenter, site.Surface));
+                if (distance > radarRange)
+                    continue;
+                if (site.State == Stage.Buried)
+                    pulseTargets.Add(site);
+                nearest = Mathf.Min(nearest, distance);
+            }
+            proximity = 1f - nearest / radarRange;
+            pulseTimer = Mathf.Max(waveDuration + .06f, Mathf.Lerp(slowPulse, fastPulse, proximity));
+            waveAge = 0;
+            waveActive = true;
+            revealedOnWave = false;
+            effects.Ping(proximity);
+            tools.RadarFlash(proximity);
+        }
+
+        private void AdvanceWave(float dt)
+        {
+            if (!waveActive)
+                return;
+            waveAge += dt;
+            float amount = Mathf.Clamp01(waveAge / waveDuration);
+            float radius = radarRange * (1f - (1f - amount) * (1f - amount));
+            for (int i = pulseTargets.Count - 1; i >= 0; i--)
+            {
+                ExcavationSite site = pulseTargets[i];
+                if (!site.Accessible || site.State != Stage.Buried)
+                {
+                    pulseTargets.RemoveAt(i);
+                    continue;
+                }
+                if (DistanceSquared(waveCenter, site.Surface) > radius * radius)
+                    continue;
+
+                site.SetStage(Stage.Revealed, null, 0, false);
+                effects.Reveal(site.Surface, !revealedOnWave && digging == null);
+                if (!explained)
+                {
+                    explained = true;
+                    effects.Show("Arrête-toi sur le losange pour creuser", 5f);
+                }
+                revealedOnWave = true;
+                pulseTargets.RemoveAt(i);
+            }
+            effects.Radar(waveCenter, radius, amount, proximity);
+            if (amount >= 1)
+                waveActive = false;
+        }
+
+        private void AdvanceDig(float dt)
+        {
+            if (player.IsMoveRequested || player.Speed > .09f)
+            {
+                CancelDig();
+                return;
+            }
+            if (digging == null)
+            {
+                stillTime += dt;
+                if (nearby == null || stillTime < .15f || !CanDig(nearby))
+                    return;
+                digging = nearby;
+                digTime = 0;
+                effects.Focus(true);
+                effects.React(ExplorationEffects.Reaction.Focus, .44f);
+            }
+            if (!CanDig(digging))
+            {
+                CancelDig();
+                return;
+            }
+
+            Vector3 direction = digging.Surface - player.transform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude > .025f)
+                player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation,
+                    Quaternion.LookRotation(direction), 810f * dt);
+
+            float before = digTime / digDuration;
+            digTime += dt;
+            float progress = Mathf.Clamp01(digTime / digDuration);
+            tools.Dig(digging.Surface, progress);
+            digging.SetDigProgress(progress);
+            if (before < .39f && progress >= .39f)
+                effects.Hit(digging.Surface, false);
+            if (before < .89f && progress >= .89f)
+                effects.Hit(digging.Surface, true);
+            if (progress >= 1f)
+            {
+                var completed = digging;
+                CancelDig();
+                completed.PaintHole(holePalette);
+                completed.SetStage(Stage.Unearthed, null, 0, true);
+                Commit();
+                effects.Unearth(completed.Surface, completed.Rare);
+            }
+        }
+
+        private bool CanDig(ExcavationSite site) => site.State == Stage.Revealed && site.Accessible &&
+            DistanceSquared(player.transform.position, site.Surface) <= digReach * digReach;
+
+        private void CancelDig()
+        {
+            stillTime = 0f;
+            if (digging == null)
+                return;
+            digging.SetDigProgress(0f);
+            digging = null;
+            effects.Focus(false);
+            tools.Search();
+        }
+
+        private void Collect(ExcavationSite site)
+        {
+            if (carried.Count >= capacity)
+            {
+                if (!bagFullReported)
+                {
+                    bagFullReported = true;
+                    effects.Show("Sac plein · retourne au laboratoire", 4f);
+                    effects.React(ExplorationEffects.Reaction.Frustration, .75f);
+                }
+                return;
+            }
+            site.SetStage(Stage.Carried, bag, carried.Count, true);
+            carried.Add(site);
+            Commit();
+            effects.Pickup();
+            effects.Bag(carried.Count, capacity);
+            if (carried.Count >= capacity)
+                effects.Show("Sac plein · rapporte tes trouvailles", 4f);
+        }
+
+        private void DropOff()
+        {
+            int amount = carried.Count;
+            foreach (ExcavationSite site in carried)
+                site.SetStage(Stage.Stored, null, 0, false);
+            carried.Clear();
+            bagFullReported = false;
+            Commit();
+            effects.Deposit(laboratory.position);
+            effects.Bag(0, capacity);
+            effects.Show(amount == 1 ? "Trouvaille déposée" : $"{amount} trouvailles déposées", 2.5f);
+        }
+
+        private static float DistanceSquared(Vector3 left, Vector3 right)
+        {
+            float x = left.x - right.x;
+            float z = left.z - right.z;
+            return x * x + z * z;
+        }
+
+        private void Restore()
+        {
+            if (!persist)
+                return;
+            SessionFileStore<Snapshot>.Loaded load = SessionFileStore<Snapshot>.Load(savePath, Schema, ValidSnapshot);
+            canWrite = load.CanWrite;
+            preservePrimary = load.PreservePrimary;
+            if (!string.IsNullOrEmpty(load.Message))
+                Debug.LogWarning($"[Monster Digger] {load.Message}", this);
+            if (load.Data == null)
+                return;
+            sequence = load.Data.sequence;
+            var byId = new Dictionary<string, ExcavationSite>();
+            foreach (ExcavationSite site in sites)
+                byId.Add(site.SiteId, site);
+            foreach (StoredFind find in load.Data.finds)
+            {
+                if (!byId.TryGetValue(find.id, out ExcavationSite site))
+                    continue;
+                Stage stage = (Stage)find.stage;
+                if (stage == Stage.Carried && carried.Count >= capacity)
+                    stage = Stage.Unearthed;
+                site.PaintHole(holePalette);
+                site.SetStage(stage, bag, carried.Count, false);
+                if (stage == Stage.Carried)
+                    carried.Add(site);
+            }
+        }
+
+        private static bool ValidSnapshot(Snapshot snapshot)
+        {
+            if (snapshot.schemaVersion != Schema || snapshot.sequence < 0 || snapshot.finds == null)
+                return false;
+            var ids = new HashSet<string>();
+            foreach (StoredFind find in snapshot.finds)
+                if (find == null || string.IsNullOrEmpty(find.id) || !ids.Add(find.id) ||
+                    find.stage < (int)Stage.Unearthed || find.stage > (int)Stage.Stored)
+                    return false;
+            return true;
+        }
+
+        private void Commit()
+        {
+            dirty = true;
+            SaveIfDirty();
+        }
+
+        [ContextMenu("Effacer la progression")]
+        private void EraseProgress()
+        {
+            try
+            {
+                SessionFileStore<Snapshot>.Delete(savePath ?? DefaultSavePath);
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                Debug.LogError($"[Monster Digger] Impossible d’effacer la progression : {error.Message}", this);
+                return;
+            }
+
+            if (Application.isPlaying && savePath != null)
+                ResetLiveProgress();
+            Debug.Log("[Monster Digger] Progression du cimetière effacée.", this);
+        }
+
+        private void ResetLiveProgress()
+        {
+            CancelDig();
+            nearby = null;
+            carried.Clear();
+            pulseTargets.Clear();
+            waveActive = explained = bagFullReported = false;
+            pulseTimer = .2f;
+            sequence = 0;
+            dirty = preservePrimary = false;
+            canWrite = true;
+            foreach (ExcavationSite site in sites)
+                site.SetStage(Stage.Buried, null, 0, false);
+            effects.Radar(Vector3.zero, 0, 1, 0);
+            effects.Bag(0, capacity);
+            effects.Show("Avance pour sonder le sol", 4.5f);
+        }
+
+        private void SaveIfDirty()
+        {
+            if (!persist || !dirty || !canWrite)
+                return;
+            var finds = new List<StoredFind>();
+            foreach (ExcavationSite site in sites)
+                if (site.State >= Stage.Unearthed)
+                    finds.Add(new StoredFind { id = site.SiteId, stage = (int)site.State });
+            try
+            {
+                var snapshot = new Snapshot { schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray() };
+                SessionFileStore<Snapshot>.Write(savePath, snapshot, preservePrimary);
+                sequence = snapshot.sequence;
+                preservePrimary = dirty = false;
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"[Monster Digger] Could not save cemetery finds: {error.Message}", this);
+            }
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+            {
+                CancelDig();
+                SaveIfDirty();
+            }
+        }
+
+        private void OnDisable()
+        {
+            CancelDig();
+            waveActive = false;
+            if (effects != null)
+                effects.Radar(Vector3.zero, 0f, 1f, 0f);
+            SaveIfDirty();
+        }
+    }
+}

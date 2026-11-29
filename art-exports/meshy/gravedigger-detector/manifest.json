@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 510,
+    "monthly_credits": 420,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/characters/gravedigger/accessories/fronts/detector.png",
+      "sha256": "fea6b962b93b23cd4872c943016fd97f141a55c1d6eecbf184dfd1e83a37fdc9"
+    }
+  ],
+  "submitted_at": "2026-11-28T18:28:53.530568+00:00",
+  "task_id": "01a2236a-d37a-776c-ad14-f77d3d5d9bea",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795890537025,
+  "finished_at": 1795890566248,
+  "observed_at": "2026-11-28T18:29:38.825046+00:00",
+  "balance_after": {
+    "balance": 495,
+    "monthly_credits": 405,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5897276,
+      "sha256": "237521a140f553929bc656c13595bd3a163babb830a1c6fbf3d1210813b0275e"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2880736,
+      "sha256": "55d05bafdfffeeb311cf9a0525890592700e86f2836a2ff3a607a6671bef96cf"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5836693,
+      "sha256": "4c2c8db317a068103ec468576846773818a6e494647b170cfb4369dd9c83ef91"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 180167,
+      "sha256": "242788be6a2e975d8e8e2f79857d38c429f1d1a5d67b9bb6c380fd6a3e1bd9ab"
+    }
+  ],
+  "downloaded_at": "2026-11-28T18:29:41.794387+00:00"
+}

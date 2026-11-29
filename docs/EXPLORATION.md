@@ -1,0 +1,59 @@
+# Détection et excavation
+
+Dans [Main.unity](../Assets/MonsterDigger/Scenes/Main.unity), partir de l’allée
+avec le joystick ou les flèches. Le détecteur pulse automatiquement et accélère
+à proximité d’une trouvaille. Son rayon maximal est de 1,93 unité. L’onde
+révèle un losange clair au sol. S’arrêter
+dessus déclenche la fouille au bout d’un court temps d’immobilité. Un mouvement
+interrompt et réinitialise la fouille. La trouvaille reste disponible.
+
+La pelle a deux temps d’impact dans une fouille de 1,03 seconde. L’arc au sol,
+les projections de terre et le léger rapprochement de la caméra accompagnent
+le geste. À la fin, l’objet jaillit avec des étincelles, puis rejoint
+automatiquement le sac si le joueur est encore proche. Une trouvaille non
+récupérée reste visible près du trou. Le sac peut contenir six objets.
+S’approcher de l’emplacement du laboratoire dépose les objets transportés dans
+la réserve. Chaque objet a un identifiant stable et un état unique. Les
+objets déterrés, portés et déposés sont restaurés par la sauvegarde d’exploration.
+Le trou final reprend l’illustration de la couche de Terrain dominante au
+point de fouille, avec une variante pour chacune des cinq tuiles.
+
+Le départ contient sept points. Deux points supplémentaires suivent l’état
+des grilles des secteurs 2 et 3. Les objets sont des os et crânes de travail
+issus du kit **Adorable 3D Items**. La réserve enregistre le dépôt et gardera ces
+objets pour le futur assemblage.
+
+Les deux outils ont été générés par Meshy T2.5 à partir des
+[vues de face isolées](../art-source/characters/gravedigger/accessories/fronts).
+Le coût réel est de 30 crédits. Les copies Unity ont un albédo 1K et
+QuickOutline à 1,5. Le détecteur compte 1 199 triangles et la pelle 1 197.
+Les fichiers Meshy originaux restent dans les deux dossiers
+`art-exports/meshy/gravedigger-detector` et `art-exports/meshy/gravedigger-shovel`.
+
+Les expressions proviennent de la planche du fossoyeur. Surprise à la
+révélation, concentration puis effort au creusage, joie au déterrage et au
+dépôt, frustration quand le sac empêche de récupérer un objet. Les sprites
+regardent la caméra. Les poses des mains utilisent l’IK Humanoid du contrôleur
+existant. La pose du détecteur se règle dans `Exploration Equipment` dans la
+scène. Les mains visent ses poignées sans modifier la position, la rotation
+ou l’échelle de l’outil. L’instance de la pelle est à 75 % de sa taille initiale.
+Les sons de découverte, collecte et dépôt passent par le mixer
+Brototo. Un bip et un impact courts accompagnent le détecteur et la pelle.
+
+## Réinitialiser la progression
+
+Dans la hiérarchie de `Main`, sélectionner **GameManager**. Dans l’Inspector,
+faire un clic droit sur l’en-tête du composant **Gravedigger Exploration**,
+puis choisir **Effacer la progression**. La commande efface les trouvailles,
+le sac et les dépôts du cimetière, ainsi que les copies de secours de cette
+sauvegarde. Les réglages audio et les données de Foundation sont conservés.
+
+## Vérifications
+
+Dans l’éditeur, la scène a été rouverte et la boucle simulée avec un fichier
+de sauvegarde isolé. Le contrôle couvre la cadence, les grilles, la reprise
+après une fouille interrompue, la collecte unique, le sac plein, le dépôt et
+la restauration d’un objet stocké et d’un objet laissé au sol. Les cinq
+variantes de trous et la commande de reset ont été contrôlées sur une
+sauvegarde isolée. Le mouvement
+continu et le ressenti tactile restent à valider en Play Mode et sur mobile.

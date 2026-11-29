@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 495,
+    "monthly_credits": 405,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/characters/gravedigger/accessories/fronts/shovel.png",
+      "sha256": "29935c8559f9de209a875b3c7dc71a52550983535c104b5b03e447bd5db56f6f"
+    }
+  ],
+  "submitted_at": "2026-11-28T18:29:42.251788+00:00",
+  "task_id": "01a2236b-8e2a-75ef-ba20-bec1b2d88a7b",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795890584072,
+  "finished_at": 1795890609369,
+  "observed_at": "2026-11-28T18:30:25.006107+00:00",
+  "balance_after": {
+    "balance": 480,
+    "monthly_credits": 390,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5796924,
+      "sha256": "1cb225b2d46f3dcc64398e6e6ee3a56e701244e50cd4cc9f39202db60fb0869e"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2970192,
+      "sha256": "88ef3e8f2c36d48bf4a3b71900f7d57e889878174ff947694e04ac02bd7d241a"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5736513,
+      "sha256": "8e683aea1208495dc82981bab577576b731dcdc6c6667ce14a1eff5243c37d40"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 131570,
+      "sha256": "d2d603f395d7f58ca5af2acb14a3995c619724342f7dbb14c5fea4e0856b5a3b"
+    }
+  ],
+  "downloaded_at": "2026-11-28T18:30:27.298746+00:00"
+}

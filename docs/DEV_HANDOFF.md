@@ -8,6 +8,7 @@ et les bordures d’herbe. Cette scène est ouverte séparément de la recette
 Foundation et sera inscrite au build lorsqu’elle accueillera la boucle jouable.
 [La carte du cimetière](CEMETERY_MAP.md) décrit les trois secteurs, les grilles
 de prévisualisation et la mesure des traversées.
+[Détection et excavation](EXPLORATION.md) décrit le parcours de jeu et les réglages.
 
 Le fossoyeur démarre près de l’arrivée pavée. En Play Mode, maintenir et
 glisser dans la vue Game pour faire apparaître le joystick flottant. Les flèches

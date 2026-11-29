@@ -11,6 +11,15 @@
   [Carte du cimetière](../docs/CEMETERY_MAP.md) ·
   [Reprise du sol](../docs/DEV_HANDOFF.md#sol-de-la-scène-principale) ·
   [Référence de composition](../art-source/environments/cemetery/2d/ground-composition-reference.png)
+- `Main` contient la détection automatique, neuf sites d’excavation, les
+  deux outils Meshy, le sac de six objets et le dépôt à la terrasse du
+  laboratoire. Cinq réactions du fossoyeur accompagnent les événements.
+  Les états des trouvailles sont sauvegardés avec Brototo. Les contrôles
+  de la boucle ont été réalisés en mode édition.
+  Les trous utilisent les cinq sprites selon la couche dominante du sol.
+  Le radar porte à 1,93 unité. Le menu du composant **Gravedigger Exploration**
+  sur **GameManager** efface cette progression.
+  [Détection et excavation](../docs/EXPLORATION.md)
 - La première pierre tombale classique est placée dans `Main`, sur la lisière
   droite de l’allée. Maillage Meshy décimé à 1 200 triangles, albédo Unity 1K,
   QuickOutline à `1.5` et collision latérale.
