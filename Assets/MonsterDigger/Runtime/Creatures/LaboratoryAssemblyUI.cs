@@ -21,9 +21,10 @@ namespace MonsterDigger.Creatures
         [SerializeField] private Button[] tabs, slots;
         [SerializeField] private LaboratoryPartCard[] cards;
         [SerializeField] private Image dragIcon;
-        [SerializeField] private TMP_Text status, coins;
-        [SerializeField] private Slider power, speed, health;
-        [SerializeField] private TMP_Text powerValue, speedValue, healthValue;
+        [SerializeField] private TMP_Text coins;
+        [SerializeField] private LaboratoryGauge power, speed, health;
+        [SerializeField] private Image[] tabSelection;
+        [SerializeField] private CanvasGroup reviveFace;
         [SerializeField, Range(.04f, .2f)] private float snapRadius = .125f;
 
         private readonly List<BodyPartDefinition> filtered = new();
@@ -63,9 +64,9 @@ namespace MonsterDigger.Creatures
             gameObject.SetActive(true);
             SelectTab(0);
             RefreshWallet();
-            power.value = stats.Power;
-            speed.value = stats.Speed;
-            health.value = stats.Health;
+            power.Present(stats.Power, true);
+            speed.Present(stats.Speed, true);
+            health.Present(stats.Health, true);
             Fade(0, false);
         }
 
@@ -90,10 +91,8 @@ namespace MonsterDigger.Creatures
         {
             if (group.interactable && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                 laboratory.Leave();
-            float blend = 1f - Mathf.Exp(-13f * Time.deltaTime);
-            power.value = Mathf.Lerp(power.value, stats.Power, blend);
-            speed.value = Mathf.Lerp(speed.value, stats.Speed, blend);
-            health.value = Mathf.Lerp(health.value, stats.Health, blend);
+            if (Ready)
+                reviveFace.alpha = .91f + .09f * Mathf.Sin(Time.time * 3.6f);
         }
 
         internal void ProjectSlots()
@@ -226,14 +225,12 @@ namespace MonsterDigger.Creatures
             previous.gameObject.SetActive(page > 0);
             next.gameObject.SetActive(start + cards.Length < filtered.Count);
             for (int i = 0; i < tabs.Length; i++)
-                ((Image)tabs[i].targetGraphic).color = i == tab ? Color.white : new Color(.72f, .65f, .77f);
+                tabSelection[i].enabled = i == tab;
             stats = inventory.Stats;
-            powerValue.text = stats.Power.ToString();
-            speedValue.text = stats.Speed.ToString();
-            healthValue.text = stats.Health.ToString();
-            bool hasTorso = inventory.At((int)AnatomicalSlot.Torso) != null;
-            status.text = stats.Count >= 4 && hasTorso ? "ASSEMBLY READY" :
-                hasTorso ? $"{stats.Count}/4 PIECES" : $"{stats.Count}/4  •  TORSO REQUIRED";
+            power.Present(stats.Power);
+            speed.Present(stats.Speed);
+            health.Present(stats.Health);
+            reviveFace.alpha = Ready ? 1f : .47f;
             UpdateMarkers();
         }
 
@@ -264,11 +261,12 @@ namespace MonsterDigger.Creatures
                 return LaboratorySlotVisuals.State.Hidden;
             if (dragged != null)
                 return LaboratorySlotVisuals.State.Dimmed;
-            return Category((AnatomicalSlot)slot) == tab
+            return Category((AnatomicalSlot)slot) == tab || (slot == (int)AnatomicalSlot.Torso && stats.Count >= 3)
                 ? LaboratorySlotVisuals.State.Category : LaboratorySlotVisuals.State.Idle;
         }
 
         private void RefreshWallet() => coins.text = economy.Coins.ToString("N0");
+        private bool Ready => stats.Count >= 4 && exploration.Anatomy.At((int)AnatomicalSlot.Torso) != null;
         private void OnApplicationPause(bool paused) { if (paused) CancelDrag(); }
         private void OnApplicationFocus(bool focused) { if (!focused) CancelDrag(); }
 

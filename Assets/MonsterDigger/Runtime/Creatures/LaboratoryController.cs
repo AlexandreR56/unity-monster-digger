@@ -28,6 +28,7 @@ namespace MonsterDigger.Creatures
         private bool armed = true;
         private float elapsed;
         private (Vector3 Position, Quaternion Rotation, float Fov) overhead;
+        private Vector3 arrivalPosition, sidePosition;
 
         private void LateUpdate()
         {
@@ -69,6 +70,10 @@ namespace MonsterDigger.Creatures
         private void BeginApproach()
         {
             overhead = (view.transform.position, view.transform.rotation, view.fieldOfView);
+            arrivalPosition = player.transform.position;
+            Vector3 right = assemblyView.transform.parent.right;
+            float side = Vector3.Dot(arrivalPosition - table.transform.position, right) < 0 ? -1f : 1f;
+            sidePosition = arrivalPosition + right * (side * 1.66f);
             follow.enabled = false;
             explorationEffects.enabled = false;
             canopy.SetAssemblyOpen(true);
@@ -84,6 +89,8 @@ namespace MonsterDigger.Creatures
             elapsed += dt;
             float progress = Mathf.Clamp01(elapsed / cameraDuration);
             float blend = Mathf.SmoothStep(0f, 1f, isEntering ? progress : 1f - progress);
+            player.transform.position = Vector3.Lerp(arrivalPosition, sidePosition, blend);
+            table.SetLighting(blend);
             view.transform.SetPositionAndRotation(Vector3.Lerp(overhead.Position, assemblyView.transform.position, blend),
                 Quaternion.Slerp(overhead.Rotation, assemblyView.transform.rotation, blend));
             view.fieldOfView = Mathf.Lerp(overhead.Fov, assemblyView.fieldOfView, blend);
@@ -111,6 +118,8 @@ namespace MonsterDigger.Creatures
         {
             if (mode != Mode.Settling)
             {
+                player.RestorePose(arrivalPosition, player.transform.rotation);
+                table.SetLighting(0);
                 view.transform.SetPositionAndRotation(overhead.Position, overhead.Rotation);
                 view.fieldOfView = overhead.Fov;
                 follow.enabled = true;

@@ -4,6 +4,7 @@ import math
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Vector
 
 from blender_creature import activate, create_reference_armature, prepare_mesh, view_context, write
@@ -98,23 +99,58 @@ def keep_masks(seams):
     }
 
 
-def checked_weights(part, rig):
-    deform_bones = {bone.name for bone in rig.data.bones if bone.use_deform}
+def anatomical_influence(slot, bone):
+    name, _, side = bone.rpartition('.')
+    if slot == 'Head':
+        return side == 'x' and (name.startswith('c_skull_') or name in ('head', 'neck'))
+    if slot == 'Torso':
+        return (side == 'x' and (name == 'root' or name.startswith(('spine_', 'neck')))) or name == 'shoulder'
+    expected = 'l' if slot.startswith('Left') else 'r'
+    if side != expected:
+        return False
+    if slot.endswith('Leg'):
+        return name.startswith(('thigh', 'leg_', 'foot', 'toes', 'c_toes'))
+    return name == 'shoulder' or name.startswith((
+        'arm_', 'forearm_', 'c_arm_twist_', 'hand', 'thumb', 'c_thumb',
+        'index', 'middle', 'ring', 'pinky', 'c_index', 'c_middle', 'c_ring', 'c_pinky'))
+
+
+def nearest_segment(point, bone):
+    edge = bone.tail_local - bone.head_local
+    t = min(1, max(0, (point - bone.head_local).dot(edge) / max(edge.length_squared, 1e-9)))
+    return (point - bone.head_local - edge * t).length_squared
+
+
+def checked_weights(part, rig, slot, seams):
+    deform_bones = {bone.name: bone for bone in rig.data.bones if bone.use_deform}
     groups = {group.index: group.name for group in part.vertex_groups}
+    allowed = {index for index, name in groups.items() if name in deform_bones and anatomical_influence(slot, name)}
+    if not allowed:
+        raise ValueError(f'{part.name} has no expected deform groups for {slot}')
+    hip_root = part.vertex_groups.get('root.x')
+    rejected = 0
     for vertex in part.data.vertices:
+        # Preserve the pelvis influence in the overlap at the crown of either thigh.
+        seam = hip_root.index if (hip_root and slot.endswith('Leg') and vertex.co.z >= seams['hip'] - .075) else None
+        rejected += sum(item.weight > .0001 and item.group not in allowed and item.group != seam for item in vertex.groups)
         weights = sorted(((item.group, item.weight) for item in vertex.groups
-                          if groups[item.group] in deform_bones and item.weight > .0001),
+                          if (item.group in allowed or item.group == seam) and item.weight > .0001),
                          key=lambda item: item[1], reverse=True)[:4]
-        if not weights:
-            raise ValueError(f'{part.name} vertex {vertex.index} has no deform weights')
+        if sum(weight for _, weight in weights) < .20:
+            # ARP can assign a vertex entirely to a remote limb. Rebind that vertex to
+            # its nearest segments inside the correct anatomical chain.
+            candidates = sorted((nearest_segment(vertex.co, deform_bones[groups[index]]), index)
+                                for index in allowed)[:2]
+            weights = [(index, 1 / max(.000025, distance)) for distance, index in candidates]
         total = sum(weight for _, weight in weights)
         for group in [item.group for item in vertex.groups]:
             part.vertex_groups[group].remove([vertex.index])
         for group, weight in weights:
             part.vertex_groups[group].add([vertex.index], weight / total, 'REPLACE')
+    print(f'[Creature] {part.name}: removed {rejected} out-of-chain influences', flush=True)
 
 
-def extract_parts(mesh, rig, masks):
+def extract_parts(mesh, rig, masks, seams):
     parts = []
     for slot, cuts in masks.items():
         part = mesh.copy()
@@ -133,7 +169,7 @@ def extract_parts(mesh, rig, masks):
         editable.to_mesh(part.data)
         editable.free()
         part.data.update()
-        checked_weights(part, rig)
+        checked_weights(part, rig, slot, seams)
         parts.append(part)
     return parts
 
@@ -178,21 +214,83 @@ def render_icons(parts, folder):
     scene.render.film_transparent = True
     scene.render.image_settings.file_format = 'PNG'
     scene.view_settings.view_transform = 'Standard'
+    scene.view_settings.exposure = .75
     scene.display.shading.light = 'STUDIO'
+    scene.display.shading.studiolight_rotate_z = .5
     scene.display.shading.color_type = 'TEXTURE'
     scene.display.shading.show_shadows = False
+    scene.display.shading.show_object_outline = True
+    scene.display.shading.object_outline_color = (.06, .035, .09)
     for part in parts:
         for candidate in parts:
             candidate.hide_render = candidate != part
         corners = [part.matrix_world @ Vector(point) for point in part.bound_box]
         axes = list(zip(*corners))
         center = Vector([(min(axis) + max(axis)) * .5 for axis in axes])
-        data.ortho_scale = max(max(axis) - min(axis) for axis in axes) * 1.28
-        # Anatomy reads consistently in the inventory, including the sole of either foot.
-        camera.location = center + Vector((.38, -1, .29)).normalized() * 3
+        camera.location = center + Vector((.39, -1, .24)).normalized() * 3
         camera.rotation_euler = (center - camera.location).to_track_quat('-Z', 'Y').to_euler()
+        # Fit the projected silhouette, so each icon fills the same square regardless of its orientation.
+        right = camera.rotation_euler.to_matrix().col[0]
+        up = camera.rotation_euler.to_matrix().col[1]
+        points = [part.matrix_world @ vertex.co - center for vertex in part.data.vertices]
+        bounds = [(min(point.dot(axis) for point in points), max(point.dot(axis) for point in points))
+                  for axis in (right, up)]
+        camera.location += sum((axis * ((low + high) * .5) for axis, (low, high) in zip((right, up), bounds)), Vector())
+        data.ortho_scale = max(high - low for low, high in bounds) * 1.12
         scene.render.filepath = str(icon_folder / (part.name + '.png'))
         bpy.ops.render.render(write_still=True)
+        clean_icon(scene.render.filepath)
+
+
+def clean_icon(path):
+    """Discard isolated cut fragments from the illustration and center the visible anatomy."""
+    image = bpy.data.images.load(path, check_existing=False)
+    width, height = image.size
+    pixels = np.empty((height, width, 4), dtype=np.float32)
+    image.pixels.foreach_get(pixels.ravel())
+    visited = pixels[..., 3] < .25
+    components = []
+    for row, column in np.argwhere(~visited):
+        if visited[row, column]:
+            continue
+        visited[row, column] = True
+        component = [(row, column)]
+        for y, x in component:
+            for py, px in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= py < height and 0 <= px < width and not visited[py, px]:
+                    visited[py, px] = True
+                    component.append((py, px))
+        components.append(component)
+    if not components:
+        raise RuntimeError(f'Empty icon render: {path}')
+    cutoff = max(map(len, components)) * .13
+    mask = np.zeros((height, width), dtype=bool)
+    for component in components:
+        if len(component) >= cutoff:
+            y, x = np.array(component).T
+            mask[y, x] = True
+    # Preserve the antialiased fringe of the retained contour.
+    padded = np.pad(mask, 1)
+    near = np.logical_or.reduce([padded[y:y + height, x:x + width] for y in range(3) for x in range(3)])
+    pixels[~near] = 0
+    y, x = np.where(near)
+    source = pixels[y.min():y.max() + 1, x.min():x.max() + 1]
+    size_y, size_x = source.shape[:2]
+    scale = 222 / max(size_y, size_x)
+    out_y, out_x = round(size_y * scale), round(size_x * scale)
+    ys = np.linspace(0, size_y - 1, out_y)
+    xs = np.linspace(0, size_x - 1, out_x)
+    ix, iy = xs.astype(int), ys.astype(int)
+    fx, fy = (xs - ix)[None, :, None], (ys - iy)[:, None, None]
+    jx, jy = np.minimum(ix + 1, size_x - 1), np.minimum(iy + 1, size_y - 1)
+    top = source[iy[:, None], ix] * (1 - fx) + source[iy[:, None], jx] * fx
+    bottom = source[jy[:, None], ix] * (1 - fx) + source[jy[:, None], jx] * fx
+    result = np.zeros_like(pixels)
+    start_y, start_x = (height - out_y) // 2, (width - out_x) // 2
+    result[start_y:start_y + out_y, start_x:start_x + out_x] = top * (1 - fy) + bottom * fy
+    image.pixels.foreach_set(result.ravel())
+    image.save()
+    bpy.data.images.remove(image)
 
 
 def author_modular(config, folder, stage):
@@ -218,7 +316,7 @@ def author_modular(config, folder, stage):
     masks = keep_masks(config['seams'])
     for mesh in meshes:
         bind(mesh, rig)
-        parts.extend(extract_parts(mesh, rig, masks))
+        parts.extend(extract_parts(mesh, rig, masks, config['seams']))
         bpy.data.objects.remove(mesh, do_unlink=True)
     export(rig, parts, folder, config)
     render_icons(parts, folder)

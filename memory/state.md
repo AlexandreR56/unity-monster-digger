@@ -110,3 +110,9 @@
   la collection, la vidéo de la boucle complète et le tactile sur téléphone
   restent à réaliser.
   [Assemblage et réanimation](../docs/CREATURE_ASSEMBLY.md)
+- Les influences Auto-Rig Pro hors chaîne sont filtrées après découpe pour
+  les familles modulaires. La jambe de Frankenstein avait des poids de
+  pouce avant la découpe. Unity vérifie les palettes, bind poses et arêtes
+  déformées. Le laboratoire reprend les cadres GUI-TheStone violets,
+  des catégories illustrées, des jauges segmentées et un éclairage
+  émissif local. Le bouton REVIVE annonce une composition valide.

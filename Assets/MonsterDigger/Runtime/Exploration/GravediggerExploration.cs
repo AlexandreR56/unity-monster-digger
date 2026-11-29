@@ -57,6 +57,17 @@ namespace MonsterDigger.Exploration
         private const int Schema = 2;
         private bool suspended;
         private readonly BodyPartInventory inventory = new();
+        private bool AllowUnlimitedAssembly
+        {
+            get
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                return unlimitedAssemblyParts;
+#else
+                return false;
+#endif
+            }
+        }
 
         [Serializable] private sealed class StoredFind
         {
@@ -143,14 +154,14 @@ namespace MonsterDigger.Exploration
             foreach (ExcavationSite site in sites)
                 site.Prepare();
             Restore();
-            inventory.SetUnlimited(unlimitedAssemblyParts);
+            inventory.SetUnlimited(AllowUnlimitedAssembly);
             InventoryChanged?.Invoke();
             pulseTimer = .2f;
         }
 
         private void Update()
         {
-            if (inventory.SetUnlimited(unlimitedAssemblyParts))
+            if (inventory.SetUnlimited(AllowUnlimitedAssembly))
                 InventoryChanged?.Invoke();
             float dt = Time.deltaTime;
             if (dt <= 0f || suspended)

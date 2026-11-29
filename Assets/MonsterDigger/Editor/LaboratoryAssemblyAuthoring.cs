@@ -87,6 +87,41 @@ namespace MonsterDigger.Editor
             Debug.Log("[Monster Digger] Laboratory assembly installed with nine curated finds.");
         }
 
+        [MenuItem("Tools/Monster Digger/Rebuild laboratory presentation")]
+        public static void RebuildPresentation()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlayingOrWillChangePlaymode || scene.path != CemeteryGroundAuthoring.ScenePath)
+                throw new InvalidOperationException("Open Main in Edit Mode.");
+            var manager = scene.GetRootGameObjects().Single(root => root.name == "GameManager");
+            var controller = manager.GetComponent<LaboratoryController>();
+            using var settings = new SerializedObject(controller);
+            var old = (LaboratoryAssemblyUI)settings.FindProperty("assemblyUI").objectReferenceValue;
+            var table = (LaboratoryTable)settings.FindProperty("table").objectReferenceValue;
+            var framing = (Camera)settings.FindProperty("assemblyView").objectReferenceValue;
+            var visuals = table.GetComponentInChildren<LaboratorySlotVisuals>(true);
+            Undo.IncrementCurrentGroup();
+            int group = Undo.GetCurrentGroup();
+            try
+            {
+                var next = BuildUI(manager.transform, controller, manager.GetComponent<GravediggerExploration>(),
+                    manager.GetComponent<EconomyState>(), table, visuals);
+                settings.FindProperty("assemblyUI").objectReferenceValue = next;
+                settings.ApplyModifiedProperties();
+                Undo.DestroyObjectImmediate(old.gameObject);
+                FrameCamera(framing, table);
+                EditorSceneManager.MarkSceneDirty(scene);
+                if (!EditorSceneManager.SaveScene(scene))
+                    throw new InvalidOperationException("Could not save the laboratory presentation.");
+                Undo.CollapseUndoOperations(group);
+            }
+            catch
+            {
+                Undo.RevertAllDownToGroup(group);
+                throw;
+            }
+        }
+
         private static void RemoveIncompleteBuild(Transform root)
         {
             if (root != null)
@@ -129,11 +164,11 @@ namespace MonsterDigger.Editor
             Transform lab = view.transform.parent;
             Vector3 legs = (table.Target(4).position + table.Target(5).position) * .5f;
             Vector3 center = Vector3.Lerp(legs, table.Target(0).position, .48f);
-            Vector3 position = center - lab.forward * 3.05f + Vector3.up * 2.65f + lab.right * .05f;
-            Quaternion framing = Quaternion.LookRotation(center - position) * Quaternion.Euler(9f, 0f, 0f);
+            Vector3 position = center - lab.forward * 3.53f + Vector3.up * 2.86f + lab.right * .03f;
+            Quaternion framing = Quaternion.LookRotation(center - position) * Quaternion.Euler(6.8f, 0f, 0f);
             Undo.RecordObjects(new Object[] { view, view.transform }, "Frame the assembly table");
             view.transform.SetPositionAndRotation(position, framing);
-            view.fieldOfView = 50f;
+            view.fieldOfView = 51f;
             PrefabUtility.RecordPrefabInstancePropertyModifications(view.transform);
             PrefabUtility.RecordPrefabInstancePropertyModifications(view);
         }
@@ -267,7 +302,7 @@ namespace MonsterDigger.Editor
         }
 
         private static LaboratoryAssemblyUI BuildUI(Transform parent, LaboratoryController laboratory,
-            GravediggerExploration exploration, EconomyState economy, LaboratoryTable table)
+            GravediggerExploration exploration, EconomyState economy, LaboratoryTable table, LaboratorySlotVisuals existingSlots = null)
         {
             var root = NewRect(parent, "Laboratory Assembly HUD");
             Undo.RegisterCreatedObjectUndo(root.gameObject, "Install the Stone laboratory interface");
@@ -292,46 +327,78 @@ namespace MonsterDigger.Editor
             DisableRaycasts(title);
 
             var lower = NewRect(safe, "Inventory and statistics");
-            Region(lower, new Vector2(.022f, .018f), new Vector2(.978f, .345f));
-            var frame = Instantiate(NativeFrame + "Frame_TopBar_Demo", lower, "Stone inventory panel");
+            Region(lower, new Vector2(.024f, .014f), new Vector2(.976f, .375f));
+            var frame = Frame(lower, "Stone workbench interface", new Color(.40f, .23f, .60f));
             Stretch(frame);
-            frame.GetComponent<Image>().color = new Color(.72f, .65f, .78f, .97f);
-            HideDemoText(frame);
-            DisableRaycasts(frame);
+            var panel = Frame(lower, "Inventory inset", new Color(.22f, .13f, .36f));
+            Region(panel, new Vector2(.025f, .255f), new Vector2(.975f, .875f));
 
             TMP_FontAsset font = title.GetComponentInChildren<TMP_Text>().font;
             var tabs = new Button[4];
-            string[] categories = { "HEADS", "BODIES", "ARMS", "LEGS" };
+            var selections = new Image[4];
+            string[] categories = { "Head", "Torso", "LeftArm", "LeftLeg" };
             for (int i = 0; i < tabs.Length; i++)
-                tabs[i] = LabelButton(lower, categories[i], "Brown", new Vector2(.14f + i * .24f, .87f), new Vector2(225, 72), 31);
+            {
+                var tab = Instantiate(NativeButtons + "Button_IconType-MainButton_Purple", lower, categories[i] + " category");
+                Anchor(tab, new Vector2(.14f + i * .24f, .885f), Middle, Vector2.zero, 1f);
+                tab.sizeDelta = new Vector2(195f, 115f);
+                var image = tab.Find("Icon").GetComponent<Image>();
+                Anchor(image.rectTransform, Middle, Middle, Vector2.zero, 1f);
+                image.rectTransform.sizeDelta = new Vector2(103f, 101f);
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                image.sprite = Load<Sprite>($"{Creatures}/Icons/Frankenstein_{categories[i]}.png");
+                var selected = NewRect(tab, "Gold selection");
+                Region(selected, new Vector2(.018f, .02f), new Vector2(.982f, .98f));
+                selected.SetAsFirstSibling();
+                selections[i] = selected.gameObject.AddComponent<Image>();
+                selections[i].sprite = Load<Sprite>(AssetDatabase.GUIDToAssetPath("b433d56fd29c547c2bc13ece9a9beb51"));
+                selections[i].type = Image.Type.Sliced;
+                selections[i].color = new Color(1f, .71f, .26f);
+                selections[i].raycastTarget = false;
+                selections[i].enabled = false;
+                tabs[i] = PrepButton(tab);
+            }
 
             var cards = new LaboratoryPartCard[4];
             for (int i = 0; i < cards.Length; i++)
             {
-                var card = Instantiate(NativeFrame + "Frame_ItemFrame01_Demo_Brown", lower, $"Part {i + 1}");
-                Anchor(card, new Vector2(.145f + i * .237f, .59f), Middle, Vector2.zero, 1f);
-                card.sizeDelta = Vector2.one * 155f;
+                var card = Frame(lower, $"Part {i + 1}", new Color(.50f, .30f, .68f));
+                Anchor(card, new Vector2(.145f + i * .237f, .61f), Middle, Vector2.zero, 1f);
+                card.sizeDelta = Vector2.one * 205f;
                 card.GetComponent<Image>().raycastTarget = true;
-                var image = card.Find("ItemIcon").GetComponent<Image>();
-                image.rectTransform.sizeDelta = Vector2.one * 142;
-                image.preserveAspect = true;
-                image.raycastTarget = false;
-                var count = Badge(card, new Vector2(49f, -55f), "0", .66f);
-                var side = TextAt(card, font, "Side", new Vector2(.18f, .83f), new Vector2(45, 42), 29);
+                var inset = Frame(card, "Inset", new Color(.25f, .15f, .36f));
+                Region(inset, new Vector2(.045f, .05f), new Vector2(.955f, .95f));
+                var image = Icon(card, "Part illustration", null, Vector2.zero, Vector2.one * 183);
+                var count = Badge(card, new Vector2(65f, -74f), "x0", .76f);
+                count.enableAutoSizing = true;
+                count.fontSizeMin = 20f;
+                count.fontSizeMax = 43f;
                 cards[i] = card.gameObject.AddComponent<LaboratoryPartCard>();
-                Set(cards[i], ("owner", ui), ("image", image), ("count", count), ("side", side));
+                Set(cards[i], ("owner", ui), ("image", image), ("count", count));
             }
-            var previous = SmallButton(lower, "Previous page", new Vector2(0f, .59f), new Vector2(18, 0), 58f);
-            var next = SmallButton(lower, "Next page", new Vector2(1f, .59f), new Vector2(-18, 0), 58f);
+            var previous = SmallButton(lower, "Previous page", new Vector2(0f, .61f), new Vector2(19, 0), 58f);
+            var next = SmallButton(lower, "Next page", new Vector2(1f, .61f), new Vector2(-19, 0), 58f);
             previous.transform.Find("Icon").GetComponent<Image>().sprite = Picto("Arrow_Prev");
             next.transform.Find("Icon").GetComponent<Image>().sprite = Picto("Arrow_Next");
 
-            var (power, powerNumber) = Stat(lower, font, "POWER", .18f, 32);
-            var (speed, speedNumber) = Stat(lower, font, "SPEED", .5f, 22);
-            var (health, healthNumber) = Stat(lower, font, "HP", .82f, 70);
-            var reserved = LabelButton(lower, "REVIVE", "Green", new Vector2(.5f, .10f), new Vector2(514, 74), 38);
-            reserved.interactable = false;
-            var status = TextAt(lower, font, "Requirements", new Vector2(.5f, .195f), new Vector2(820, 33), 26);
+            var power = Stat(lower, font, "Power", Item("Sword_A"), .178f, 32, new Color(1f, .58f, .32f));
+            var speed = Stat(lower, font, "Speed", Picto("Arrow_Next"), .5f, 22, new Color(.55f, .88f, 1f), true);
+            var health = Stat(lower, font, "Health", Picto("Heart"), .822f, 70, new Color(.67f, 1f, .37f));
+            var reviveRim = Frame(lower, "Revive metal surround", new Color(.61f, .53f, .74f));
+            Anchor(reviveRim, new Vector2(.5f, .116f), Middle, Vector2.zero, 1f);
+            reviveRim.sizeDelta = new Vector2(875f, 128f);
+            var revive = LabelButton(lower, "REVIVE", "Green", new Vector2(.5f, .116f), new Vector2(850, 110), 61);
+            revive.interactable = false; // The presentation follows the draft. The revival sequence has no runtime entry point yet.
+            revive.transition = Selectable.Transition.None;
+            var greenFace = Frame(revive.transform, "Green powered surface", new Color(.63f, .97f, .25f));
+            Region(greenFace, new Vector2(.018f, .10f), new Vector2(.982f, .90f));
+            greenFace.SetAsFirstSibling();
+            var reviveLabel = revive.GetComponentInChildren<TMP_Text>();
+            reviveLabel.rectTransform.anchoredPosition = new Vector2(28f, 0f);
+            reviveLabel.rectTransform.sizeDelta = new Vector2(470f, 88f);
+            Icon(revive.transform, "Revive lightning", Item("Energy"), new Vector2(-254f, 0f), Vector2.one * 91f);
+            var reviveFace = revive.gameObject.AddComponent<CanvasGroup>();
 
             var world = Stretch(NewRect(root, "Table targets"));
             world.SetAsFirstSibling();
@@ -344,12 +411,13 @@ namespace MonsterDigger.Editor
             ghost.raycastTarget = false;
             ghost.gameObject.SetActive(false);
             Set(ui, ("laboratory", laboratory), ("exploration", exploration), ("table", table), ("economy", economy),
-                ("group", group), ("worldMarkers", world), ("slotVisuals", LaboratorySlotAuthoring.Build(table)),
+                ("group", group), ("worldMarkers", world), ("slotVisuals", existingSlots ?? LaboratorySlotAuthoring.Build(table)),
                 ("back", back), ("previous", previous), ("next", next),
-                ("dragIcon", ghost), ("status", status), ("coins", coins), ("power", power), ("speed", speed), ("health", health),
-                ("powerValue", powerNumber), ("speedValue", speedNumber), ("healthValue", healthNumber));
+                ("dragIcon", ghost), ("coins", coins), ("power", power), ("speed", speed), ("health", health),
+                ("reviveFace", reviveFace));
             using var bindings = new SerializedObject(ui);
             ArrayField(bindings.FindProperty("tabs"), tabs);
+            ArrayField(bindings.FindProperty("tabSelection"), selections);
             ArrayField(bindings.FindProperty("slots"), slots);
             ArrayField(bindings.FindProperty("cards"), cards);
             bindings.ApplyModifiedProperties();
@@ -357,20 +425,73 @@ namespace MonsterDigger.Editor
             return ui;
         }
 
-        private static (Slider, TMP_Text) Stat(RectTransform parent, TMP_FontAsset font, string name, float x, float limit)
+        private static RectTransform Frame(Transform parent, string name, Color tint)
         {
-            var label = TextAt(parent, font, name, new Vector2(x - .05f, .382f), new Vector2(175, 44), 26);
-            label.text = name;
-            var number = TextAt(parent, font, name + " value", new Vector2(x + .108f, .382f), new Vector2(71, 44), 26);
-            var row = Instantiate("Prefabs_Component_Sliders/Slider02_BasicType_Demo_Orange", parent, name + " gauge");
-            Anchor(row, new Vector2(x, .298f), Middle, Vector2.zero, 1f);
-            row.sizeDelta = new Vector2(234, 35);
+            var frame = Instantiate(NativeFrame + "Frame_BasicFrame_Square03_White", parent, name);
+            frame.GetComponent<Image>().color = tint;
+            HideDemoText(frame);
+            DisableRaycasts(frame);
+            return frame;
+        }
+
+        private static Sprite Item(string icon) => Load<Sprite>(
+            "Assets/Layer Lab/GUI-TheStone/ResourceData/Sprites/Components/Icon_ItemIcons_(original)/Icon_ItemIcon_" + icon + ".Png");
+
+        private static Image Icon(Transform parent, string name, Sprite sprite, Vector2 offset, Vector2 size)
+        {
+            var rect = NewRect(parent, name);
+            Anchor(rect, Middle, Middle, offset, 1f);
+            rect.sizeDelta = size;
+            var picture = rect.gameObject.AddComponent<Image>();
+            picture.sprite = sprite;
+            picture.preserveAspect = true;
+            picture.raycastTarget = false;
+            return picture;
+        }
+
+        private static LaboratoryGauge Stat(RectTransform parent, TMP_FontAsset font, string name,
+            Sprite sprite, float x, float limit, Color color, bool doubleChevron = false)
+        {
+            var stat = NewRect(parent, name);
+            Anchor(stat, new Vector2(x, .353f), Middle, Vector2.zero, 1f);
+            stat.sizeDelta = new Vector2(285f, 75f);
+            var emblem = Icon(stat, name + " icon", sprite, new Vector2(-108f, 17f), new Vector2(51, 51));
+            if (doubleChevron)
+            {
+                emblem.color = color;
+                Icon(stat, "Second chevron", sprite, new Vector2(-91f, 17f), new Vector2(51, 51)).color = color;
+            }
+            var number = TextAt(stat, font, name + " value", new Vector2(.82f, .76f), new Vector2(70, 38), 28f);
+            var row = Instantiate("Prefabs_Component_Sliders/Slider02_BasicType_White", stat, name + " gauge");
+            Anchor(row, new Vector2(.5f, .18f), Middle, Vector2.zero, 1f);
+            row.sizeDelta = new Vector2(261, 27);
             DisableRaycasts(row);
             var slider = row.GetComponent<Slider>();
-            slider.minValue = 0;
-            slider.maxValue = limit;
-            slider.value = 0;
-            return (slider, number);
+            slider.enabled = false;
+            row.GetComponent<Image>().color = new Color(.24f, .16f, .34f);
+            Image seed = slider.fillRect.GetComponent<Image>();
+            Sprite fill = seed.sprite;
+            seed.enabled = false;
+            var segments = new Image[7];
+            for (int i = 0; i < segments.Length; i++)
+            {
+                var image = Icon(row, $"Segment {i + 1}", fill, Vector2.zero, Vector2.zero);
+                Region(image.rectTransform, new Vector2((i + .15f) / segments.Length, .20f),
+                    new Vector2((i + .88f) / segments.Length, .80f));
+                image.preserveAspect = false;
+                image.color = color;
+                image.type = Image.Type.Filled;
+                image.fillMethod = Image.FillMethod.Horizontal;
+                image.fillAmount = 0;
+                segments[i] = image;
+            }
+            var gauge = stat.gameObject.AddComponent<LaboratoryGauge>();
+            Set(gauge, ("number", number));
+            using var data = new SerializedObject(gauge);
+            ArrayField(data.FindProperty("segments"), segments);
+            data.FindProperty("scale").floatValue = limit;
+            data.ApplyModifiedProperties();
+            return gauge;
         }
 
         private static void TitleText(Transform title)

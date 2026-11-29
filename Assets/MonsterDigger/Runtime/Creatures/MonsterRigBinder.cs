@@ -29,10 +29,15 @@ namespace MonsterDigger.Creatures
             for (int i = 0; i < skinBones.Length; i++)
                 skinBones[i] = ResolveBone(part.BonePaths[i]);
 
-            renderer.rootBone = ResolveBone(part.RootBonePath);
+            Transform root = ResolveBone(part.RootBonePath);
+            // Unregister the current mesh before changing its palette. The GPU skinning
+            // renderer can otherwise retain the previous vertex stream on a live swap.
+            renderer.enabled = false;
+            renderer.sharedMesh = null;
+            renderer.rootBone = root;
             renderer.bones = skinBones;
-            renderer.sharedMesh = part.Mesh;
             renderer.sharedMaterials = part.Materials;
+            renderer.sharedMesh = part.Mesh;
             renderer.localBounds = part.LocalBounds;
             renderer.enabled = true;
         }

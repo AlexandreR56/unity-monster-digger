@@ -111,5 +111,5 @@ MonoBehaviour:
   - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_index1.l/c_index2.l/c_index3.l
   rootBonePath: root/c_traj
   localBounds:
-    m_Center: {x: -0.112425074, y: 0.19024795, z: 0.0026536435}
-    m_Extent: {x: 0.13668251, y: 0.31351686, z: 0.23875266}
+    m_Center: {x: -0.09970506, y: 0.19024795, z: 0.0026536435}
+    m_Extent: {x: 0.1225637, y: 0.31351686, z: 0.23875266}

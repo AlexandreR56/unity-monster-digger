@@ -91,6 +91,33 @@ Les raccords en conditions de jeu, le réveil et les performances mobiles
 restent à évaluer. Le prefab de rig et ses données sont disponibles dans le
 projet. L’assemblage jouable dans `Main` appartient à la phase 2.
 
+### Correction du skinning des pièces
+
+Le GLB de Frankenstein ne contient aucun groupe de déformation. En
+rejouant le bind Auto-Rig Pro sur le maillage complet, avant la découpe,
+66 sommets de la future jambe droite étaient déjà pondérés par le pouce
+droit, jusqu’à 97,98 %. La partie découpée conservait 66 influences de
+pouce, jusqu’à 100 % après normalisation. Lorsque les bras descendaient
+sur le lit, ces sommets entraînaient les triangles attachés à la jambe.
+Les vérifications Unity des palettes, des matrices de repos, de la
+racine et du repère du renderer ont confirmé que le rattachement
+appliquait bien les os indiqués par le FBX.
+
+Le pipeline Blender retient les influences de la chaîne de chaque
+emplacement après découpe, avec une zone de recouvrement du bassin pour
+le haut des cuisses. Un sommet dont les influences fiables sont
+insuffisantes est pondéré par les deux segments autorisés les plus
+proches. Les poids sont limités à quatre et normalisés. La règle
+s’applique à toute famille. L’import Unity vérifie aussi les
+influences anatomiques et les arêtes étirées dans les poses animées.
+Les douze pièces corrigées gardent le nombre de triangles initial.
+En Play Mode, le remplacement d’une jambe utilisant un autre maillage
+révélait en plus une erreur de flux de sommets du skinning GPU. Le binder
+désactive désormais le renderer et libère le maillage avant de changer
+la palette osseuse. Il réactive le renderer après avoir appliqué le
+nouveau mesh. Le remplacement Skeleton vers Frankenstein et le retour
+caméra ont ensuite passé la recette.
+
 ## Phase 2 — Table d’assemblage dans Main
 
 La [référence portrait](../art-source/environments/laboratory/framing/assembly.png)
@@ -128,7 +155,8 @@ remplacement à proximité d’un slot occupé.
   dans le même snapshot. Les quantités disponibles excluent le brouillon.
   Les jauges POWER, SPEED et HP s’actualisent pendant le montage.
 - Le bandeau confirme qu’une composition contient un torse et quatre pièces
-  au minimum. La commande REVIVE attend le raccordement de la phase 3.
+  au minimum en éclairant la présentation du bouton REVIVE. La commande
+  attend le raccordement de la phase 3.
 
 Les réglages se trouvent sur **GameManager > Laboratory Controller** et au
 repère **Laboratory > Assembly View**. La commande d’édition
@@ -150,7 +178,39 @@ Pour essayer toutes les pièces, cocher **Unlimited Assembly Parts** dans
 **Main > GameManager > Gravedigger Exploration > Assembly Testing**.
 Les cartes des douze pièces deviennent disponibles et le brouillon de test
 reste en mémoire. Décocher la case restitue immédiatement le brouillon normal,
-même si le laboratoire est ouvert.
+même si le laboratoire est ouvert. L’option est active en édition ou dans
+un Development Build.
+
+### Refonte de la présentation
+
+Par rapport à `assembly.png`, le lit et les deux bobines forment le
+point central dans le décor 3D. Le cadrage perspective s’élargit
+légèrement et le fossoyeur se décale pendant l’approche. Le recul
+caméra le ramène à son point d’entrée. Une émission chaude discrète
+appliquée aux matériaux des pièces monte avec la transition. Elle
+réutilise les albédos du rig. L’éclairage global du cimetière est conservé.
+
+Le bandeau inférieur reprend les cadres et boutons GUI-TheStone. Quatre
+pictogrammes anatomiques remplacent les titres de catégories, avec un
+cadre doré pour la sélection. Les miniatures sont calculées dans
+Blender, centrées sur la silhouette principale puis importées en
+sprites de 256 px. Les jauges animées associent un pictogramme,
+des segments et une valeur. Le bouton vert occupe presque toute la
+largeur du panneau. L’état du torse est montré sur la table.
+
+L’import Unity a validé 160 échantillons du clip de marche. Le test
+Play Mode a contrôlé 40 maillages skinnés dans la pose réelle du lit sur
+sept compositions, dont les deux familles complètes, des échanges de
+jambes dans les deux sens, des jambes mixtes, une jambe isolée et des
+bras asymétriques. La séquence de réveil et la sortie de la créature
+restent à réaliser au lot de réanimation. Les 60 FPS restent à mesurer
+sur un téléphone.
+
+La vidéo Gameplay Recorder et le comparatif avec la référence se trouvent
+dans `Temp-agent/LabRefonte`. La prise Play Mode couvre l’entrée, le choix
+des catégories, l’assemblage hybride, le remplacement de la jambe droite,
+l’éclairage du bouton REVIVE et le retour à l’exploration. Les événements
+de glisser-déposer ont été exécutés par le scénario de contrôle.
 
 La vérification Play Mode en 540 × 960 a utilisé une sauvegarde de test
 isolée, au schéma 1 au départ. Elle a couvert le dépôt d’une pièce portée,

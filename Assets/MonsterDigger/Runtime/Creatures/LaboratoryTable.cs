@@ -14,6 +14,9 @@ namespace MonsterDigger.Creatures
         private readonly BodyPartDefinition[] mounted = new BodyPartDefinition[BodyPartInventory.SlotCount];
         private Coroutine bounce;
         private Vector3 restingScale;
+        private MaterialPropertyBlock warmFill;
+        private float lightLevel;
+        private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
 
         public Transform Target(int slot) => targets[slot];
 
@@ -28,7 +31,28 @@ namespace MonsterDigger.Creatures
                     continue;
                 rig.SetPart((AnatomicalSlot)slot, part);
                 mounted[slot] = part;
+                if (part != null)
+                    ApplyLighting(slot);
             }
+        }
+
+        internal void SetLighting(float amount)
+        {
+            if (Mathf.Approximately(lightLevel, amount))
+                return;
+            lightLevel = amount;
+            for (int slot = 0; slot < mounted.Length; slot++)
+                if (mounted[slot] != null)
+                    ApplyLighting(slot);
+        }
+
+        private void ApplyLighting(int slot)
+        {
+            var renderer = rig.GetRenderer((AnatomicalSlot)slot);
+            warmFill ??= new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(warmFill, 0);
+            warmFill.SetColor(Emission, new Color(.64f, .44f, .29f) * lightLevel);
+            renderer.SetPropertyBlock(warmFill, 0);
         }
 
         internal void PlayPlacementFeedback(int slot)

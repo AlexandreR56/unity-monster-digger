@@ -72,6 +72,9 @@ namespace MonsterDigger.Editor
                         if (color == null)
                             throw new InvalidOperationException($"Missing albedo for {name[0]}.");
                         surface.SetTexture("_BaseMap", color);
+                        surface.SetTexture("_EmissionMap", color);
+                        surface.SetColor("_EmissionColor", Color.black);
+                        surface.EnableKeyword("_EMISSION");
                         surface.SetFloat("_Smoothness", .12f);
                         EditorUtility.SetDirty(surface);
                         materials = new[] { surface, mask, ink };
@@ -79,7 +82,7 @@ namespace MonsterDigger.Editor
                     }
                     if (skin.sharedMesh.subMeshCount != 1)
                         throw new InvalidOperationException($"Expected one material slot on {skin.name}.");
-                    VerifySkin(skin, verifyWeights: true);
+                    VerifySkin(skin, slot, verifyWeights: true);
                     parts.Add(SavePart(instance.transform, skin, name[0], slot, materials));
                 }
 
@@ -114,7 +117,7 @@ namespace MonsterDigger.Editor
                 foreach (var part in parts)
                 {
                     binder.SetPart(part.Slot, part);
-                    VerifySkin(binder.GetRenderer(part.Slot), verifyWeights: false);
+                    VerifySkin(binder.GetRenderer(part.Slot), part.Slot, verifyWeights: false);
                     binder.SetPart(part.Slot, null);
                 }
 
@@ -195,12 +198,13 @@ namespace MonsterDigger.Editor
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        private static void VerifySkin(SkinnedMeshRenderer skin, bool verifyWeights)
+        private static void VerifySkin(SkinnedMeshRenderer skin, AnatomicalSlot slot, bool verifyWeights)
         {
             var mesh = skin.sharedMesh;
             var rest = mesh.bindposes;
             var bones = skin.bones;
-            if (bones.Length == 0 || rest.Length != bones.Length || skin.rootBone == null)
+            if (bones.Length == 0 || rest.Length != bones.Length || skin.rootBone == null ||
+                skin.localToWorldMatrix.determinant <= 0)
                 throw new InvalidOperationException($"{skin.name} has an invalid bone palette.");
             for (int i = 0; i < rest.Length; i++)
             {
@@ -224,12 +228,34 @@ namespace MonsterDigger.Editor
                     var weight = weights[cursor++];
                     if (weight.boneIndex < 0 || weight.boneIndex >= bones.Length || !(weight.weight > 0))
                         throw new InvalidOperationException($"{skin.name} has an invalid bone index or value.");
+                    if (!AnatomicalInfluence(slot, bones[weight.boneIndex].name))
+                        throw new InvalidOperationException($"{skin.name} has a weight from {bones[weight.boneIndex].name} outside {slot}.");
                     total += weight.weight;
                 }
                 if (Mathf.Abs(1 - total) > .002f)
                     throw new InvalidOperationException($"{skin.name} has a vertex with incomplete weights.");
             }
         }
+
+        private static bool AnatomicalInfluence(AnatomicalSlot slot, string bone)
+        {
+            if (slot == AnatomicalSlot.Head)
+                return bone is "head.x" or "neck.x" || bone.StartsWith("c_skull_", StringComparison.Ordinal);
+            if (slot == AnatomicalSlot.Torso)
+                return bone is "root.x" or "neck.x" || bone.StartsWith("spine_", StringComparison.Ordinal) ||
+                    bone.StartsWith("shoulder.", StringComparison.Ordinal);
+            bool leg = slot is AnatomicalSlot.LeftLeg or AnatomicalSlot.RightLeg;
+            if (leg && bone == "root.x")
+                return true;
+            string side = slot is AnatomicalSlot.LeftLeg or AnatomicalSlot.LeftArm ? ".l" : ".r";
+            if (!bone.EndsWith(side, StringComparison.Ordinal))
+                return false;
+            return (leg ? LegBones : ArmBones).Any(prefix => bone.StartsWith(prefix, StringComparison.Ordinal));
+        }
+
+        private static readonly string[] LegBones = { "thigh", "leg_", "foot", "toes", "c_toes" };
+        private static readonly string[] ArmBones = { "shoulder", "arm_", "forearm_", "c_arm_twist_",
+            "hand", "thumb", "c_thumb", "index", "middle", "ring", "pinky", "c_index", "c_middle", "c_ring", "c_pinky" };
 
         private static bool SameMatrix(Matrix4x4 a, Matrix4x4 b)
         {
@@ -261,19 +287,14 @@ namespace MonsterDigger.Editor
             bool motionDetected = false;
             try
             {
-                foreach (var families in new[] { (false, false, false), (true, true, true),
-                    (false, true, true), (true, false, false), (false, true, false) })
+                // S and F are Skeleton and Frankenstein. A dash leaves the slot empty.
+                foreach (string composition in new[] { "SSSSSS", "FFFFFF", "FFFFSS", "SSSSFF", "SSFSSF", "FFF-F-", "SSFSFF" })
                 {
                     foreach (var slot in Slots)
                     {
-                        bool heavy = slot switch
-                        {
-                            AnatomicalSlot.LeftArm => families.Item2,
-                            AnatomicalSlot.RightArm => families.Item3,
-                            _ => families.Item1
-                        };
-                        string family = heavy ? "Frankenstein" : "Skeleton";
-                        binder.SetPart(slot, parts.Single(part => part.Slot == slot && part.Family == family));
+                        char entry = composition[(int)slot];
+                        binder.SetPart(slot, entry == '-' ? null : parts.Single(part => part.Slot == slot &&
+                            part.Family == (entry == 'F' ? "Frankenstein" : "Skeleton")));
                     }
                     Quaternion firstPose = Quaternion.identity;
                     foreach (float t in new[] { 0f, .25f, .50f, .75f })
@@ -286,10 +307,14 @@ namespace MonsterDigger.Editor
                             motionDetected = true;
                         foreach (var slot in Slots)
                         {
-                            binder.GetRenderer(slot).BakeMesh(sampled);
+                            var renderer = binder.GetRenderer(slot);
+                            if (!renderer.enabled)
+                                continue;
+                            renderer.BakeMesh(sampled);
                             if (sampled.vertexCount == 0 || !sampled.vertices.All(p =>
                                 float.IsFinite(p.x) && float.IsFinite(p.y) && float.IsFinite(p.z)))
                                 throw new InvalidOperationException($"Invalid animated skin for {slot}.");
+                            VerifyEdgeLengths(renderer.sharedMesh, sampled, composition + " " + slot);
                             checks++;
                         }
                     }
@@ -304,9 +329,22 @@ namespace MonsterDigger.Editor
                 throw new InvalidOperationException("The retargeted walk did not animate the left thigh.");
             Directory.CreateDirectory("Temp-agent/CreatureReview");
             string message = $"Verified {parts.Count} bind poses and weight sets, one Humanoid Avatar and Animator, " +
-                $"and {checks} animated skin samples across two complete and three mixed creatures.";
+                $"and {checks} animated skin samples across seven complete, mixed or one-legged creatures.";
             File.WriteAllText("Temp-agent/CreatureReview/unity-rig.txt", message);
             Debug.Log(message);
+        }
+
+        private static void VerifyEdgeLengths(Mesh rest, Mesh pose, string label)
+        {
+            Vector3[] original = rest.vertices, deformed = pose.vertices;
+            int[] triangles = rest.triangles;
+            for (int i = 0; i < triangles.Length; i++)
+            {
+                int a = triangles[i], b = triangles[i % 3 == 2 ? i - 2 : i + 1];
+                float limit = .08f + 2.5f * Vector3.Distance(original[a], original[b]);
+                if ((deformed[a] - deformed[b]).sqrMagnitude > limit * limit)
+                    throw new InvalidOperationException($"{label} has a stretched edge ({a}, {b}).");
+            }
         }
     }
 }
