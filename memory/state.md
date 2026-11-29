@@ -98,6 +98,15 @@
   **Frankenstein** sont validées par l’utilisateur. Les douze pièces, leurs
   définitions et leurs icônes sont importées sur le rig Humanoid commun
   dans `Assets/MonsterDigger/Art/Creatures`. L’import vérifie les matrices,
-  les poids et cinq compositions sur un clip de marche. Le laboratoire
-  jouable, la réanimation et l’enregistrement de la boucle sont à venir.
+  les poids et cinq compositions sur un clip de marche.
+  Le laboratoire dans `Main` dépose l’anatomie du sac, approche la caméra
+  et monte les pièces sur le lit avec l’interface GUI-TheStone. Le brouillon
+  se restaure depuis la sauvegarde du cimetière au schéma 2. La case
+  **Unlimited Assembly Parts** sur **GameManager > Gravedigger Exploration**
+  donne accès à tout le catalogue dans un brouillon de test temporaire.
+  Six silhouettes en perspective sur la table guident les onglets, le dépôt
+  et le remplacement, avec un atlas et un matériau Unlit partagés. La boucle
+  d’assemblage a été vérifiée en Play Mode en portrait. La réanimation,
+  la collection, la vidéo de la boucle complète et le tactile sur téléphone
+  restent à réaliser.
   [Assemblage et réanimation](../docs/CREATURE_ASSEMBLY.md)

@@ -91,7 +91,7 @@ Les raccords en conditions de jeu, le réveil et les performances mobiles
 restent à évaluer. Le prefab de rig et ses données sont disponibles dans le
 projet. L’assemblage jouable dans `Main` appartient à la phase 2.
 
-## Intégration du laboratoire après validation de la phase 1
+## Phase 2 — Table d’assemblage dans Main
 
 La [référence portrait](../art-source/environments/laboratory/framing/assembly.png)
 place la table dans l’axe de la caméra, encadrée par les bobines et les
@@ -103,21 +103,69 @@ jambes distinguent les côtés sur la table. La sélection au doigt choisit le
 slot compatible le plus proche. Elle favorise un slot libre et permet un
 remplacement à proximité d’un slot occupé.
 
-- Le pavillon, le lit incliné, la capsule, les bobines et le repère
-  `Assembly View` existent dans `Main`. Interpoler la caméra d’exploration
-  vers ce repère avec un easing Unity, avec une durée initiale de 0,85 s.
-  Le suivi Brototo et les effets d’exploration doivent céder la position,
-  la rotation et le champ de vision au même moment. Réutiliser
-  `LaboratoryCanopy` et les halos existants. Prévoir un réarmement de la zone
-  après sortie physique du joueur.
-- Conserver la collecte, le sac et les points de dépôt existants. Réutiliser
-  `SessionFileStore` de Brototo. Le statut de la trouvaille déposée et
-  l’identité de sa pièce doivent être écrits ensemble. Les identifiants de
-  définition sont stables. Les identifiants d’instance suivent les objets de
-  la réserve au monstre. Prévoir une migration explicite du snapshot courant.
-  Affecter les six slots d’une première créature à des trouvailles garanties.
-- Le brouillon réserve les pièces par identité. Un retrait ou un remplacement
-  restitue la pièce. Avec un torse et quatre pièces au minimum, REVIVE valide
+- Dans `Main`, l’approche de **Laboratory Anchor** dépose le sac puis coupe
+  les commandes pendant la décélération. La caméra principale interpole
+  position, rotation et champ de vision vers **Assembly View** en 0,85 s.
+  L’auvent s’escamote et le laboratoire physique reste en place. Le bouton
+  de retour restaure la vue d’exploration. Le joueur doit sortir de la zone
+  d’approche pour que le laboratoire puisse se rouvrir.
+- **Heads**, **Bodies**, **Arms** et **Legs** utilisent les boutons, cadres,
+  compteurs et jauges GUI-TheStone. Chaque onglet éclaire les silhouettes
+  correspondantes sur le lit. Pendant le glisser-déposer, seule la cible
+  compatible reste vive et son contour devient vert à portée d’aimantation.
+  Une pièce posée remplace sa silhouette. Toucher la pièce la rend à la
+  réserve. Pour un remplacement, le contour seul revient autour du membre.
+  La nouvelle pièce prend la place de l’ancienne dans la même opération.
+- Les six emplacements de départ sont garantis. `entry-path` dépose le
+  torse Skeleton, `crooked-tree` la tête Skeleton, `first-tombs` et
+  `old-entrance` ses deux jambes, `terrace-edge` et `arena-path` les deux
+  bras Frankenstein. `east-enclosure` offre un bras de remplacement.
+  La tête et le torse Frankenstein se trouvent dans les secteurs suivants.
+- Le snapshot Brototo `cemetery-finds.json` passe au schéma 2. Une ancienne
+  sauvegarde rétablit les objets transportés et traduit les sites déjà
+  déposés selon l’affectation par site. L’identité d’instance est
+  l’identifiant stable du site. Le dépôt et les réservations sont écrits
+  dans le même snapshot. Les quantités disponibles excluent le brouillon.
+  Les jauges POWER, SPEED et HP s’actualisent pendant le montage.
+- Le bandeau confirme qu’une composition contient un torse et quatre pièces
+  au minimum. La commande REVIVE attend le raccordement de la phase 3.
+
+Les réglages se trouvent sur **GameManager > Laboratory Controller** et au
+repère **Laboratory > Assembly View**. La commande d’édition
+**Frame assembly camera from table targets** recalcule le cadrage à partir
+des repères du rig sur le lit.
+
+Les six silhouettes adoptent la pose de l’armature sur le plan de la
+table. Elles partagent un atlas de masques 512 × 256 et un matériau Unlit.
+Le shader anime le contour des emplacements de l’onglet actif. Les
+emplacements remplis masquent leur rendu et conservent leur zone tactile.
+Pour recalculer les contours après un changement de pose sur la table,
+utiliser **Tools > Monster Digger > Rebuild anatomical table silhouettes**.
+Les captures de contrôle dans la caméra de `Main` sont regroupées dans
+`Temp-agent/Laboratory/Slots/Comparatif.jpg`. Le contrôle en édition
+montre aussi une déformation de la jambe droite 3D de Frankenstein dans
+cette pose, consignée dans `Frankenstein-jambe-droite.png` au même endroit.
+
+Pour essayer toutes les pièces, cocher **Unlimited Assembly Parts** dans
+**Main > GameManager > Gravedigger Exploration > Assembly Testing**.
+Les cartes des douze pièces deviennent disponibles et le brouillon de test
+reste en mémoire. Décocher la case restitue immédiatement le brouillon normal,
+même si le laboratoire est ouvert.
+
+La vérification Play Mode en 540 × 960 a utilisé une sauvegarde de test
+isolée, au schéma 1 au départ. Elle a couvert le dépôt d’une pièce portée,
+la transition sur la caméra principale, un lâcher hors cible, un hybride
+de six pièces, le remplacement et le retrait, l’écriture avec copie de
+secours, la relecture du brouillon depuis le disque et une deuxième entrée
+après sortie de la zone. Les gestes ont été envoyés aux gestionnaires
+uGUI dans l’éditeur. Le tactile physique et le temps réel de collecte des
+six pièces restent à vérifier sur téléphone. La capture se trouve dans
+`Temp-agent/Laboratory/Laboratoire.png`.
+
+## Phases suivantes — Réanimation et retour de la créature
+
+- Le brouillon réserve les pièces par identité. Avec un torse et quatre pièces
+  au minimum, REVIVE devra valider
   la composition, consomme les pièces, crée le monstre et écrit sa collection
   dans le même snapshot avant de lancer la mise en scène. Rouvrir la collection
   après interruption doit restituer l’identité et la composition enregistrées.

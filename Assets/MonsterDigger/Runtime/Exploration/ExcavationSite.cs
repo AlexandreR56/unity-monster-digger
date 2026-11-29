@@ -1,3 +1,4 @@
+using MonsterDigger.Creatures;
 using UnityEngine;
 
 namespace MonsterDigger.Exploration
@@ -15,6 +16,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private LineRenderer progress;
         [SerializeField] private Transform find;
         [SerializeField] private bool rare;
+        [SerializeField] private BodyPartDefinition anatomy;
 
         private Stage stage;
         private Vector3 moundScale;
@@ -29,6 +31,7 @@ namespace MonsterDigger.Exploration
         internal bool Accessible => sectorGates == null || !sectorGates.activeInHierarchy;
         internal bool Rare => rare;
         internal bool IsSkull => find.name == "skull";
+        internal BodyPartDefinition Anatomy => anatomy;
         internal Stage State => stage;
         internal bool ReadyToCollect => stage == Stage.Unearthed && flightTime >= FlightDuration;
         internal Vector3 Surface => transform.position;

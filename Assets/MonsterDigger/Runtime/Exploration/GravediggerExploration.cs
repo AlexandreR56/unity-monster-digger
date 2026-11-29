@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Brototo.Gameplay;
 using Brototo.Movement;
+using MonsterDigger.Creatures;
 using UnityEngine;
 using Stage = MonsterDigger.Exploration.ExcavationSite.Stage;
 
@@ -16,6 +17,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Transform bag;
         [SerializeField] private Transform laboratory;
         [SerializeField] private ExcavationSite[] sites;
+        [SerializeField] private BodyPartDefinition[] anatomyCatalog = Array.Empty<BodyPartDefinition>();
         [SerializeField] private ExcavationHolePalette holePalette;
         public const float DefaultRadarRange = 5.8f / 3f;
         [SerializeField, Min(.5f)] private float radarRange = DefaultRadarRange;
@@ -27,6 +29,9 @@ namespace MonsterDigger.Exploration
         [SerializeField, Min(1)] private int capacity = 6;
         [SerializeField, Min(.5f)] private float depositRange = 1.55f;
         [SerializeField] private bool persist = true;
+        [Header("Assembly Testing")]
+        [SerializeField, Tooltip("Makes every assembly part available in a temporary draft. Saved parts and reservations are kept.")]
+        private bool unlimitedAssemblyParts;
 
         private readonly List<ExcavationSite> pulseTargets = new();
         private readonly List<ExcavationSite> carried = new();
@@ -49,17 +54,21 @@ namespace MonsterDigger.Exploration
         private string savePath;
         private static string DefaultSavePath =>
             Path.Combine(Application.persistentDataPath, "Brototo", "cemetery-finds.json");
-        private const int Schema = 1;
+        private const int Schema = 2;
+        private bool suspended;
+        private readonly BodyPartInventory inventory = new();
 
         [Serializable] private sealed class StoredFind
         {
             public string id;
             public int stage;
+            public string definition;
         }
 
         [Serializable] private sealed class Snapshot : VersionedSnapshot
         {
             public StoredFind[] finds;
+            public string[] draft;
         }
 
         public void Configure(PlayerMovement motor, GravediggerToolPose heldTools, ExplorationEffects feedback,
@@ -78,6 +87,36 @@ namespace MonsterDigger.Exploration
         internal event Action InventoryChanged;
         internal int BagCapacity => capacity;
         internal int CarriedCount => carried.Count;
+        internal BodyPartInventory Anatomy => inventory;
+        internal IReadOnlyList<BodyPartDefinition> AnatomyCatalog => anatomyCatalog;
+        internal bool IsDigging => digging != null;
+
+        internal void SuspendForLaboratory(bool value)
+        {
+            suspended = value;
+            if (!value)
+            {
+                pulseTimer = .28f;
+                return;
+            }
+            CancelDig();
+            waveActive = false;
+            effects.Radar(Vector3.zero, 0f, 1f, 0f);
+        }
+
+        internal void DepositAtLaboratory()
+        {
+            if (carried.Count > 0)
+                DropOff();
+        }
+
+        internal bool ChangeAnatomy(int slot, BodyPartDefinition part)
+        {
+            if (!inventory.ChangeDraft(slot, part, SaveSnapshot))
+                return false;
+            InventoryChanged?.Invoke();
+            return true;
+        }
 
         internal (int Bones, int Skulls, int RareSkulls, int Stored) Inventory()
         {
@@ -104,14 +143,17 @@ namespace MonsterDigger.Exploration
             foreach (ExcavationSite site in sites)
                 site.Prepare();
             Restore();
+            inventory.SetUnlimited(unlimitedAssemblyParts);
             InventoryChanged?.Invoke();
             pulseTimer = .2f;
         }
 
         private void Update()
         {
+            if (inventory.SetUnlimited(unlimitedAssemblyParts))
+                InventoryChanged?.Invoke();
             float dt = Time.deltaTime;
-            if (dt <= 0f)
+            if (dt <= 0f || suspended)
                 return;
             if ((sampleTime -= dt) <= 0f)
             {
@@ -298,7 +340,10 @@ namespace MonsterDigger.Exploration
         private void DropOff()
         {
             foreach (ExcavationSite site in carried)
+            {
                 site.SetStage(Stage.Stored, null, 0, false);
+                inventory.Deposit(site.SiteId, site.Anatomy);
+            }
             carried.Clear();
             bagFullReported = false;
             Commit();
@@ -339,12 +384,30 @@ namespace MonsterDigger.Exploration
                 site.SetStage(stage, bag, carried.Count, false);
                 if (stage == Stage.Carried)
                     carried.Add(site);
+                if (stage == Stage.Stored)
+                {
+                    BodyPartDefinition definition = site.Anatomy;
+                    if (!string.IsNullOrEmpty(find.definition))
+                    {
+                        definition = Array.Find(anatomyCatalog, candidate => candidate != null &&
+                            candidate.DefinitionId == find.definition);
+                        if (definition == null)
+                        {
+                            canWrite = false;
+                            Debug.LogWarning($"[Monster Digger] Missing anatomy definition {find.definition}. Save kept.", this);
+                        }
+                    }
+                    inventory.Deposit(site.SiteId, definition);
+                }
             }
+            inventory.RestoreDraft(load.Data.draft);
         }
 
         private static bool ValidSnapshot(Snapshot snapshot)
         {
-            if (snapshot.schemaVersion != Schema || snapshot.sequence < 0 || snapshot.finds == null)
+            if ((snapshot.schemaVersion != 1 && snapshot.schemaVersion != Schema) ||
+                snapshot.sequence < 0 || snapshot.finds == null ||
+                (snapshot.schemaVersion == Schema && snapshot.draft?.Length != BodyPartInventory.SlotCount))
                 return false;
             var ids = new HashSet<string>();
             foreach (StoredFind find in snapshot.finds)
@@ -383,6 +446,7 @@ namespace MonsterDigger.Exploration
             CancelDig();
             nearby = null;
             carried.Clear();
+            inventory.Reset();
             pulseTargets.Clear();
             waveActive = bagFullReported = false;
             pulseTimer = .2f;
@@ -397,22 +461,37 @@ namespace MonsterDigger.Exploration
 
         private void SaveIfDirty()
         {
-            if (!persist || !dirty || !canWrite)
+            if (!dirty)
                 return;
+            SaveSnapshot(inventory.Draft);
+        }
+
+        private bool SaveSnapshot(string[] draft)
+        {
+            if (!persist)
+            {
+                dirty = false;
+                return true;
+            }
+            if (!canWrite)
+                return false;
             var finds = new List<StoredFind>();
             foreach (ExcavationSite site in sites)
                 if (site.State >= Stage.Unearthed)
-                    finds.Add(new StoredFind { id = site.SiteId, stage = (int)site.State });
+                    finds.Add(new StoredFind { id = site.SiteId, stage = (int)site.State,
+                        definition = site.State == Stage.Stored ? inventory.DefinitionAtSite(site.SiteId)?.DefinitionId : null });
             try
             {
-                var snapshot = new Snapshot { schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray() };
+                var snapshot = new Snapshot { schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(), draft = draft };
                 SessionFileStore<Snapshot>.Write(savePath, snapshot, preservePrimary);
                 sequence = snapshot.sequence;
                 preservePrimary = dirty = false;
+                return true;
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
             {
                 Debug.LogWarning($"[Monster Digger] Could not save cemetery finds: {error.Message}", this);
+                return false;
             }
         }
 

@@ -7,6 +7,9 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Transform visitor;
         [SerializeField] private Renderer canopy;
         [SerializeField] private Bounds interior;
+        private bool assemblyOpen;
+
+        public void SetAssemblyOpen(bool value) => assemblyOpen = value;
 
         public void Configure(Transform player, Renderer roof, Bounds walkableInterior)
         {
@@ -20,7 +23,7 @@ namespace MonsterDigger.Exploration
             Bounds threshold = interior;
             if (!canopy.enabled)
                 threshold.Expand(.16f);
-            bool inside = threshold.Contains(transform.InverseTransformPoint(visitor.position));
+            bool inside = assemblyOpen || threshold.Contains(transform.InverseTransformPoint(visitor.position));
             if (canopy.enabled == inside)
                 canopy.enabled = !inside;
         }

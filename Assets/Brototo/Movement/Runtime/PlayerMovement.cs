@@ -26,6 +26,7 @@ namespace Brototo.Movement
         private CharacterController controller;
         private Vector3 horizontalVelocity;
         private float verticalVelocity;
+        private bool inputSuppressed;
 
         public float Speed { get; private set; }
         public bool IsMoveRequested { get; private set; }
@@ -37,18 +38,25 @@ namespace Brototo.Movement
             if (Application.isPlaying && joystick != null && joystick != input) joystick.enabled = false;
             joystick = input;
             movementCamera = view;
-            if (Application.isPlaying && joystick != null) joystick.enabled = isActiveAndEnabled;
+            if (Application.isPlaying && joystick != null) joystick.enabled = isActiveAndEnabled && !inputSuppressed;
         }
 
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
-            if (joystick != null) joystick.enabled = isActiveAndEnabled;
+            if (joystick != null) joystick.enabled = isActiveAndEnabled && !inputSuppressed;
         }
 
         private void OnEnable()
         {
-            if (joystick != null) joystick.enabled = true;
+            if (joystick != null) joystick.enabled = !inputSuppressed;
+        }
+
+        public void SetInputSuppressed(bool suppressed)
+        {
+            inputSuppressed = suppressed;
+            if (joystick != null)
+                joystick.enabled = isActiveAndEnabled && !suppressed;
         }
 
         public void RestorePose(Vector3 position, Quaternion rotation)
@@ -68,7 +76,7 @@ namespace Brototo.Movement
                 StopMotion();
                 return;
             }
-            Vector2 input = ReadInput();
+            Vector2 input = inputSuppressed ? Vector2.zero : ReadInput();
             float magnitude = input.magnitude;
             IsMoveRequested = magnitude > deadZone;
             float targetSpeed = magnitude <= deadZone ? 0f : magnitude <= walkThreshold

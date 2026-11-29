@@ -142,7 +142,7 @@ namespace MonsterDigger.Editor
             }
         }
 
-        private static TMP_Text BuildWallet(Transform safe)
+        internal static TMP_Text BuildWallet(Transform safe)
         {
             var status = Instantiate(Demo + "Status01_Group", safe, "Wallet");
             Anchor(status, Vector2.one, Vector2.one, new Vector2(-24, -29), .90f);
@@ -303,7 +303,7 @@ namespace MonsterDigger.Editor
             return Badge(slot, new Vector2(0, -69), initial, .90f);
         }
 
-        private static TMP_Text Badge(Transform parent, Vector2 offset, string initial, float scale)
+        internal static TMP_Text Badge(Transform parent, Vector2 offset, string initial, float scale)
         {
             var badge = Instantiate(Demo + "Notify_Count", parent, "Quantity Badge");
             Anchor(badge, Middle, Middle, offset, scale);
@@ -353,19 +353,19 @@ namespace MonsterDigger.Editor
             label.raycastTarget = false;
         }
 
-        private static void HideDemoText(Transform root)
+        internal static void HideDemoText(Transform root)
         {
             foreach (TMP_Text label in root.GetComponentsInChildren<TMP_Text>(true))
                 label.gameObject.SetActive(false);
         }
 
-        private static void DisableRaycasts(Transform root)
+        internal static void DisableRaycasts(Transform root)
         {
             foreach (Graphic graphic in root.GetComponentsInChildren<Graphic>(true))
                 graphic.raycastTarget = false;
         }
 
-        private static RectTransform Instantiate(string path, Transform parent, string name)
+        internal static RectTransform Instantiate(string path, Transform parent, string name)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Kit + "Prefabs/" + path + ".prefab");
             if (prefab == null)
@@ -375,14 +375,14 @@ namespace MonsterDigger.Editor
             return (RectTransform)instance.transform;
         }
 
-        private static RectTransform NewRect(Transform parent, string name)
+        internal static RectTransform NewRect(Transform parent, string name)
         {
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rect.SetParent(parent, false);
             return rect;
         }
 
-        private static void Anchor(RectTransform rect, Vector2 anchor, Vector2 pivot, Vector2 offset, float scale)
+        internal static void Anchor(RectTransform rect, Vector2 anchor, Vector2 pivot, Vector2 offset, float scale)
         {
             rect.anchorMin = rect.anchorMax = anchor;
             rect.pivot = pivot;
@@ -390,7 +390,7 @@ namespace MonsterDigger.Editor
             rect.localScale = Vector3.one * scale;
         }
 
-        private static RectTransform Stretch(RectTransform rect)
+        internal static RectTransform Stretch(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -400,7 +400,7 @@ namespace MonsterDigger.Editor
 
         private static string DemoScene(string name) => "Prefabs_DemoScene/" + name;
 
-        private static Sprite Picto(string name) =>
+        internal static Sprite Picto(string name) =>
             Stone("Components/Icon_PictoIcons_(x2)/PictoIcon_128/Icon_PictoIcon_" + name + ".Png");
 
         private static Sprite Stone(string path) => AssetDatabase
