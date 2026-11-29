@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 420,
+    "monthly_credits": 330,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/laboratory/props/tesla-coil.png",
+      "sha256": "4db8f9e71316c01996c3a906b68d6906115a8ae4bf79be1b90157f34b990be7c"
+    }
+  ],
+  "submitted_at": "2026-11-29T02:29:07.895493+00:00",
+  "task_id": "01a22522-7ed0-7505-a341-37ed163876a3",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795919351029,
+  "finished_at": 1795919399468,
+  "observed_at": "2026-11-29T02:30:11.116501+00:00",
+  "balance_after": {
+    "balance": 405,
+    "monthly_credits": 315,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5215164,
+      "sha256": "c12cb3e6f0eb5a89edd459644aab88c3955228b27af1631ba534d5ab3792d1e1"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2498964,
+      "sha256": "58861b78fbf399fcb58a11f89a61cb530369ff85539f37324a24d40b5766620c"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5142627,
+      "sha256": "72c625a6b29d8fc46ea947f91ad4b96e5559b664fe304eec0d5e43b6bdb1a01f"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 162224,
+      "sha256": "7d1209ae4c3c30af0f3fd8049f7b8949951a5bcd2347e191683250bab46e645a"
+    }
+  ],
+  "downloaded_at": "2026-11-29T02:30:13.130847+00:00"
+}

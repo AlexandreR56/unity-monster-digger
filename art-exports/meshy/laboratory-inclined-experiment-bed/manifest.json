@@ -1,0 +1,61 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 30,
+  "balance_before": {
+    "balance": 405,
+    "monthly_credits": 315,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/laboratory/props/experiment-table-side.png",
+      "sha256": "7f04f4d4ba0dd7fd2db14f0e46476f0b1dde75a597f5fc95e173b78a67c9ab43"
+    },
+    {
+      "path": "art-source/environments/laboratory/props/experiment-table-front.png",
+      "sha256": "bca773e1a38e00cc9821004f9d096d08461113b823beaa03c75ac93388b0a673"
+    }
+  ],
+  "submitted_at": "2026-11-29T02:30:38.150040+00:00",
+  "task_id": "01a22523-db7a-7560-96bd-1841f25b1813",
+  "progress": 100,
+  "consumed_credits": 30,
+  "task_error": null,
+  "created_at": 1795919443408,
+  "finished_at": 1795919487479,
+  "observed_at": "2026-11-29T02:31:34.340260+00:00",
+  "balance_after": {
+    "balance": 375,
+    "monthly_credits": 285,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5811004,
+      "sha256": "2a598a42cf1b29c5e1520fbd65f91e81fa9c94cc709385f4eab02c77778fa816"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3533744,
+      "sha256": "3150fdc8961eb4965647888eda7a8d744e1651bde41098d7f82e146aa9214ab8"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5691129,
+      "sha256": "0d81d36c293668d96175927b57f2ff35c392ec7cb63dfb9014cde1ee3f25cf6f"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 165665,
+      "sha256": "eb4b04c4ac8049e37d950882190e3575698508a8dac76ffdae7f279139b460e5"
+    }
+  ],
+  "downloaded_at": "2026-11-29T02:31:36.665812+00:00"
+}

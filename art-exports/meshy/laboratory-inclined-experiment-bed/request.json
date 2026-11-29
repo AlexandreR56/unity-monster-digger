@@ -1,0 +1,18 @@
+{
+  "reference_images": [
+    "art-source/environments/laboratory/props/experiment-table-side.png",
+    "art-source/environments/laboratory/props/experiment-table-front.png"
+  ],
+  "ai_model": "meshy-7.1",
+  "topology": "triangle",
+  "target_polycount": 2200,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "texture_prompt": "A single long inclined gothic operating bed, following the side silhouette: raised head at one end with exactly one purple headboard and cable; the slate worktop slopes down continuously toward the open foot, which ends flush at the slab with no post, no roll, no footboard and no upward protrusion. Warm timber, brass skull plate and purple hardware. Hand-painted clean base color without contours, dark silhouette strokes, baked shadows or glow.",
+  "should_remesh": true
+}

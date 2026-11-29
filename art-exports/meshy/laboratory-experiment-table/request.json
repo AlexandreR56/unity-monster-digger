@@ -1,0 +1,18 @@
+{
+  "reference_images": [
+    "art-source/environments/laboratory/props/experiment-table-front.png",
+    "art-source/environments/laboratory/props/experiment-table-side.png"
+  ],
+  "ai_model": "meshy-6-lite",
+  "topology": "triangle",
+  "target_polycount": 2200,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "texture_prompt": "One long gothic experiment table with a flat usable slate-purple work surface, warm wooden edges, brass skull badge, and rounded violet headrest with its cable. Hand-painted cartoon gothic solid colors and bevels matching the references. Clean base color with no black outline, stroke, baked shadow, emitted glow or ambient background. Let geometry and lighting define the edges.",
+  "should_remesh": true
+}

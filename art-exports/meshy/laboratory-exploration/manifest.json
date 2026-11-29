@@ -1,0 +1,65 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 30,
+  "balance_before": {
+    "balance": 480,
+    "monthly_credits": 390,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/laboratory/structure/laboratoire-front.png",
+      "sha256": "2424529bb2d7fa8a35fd9a83a0c1713dcc429f120f1b4242c4f7230cbd43310c"
+    },
+    {
+      "path": "art-source/environments/laboratory/structure/laboratoire-side.png",
+      "sha256": "26fe7a8745efe4d3e3440ec55bbe13f9c216fa6dd273cad50d1250b30f8df8c4"
+    },
+    {
+      "path": "art-source/environments/laboratory/structure/laboratoire-back.png",
+      "sha256": "7a778470e72e310196fc0785319a2547da4cb2fd8de2c9932e4d1732610a0869"
+    }
+  ],
+  "submitted_at": "2026-11-29T02:25:29.619003+00:00",
+  "task_id": "01a2251f-2c0b-7201-8e7f-dce2bc2e5347",
+  "progress": 100,
+  "consumed_credits": 30,
+  "task_error": null,
+  "created_at": 1795919135637,
+  "finished_at": 1795919229211,
+  "observed_at": "2026-11-29T02:27:14.543839+00:00",
+  "balance_after": {
+    "balance": 450,
+    "monthly_credits": 360,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 6382156,
+      "sha256": "b81bd3f6abd4acb1c7a34a3f820269bd194bcb9b63daad5ba39a5fddb164cccf"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 4716848,
+      "sha256": "1fc77ffaba575bbb16ddc0529cfed864ef0dca1acbc5f68e827deaee35d789e8"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5744458,
+      "sha256": "795e6500c8350845433b53594e83c91938856c07915c64911208c7ee9c21080e"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 228956,
+      "sha256": "5a98fe788f2c91aa4e8ab39091322eee0f48df3faaaa42e1eb02eeae04d035b3"
+    }
+  ],
+  "downloaded_at": "2026-11-29T02:27:16.924648+00:00"
+}

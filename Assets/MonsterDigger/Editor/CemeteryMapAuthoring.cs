@@ -15,6 +15,8 @@ namespace MonsterDigger.Editor
         private const string LayoutName = "Cemetery Layout";
         internal const string Sector2Gates = "Sector 2 Gates";
         internal const string Sector3Gates = "Sector 3 Gates";
+        internal const float BoundaryWidthScale = .6f;
+        internal const float StoneWallDepthScale = 2.1263263f / 2.8054757f;
 
         [MenuItem("Tools/Monster Digger/Build cemetery map")]
         public static void Build()
@@ -108,9 +110,15 @@ namespace MonsterDigger.Editor
                 bool useFence = segment.WallSector != 0 && innerFenceIndex++ % 3 != 0;
                 string model = useFence ? "iron-fence-panel" : "stone-wall";
                 float height = useFence ? 1.22f : segment.WallSector == 0 ? 1.42f : 1.12f;
-                props.Fit(model, wall, segment.Center, yaw,
-                    new Vector3(segment.Length + .12f, height, useFence ? .32f : .7f));
-                AddBarrier(wall, "Wall Collision", segment.Center, yaw, segment.Length + .45f);
+                float depth = useFence ? .32f : .7f * StoneWallDepthScale;
+                Vector2 axis = span.normalized;
+                float primaryWidth = segment.Length * BoundaryWidthScale;
+                float remainingWidth = segment.Length - primaryWidth;
+                props.Fit(model, wall, segment.From + axis * (primaryWidth * .5f), yaw,
+                    new Vector3(primaryWidth + .12f, height, depth));
+                props.Fit(model, wall, segment.To - axis * (remainingWidth * .5f), yaw,
+                    new Vector3(remainingWidth + .12f, height, depth));
+                AddBarrier(wall, "Wall Collision", segment.Center, yaw, segment.Length + .45f, depth);
                 if (segment.WallSector == 0 && ++outerWallIndex % 8 == 0)
                     props.Place("stone-post", wall, segment.To, yaw, 1.7f);
             }
@@ -121,30 +129,43 @@ namespace MonsterDigger.Editor
         {
             float width = segment.Length;
             Vector2 center = segment.Center;
-            var gate = Group(locked, $"Gate {locked.childCount + 1}");
-            props.Fit("iron-gate", gate, center, yaw, new Vector3(width + .1f, 2.15f, .25f));
-            AddBarrier(gate, "Gate Collision", center, yaw, width + .38f);
+            Vector2 span = (segment.To - segment.From).normalized;
+            float gateWidth = (width + .1f) * BoundaryWidthScale;
+            Transform gate = Group(locked, $"Gate {locked.childCount + 1}");
+            props.Fit("iron-gate", gate, center, yaw, new Vector3(gateWidth, 2.15f, .25f));
+            AddBarrier(gate, "Gate Collision", center, yaw, gateWidth + .25f, .37f);
             if (Mathf.Abs(center.y) < 8f || segment.WallSector == 1 && center.y < -6f)
-                props.Fit("stone-gate-arch", frame, center, yaw, new Vector3(width + 1.45f, 3.65f, .83f));
+                props.Fit("stone-gate-arch", frame, center, yaw, new Vector3(gateWidth + 1.35f, 3.65f, .83f));
             else
             {
-                props.Place("stone-post", frame, segment.From, yaw, 1.92f);
-                props.Place("stone-post", frame, segment.To, yaw, 1.92f);
+                props.Place("stone-post", frame, center - span * (gateWidth * .5f + .15f), yaw, 1.92f);
+                props.Place("stone-post", frame, center + span * (gateWidth * .5f + .15f), yaw, 1.92f);
             }
 
-            Vector2 span = (segment.To - segment.From).normalized;
+            float flankLength = (width - gateWidth) * .5f;
+            float flankOffset = (width + gateWidth) * .25f;
+            PlaceGateFlank(props, frame, center - span * flankOffset, yaw, flankLength);
+            PlaceGateFlank(props, frame, center + span * flankOffset, yaw, flankLength);
             Vector2 side = new Vector2(-span.y, span.x);
-            props.Place("gothic-lamppost", frame, segment.From + side * 1.23f, yaw + 15f, 1.88f);
-            props.Place("gothic-lamppost", frame, segment.To - side * 1.23f, yaw - 15f, 1.88f);
+            float lampOffset = gateWidth * .5f + .48f;
+            props.Place("gothic-lamppost", frame, center - span * lampOffset + side * 1.23f, yaw + 15f, 1.88f);
+            props.Place("gothic-lamppost", frame, center + span * lampOffset - side * 1.23f, yaw - 15f, 1.88f);
         }
 
-        private static void AddBarrier(Transform parent, string name, Vector2 point, float yaw, float length)
+        private static void PlaceGateFlank(CemeteryPropLibrary props, Transform frame, Vector2 center, float yaw, float length)
+        {
+            const float depth = .7f * StoneWallDepthScale;
+            props.Fit("stone-wall", frame, center, yaw, new Vector3(length + .14f, 1.12f, depth));
+            AddBarrier(frame, "Gate Flank Collision", center, yaw, length + .26f, depth);
+        }
+
+        private static void AddBarrier(Transform parent, string name, Vector2 point, float yaw, float length, float depth = .49f)
         {
             Transform barrier = Group(parent, name);
             barrier.SetLocalPositionAndRotation(new Vector3(point.x, 0f, point.y), Quaternion.Euler(0f, yaw, 0f));
             var collider = barrier.gameObject.AddComponent<BoxCollider>();
             collider.center = new Vector3(0f, .85f, 0f);
-            collider.size = new Vector3(length, 1.9f, .49f);
+            collider.size = new Vector3(length, 1.9f, depth);
         }
 
         internal static Transform Group(Transform parent, string name)

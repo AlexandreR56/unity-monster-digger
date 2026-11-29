@@ -98,21 +98,17 @@ namespace MonsterDigger.Editor
         {
             Vector2 court = CemeteryMapLayout.NecropolisCourt;
             Transform courtObjects = CemeteryMapAuthoring.Group(necropolis, "Necropolis Court");
+            PlaceCourtStonework(courtObjects, props);
             float[] sides = { -1f, 1f };
             foreach (float side in sides)
             {
-                props.Place("stone-post", courtObjects, court + new Vector2(side * 6.85f, 4.5f), 0f, 2.07f);
                 props.Place("gothic-lamppost", courtObjects, court + new Vector2(side * 6.4f, -3.8f), side * 12f, 1.88f);
-                props.Fit("stone-wall", courtObjects, court + new Vector2(side * 8.9f, -1.3f),
-                    90f + side * 9f, new Vector3(3.2f, .8f, .5f));
                 WarmLight(courtObjects, court + new Vector2(side * 6.4f, -3.8f), 1.6f);
             }
             props.Place("broken-tombstone", courtObjects, new Vector2(59.25f, 8.34f), -11f, 1.62f);
             props.Place("rock-medium", courtObjects, new Vector2(57.95f, 8.92f), 10f, .6f);
             props.Place("rock-small", courtObjects, new Vector2(60.66f, 9.42f), 42f, .37f);
             props.Place("rock-small", courtObjects, new Vector2(57.99f, 7.42f), -38f, .27f);
-            props.Fit("stone-wall", courtObjects, new Vector2(59.28f, 10.35f),
-                -9f, new Vector3(2.6f, .66f, .48f));
             props.Place("gothic-lamppost", courtObjects, new Vector2(62.4f, 10.35f), -11f, 1.97f);
             WarmLight(courtObjects, new Vector2(62.4f, 10.35f), 1.7f);
         }
@@ -121,13 +117,33 @@ namespace MonsterDigger.Editor
         {
             Transform clearing = CemeteryMapAuthoring.Group(sector, "The Mossy Ruin");
             AddTrunk(props.Place("dead-tree-01", clearing, new Vector2(-48.7f, 17.2f), 30f, 2.72f));
-            props.Fit("stone-wall", clearing, new Vector2(-43.75f, 15.8f), 15f, new Vector3(2.85f, .72f, .58f));
-            props.Place("stone-post", clearing, new Vector2(-42.31f, 15.3f), -8f, .98f);
+            PlaceRuinStonework(clearing, props);
             props.Place("rock-medium", clearing, new Vector2(-46.3f, 16.2f), 52f, .7f);
             props.Place("rock-small", clearing, new Vector2(-48.3f, 14.65f), -35f, .38f);
             props.Place("gothic-lamppost", clearing, new Vector2(-43.28f, 12.3f), 5f, 1.6f);
             WarmLight(clearing, new Vector2(-43.28f, 12.3f), 1.4f);
         }
+
+        private static void PlaceCourtStonework(Transform courtObjects, CemeteryPropLibrary props)
+        {
+            Vector2 court = CemeteryMapLayout.NecropolisCourt;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                props.Place("stone-post", courtObjects, court + new Vector2(side * 6.55f, 4.13f), 0f, 2.07f);
+                props.Fit("stone-wall", courtObjects, court + new Vector2(side * 8.36f, -1.57f),
+                    90f + side * 9f, RefitWallSize(3.2f, .8f, .5f));
+            }
+            props.Fit("stone-wall", courtObjects, new Vector2(59.34f, 10.53f), -9f, RefitWallSize(2.6f, .66f, .48f));
+        }
+
+        private static void PlaceRuinStonework(Transform clearing, CemeteryPropLibrary props)
+        {
+            props.Fit("stone-wall", clearing, new Vector2(-43.81f, 15.71f), 15f, RefitWallSize(2.85f, .72f, .58f));
+            props.Place("stone-post", clearing, new Vector2(-42.78f, 15.43f), -8f, .98f);
+        }
+
+        private static Vector3 RefitWallSize(float width, float height, float depth) =>
+            new Vector3(width * CemeteryMapAuthoring.BoundaryWidthScale, height, depth * CemeteryMapAuthoring.StoneWallDepthScale);
 
         private void Bury(Transform sector, Vector2 center, int count, bool ordered)
         {

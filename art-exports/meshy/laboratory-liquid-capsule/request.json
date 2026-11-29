@@ -1,0 +1,18 @@
+{
+  "reference_images": [
+    "art-source/environments/laboratory/props/liquid-capsule-front.png",
+    "art-source/environments/laboratory/props/liquid-capsule-back.png"
+  ],
+  "ai_model": "meshy-6-lite",
+  "topology": "triangle",
+  "target_polycount": 2200,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "texture_prompt": "One upright gothic laboratory liquid capsule with a lightly tinted violet glass chamber, brass piping and bands and chunky purple base. Keep vertical and symmetric as in the references. Hand-painted cartoon gothic solid colors and bevels matching the references. Clean base color with no black outline, stroke, baked shadow, emitted glow or ambient background. Let geometry and lighting define the edges.",
+  "should_remesh": true
+}

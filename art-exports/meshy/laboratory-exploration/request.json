@@ -1,0 +1,19 @@
+{
+  "reference_images": [
+    "art-source/environments/laboratory/structure/laboratoire-front.png",
+    "art-source/environments/laboratory/structure/laboratoire-side.png",
+    "art-source/environments/laboratory/structure/laboratoire-back.png"
+  ],
+  "ai_model": "meshy-7.1",
+  "topology": "triangle",
+  "target_polycount": 14500,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "texture_prompt": "Preserve the exact open-front walk-in gothic laboratory pavilion with timber posts, purple patchwork fabric roof and rear curtain, warm lanterns, open floor and paving, and the small side shelf seen in the references. Keep the central floor empty and the entrance fully open for the separate laboratory equipment. Hand-painted cartoon gothic solid colors and bevels matching the references. Clean base color with no black outline, stroke, baked shadow, emitted glow or ambient background. Let geometry and lighting define the edges.",
+  "should_remesh": true
+}

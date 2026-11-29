@@ -35,8 +35,9 @@ première ouverture et la cour de la nécropole à la seconde.
 
 La capsule Unity a rejoué chacun des huit diamètres dans les deux sens, avec
 les colliders de la scène, en mode édition. Les 16 traversées simulées vont
-de 59,78 à 61,22 secondes. Les neuf grilles ont bloqué la capsule quand leur
-groupe était actif et l’ont laissée passer à l’ouverture.
+de 59,78 à 61,22 secondes avant la réimplantation du mobilier des enceintes.
+Après cette réimplantation, une capsule a vérifié en mode édition les neuf
+passages fermés et le dégagement au retrait de leur collider de portail.
 
 ## Itération
 
@@ -45,8 +46,13 @@ secteur. Les accessoires réutilisables sont dans
 [`Art/Cemetery/Props`](../Assets/MonsterDigger/Art/Cemetery/Props).
 Les cinq couches de sol restent éditables avec **Cemetery Ground → Paint
 Terrain → Paint Texture**. La composition est enregistrée dans
-`ExpandedCemeteryGround.asset`. La terrasse conserve un point d’ancrage
-pour le laboratoire et sa table.
+`ExpandedCemeteryGround.asset`. La terrasse accueille le laboratoire au
+point indiqué par le cube de repère. Le point de dépôt se trouve à l’entrée.
+
+La réimplantation utilise des sections plus courtes, des portails à 60 % de
+leur largeur précédente et des murs d’environ 76 % de l’épaisseur précédente.
+Les poteaux suivent les ouvertures resserrées. Les raccords permanents restent
+en place quand les groupes de grilles sont désactivés.
 
 La commande **Tools → Monster Digger → Build cemetery map** utilise
 `CemeteryMapLayout.cs` pour les chemins et passages, puis

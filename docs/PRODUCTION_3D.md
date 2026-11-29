@@ -66,6 +66,23 @@ Les tâches en échec restent disponibles pour examen. L’intégration Unity
 se fait lors d’une intervention séparée après contrôle du maillage et de
 l’albédo.
 
+### Laboratoire d’exploration
+
+La structure a été générée en multivue depuis les trois références classées
+dans [structure](../art-source/environments/laboratory/structure). Elle
+respecte le plafond de 15 000 triangles avec 14 408 triangles dans Unity.
+Le [lit incliné](../art-exports/meshy/laboratory-inclined-experiment-bed)
+validé remplace la première version, qui ajoutait une pièce en bout de
+plateau. La [capsule](../art-exports/meshy/laboratory-liquid-capsule) et la
+[bobine Tesla](../art-exports/meshy/laboratory-tesla-coil) complètent
+l’installation. Meshy a débité 105 crédits au total, première table incluse.
+
+Le prefab [Laboratory](../Assets/MonsterDigger/Art/Laboratory/Laboratory.prefab)
+réutilise une seule installation en exploration et dans le cadrage
+`Assembly View`. L’auvent est séparé du reste du maillage pour dégager la vue
+sur le personnage quand il entre. Les quatre albédos Unity sont en 1K et
+QuickOutline conserve une épaisseur de 1,5.
+
 ## Blender, Auto-Rig Pro et Unity
 
 Le pipeline utilise Blender 5.1.2 (Windows) et Auto-Rig Pro 3.79.14 activé dans

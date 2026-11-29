@@ -8,6 +8,8 @@
   carte ouverte donne environ 60 à 61 secondes en sprint. Le fossoyeur utilise
   le joystick Brototo, les commandes clavier d’éditeur et le suivi caméra.
   Le déplacement reste sur un plan horizontal, gravité désactivée.
+  Les enceintes, leurs neuf ouvertures, les poteaux et les murets décoratifs
+  ont été réimplantés à partir des gabarits resserrés par l’utilisateur.
   [Carte du cimetière](../docs/CEMETERY_MAP.md) ·
   [Reprise du sol](../docs/DEV_HANDOFF.md#sol-de-la-scène-principale) ·
   [Référence de composition](../art-source/environments/cemetery/2d/ground-composition-reference.png)
@@ -23,6 +25,13 @@
   l’utilisateur. En jeu, elle sert de départ à trois coups d’une seconde,
   avec prise à deux mains, impact et projection de terre vers l’avant.
   [Détection et excavation](../docs/EXPLORATION.md)
+- Le laboratoire jouable remplace le cube de repère sur la terrasse de `Main`.
+  Le pavillon Meshy contient 14 408 triangles. La table inclinée validée, la
+  capsule et la bobine Tesla sont partagées par l’exploration et la caméra
+  de prévisualisation `Assembly View`. L’auvent se masque à l’intérieur.
+  Les trois vues source sont classées dans
+  [la structure du laboratoire](../art-source/environments/laboratory/structure).
+  [Production du laboratoire](../docs/PRODUCTION_3D.md#laboratoire-dexploration)
 - La première pierre tombale classique est placée dans `Main`, sur la lisière
   droite de l’allée. Maillage Meshy décimé à 1 200 triangles, albédo Unity 1K,
   QuickOutline à `1.5` et collision latérale.

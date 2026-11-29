@@ -1,0 +1,17 @@
+{
+  "reference_images": [
+    "art-source/environments/laboratory/props/tesla-coil.png"
+  ],
+  "ai_model": "meshy-t2.5",
+  "topology": "triangle",
+  "target_polycount": 1600,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "texture_prompt": "One freestanding gothic Tesla coil with a purple sphere, three violet coils and a brass and violet foot. Model the full silhouette, with solid material colors. Hand-painted cartoon gothic solid colors and bevels matching the references. Clean base color with no black outline, stroke, baked shadow, emitted glow or ambient background. Let geometry and lighting define the edges.",
+  "model_type": "smart-topology"
+}

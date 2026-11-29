@@ -116,6 +116,10 @@ le laboratoire s’identifie dans le cimetière par son auvent violet, ses
 lumières orange, la table et les bobines. En
 [assemblage](../art-source/environments/laboratory/framing/assembly.png),
 la vraie table et la créature dominent le cadrage en portrait.
+Les [trois vues du pavillon d’exploration](../art-source/environments/laboratory/structure)
+fixent la structure ouverte, le toit en toile et le rideau arrière. Le lit
+d’expérience a un plateau incliné qui descend de la tête de lit jusqu’au
+bout ouvert côté pieds, à fleur du plateau.
 
 - À l’approche de la zone, laisser le déplacement se terminer naturellement
   puis suspendre les contrôles. Rapprocher la caméra par interpolation avec

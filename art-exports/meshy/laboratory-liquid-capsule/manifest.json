@@ -1,0 +1,61 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 435,
+    "monthly_credits": 345,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/laboratory/props/liquid-capsule-front.png",
+      "sha256": "5968a9b46810e751b9e947b668e7ac829174e0951bf4ce163d29d285d19573c9"
+    },
+    {
+      "path": "art-source/environments/laboratory/props/liquid-capsule-back.png",
+      "sha256": "73e286c9910deda6de7bc838f077b642d91319b0d2e3c0495dd42640411afbe6"
+    }
+  ],
+  "submitted_at": "2026-11-29T02:28:12.406171+00:00",
+  "task_id": "01a22521-a4cc-74e7-bb1d-70eebae7ecc7",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795919295866,
+  "finished_at": 1795919335287,
+  "observed_at": "2026-11-29T02:29:05.077693+00:00",
+  "balance_after": {
+    "balance": 420,
+    "monthly_credits": 330,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 3748700,
+      "sha256": "78cc8e31ff4697d1f4fd5e3243c7e6285963bf51340a66ee0cf55bf0c0d0441f"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2246868,
+      "sha256": "9bf176d93d28403551e60a94227ef5d5ce0660a7f3760c7b5d3164efc9ee41d7"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 3630391,
+      "sha256": "14e6bd144aa2ea212b568363e55418fe7173fc2292bab0e8540fddd6d70642d6"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 145274,
+      "sha256": "59bc94395ef50d894891294a47f103de72a6e414674f447cfd3944a21478aa7d"
+    }
+  ],
+  "downloaded_at": "2026-11-29T02:29:07.420111+00:00"
+}
