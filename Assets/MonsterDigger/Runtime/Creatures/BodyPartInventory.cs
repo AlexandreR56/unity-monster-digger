@@ -15,17 +15,28 @@ namespace MonsterDigger.Creatures
         }
     }
 
+    [Serializable]
+    internal sealed class RevivedMonster
+    {
+        public string id;
+        public string[] parts;
+        public string[] sources;
+        public int power, speed, health;
+    }
+
     internal sealed class BodyPartInventory
     {
         internal const int SlotCount = 6;
         private readonly List<BodyPartInstance> reserve = new();
         private readonly Dictionary<string, BodyPartInstance> byId = new(StringComparer.Ordinal);
+        private readonly HashSet<string> used = new(StringComparer.Ordinal);
         private string[] draft = new string[SlotCount];
         private BodyPartDefinition[] testDraft;
 
         internal bool Unlimited => testDraft != null;
         internal BodyPartDefinition At(int slot) => Unlimited ? testDraft[slot] : Part(draft[slot]);
         internal string[] Draft => draft;
+        internal bool CanRevive => At((int)AnatomicalSlot.Torso) != null && Stats.Count >= 4;
 
         internal bool SetUnlimited(bool enabled)
         {
@@ -46,6 +57,7 @@ namespace MonsterDigger.Creatures
         {
             reserve.Clear();
             byId.Clear();
+            used.Clear();
             draft = new string[SlotCount];
             if (Unlimited)
                 Array.Clear(testDraft, 0, SlotCount);
@@ -66,11 +78,11 @@ namespace MonsterDigger.Creatures
 
         internal void RestoreDraft(string[] saved)
         {
-            if (saved == null)
+            if (saved?.Length != SlotCount)
                 return;
             var seen = new HashSet<string>(StringComparer.Ordinal);
             for (int slot = 0; slot < SlotCount; slot++)
-                if (Part(saved[slot]) is { } part && (int)part.Slot == slot && seen.Add(saved[slot]))
+                if (Part(saved[slot]) is { } part && (int)part.Slot == slot && !used.Contains(saved[slot]) && seen.Add(saved[slot]))
                     draft[slot] = saved[slot];
         }
 
@@ -78,7 +90,7 @@ namespace MonsterDigger.Creatures
         {
             int count = 0;
             foreach (var item in reserve)
-                if (item.Definition == definition && Array.IndexOf(draft, item.Id) < 0)
+                if (item.Definition == definition && !used.Contains(item.Id) && Array.IndexOf(draft, item.Id) < 0)
                     count++;
             return count;
         }
@@ -97,7 +109,7 @@ namespace MonsterDigger.Creatures
             if (part != null)
             {
                 foreach (var item in reserve)
-                    if (item.Definition == part && Array.IndexOf(draft, item.Id) < 0)
+                    if (item.Definition == part && !used.Contains(item.Id) && Array.IndexOf(draft, item.Id) < 0)
                     {
                         id = item.Id;
                         break;
@@ -112,6 +124,43 @@ namespace MonsterDigger.Creatures
                 return false;
             draft = next;
             return true;
+        }
+
+        internal RevivedMonster CreateRevival()
+        {
+            if (!CanRevive)
+                return null;
+            var stats = Stats;
+            var result = new RevivedMonster
+            {
+                id = Guid.NewGuid().ToString("N"),
+                parts = new string[SlotCount],
+                sources = Unlimited ? new string[SlotCount] : (string[])draft.Clone(),
+                power = stats.Power,
+                speed = stats.Speed,
+                health = stats.Health
+            };
+            for (int slot = 0; slot < SlotCount; slot++)
+                result.parts[slot] = At(slot)?.DefinitionId;
+            return result;
+        }
+
+        internal void RestoreMonster(RevivedMonster monster)
+        {
+            foreach (string source in monster.sources)
+                if (!string.IsNullOrEmpty(source))
+                    used.Add(source);
+        }
+
+        internal void FinishRevival(RevivedMonster monster)
+        {
+            if (Unlimited)
+                Array.Clear(testDraft, 0, SlotCount);
+            else
+            {
+                RestoreMonster(monster);
+                Array.Clear(draft, 0, SlotCount);
+            }
         }
 
         internal (int Power, int Speed, int Health, int Count) Stats

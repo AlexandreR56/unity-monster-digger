@@ -86,9 +86,13 @@ namespace MonsterDigger.Exploration
         {
             animator.SetLookAtWeight(0f);
             flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime * 5f);
-            detectorRenderer.GetPropertyBlock(emission);
-            emission.SetColor(EmissionColor, new Color(.37f, .9f + flash, .26f));
-            detectorRenderer.SetPropertyBlock(emission);
+            if (detectorRenderer != null)
+            {
+                emission ??= new MaterialPropertyBlock();
+                detectorRenderer.GetPropertyBlock(emission);
+                emission.SetColor(EmissionColor, new Color(.37f, .9f + flash, .26f));
+                detectorRenderer.SetPropertyBlock(emission);
+            }
             // Keep the authored detector pose. Bring the shoulders forward to reach its handles.
             animator.bodyPosition += player.forward * .065f;
             if (spine != null)

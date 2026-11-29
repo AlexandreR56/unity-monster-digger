@@ -17,7 +17,7 @@ namespace MonsterDigger.Exploration
             holes = sprites;
         }
 
-        internal Sprite At(Vector3 point)
+        internal Sprite At(Vector3 point, out Color soilTint)
         {
             TerrainData data = terrain.terrainData;
             Vector3 local = terrain.transform.InverseTransformPoint(point);
@@ -27,7 +27,7 @@ namespace MonsterDigger.Exploration
                 0, data.alphamapHeight - 1);
             float[,,] weights = data.GetAlphamaps(x, z, 1, 1);
             TerrainLayer[] paintedLayers = data.terrainLayers;
-            Sprite sprite = holes[0];
+            int selected = 0;
             float strongest = -1f;
             for (int i = 0; i < paintedLayers.Length; i++)
             {
@@ -35,9 +35,16 @@ namespace MonsterDigger.Exploration
                 if (index < 0 || weights[0, 0, i] <= strongest)
                     continue;
                 strongest = weights[0, 0, i];
-                sprite = holes[index];
+                selected = index;
             }
-            return sprite;
+            soilTint = layers[selected].name switch
+            {
+                "Mossy Stone" => new Color(.67f, .68f, .73f),
+                var layer when layer.Contains("Grass", StringComparison.OrdinalIgnoreCase) => new Color(.78f, .76f, .63f),
+                var layer when layer.Contains("Dark", StringComparison.OrdinalIgnoreCase) => new Color(.69f, .60f, .61f),
+                _ => new Color(.94f, .74f, .61f)
+            };
+            return holes[selected];
         }
     }
 }

@@ -54,7 +54,8 @@ namespace MonsterDigger.Exploration
         private string savePath;
         private static string DefaultSavePath =>
             Path.Combine(Application.persistentDataPath, "Brototo", "cemetery-finds.json");
-        private const int Schema = 2;
+        private const int Schema = 3;
+        private readonly List<RevivedMonster> monsters = new();
         private bool suspended;
         private readonly BodyPartInventory inventory = new();
         private bool AllowUnlimitedAssembly
@@ -80,6 +81,7 @@ namespace MonsterDigger.Exploration
         {
             public StoredFind[] finds;
             public string[] draft;
+            public RevivedMonster[] monsters;
         }
 
         public void Configure(PlayerMovement motor, GravediggerToolPose heldTools, ExplorationEffects feedback,
@@ -100,7 +102,10 @@ namespace MonsterDigger.Exploration
         internal int CarriedCount => carried.Count;
         internal BodyPartInventory Anatomy => inventory;
         internal IReadOnlyList<BodyPartDefinition> AnatomyCatalog => anatomyCatalog;
+        internal RevivedMonster LatestMonster => monsters.Count == 0 ? null : monsters[monsters.Count - 1];
         internal bool IsDigging => digging != null;
+        internal bool Suspended => suspended;
+        internal Vector3? DigSurface => digging == null ? null : digging.Surface;
 
         internal void SuspendForLaboratory(bool value)
         {
@@ -129,6 +134,21 @@ namespace MonsterDigger.Exploration
             return true;
         }
 
+        internal bool TryRevive()
+        {
+            RevivedMonster monster = inventory.CreateRevival();
+            if (monster == null)
+                return false;
+            if (!inventory.Unlimited)
+            {
+                if (!WriteSnapshot(new string[BodyPartInventory.SlotCount], monster))
+                    return false;
+                monsters.Add(monster);
+            }
+            inventory.FinishRevival(monster);
+            return true;
+        }
+
         internal (int Bones, int Skulls, int RareSkulls, int Stored) Inventory()
         {
             int bones = 0, skulls = 0, rareSkulls = 0, stored = 0;
@@ -153,7 +173,7 @@ namespace MonsterDigger.Exploration
             savePath ??= DefaultSavePath;
             foreach (ExcavationSite site in sites)
             {
-                site.Prepare();
+                site.Prepare(effects.View);
                 site.PaintHole(holePalette);
             }
             Restore();
@@ -273,7 +293,7 @@ namespace MonsterDigger.Exploration
                     return;
                 digging = nearby;
                 digTime = 0;
-                digging.BeginDig();
+                digging.BeginDig(player.transform.position);
                 effects.EquipShovel();
                 effects.Focus(true);
                 effects.React(ExplorationEffects.Reaction.Focus, .44f);
@@ -306,11 +326,11 @@ namespace MonsterDigger.Exploration
                 {
                     Vector3 contact = tools.ShovelImpactPoint();
                     contact.y = digging.Surface.y;
-                    effects.Hit(contact, last);
+                    effects.Hit(contact, last, digging.SoilTint, stroke == 0);
                     digging.ShowImpact(stroke + 1);
                 }
                 if (previousStroke < release && currentStroke >= release)
-                    effects.ThrowDirt(tools.ShovelThrowPoint(), player.transform.forward, last);
+                    effects.ThrowDirt(tools.ShovelThrowPoint(), player.transform.forward, last, digging.SoilTint);
             }
             if (progress >= 1f)
             {
@@ -318,7 +338,7 @@ namespace MonsterDigger.Exploration
                 CancelDig();
                 completed.SetStage(Stage.Unearthed, null, 0, true);
                 Commit();
-                effects.Unearth(completed.Surface, completed.Rare);
+                effects.Unearth(completed.Surface, completed.ShowcaseRare);
             }
         }
 
@@ -417,20 +437,62 @@ namespace MonsterDigger.Exploration
                     inventory.Deposit(site.SiteId, definition);
                 }
             }
+            if (load.Data.monsters != null)
+                foreach (var monster in load.Data.monsters)
+                {
+                    monsters.Add(monster);
+                    inventory.RestoreMonster(monster);
+                }
             inventory.RestoreDraft(load.Data.draft);
         }
 
         private static bool ValidSnapshot(Snapshot snapshot)
         {
-            if ((snapshot.schemaVersion != 1 && snapshot.schemaVersion != Schema) ||
+            if ((snapshot.schemaVersion < 1 || snapshot.schemaVersion > Schema) ||
                 snapshot.sequence < 0 || snapshot.finds == null ||
-                (snapshot.schemaVersion == Schema && snapshot.draft?.Length != BodyPartInventory.SlotCount))
+                (snapshot.schemaVersion >= 2 && snapshot.draft?.Length != BodyPartInventory.SlotCount) ||
+                (snapshot.schemaVersion == Schema && snapshot.monsters == null))
                 return false;
             var ids = new HashSet<string>();
+            var stored = new Dictionary<string, string>();
             foreach (StoredFind find in snapshot.finds)
+            {
                 if (find == null || string.IsNullOrEmpty(find.id) || !ids.Add(find.id) ||
                     find.stage < (int)Stage.Unearthed || find.stage > (int)Stage.Stored)
                     return false;
+                if (find.stage == (int)Stage.Stored)
+                    stored.Add(find.id, find.definition);
+            }
+            if (snapshot.monsters != null)
+            {
+                var collection = new HashSet<string>();
+                var consumed = new HashSet<string>();
+                foreach (var monster in snapshot.monsters)
+                {
+                    if (monster == null || string.IsNullOrEmpty(monster.id) || !collection.Add(monster.id) ||
+                        monster.parts?.Length != BodyPartInventory.SlotCount || monster.sources?.Length != BodyPartInventory.SlotCount ||
+                        string.IsNullOrEmpty(monster.parts[(int)AnatomicalSlot.Torso]) || monster.power < 0 ||
+                        monster.speed < 0 || monster.health < 0)
+                        return false;
+                    int count = 0;
+                    for (int i = 0; i < monster.parts.Length; i++)
+                    {
+                        if (string.IsNullOrEmpty(monster.parts[i]))
+                        {
+                            if (!string.IsNullOrEmpty(monster.sources[i]))
+                                return false;
+                            continue;
+                        }
+                        string source = monster.sources[i];
+                        if (string.IsNullOrEmpty(source) || !stored.TryGetValue(source, out string definition) ||
+                            definition != monster.parts[i] || !consumed.Add(source))
+                            return false;
+                        count++;
+                    }
+                    if (count < 4)
+                        return false;
+                }
+            }
             return true;
         }
 
@@ -464,6 +526,7 @@ namespace MonsterDigger.Exploration
             nearby = null;
             carried.Clear();
             inventory.Reset();
+            monsters.Clear();
             pulseTargets.Clear();
             waveActive = bagFullReported = false;
             pulseTimer = .2f;
@@ -483,7 +546,9 @@ namespace MonsterDigger.Exploration
             SaveSnapshot(inventory.Draft);
         }
 
-        private bool SaveSnapshot(string[] draft)
+        private bool SaveSnapshot(string[] draft) => WriteSnapshot(draft, null);
+
+        private bool WriteSnapshot(string[] draft, RevivedMonster revived)
         {
             if (!persist)
             {
@@ -499,7 +564,17 @@ namespace MonsterDigger.Exploration
                         definition = site.State == Stage.Stored ? inventory.DefinitionAtSite(site.SiteId)?.DefinitionId : null });
             try
             {
-                var snapshot = new Snapshot { schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(), draft = draft };
+                var collection = monsters.ToArray();
+                if (revived != null)
+                {
+                    Array.Resize(ref collection, collection.Length + 1);
+                    collection[collection.Length - 1] = revived;
+                }
+                var snapshot = new Snapshot
+                {
+                    schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
+                    draft = draft, monsters = collection
+                };
                 SessionFileStore<Snapshot>.Write(savePath, snapshot, preservePrimary);
                 sequence = snapshot.sequence;
                 preservePrimary = dirty = false;

@@ -16,9 +16,11 @@ namespace MonsterDigger.Creatures
         private Vector3 restingScale;
         private MaterialPropertyBlock warmFill;
         private float lightLevel;
+        private MonsterRigBinder nextRig;
         private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
 
         public Transform Target(int slot) => targets[slot];
+        internal MonsterRigBinder Rig => rig;
 
         private void Awake() => restingScale = rig.transform.localScale;
 
@@ -67,6 +69,25 @@ namespace MonsterDigger.Creatures
             snapSparks.transform.position = targets[slot].position;
             snapSparks.Emit(9);
             bounce = StartCoroutine(Bounce());
+        }
+
+        internal void PrepareRevival()
+        {
+            StopBounce();
+            nextRig = Instantiate(rig, transform);
+            nextRig.gameObject.SetActive(false);
+            for (int slot = 0; slot < mounted.Length; slot++)
+                nextRig.SetPart((AnatomicalSlot)slot, null);
+        }
+
+        internal void OpenNextDraft()
+        {
+            if (nextRig == null)
+                return;
+            rig = nextRig;
+            nextRig = null;
+            System.Array.Clear(mounted, 0, mounted.Length);
+            rig.gameObject.SetActive(true);
         }
 
         private IEnumerator Bounce()

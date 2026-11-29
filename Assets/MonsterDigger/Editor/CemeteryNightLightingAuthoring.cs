@@ -23,6 +23,46 @@ namespace MonsterDigger.Editor
         private static readonly Color Violet = new(.72f, .34f, 1f);
         private static readonly Color Gold = new(1f, .81f, .36f);
 
+        [MenuItem("Tools/Monster Digger/Apply cemetery lighting refinement")]
+        private static void RefineLighting()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            if (scene.path != CemeteryGroundAuthoring.ScenePath || EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Open Main in Edit Mode.");
+
+            var roots = scene.GetRootGameObjects();
+            var player = roots.Single(node => node.name == "Gravedigger").transform;
+            var root = roots.Single(node => node.name == RootName).transform;
+            var map = roots.Single(node => node.name == "Cemetery Layout").transform;
+            var settings = AssetDatabase.LoadAssetAtPath<LightingSettings>($"{Art}/CemeteryNight.asset");
+            Undo.RecordObject(settings, "Refine moonlight");
+            settings.ambient = new Color(.38f, .42f, .54f);
+            settings.directionColor = new Color(.82f, .87f, 1f);
+            settings.directionIntensity = .48f;
+            settings.shadowStrength = .30f;
+            root.GetComponent<AmbientLightingController>().Apply();
+            EditorUtility.SetDirty(settings);
+
+            var fixture = player.Find("Character key");
+            if (fixture == null)
+                fixture = Group(player, "Character key");
+            fixture.localPosition = new Vector3(.18f, 1.94f, -.32f);
+            var key = fixture.GetComponent<Light>();
+            if (key == null)
+                key = Undo.AddComponent<Light>(fixture.gameObject);
+            key.type = LightType.Point;
+            key.color = new Color(1f, .81f, .63f);
+            key.intensity = 3.2f;
+            key.range = 2.9f;
+            key.shadows = LightShadows.None;
+            key.renderMode = LightRenderMode.Auto;
+
+            RefreshWorldLighting(map, root, player);
+            EditorSceneManager.MarkSceneDirty(scene);
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.SaveScene(scene);
+        }
+
         [MenuItem("Tools/Monster Digger/Install cemetery night lighting")]
         private static void Install()
         {
@@ -244,14 +284,14 @@ namespace MonsterDigger.Editor
             }
 
             using var ground = new SerializedObject(player.GetComponent<PlayerLightController>());
-            ground.FindProperty("radius").floatValue = 1.86f;
-            ground.FindProperty("intensity").floatValue = .37f;
-            ground.FindProperty("color").colorValue = new Color(1f, .77f, .46f);
+            ground.FindProperty("radius").floatValue = 1.55f;
+            ground.FindProperty("intensity").floatValue = .32f;
+            ground.FindProperty("color").colorValue = new Color(1f, .66f, .31f);
             ground.ApplyModifiedProperties();
             var fill = AssetDatabase.LoadAssetAtPath<Material>($"{Art}/GravediggerNight.mat");
             if (fill != null)
             {
-                fill.SetColor("_EmissionColor", new Color(.26f, .19f, .16f));
+                fill.SetColor("_EmissionColor", new Color(.035f, .030f, .026f));
                 EditorUtility.SetDirty(fill);
             }
         }
@@ -273,7 +313,7 @@ namespace MonsterDigger.Editor
                     AssetDatabase.CreateAsset(material, variantPath);
                 }
                 material.SetTexture("_EmissionMap", mask);
-                material.SetColor("_EmissionColor", new Color(.92f, .46f, .16f));
+                material.SetColor("_EmissionColor", new Color(1.65f, .86f, .30f));
                 material.EnableKeyword("_EMISSION");
                 EditorUtility.SetDirty(material);
 
@@ -285,9 +325,9 @@ namespace MonsterDigger.Editor
                     renderer.sharedMaterial = material;
                     PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
                     float phase = (prop.position.x + prop.position.z * 2.1f) % 7f;
-                    Add(tiles, Ground(center), 1.62f, Warm, .27f, flicker: .07f, phase: phase);
-                    Add(tiles, center, .36f, Warm, .44f, billboard: true, flicker: .09f, phase: phase);
-                    Add(tiles, center, .17f, new Color(1f, .86f, .43f), .23f,
+                    Add(tiles, Ground(center), 1.51f, Warm, .27f, flicker: .07f, phase: phase);
+                    Add(tiles, center, .29f, Warm, .53f, billboard: true, flicker: .09f, phase: phase);
+                    Add(tiles, center, .13f, new Color(1f, .86f, .43f), .41f,
                         billboard: true, flicker: .09f, phase: phase);
                 }
             }

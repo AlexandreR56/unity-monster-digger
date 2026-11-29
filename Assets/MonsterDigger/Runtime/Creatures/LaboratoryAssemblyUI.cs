@@ -17,7 +17,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] private CanvasGroup group;
         [SerializeField] private RectTransform worldMarkers;
         [SerializeField] private LaboratorySlotVisuals slotVisuals;
-        [SerializeField] private Button back, previous, next;
+        [SerializeField] private Button back, previous, next, revive;
         [SerializeField] private Button[] tabs, slots;
         [SerializeField] private LaboratoryPartCard[] cards;
         [SerializeField] private Image dragIcon;
@@ -39,10 +39,13 @@ namespace MonsterDigger.Creatures
         private int snappedSlot = -1;
         private bool showingUnlimited;
         private (int Power, int Speed, int Health, int Count) stats;
+        internal bool Dragging => dragged != null;
 
         private void Awake()
         {
             back.onClick.AddListener(laboratory.Leave);
+            if (revive != null)
+                revive.onClick.AddListener(laboratory.Revive);
             previous.onClick.AddListener(() => SwitchPage(-1));
             next.onClick.AddListener(() => SwitchPage(1));
             for (int i = 0; i < tabs.Length; i++)
@@ -231,6 +234,8 @@ namespace MonsterDigger.Creatures
             speed.Present(stats.Speed);
             health.Present(stats.Health);
             reviveFace.alpha = Ready ? 1f : .47f;
+            if (revive != null)
+                revive.interactable = Ready;
             UpdateMarkers();
         }
 
@@ -266,7 +271,7 @@ namespace MonsterDigger.Creatures
         }
 
         private void RefreshWallet() => coins.text = economy.Coins.ToString("N0");
-        private bool Ready => stats.Count >= 4 && exploration.Anatomy.At((int)AnatomicalSlot.Torso) != null;
+        private bool Ready => exploration.Anatomy.CanRevive;
         private void OnApplicationPause(bool paused) { if (paused) CancelDrag(); }
         private void OnApplicationFocus(bool focused) { if (!focused) CancelDrag(); }
 

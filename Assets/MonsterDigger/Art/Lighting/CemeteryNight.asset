@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: CemeteryNight
   m_EditorClassIdentifier: Assembly-CSharp::Brototo.Lighting.LightingSettings
   quality: 1
-  ambient: {r: 0.32, g: 0.37, b: 0.56, a: 1}
-  directionColor: {r: 0.7, g: 0.77, b: 1, a: 1}
-  directionIntensity: 0.4
-  shadowStrength: 0.24
+  ambient: {r: 0.38, g: 0.42, b: 0.54, a: 1}
+  directionColor: {r: 0.82, g: 0.87, b: 1, a: 1}
+  directionIntensity: 0.48
+  shadowStrength: 0.3
   reflectionIntensity: 0.5
   haloMaterial: {fileID: 2100000, guid: 0c5bec4e964422e4b90bbd804703e87a, type: 2}
   groundHalo: {fileID: 4300000, guid: 52d67c8d512def645ad056f68a170214, type: 2}

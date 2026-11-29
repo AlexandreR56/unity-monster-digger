@@ -22,6 +22,28 @@ namespace MonsterDigger.Editor
         private const string Clips = "Assets/MonsterDigger/Art/ReferenceHumanoid/Animations/";
         private static readonly AnatomicalSlot[] Slots = (AnatomicalSlot[])Enum.GetValues(typeof(AnatomicalSlot));
 
+        [MenuItem("Tools/Monster Digger/Validate installed creature skins")]
+        private static void ValidateInstalled()
+        {
+            var parts = AssetDatabase.FindAssets("t:BodyPartDefinition", new[] { Folder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<BodyPartDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+            var preview = EditorSceneManager.NewPreviewScene();
+            var instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(RigPrefab));
+            SceneManager.MoveGameObjectToScene(instance, preview);
+            try
+            {
+                var binder = instance.GetComponent<MonsterRigBinder>();
+                foreach (var part in parts)
+                {
+                    binder.SetPart(part.Slot, part);
+                    VerifySkin(binder.GetRenderer(part.Slot), part.Slot, verifyWeights: true);
+                    binder.SetPart(part.Slot, null);
+                }
+                VerifyAnimation(instance, binder, parts);
+            }
+            finally { EditorSceneManager.ClosePreviewScene(preview); }
+        }
+
         [MenuItem("Tools/Monster Digger/Import modular creature rig")]
         public static void Import()
         {

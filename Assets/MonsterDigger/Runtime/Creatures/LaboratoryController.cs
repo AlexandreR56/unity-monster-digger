@@ -7,7 +7,7 @@ namespace MonsterDigger.Creatures
 {
     public sealed class LaboratoryController : MonoBehaviour
     {
-        private enum Mode { Exploration, Settling, Entering, Assembly, Exiting }
+        private enum Mode { Exploration, Settling, Entering, Assembly, Revival, Exiting }
 
         [SerializeField] private PlayerMovement player;
         [SerializeField] private PlayerCameraFollow follow;
@@ -21,6 +21,8 @@ namespace MonsterDigger.Creatures
         [SerializeField] private GameObject explorationHud;
         [SerializeField] private LaboratoryAssemblyUI assemblyUI;
         [SerializeField] private LaboratoryTable table;
+        [SerializeField] private LaboratoryRevival revival;
+        [SerializeField] private Light playerKey;
         [SerializeField, Min(.25f)] private float entryRadius = 1.05f;
         [SerializeField, Min(.05f)] private float cameraDuration = .85f;
 
@@ -29,12 +31,26 @@ namespace MonsterDigger.Creatures
         private float elapsed;
         private (Vector3 Position, Quaternion Rotation, float Fov) overhead;
         private Vector3 arrivalPosition, sidePosition;
+        private bool restored, revivalExit;
+        private float keyIntensity;
+
+        private void Awake()
+        {
+            if (playerKey != null)
+                keyIntensity = playerKey.intensity;
+        }
 
         private void LateUpdate()
         {
             float dt = Time.deltaTime;
             if (dt <= 0f)
                 return;
+            if (!restored)
+            {
+                restored = true;
+                revival?.RestoreArrival(table.Rig, exploration.LatestMonster, exploration.AnatomyCatalog);
+            }
+            revival?.WalkOut(dt);
 
             switch (mode)
             {
@@ -60,6 +76,12 @@ namespace MonsterDigger.Creatures
                     break;
                 case Mode.Assembly:
                     assemblyUI.ProjectSlots();
+                    if (revival != null && !assemblyUI.Dragging && revival.Pressed(view))
+                        Revive();
+                    break;
+                case Mode.Revival:
+                    revival.Tick(dt);
+                    UpdateRevivalView();
                     break;
                 case Mode.Exiting:
                     MoveCamera(dt, isEntering: false);
@@ -91,10 +113,13 @@ namespace MonsterDigger.Creatures
             float blend = Mathf.SmoothStep(0f, 1f, isEntering ? progress : 1f - progress);
             player.transform.position = Vector3.Lerp(arrivalPosition, sidePosition, blend);
             table.SetLighting(blend);
+            revival?.Present(blend);
+            if (playerKey != null)
+                playerKey.intensity = keyIntensity * (1f - blend);
             view.transform.SetPositionAndRotation(Vector3.Lerp(overhead.Position, assemblyView.transform.position, blend),
                 Quaternion.Slerp(overhead.Rotation, assemblyView.transform.rotation, blend));
             view.fieldOfView = Mathf.Lerp(overhead.Fov, assemblyView.fieldOfView, blend);
-            assemblyUI.Fade(Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.28f, .95f, blend)),
+            assemblyUI.Fade(revivalExit ? 0f : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.28f, .95f, blend)),
                 isEntering && progress >= 1);
             assemblyUI.ProjectSlots();
             if (progress < 1)
@@ -114,12 +139,38 @@ namespace MonsterDigger.Creatures
             mode = Mode.Exiting;
         }
 
+        public void Revive()
+        {
+            if (mode != Mode.Assembly || revival == null || !exploration.TryRevive())
+                return;
+            mode = Mode.Revival;
+            assemblyUI.Fade(1, false);
+            revival.StartSequence(table);
+        }
+
+        private void UpdateRevivalView()
+        {
+            float focus = revival.CameraFocus;
+            view.fieldOfView = assemblyView.fieldOfView - 3.8f * focus;
+            assemblyUI.Fade(revival.InventoryVisibility, false);
+            if (!revival.Departing)
+                return;
+            view.fieldOfView = assemblyView.fieldOfView;
+            table.OpenNextDraft();
+            revivalExit = true;
+            elapsed = 0f;
+            mode = Mode.Exiting;
+        }
+
         private void ResumeExploration()
         {
             if (mode != Mode.Settling)
             {
                 player.RestorePose(arrivalPosition, player.transform.rotation);
                 table.SetLighting(0);
+                revival?.Present(0f);
+                if (playerKey != null)
+                    playerKey.intensity = keyIntensity;
                 view.transform.SetPositionAndRotation(overhead.Position, overhead.Rotation);
                 view.fieldOfView = overhead.Fov;
                 follow.enabled = true;
@@ -130,6 +181,7 @@ namespace MonsterDigger.Creatures
                 table.gameObject.SetActive(false);
             }
             armed = false;
+            revivalExit = false;
             mode = Mode.Exploration;
             exploration.SuspendForLaboratory(false);
             player.SetInputSuppressed(false);
@@ -140,7 +192,14 @@ namespace MonsterDigger.Creatures
             if (Application.isPlaying && mode != Mode.Exploration && view != null && follow != null &&
                 exploration != null && explorationEffects != null && player != null && canopy != null &&
                 table != null && assemblyUI != null && explorationHud != null)
+            {
+                if (mode == Mode.Revival && revival != null)
+                {
+                    revival.RecoverInterruptedRevival();
+                    table.OpenNextDraft();
+                }
                 ResumeExploration();
+            }
         }
     }
 }

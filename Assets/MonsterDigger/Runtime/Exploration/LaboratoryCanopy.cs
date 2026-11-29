@@ -43,7 +43,6 @@ namespace MonsterDigger.Exploration
             {
                 original = canopy.sharedMaterials;
                 fading = new[] { fadeSurface };
-                tint = new MaterialPropertyBlock();
             }
             opacity = Mathf.MoveTowards(opacity, desired, Time.deltaTime / fadeDuration);
             canopy.enabled = opacity > 0;
@@ -58,6 +57,7 @@ namespace MonsterDigger.Exploration
                     canopy.sharedMaterials = fading;
                 var color = fadeSurface.color;
                 color.a = opacity;
+                tint ??= new MaterialPropertyBlock();
                 tint.SetColor(BaseColor, color);
                 canopy.SetPropertyBlock(tint);
             }

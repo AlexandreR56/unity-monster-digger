@@ -39,11 +39,13 @@ namespace MonsterDigger.Editor
 
             var imported = Additions.Where(name => File.Exists($"{Props}/{name}/{name}.fbx")).ToArray();
             foreach (var layer in terrain.terrainData.terrainLayers)
-                if (layer.name == "Mossy Stone" && Mathf.Approximately(layer.tileSize.x, 3.4f))
+                if (layer.name == "Mossy Stone" && (Mathf.Approximately(layer.tileSize.x, 3.4f) ||
+                    Mathf.Approximately(layer.tileSize.x, 2.65f)))
                 {
                     Undo.RecordObject(layer, "Scale the cobblestone pattern");
-                    layer.tileSize = Vector2.one * 2.65f;
+                    layer.tileSize = Vector2.one * 2.49f;
                     EditorUtility.SetDirty(layer);
+                    VaryCobblestoneBlend(terrain.terrainData);
                 }
             var library = new CemeteryPropLibrary(imported);
             var old = map.Find("Cemetery Compositions");
@@ -59,6 +61,7 @@ namespace MonsterDigger.Editor
             BuildDetails(map, terrain, roots.SingleOrDefault(node => node.name == Marker));
             ConfigureExcavation(manager);
             ConfigureCanopy(map);
+            ConfigureOcclusion(map, manager, view.GetComponent<Camera>(), player.transform);
             CemeteryNightLightingAuthoring.RefreshWorldLighting(map, night, player.transform);
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(scene);
@@ -93,6 +96,28 @@ namespace MonsterDigger.Editor
             EditorUtility.SetDirty(terrain);
         }
 
+        private static void VaryCobblestoneBlend(TerrainData terrain)
+        {
+            var layers = terrain.terrainLayers;
+            int stone = Array.FindIndex(layers, layer => layer.name == "Mossy Stone");
+            int moss = Array.FindIndex(layers, layer => layer.name == "Dirt and Grass");
+            if (stone < 0 || moss < 0)
+                return;
+            int width = terrain.alphamapWidth, height = terrain.alphamapHeight;
+            var paint = terrain.GetAlphamaps(0, 0, width, height);
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                float noise = Mathf.InverseLerp(.39f, .72f, Mathf.PerlinNoise(x * .023f + 12.1f, y * .027f + 3.7f));
+                float growth = paint[y, x, stone] * noise * .27f;
+                paint[y, x, stone] -= growth;
+                paint[y, x, moss] += growth;
+            }
+            Undo.RegisterCompleteObjectUndo(terrain, "Vary moss across stone paths");
+            terrain.SetAlphamaps(0, 0, paint);
+            EditorUtility.SetDirty(terrain);
+        }
+
         private static void BuildCompositions(CemeteryPropLibrary library, string[] imported, Transform compositions,
             Terrain terrain, Transform view, Vector2[] excavationSites)
         {
@@ -101,7 +126,8 @@ namespace MonsterDigger.Editor
                 (CemeteryPropLibrary.ClassicTombstone, -.40f, .34f, -15, .91f),
                 ("rounded-tombstone", .55f, .54f, 10, .81f),
                 ("broken-tombstone", -.38f, -.49f, 27, .57f),
-                ("rock-small", .68f, -.31f, 42, .22f));
+                ("rock-small", .68f, -.31f, 42, .22f),
+                ("candle-single", .14f, -.52f, 12, .24f));
             var old = Composition(library, "OldGraveCluster",
                 ("broken-tombstone", -.42f, .20f, 20, .94f),
                 ("rounded-tombstone", .62f, .38f, -9, .72f),
@@ -138,7 +164,7 @@ namespace MonsterDigger.Editor
             {
                 var sarcophagus = Composition(library, "SarcophagusVigil",
                     ("cemetery-sarcophagus", 0, 0, -8, .94f), ("candle-group", -.70f, -.43f, 31, .30f),
-                    ("rock-small", .51f, -.42f, 42, .18f));
+                    ("rock-small", .51f, -.42f, 42, .18f), ("rock-small", .72f, .36f, 33, .16f));
                 Place(sarcophagus, new Vector2(-3.65f, 5.9f), -12f, 1f);
                 Place(sarcophagus, new Vector2(60.4f, 5.13f), 12f, 1.34f);
                 Place(sarcophagus, new Vector2(55.4f, 3.1f), -14f, 1.18f);
@@ -231,7 +257,7 @@ namespace MonsterDigger.Editor
                 float width = tree ? Mathf.Min(1.95f, size.x * .52f) : Mathf.Max(.36f, size.x * 1.29f + .25f);
                 float length = tree ? Mathf.Min(1.66f, size.z * .57f) : Mathf.Max(.38f, size.z * 1.30f + .33f);
                 Add(point, new Vector2(width, length), node.eulerAngles.y, tree ? 1 : 0,
-                    new Color(1, 1, 1, masonry ? .56f : .72f), .010f);
+                    new Color(1, 1, 1, masonry ? .66f : .79f), .010f);
                 if (grave || tree || (rock && random.Next(4) == 0))
                 {
                     float yaw = random.Next(360);
@@ -241,6 +267,12 @@ namespace MonsterDigger.Editor
                     Add(point + offset * (tree ? .64f : .40f), Vector2.one * scale, yaw, index, DetailTint, .018f);
                     if (random.Next(3) == 0)
                         Add(point - offset * .48f, Vector2.one * .48f, -yaw, random.Next(16, 20), DetailTint, .019f);
+                }
+                if (key is "cemetery-sarcophagus" or "hooded-angel-statue" or "gothic-lamppost")
+                {
+                    var edge = node.right * Mathf.Max(.25f, size.x * .43f);
+                    Add(point + new Vector2(edge.x, edge.z), new Vector2(.56f, .42f), node.eulerAngles.y,
+                        random.Next(8, 12), DetailTint, .018f);
                 }
             }
             foreach (var (x, z, sprite, scale) in new[]
@@ -300,12 +332,19 @@ namespace MonsterDigger.Editor
             }
             Sprite marker = SpriteAt("Discovery");
             Sprite[] soil = Enumerable.Range(1, 3).Select(i => SpriteAt($"Mound{i}")).ToArray();
+            Sprite spoil = SpriteAt("Mound4");
             Sprite dust = SpriteAt("Dust");
             foreach (var site in manager.GetComponentsInChildren<ExcavationSite>(true))
             {
                 using var settings = new SerializedObject(site);
                 var hint = (LineRenderer)settings.FindProperty("hint").objectReferenceValue;
                 ConfigureDiscoveryOutline(hint);
+                var heap = settings.FindProperty("spoil");
+                if (heap.objectReferenceValue == null)
+                {
+                    heap.objectReferenceValue = SpriteNode(site.transform, "Loosened earth", spoil, .044f, .49f);
+                    settings.ApplyModifiedProperties();
+                }
                 if (settings.FindProperty("discoveryMarker").objectReferenceValue != null)
                     continue;
                 var point = SpriteNode(site.transform, "Painted discovery marker", marker, .032f, .76f);
@@ -369,12 +408,40 @@ namespace MonsterDigger.Editor
         {
             var canopy = map.GetComponentInChildren<LaboratoryCanopy>(true);
             using var data = new SerializedObject(canopy);
-            const string path = Art + "/CanopyFade.mat";
+            var roof = (Renderer)data.FindProperty("canopy").objectReferenceValue;
+            data.FindProperty("fadeSurface").objectReferenceValue = FadeMaterial(roof.sharedMaterial, Art + "/CanopyFade.mat");
+            data.ApplyModifiedProperties();
+        }
+
+        private static void ConfigureOcclusion(Transform map, GameObject manager, Camera view, Transform player)
+        {
+            var renderers = map.GetComponentsInChildren<Transform>(true)
+                .Where(item => item.name is "dead-tree-01" or "dead-tree-02")
+                .Select(item => item.GetComponentInChildren<MeshRenderer>(true)).Where(renderer => renderer != null)
+                .Distinct().ToArray();
+            var occlusion = manager.GetComponent<CemeteryOcclusion>() ?? Undo.AddComponent<CemeteryOcclusion>(manager);
+            using var data = new SerializedObject(occlusion);
+            data.FindProperty("view").objectReferenceValue = view;
+            data.FindProperty("player").objectReferenceValue = player;
+            data.FindProperty("exploration").objectReferenceValue = manager.GetComponent<GravediggerExploration>();
+            var trees = data.FindProperty("trees");
+            var fades = data.FindProperty("fadeMaterials");
+            trees.arraySize = fades.arraySize = renderers.Length;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Material solid = renderers[i].sharedMaterial;
+                trees.GetArrayElementAtIndex(i).objectReferenceValue = renderers[i];
+                fades.GetArrayElementAtIndex(i).objectReferenceValue = FadeMaterial(solid, $"{Art}/{solid.name}Fade.mat");
+            }
+            data.ApplyModifiedProperties();
+        }
+
+        private static Material FadeMaterial(Material source, string path)
+        {
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
             {
-                var roof = (Renderer)data.FindProperty("canopy").objectReferenceValue;
-                material = new Material(roof.sharedMaterial);
+                material = new Material(source);
                 material.SetFloat("_Surface", 1f);
                 material.SetFloat("_ZWrite", 0f);
                 material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
@@ -385,8 +452,7 @@ namespace MonsterDigger.Editor
                 material.SetShaderPassEnabled("ShadowCaster", false);
                 AssetDatabase.CreateAsset(material, path);
             }
-            data.FindProperty("fadeSurface").objectReferenceValue = material;
-            data.ApplyModifiedProperties();
+            return material;
         }
 
         private static SpriteRenderer SpriteNode(Transform parent, string name, Sprite image, float lift, float width)

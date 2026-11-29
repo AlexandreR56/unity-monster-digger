@@ -1,6 +1,13 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- La finition V2 de `Main` comprend la ponctuelle chaude du fossoyeur,
+  les silhouettes d’arbres atténuées seulement en cas d’occlusion,
+  la variation des pavés et les amas de terre synchronisés. Le laboratoire
+  utilise les cadres peints fournis, une lumière chaude de table et le
+  piédestal de réanimation. La validation consomme les réservations et
+  enregistre la créature dans le snapshot avant les VFX. Les sauvegardes
+  de version 1 et 2 restent lisibles. [Finition V2](../docs/POLISH_V2.md)
 - La finition du cimetière ajoute des compositions modulaires, des ombres de
   contact peintes, des halos resserrés et trois fantômes décoratifs. La boucle
   d’excavation utilise un marqueur doré peint, trois états de terrain synchronisés

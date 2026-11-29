@@ -79,7 +79,6 @@ namespace MonsterDigger.Editor
                     new Vector3(0f, -.106f, 0f));
                 BakeCanopy(root, pavilion.Renderer);
                 Object.DestroyImmediate(pavilion.Model);
-                AddOutline(laboratory);
 
                 var bed = Import("ExperimentBed", root, 3000);
                 var capsule = Import("LiquidCapsule", root, 3000);
@@ -106,11 +105,35 @@ namespace MonsterDigger.Editor
                 Transform assembly = CemeteryMapAuthoring.Group(root, "Assembly View");
                 var camera = assembly.gameObject.AddComponent<Camera>();
                 FrameAssembly(camera);
+                OutlineLaboratoryMeshes(laboratory);
 
                 return PrefabUtility.SaveAsPrefabAsset(laboratory, PrefabPath) ??
                     throw new InvalidOperationException("Could not save the laboratory prefab.");
             }
             finally { Object.DestroyImmediate(laboratory); }
+        }
+
+        internal static void RestrictPrefabOutlinesToModels()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            if (asset.GetComponent<Outline>() == null)
+                return;
+            GameObject contents = PrefabUtility.LoadPrefabContents(PrefabPath);
+            try
+            {
+                Object.DestroyImmediate(contents.GetComponent<Outline>());
+                OutlineLaboratoryMeshes(contents);
+                PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(contents); }
+        }
+
+        private static void OutlineLaboratoryMeshes(GameObject laboratory)
+        {
+            foreach (var renderer in laboratory.GetComponentsInChildren<MeshRenderer>(true))
+                if (!renderer.TryGetComponent<Outline>(out _) && renderer.TryGetComponent<MeshFilter>(out var filter) &&
+                    filter.sharedMesh != null && filter.sharedMesh.isReadable && filter.sharedMesh.normals.Length == filter.sharedMesh.vertexCount)
+                    AddOutline(renderer.gameObject);
         }
 
         private static void FrameAssembly(Camera camera)

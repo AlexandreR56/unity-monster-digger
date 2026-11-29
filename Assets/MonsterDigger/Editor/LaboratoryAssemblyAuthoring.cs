@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Brototo.Gameplay;
+using Brototo.Lighting;
 using Brototo.Movement;
 using MonsterDigger.Creatures;
 using MonsterDigger.Exploration;
@@ -25,6 +26,7 @@ namespace MonsterDigger.Editor
         private const string NativeButtons = "Prefabs_Component_Buttons/";
         private const string NativeDemo = "Prefabs_Demo_UI/";
         private const string SnapMaterial = "Assets/JMO Assets/Cartoon FX Remaster/CFXR Assets/Graphics/cfxr star ab.mat";
+        private const string Jmo = "Assets/JMO Assets/Cartoon FX Remaster/";
         private static readonly Vector2 Middle = Vector2.one * .5f;
         private static readonly Vector2 TopLeft = Vector2.up;
 
@@ -69,11 +71,13 @@ namespace MonsterDigger.Editor
                 LaboratoryTable table = BuildTable(laboratory);
                 FrameCamera(assemblyCamera, table);
                 var ui = BuildUI(manager.transform, controller, exploration, economy, table);
+                var revival = BuildRevival(laboratory, table);
                 Set(controller, ("player", player), ("follow", view.GetComponent<PlayerCameraFollow>()),
                     ("view", view), ("assemblyView", assemblyCamera), ("entrance", terrace.Find("Laboratory Anchor")),
                     ("exploration", exploration), ("explorationEffects", effects), ("pause", pause),
                     ("canopy", laboratory.GetComponent<LaboratoryCanopy>()), ("explorationHud", hud),
-                    ("assemblyUI", ui), ("table", table));
+                    ("assemblyUI", ui), ("table", table), ("revival", revival),
+                    ("playerKey", player.transform.Find("Character key")?.GetComponent<Light>()));
                 Selection.activeGameObject = manager;
                 EditorSceneManager.MarkSceneDirty(scene);
                 if (!EditorSceneManager.SaveScene(scene))
@@ -107,10 +111,14 @@ namespace MonsterDigger.Editor
                 var next = BuildUI(manager.transform, controller, manager.GetComponent<GravediggerExploration>(),
                     manager.GetComponent<EconomyState>(), table, visuals);
                 settings.FindProperty("assemblyUI").objectReferenceValue = next;
+                settings.FindProperty("revival").objectReferenceValue = BuildRevival(framing.transform.parent, table);
+                var player = (PlayerMovement)settings.FindProperty("player").objectReferenceValue;
+                settings.FindProperty("playerKey").objectReferenceValue = player.transform.Find("Character key")?.GetComponent<Light>();
                 settings.ApplyModifiedProperties();
                 Undo.DestroyObjectImmediate(old.gameObject);
                 FrameCamera(framing, table);
                 EditorSceneManager.MarkSceneDirty(scene);
+                AssetDatabase.SaveAssets();
                 if (!EditorSceneManager.SaveScene(scene))
                     throw new InvalidOperationException("Could not save the laboratory presentation.");
                 Undo.CollapseUndoOperations(group);
@@ -259,6 +267,203 @@ namespace MonsterDigger.Editor
             return table;
         }
 
+        private static LaboratoryRevival BuildRevival(Transform laboratory, LaboratoryTable table)
+        {
+            LaboratoryAuthoring.RestrictPrefabOutlinesToModels();
+            const string propFolder = "Assets/MonsterDigger/Art/Laboratory/RevivalControl";
+            foreach (var model in new[] { "laboratory-revival-pedestal", "laboratory-revival-button-cap" })
+            {
+                string modelPath = $"{propFolder}/{model}/{model}.fbx";
+                if (!AssetDatabase.LoadAllAssetsAtPath(modelPath).OfType<Mesh>().Any(mesh => mesh.normals.Length != mesh.vertexCount))
+                    continue;
+                var importer = (ModelImporter)AssetImporter.GetAtPath(modelPath);
+                importer.importNormals = ModelImporterNormals.Calculate;
+                importer.SaveAndReimport();
+            }
+            if (laboratory.TryGetComponent<LaboratoryRevival>(out var existing))
+            {
+                using var installed = new SerializedObject(existing);
+                ((Collider)installed.FindProperty("control").objectReferenceValue).isTrigger = true;
+                var discharge = laboratory.Find("Pooled JMO discharge");
+                if (discharge != null)
+                    PrepareDischarge(discharge.gameObject);
+                ArrayField(installed.FindProperty("benchCoils"), LightWorkbenchCoils(laboratory, propFolder));
+                installed.ApplyModifiedProperties();
+                return existing;
+            }
+            var prop = (GameObject)PrefabUtility.InstantiatePrefab(
+                Load<GameObject>(propFolder + "/Revival Control.prefab"), laboratory);
+            Undo.RegisterCreatedObjectUndo(prop, "Place physical revival control");
+            var root = prop.transform;
+            root.localScale = Vector3.one * .65f;
+            Vector3 towardDoor = Vector3.ProjectOnPlane(table.transform.position - table.Target(0).position, Vector3.up).normalized;
+            Vector3 right = Vector3.Cross(Vector3.up, towardDoor);
+            Vector3 foot = table.transform.position;
+            float floor = laboratory.position.y;
+            float side = Vector3.Dot(right, laboratory.right) > 0 ? 1f : -1f;
+            root.SetPositionAndRotation(new Vector3(foot.x, floor, foot.z) + right * (side * 1.0f) + towardDoor * -.20f,
+                Quaternion.LookRotation(-towardDoor));
+            var cap = root.Find("Button Cap");
+            var hit = Undo.AddComponent<BoxCollider>(cap.gameObject);
+            hit.isTrigger = true;
+            var bounds = cap.GetComponentsInChildren<MeshRenderer>().OrderByDescending(item => item.bounds.size.x).First();
+            var worldBounds = bounds.bounds;
+            hit.center = cap.InverseTransformPoint(worldBounds.center);
+            hit.size = Vector3.one * (worldBounds.size.x / cap.lossyScale.x * 1.1f);
+
+            var profile = Load<Brototo.Lighting.LightingSettings>("Assets/MonsterDigger/Art/Lighting/CemeteryNight.asset");
+            var left = Node(root, "Left electrode");
+            var rightCore = Node(root, "Right electrode");
+            left.localPosition = new Vector3(-.275f, .92f, .137f);
+            rightCore.localPosition = new Vector3(.275f, .92f, .137f);
+            var cores = new[] { left.gameObject.AddComponent<FakeLightSource>(), rightCore.gameObject.AddComponent<FakeLightSource>() };
+            foreach (var core in cores)
+                core.Configure(profile, new Color(.80f, .37f, 1f), .22f, .23f, true);
+
+            var lighting = Node(laboratory, "Warm workbench key");
+            lighting.position = foot + Vector3.up * 1.62f + towardDoor * .42f - right * .36f;
+            var key = lighting.gameObject.AddComponent<Light>();
+            key.type = LightType.Point;
+            key.color = new Color(1f, .77f, .50f);
+            key.range = 3.1f;
+            key.shadows = LightShadows.None;
+            key.enabled = false;
+
+            var sparkFx = (GameObject)PrefabUtility.InstantiatePrefab(
+                Load<GameObject>(Jmo + "CFXR Prefabs/Electric/CFXR2 Sparks Hit Omni.prefab"), laboratory);
+            sparkFx.name = "Pooled JMO discharge";
+            sparkFx.transform.localScale *= .40f;
+            PrepareDischarge(sparkFx);
+
+            var arc = Node(laboratory, "Electrode arc").gameObject.AddComponent<LineRenderer>();
+            string materialPath = propFolder + "/ElectrodeArc.mat";
+            var arcMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (arcMaterial == null)
+            {
+                arcMaterial = new Material(Shader.Find("Sprites/Default"));
+                AssetDatabase.CreateAsset(arcMaterial, materialPath);
+            }
+            arc.sharedMaterial = arcMaterial;
+            arc.positionCount = 10;
+            arc.startColor = new Color(.84f, .71f, 1f, .96f);
+            arc.endColor = new Color(.64f, .33f, 1f, .86f);
+            arc.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            arc.enabled = false;
+
+            var landing = Node(laboratory, "Revival floor landing");
+            var gathering = Node(laboratory, "Creature gathering spot");
+            landing.position = new Vector3(foot.x, floor + .045f, foot.z) + towardDoor * .76f;
+            gathering.position = landing.position + towardDoor * 1.1f - right * (side * 1.1f);
+            gathering.rotation = Quaternion.LookRotation(towardDoor);
+            var output = Node(laboratory, "Revival audio").gameObject.AddComponent<AudioSource>();
+            output.playOnAwake = false;
+            output.outputAudioMixerGroup = Load<AudioMixer>("Assets/Brototo/Gameplay/Resources/GameAudio.mixer")
+                .FindMatchingGroups("Sound FX").Single();
+            var sequence = Undo.AddComponent<LaboratoryRevival>(laboratory.gameObject);
+            var walk = AssetDatabase.LoadAllAssetsAtPath("Assets/MonsterDigger/Art/ReferenceHumanoid/Animations/DwarfWalk.fbx")
+                .OfType<AnimationClip>().First(asset => asset.humanMotion && !asset.name.StartsWith("__preview__", StringComparison.Ordinal));
+            const string audio = "Assets/Brototo/Gameplay/Audio/";
+            Set(sequence, ("cap", cap), ("leftCoil", left), ("rightCoil", rightCore), ("landing", landing),
+                ("gathering", gathering), ("control", hit), ("workLight", key), ("arc", arc),
+                ("sparks", sparkFx.GetComponentInChildren<ParticleSystem>(true)), ("audioSource", output), ("walk", walk),
+                ("click", Load<AudioClip>(audio + "CollectPop.wav")), ("charged", Load<AudioClip>(audio + "MagicCombine.wav")),
+                ("success", Load<AudioClip>(audio + "StarChimeFinish.wav")));
+            using var fields = new SerializedObject(sequence);
+            ArrayField(fields.FindProperty("coilCores"), cores);
+            ArrayField(fields.FindProperty("benchCoils"), LightWorkbenchCoils(laboratory, propFolder));
+            fields.ApplyModifiedProperties();
+            return sequence;
+        }
+
+        private static void PrepareDischarge(GameObject sparks)
+        {
+            foreach (var lamp in sparks.GetComponentsInChildren<Light>(true))
+                lamp.gameObject.SetActive(false);
+            foreach (var effect in sparks.GetComponentsInChildren<CartoonFX.CFXR_Effect>(true))
+            {
+                effect.clearBehavior = CartoonFX.CFXR_Effect.ClearBehavior.None;
+                effect.enabled = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(effect);
+            }
+            foreach (var emitter in sparks.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                var main = emitter.main;
+                main.playOnAwake = false;
+                main.stopAction = ParticleSystemStopAction.None;
+                main.maxParticles = Mathf.Min(main.maxParticles, 32);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(emitter);
+            }
+        }
+
+        private static Renderer[] LightWorkbenchCoils(Transform laboratory, string folder)
+        {
+            var coils = laboratory.Cast<Transform>().Where(node => node.name.StartsWith("Tesla Coil", StringComparison.Ordinal))
+                .Select(node => node.GetComponentInChildren<MeshRenderer>()).Where(renderer => renderer != null).ToArray();
+            if (coils.Length == 0)
+                return coils;
+            string path = folder + "/Workbench Coils.mat";
+            var coating = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (coating == null)
+            {
+                string maskPath = folder + "/WorkbenchCoilEmission.png";
+                var mesh = coils[0].GetComponent<MeshFilter>().sharedMesh;
+                const int size = 256;
+                var pixels = new Color32[size * size];
+                var positions = mesh.vertices;
+                var uv = mesh.uv;
+                var indices = mesh.triangles;
+                var world = coils[0].transform;
+                float threshold = coils[0].bounds.min.y + coils[0].bounds.size.y * .748f;
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    int a = indices[i], b = indices[i + 1], c = indices[i + 2];
+                    float top = world.TransformPoint((positions[a] + positions[b] + positions[c]) / 3f).y;
+                    if (top < threshold)
+                        continue;
+                    Vector2 v0 = uv[a] * size, v1 = uv[b] * size, v2 = uv[c] * size;
+                    float Cross(Vector2 p, Vector2 q) => p.x * q.y - p.y * q.x;
+                    float det = Cross(v1 - v0, v2 - v0);
+                    if (Mathf.Abs(det) < .0001f)
+                        continue;
+                    int xMin = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(v0.x, v1.x, v2.x)), 0, size - 1);
+                    int yMin = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(v0.y, v1.y, v2.y)), 0, size - 1);
+                    int xMax = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(v0.x, v1.x, v2.x)), 0, size - 1);
+                    int yMax = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(v0.y, v1.y, v2.y)), 0, size - 1);
+                    for (int y = yMin; y <= yMax; y++)
+                    for (int x = xMin; x <= xMax; x++)
+                    {
+                        Vector2 point = new Vector2(x + .5f, y + .5f) - v0;
+                        float u = Cross(point, v2 - v0) / det, v = Cross(v1 - v0, point) / det;
+                        if (u >= -.024f && v >= -.024f && u + v <= 1.024f)
+                            pixels[y * size + x] = new Color32(255, 255, 255, 255);
+                    }
+                }
+                var mask = new Texture2D(size, size, TextureFormat.RGB24, false, true);
+                mask.SetPixels32(pixels);
+                mask.Apply();
+                System.IO.File.WriteAllBytes(maskPath, mask.EncodeToPNG());
+                Object.DestroyImmediate(mask);
+                AssetDatabase.ImportAsset(maskPath, ImportAssetOptions.ForceSynchronousImport);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(maskPath);
+                importer.sRGBTexture = false;
+                importer.SaveAndReimport();
+                coating = new Material(coils[0].sharedMaterial);
+                coating.SetTexture("_EmissionMap", Load<Texture2D>(maskPath));
+                AssetDatabase.CreateAsset(coating, path);
+            }
+            coating.SetColor("_EmissionColor", new Color(.36f, .12f, .60f));
+            coating.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            coating.EnableKeyword("_EMISSION");
+            EditorUtility.SetDirty(coating);
+            foreach (var renderer in coils)
+            {
+                Undo.RecordObject(renderer, "Bring Tesla sphere material to life");
+                renderer.sharedMaterial = coating;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+            }
+            return coils;
+        }
+
         private static float FindTableHeight(MeshCollider collider, Vector3 position, float top)
         {
             var ray = new Ray(new Vector3(position.x, top + .20f, position.z), Vector3.down);
@@ -322,16 +527,19 @@ namespace MonsterDigger.Editor
             back.transform.Find("Icon").GetComponent<Image>().sprite = Picto("Arrow_Prev");
             TMP_Text coins = BuildWallet(safe);
             var title = Instantiate(NativeDemo + "Label_Title_Ribbon_Brown", safe, "Laboratory title");
-            Anchor(title, new Vector2(.5f, 1f), Middle, new Vector2(-80f, -80f), .88f);
+            Anchor(title, new Vector2(.5f, 1f), Middle, new Vector2(-57f, -83f), 1f);
+            title.sizeDelta = new Vector2(448, 126);
+            foreach (var image in title.GetComponentsInChildren<Image>(true))
+                image.enabled = false;
+            var plaque = Painted(title, "Painted title", "TitlePlaque");
+            plaque.transform.SetAsFirstSibling();
+            Stretch(plaque.rectTransform);
             TitleText(title);
             DisableRaycasts(title);
 
             var lower = NewRect(safe, "Inventory and statistics");
             Region(lower, new Vector2(.024f, .014f), new Vector2(.976f, .375f));
-            var frame = Frame(lower, "Stone workbench interface", new Color(.40f, .23f, .60f));
-            Stretch(frame);
-            var panel = Frame(lower, "Inventory inset", new Color(.22f, .13f, .36f));
-            Region(panel, new Vector2(.025f, .255f), new Vector2(.975f, .875f));
+            Stretch(Painted(lower, "Stone workbench interface", "WorkbenchFrame").rectTransform);
 
             TMP_FontAsset font = title.GetComponentInChildren<TMP_Text>().font;
             var tabs = new Button[4];
@@ -348,28 +556,31 @@ namespace MonsterDigger.Editor
                 image.preserveAspect = true;
                 image.raycastTarget = false;
                 image.sprite = Load<Sprite>($"{Creatures}/Icons/Frankenstein_{categories[i]}.png");
-                var selected = NewRect(tab, "Gold selection");
-                Region(selected, new Vector2(.018f, .02f), new Vector2(.982f, .98f));
-                selected.SetAsFirstSibling();
-                selections[i] = selected.gameObject.AddComponent<Image>();
-                selections[i].sprite = Load<Sprite>(AssetDatabase.GUIDToAssetPath("b433d56fd29c547c2bc13ece9a9beb51"));
-                selections[i].type = Image.Type.Sliced;
-                selections[i].color = new Color(1f, .71f, .26f);
-                selections[i].raycastTarget = false;
-                selections[i].enabled = false;
                 tabs[i] = PrepButton(tab);
+                foreach (var nativeImage in tab.GetComponentsInChildren<Image>(true))
+                    if (nativeImage != image)
+                        nativeImage.enabled = false;
+                var normal = Painted(tab, "Purple category", "TabRest");
+                Stretch(normal.rectTransform);
+                normal.transform.SetAsFirstSibling();
+                normal.raycastTarget = true;
+                tabs[i].targetGraphic = normal;
+                tabs[i].transition = Selectable.Transition.None;
+                selections[i] = Painted(tab, "Gold selection", "TabGold");
+                Stretch(selections[i].rectTransform);
+                selections[i].transform.SetSiblingIndex(normal.transform.GetSiblingIndex() + 1);
+                selections[i].enabled = false;
             }
 
             var cards = new LaboratoryPartCard[4];
             for (int i = 0; i < cards.Length; i++)
             {
-                var card = Frame(lower, $"Part {i + 1}", new Color(.50f, .30f, .68f));
+                var card = Frame(lower, $"Part {i + 1}", new Color(.23f, .13f, .34f));
                 Anchor(card, new Vector2(.145f + i * .237f, .61f), Middle, Vector2.zero, 1f);
                 card.sizeDelta = Vector2.one * 205f;
                 card.GetComponent<Image>().raycastTarget = true;
-                var inset = Frame(card, "Inset", new Color(.25f, .15f, .36f));
-                Region(inset, new Vector2(.045f, .05f), new Vector2(.955f, .95f));
-                var image = Icon(card, "Part illustration", null, Vector2.zero, Vector2.one * 183);
+                var image = Icon(card, "Part illustration", null, Vector2.zero, Vector2.one * 178);
+                Stretch(Painted(card, "Carved anatomy frame", "AnatomyFrame").rectTransform);
                 var count = Badge(card, new Vector2(65f, -74f), "x0", .76f);
                 count.enableAutoSizing = true;
                 count.fontSizeMin = 20f;
@@ -385,15 +596,16 @@ namespace MonsterDigger.Editor
             var power = Stat(lower, font, "Power", Item("Sword_A"), .178f, 32, new Color(1f, .58f, .32f));
             var speed = Stat(lower, font, "Speed", Picto("Arrow_Next"), .5f, 22, new Color(.55f, .88f, 1f), true);
             var health = Stat(lower, font, "Health", Picto("Heart"), .822f, 70, new Color(.67f, 1f, .37f));
-            var reviveRim = Frame(lower, "Revive metal surround", new Color(.61f, .53f, .74f));
-            Anchor(reviveRim, new Vector2(.5f, .116f), Middle, Vector2.zero, 1f);
-            reviveRim.sizeDelta = new Vector2(875f, 128f);
-            var revive = LabelButton(lower, "REVIVE", "Green", new Vector2(.5f, .116f), new Vector2(850, 110), 61);
-            revive.interactable = false; // The presentation follows the draft. The revival sequence has no runtime entry point yet.
+            var revive = LabelButton(lower, "REVIVE", "Green", new Vector2(.5f, .129f), new Vector2(790, 160), 61);
+            revive.interactable = false;
             revive.transition = Selectable.Transition.None;
-            var greenFace = Frame(revive.transform, "Green powered surface", new Color(.63f, .97f, .25f));
-            Region(greenFace, new Vector2(.018f, .10f), new Vector2(.982f, .90f));
-            greenFace.SetAsFirstSibling();
+            foreach (var image in revive.GetComponentsInChildren<Image>(true))
+                image.enabled = false;
+            var greenFace = Painted(revive.transform, "Green powered surface", "ReviveFace");
+            Stretch(greenFace.rectTransform);
+            greenFace.transform.SetAsFirstSibling();
+            greenFace.raycastTarget = true;
+            revive.targetGraphic = greenFace;
             var reviveLabel = revive.GetComponentInChildren<TMP_Text>();
             reviveLabel.rectTransform.anchoredPosition = new Vector2(28f, 0f);
             reviveLabel.rectTransform.sizeDelta = new Vector2(470f, 88f);
@@ -414,7 +626,7 @@ namespace MonsterDigger.Editor
                 ("group", group), ("worldMarkers", world), ("slotVisuals", existingSlots ?? LaboratorySlotAuthoring.Build(table)),
                 ("back", back), ("previous", previous), ("next", next),
                 ("dragIcon", ghost), ("coins", coins), ("power", power), ("speed", speed), ("health", health),
-                ("reviveFace", reviveFace));
+                ("reviveFace", reviveFace), ("revive", revive));
             using var bindings = new SerializedObject(ui);
             ArrayField(bindings.FindProperty("tabs"), tabs);
             ArrayField(bindings.FindProperty("tabSelection"), selections);
@@ -432,6 +644,23 @@ namespace MonsterDigger.Editor
             HideDemoText(frame);
             DisableRaycasts(frame);
             return frame;
+        }
+
+        private static Image Painted(Transform parent, string name, string image)
+        {
+            string path = $"{Creatures}/PolishUI/{image}.png";
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.textureType != TextureImporterType.Sprite)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+            var graphic = Icon(parent, name, Load<Sprite>(path), Vector2.zero, Vector2.zero);
+            graphic.preserveAspect = false;
+            return graphic;
         }
 
         private static Sprite Item(string icon) => Load<Sprite>(
@@ -464,7 +693,7 @@ namespace MonsterDigger.Editor
             var number = TextAt(stat, font, name + " value", new Vector2(.82f, .76f), new Vector2(70, 38), 28f);
             var row = Instantiate("Prefabs_Component_Sliders/Slider02_BasicType_White", stat, name + " gauge");
             Anchor(row, new Vector2(.5f, .18f), Middle, Vector2.zero, 1f);
-            row.sizeDelta = new Vector2(261, 27);
+            row.sizeDelta = new Vector2(282, 35);
             DisableRaycasts(row);
             var slider = row.GetComponent<Slider>();
             slider.enabled = false;

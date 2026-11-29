@@ -9,6 +9,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private float phase;
         [SerializeField] private float speed = .54f;
         private Vector3 origin;
+        private Quaternion bearing;
 
         public void Configure(Transform camera, float offset)
         {
@@ -16,7 +17,11 @@ namespace MonsterDigger.Exploration
             phase = offset;
         }
 
-        private void Awake() => origin = transform.localPosition;
+        private void Awake()
+        {
+            origin = transform.localPosition;
+            bearing = transform.localRotation;
+        }
 
         private void Update()
         {
@@ -25,6 +30,8 @@ namespace MonsterDigger.Exploration
             float time = Time.time * speed + phase;
             transform.localPosition = origin + Vector3.Scale(drift,
                 new Vector3(Mathf.Sin(time), Mathf.Sin(time * 2.4f), Mathf.Cos(time * .94f)));
+            transform.localRotation = bearing * Quaternion.Euler(3.5f * Mathf.Sin(time * 1.4f),
+                14f * Mathf.Cos(time), 5f * Mathf.Sin(time * 1.7f));
         }
     }
 }

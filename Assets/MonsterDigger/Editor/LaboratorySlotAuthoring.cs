@@ -249,7 +249,7 @@ namespace MonsterDigger.Editor
             for (int i = 0; i < outline.Length; i++)
                 lengths[i + 1] = lengths[i] + Vector2.Distance(outline[i], outline[(i + 1) % outline.Length]);
             float length = lengths[^1];
-            float period = length / Mathf.Max(1, Mathf.RoundToInt(length / .029f));
+            float period = length / Mathf.Max(1, Mathf.RoundToInt(length / .034f));
             int start = slot % 4 * TileSize + slot / 4 * TileSize * AtlasWidth;
             for (int y = 0; y < TileSize; y++)
             for (int x = 0; x < TileSize; x++)
@@ -278,7 +278,7 @@ namespace MonsterDigger.Editor
                 float dashDistance = Mathf.Sqrt(distanceSquared + dashGap * dashGap);
                 pixels[start + y * AtlasWidth + x] = new Color(
                     Mathf.Clamp01(.5f + (inside ? distanceToContour : -distanceToContour) / .0035f),
-                    1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.0024f, .0048f, dashDistance)),
+                    1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.0031f, .0053f, dashDistance)),
                     1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.002f, .018f, distanceToContour)),
                     1f);
             }

@@ -29,6 +29,9 @@ namespace MonsterDigger.Exploration
         private float appliedFov;
         private float kick;
         private bool focus;
+        private Color puffTint;
+        [SerializeField] private bool shovelHaptics = true;
+        internal Camera View => view;
 
         public void Configure(LineRenderer ring, LineRenderer glow, ParticleSystem earth, ParticleSystem shards,
             SpriteRenderer billboard, Sprite[] portraits, Transform headBone, Camera camera, AudioSource audio,
@@ -62,7 +65,8 @@ namespace MonsterDigger.Exploration
                 float puffProgress = Mathf.Clamp01(impactAge / .26f);
                 impactPuff.enabled = puffProgress < 1;
                 impactPuff.transform.localScale = Vector3.one * (.33f + .62f * puffProgress);
-                impactPuff.color = new Color(1f, .78f, .60f, .72f * (1 - puffProgress));
+                puffTint.a = .75f * (1 - puffProgress) * (1 - puffProgress);
+                impactPuff.color = puffTint;
             }
             if (faceElapsed >= faceDuration)
                 return;
@@ -120,10 +124,11 @@ namespace MonsterDigger.Exploration
             if (!active)
                 return;
             GroundTrace.Arc(wave, center, radius, 1f, 64);
-            GroundTrace.Arc(halo, center + Vector3.up * .002f, Mathf.Max(.04f, radius - .11f), 1f, 64);
-            wave.widthMultiplier = Mathf.Lerp(.047f, .067f, proximity);
-            halo.widthMultiplier = wave.widthMultiplier * 2.65f;
-            float fade = (1f - normalized) * Mathf.Lerp(.62f, .98f, proximity);
+            GroundTrace.Arc(halo, center + Vector3.up * .002f, Mathf.Max(.04f, radius - .022f), 1f, 64);
+            wave.widthMultiplier = Mathf.Lerp(.020f, .033f, proximity);
+            halo.widthMultiplier = wave.widthMultiplier * 2.8f;
+            float vanish = 1f - Mathf.SmoothStep(.1f, 1f, normalized);
+            float fade = vanish * Mathf.Lerp(.61f, .98f, proximity);
             SetLineColor(wave, new Color(.61f, 1f, .26f, fade));
             SetLineColor(halo, new Color(.23f, 1f, .43f, fade * .43f));
         }
@@ -143,27 +148,32 @@ namespace MonsterDigger.Exploration
             }
         }
 
-        internal void Hit(Vector3 point, bool last)
+        internal void Hit(Vector3 point, bool last, Color soil, bool first)
         {
             kick = last ? .92f : .6f;
             if (impactPuff != null)
             {
                 impactPuff.transform.SetPositionAndRotation(point + Vector3.up * .17f, view.transform.rotation);
                 impactPuff.transform.localScale = Vector3.one * .33f;
-                impactPuff.color = new Color(1f, .78f, .60f, .72f);
+                puffTint = Color.Lerp(Color.white, soil, .65f);
+                impactPuff.color = puffTint;
                 impactPuff.enabled = true;
                 impactAge = 0f;
             }
-            Emit(dust, point + Vector3.up * .05f, last ? 12 : 7, new Color(.74f, .44f, .22f));
+            Emit(dust, point + Vector3.up * .05f, last ? 15 : 10, soil * new Color(1f, .70f, .53f),
+                fragmentScale: last ? 1.58f : 1.38f);
             Play(strikeSound, (last ? .92f : 1.07f) + Mathf.Sin(Time.time * 5.7f) * .04f, last ? 1f : .78f);
-            React(Reaction.Effort, .57f);
+            if (shovelHaptics) DigHaptic();
+            if (first) React(Reaction.Effort, .57f);
         }
 
         internal void EquipShovel() => Play(pickupSound, .80f, .25f);
 
-        internal void ThrowDirt(Vector3 point, Vector3 forward, bool last)
+        internal void ThrowDirt(Vector3 point, Vector3 forward, bool last, Color soil)
         {
-            Emit(dust, point, last ? 20 : 15, new Color(.74f, .44f, .22f), forward * 1.65f);
+            var side = Vector3.Cross(Vector3.up, forward) * 1.12f;
+            Emit(dust, point, last ? 8 : 6, soil, forward + side);
+            Emit(dust, point, last ? 8 : 6, soil, forward - side);
         }
 
         internal void Unearth(Vector3 point, bool rare)
@@ -204,7 +214,7 @@ namespace MonsterDigger.Exploration
         }
 
         private static void Emit(ParticleSystem system, Vector3 where, int count, Color color,
-            Vector3 launchVelocity = default)
+            Vector3 launchVelocity = default, float fragmentScale = 1f)
         {
             if (!system.isPlaying)
                 system.Play(false);
@@ -216,12 +226,40 @@ namespace MonsterDigger.Exploration
                     position = where,
                     velocity = launchVelocity +
                         new Vector3(spread.x, Random.Range(.54f, 1.48f), spread.y) * Random.Range(.72f, 1.35f),
-                    startSize = Random.Range(.025f, .084f),
+                    startSize = Random.Range(.025f, .084f) * fragmentScale,
                     startLifetime = Random.Range(.24f, .6f),
                     startColor = color * Random.Range(.77f, 1.15f)
                 }, 1);
             }
         }
+
+        private void DigHaptic()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (activity == null)
+            {
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+            }
+            activity?.Call("runOnUiThread", hapticPulse);
+#endif
+        }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private AndroidJavaObject activity;
+        private AndroidJavaRunnable hapticPulse;
+        private void Awake() => hapticPulse = () =>
+        {
+            using var window = activity?.Call<AndroidJavaObject>("getWindow");
+            using var surface = window?.Call<AndroidJavaObject>("getDecorView");
+            surface?.Call<bool>("performHapticFeedback", 4); // HapticFeedbackConstants.CLOCK_TICK
+        };
+        private void OnDestroy()
+        {
+            activity?.Dispose();
+            activity = null;
+        }
+#endif
 
         private static void SetLineColor(LineRenderer line, Color color)
         {

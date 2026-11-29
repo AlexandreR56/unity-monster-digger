@@ -148,15 +148,14 @@ remplacement à proximité d’un slot occupé.
   `old-entrance` ses deux jambes, `terrace-edge` et `arena-path` les deux
   bras Frankenstein. `east-enclosure` offre un bras de remplacement.
   La tête et le torse Frankenstein se trouvent dans les secteurs suivants.
-- Le snapshot Brototo `cemetery-finds.json` passe au schéma 2. Une ancienne
+- Les réservations ont été introduites au schéma 2 de `cemetery-finds.json`. Une ancienne
   sauvegarde rétablit les objets transportés et traduit les sites déjà
   déposés selon l’affectation par site. L’identité d’instance est
   l’identifiant stable du site. Le dépôt et les réservations sont écrits
   dans le même snapshot. Les quantités disponibles excluent le brouillon.
   Les jauges POWER, SPEED et HP s’actualisent pendant le montage.
-- Le bandeau confirme qu’une composition contient un torse et quatre pièces
-  au minimum en éclairant la présentation du bouton REVIVE. La commande
-  attend le raccordement de la phase 3.
+- Le bouton REVIVE s’illumine et devient utilisable lorsqu’une composition
+  contient un torse et quatre pièces au minimum.
 
 Les réglages se trouvent sur **GameManager > Laboratory Controller** et au
 repère **Laboratory > Assembly View**. La commande d’édition
@@ -202,9 +201,8 @@ L’import Unity a validé 160 échantillons du clip de marche. Le test
 Play Mode a contrôlé 40 maillages skinnés dans la pose réelle du lit sur
 sept compositions, dont les deux familles complètes, des échanges de
 jambes dans les deux sens, des jambes mixtes, une jambe isolée et des
-bras asymétriques. La séquence de réveil et la sortie de la créature
-restent à réaliser au lot de réanimation. Les 60 FPS restent à mesurer
-sur un téléphone.
+bras asymétriques. Ces tests précèdent la finition V2. Les 60 FPS restent
+à mesurer sur un téléphone.
 
 La vidéo Gameplay Recorder et le comparatif avec la référence se trouvent
 dans `Temp-agent/LabRefonte`. La prise Play Mode couvre l’entrée, le choix
@@ -222,22 +220,19 @@ uGUI dans l’éditeur. Le tactile physique et le temps réel de collecte des
 six pièces restent à vérifier sur téléphone. La capture se trouve dans
 `Temp-agent/Laboratory/Laboratoire.png`.
 
-## Phases suivantes — Réanimation et retour de la créature
+## Réanimation et retour de la créature
 
 - Le brouillon réserve les pièces par identité. Avec un torse et quatre pièces
-  au minimum, REVIVE devra valider
-  la composition, consomme les pièces, crée le monstre et écrit sa collection
-  dans le même snapshot avant de lancer la mise en scène. Rouvrir la collection
-  après interruption doit restituer l’identité et la composition enregistrées.
-- La commande REVIVE est unique selon le brief courant. La charge demeure
-  visible. Le kit **JMO Cartoon FX Remaster** contient
-  `CFXR4 Sparks Explosion` et `CFXR Magic Poof`. Examiner leur rendu URP
-  et le coût de leurs émetteurs avant sélection. Les sons Brototo
-  `MagicCombine`, `Discovery` et `CollectPop` sont des candidats.
-  EverMaker intervient dans les publicités, le consentement et l’attribution.
-- Pour le retour, garder le même monstre assemblé et faire chevaucher sa
-  descente vers le rassemblement et le recul de caméra. Les variantes
-  incomplètes cumulent les pénalités de leurs slots absents. Tester le plus
-  tôt possible les doublons, les remplacements, l’interruption de la
-  transaction et les entrées répétées. La boucle complète sera capturée avec
-  **Gameplay Recorder**, audio et représentation du toucher.
+  au minimum, REVIVE valide la composition, consomme les réservations et
+  ajoute la créature au schéma 3 du même snapshot Brototo avant les effets.
+  La lecture accepte les sauvegardes des schémas 1 et 2.
+- Le piédestal et la commande d’écran partagent la même validation. Le
+  capuchon descend, les bobines se chargent et le laboratoire rejoue ses
+  étincelles JMO, avec les sons Brototo `CollectPop`, `MagicCombine` et
+  `StarChimeFinish`. Le même rig se redresse et descend pendant le recul
+  de la caméra. Les repères de sortie sont configurables sous **Laboratory**.
+- La dernière créature est reconstruite à son point d’attente lors d’une
+  nouvelle session. Le mode illimité permet un essai temporaire. Les règles
+  d’accès à l’arène et la progression économique sont indépendantes de cette
+  finition. Les mesures et prises V2 sont regroupées dans
+  [Finition V2](POLISH_V2.md).
