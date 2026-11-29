@@ -21,7 +21,9 @@ namespace MonsterDigger.Exploration
         private Reaction face;
         private float faceElapsed;
         private float faceDuration;
-        private float originalFov;
+        private float baseFov;
+        private float fovOffset;
+        private float appliedFov;
         private float kick;
         private bool focus;
 
@@ -45,18 +47,12 @@ namespace MonsterDigger.Exploration
             depositSound = sounds[4];
         }
 
-        private void Start()
-        {
-            GameAudioMix.ApplySavedLevels();
-            originalFov = view.fieldOfView;
-        }
+        private void Start() => GameAudioMix.ApplySavedLevels();
 
         private void LateUpdate()
         {
             float dt = Time.deltaTime;
-            kick = Mathf.MoveTowards(kick, 0f, dt * 8.5f);
-            float targetFov = originalFov - (focus ? 1.8f : 0f) + kick;
-            view.fieldOfView = Mathf.Lerp(view.fieldOfView, targetFov, 1f - Mathf.Exp(-dt * 12f));
+            UpdateCamera(dt);
             if (faceElapsed >= faceDuration)
                 return;
             faceElapsed += dt;
@@ -71,6 +67,37 @@ namespace MonsterDigger.Exploration
             bubble.localScale = Vector3.one * (.66f + .34f * appear + .13f * Mathf.Sin(Mathf.PI * appear));
             expression.color = new Color(1f, 1f, 1f, appear * fade);
             expression.enabled = t < 1f;
+        }
+
+        public bool TryGetBaseFieldOfView(Camera camera, out float fieldOfView)
+        {
+            fieldOfView = 0f;
+            if (view == null || camera != view)
+                return false;
+
+            fieldOfView = CameraFovIsAdjusted ? baseFov : view.fieldOfView;
+            return true;
+        }
+
+        private bool CameraFovIsAdjusted => fovOffset != 0f && Mathf.Approximately(view.fieldOfView, appliedFov);
+
+        private void UpdateCamera(float dt)
+        {
+            bool wasAdjusted = CameraFovIsAdjusted;
+            if (!wasAdjusted)
+                baseFov = view.fieldOfView;
+
+            kick = Mathf.MoveTowards(kick, 0f, dt * 8.5f);
+            float targetOffset = view.orthographic ? 0f : (focus ? -1.8f : 0f) + kick;
+            fovOffset = Mathf.Lerp(fovOffset, targetOffset, 1f - Mathf.Exp(-dt * 12f));
+            if (targetOffset == 0f && Mathf.Abs(fovOffset) < .001f)
+                fovOffset = 0f;
+
+            if (fovOffset == 0f && !wasAdjusted)
+                return;
+            // Remember the effect's output so a field-of-view edit can become the new baseline.
+            view.fieldOfView = Mathf.Clamp(baseFov + fovOffset, 1f, 179f);
+            appliedFov = view.fieldOfView;
         }
 
         internal void Radar(Vector3 center, float radius, float normalized, float proximity)
@@ -184,8 +211,9 @@ namespace MonsterDigger.Exploration
             if (wave != null) wave.enabled = false;
             if (halo != null) halo.enabled = false;
             if (expression != null) expression.enabled = false;
-            if (view != null && originalFov > 0f)
-                view.fieldOfView = originalFov;
+            if (view != null && CameraFovIsAdjusted)
+                view.fieldOfView = baseFov;
+            fovOffset = 0f;
         }
     }
 }

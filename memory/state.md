@@ -9,6 +9,10 @@
   doré à 100 %. L’inventaire affiche les os, crânes
   et crânes rares collectés. Les pages monstres, combat et compétences
   indiquent un verrou tant que leurs systèmes ne sont pas raccordés.
+- Deux musiques alternent dans `Main` via le mixer Brototo. Le recorder
+  est configuré sur `GameManager` avec audio et main de toucher. Les
+  références ont été vérifiées en édition. La lecture et l’export MP4
+  restent à vérifier en Play Mode. [Audio et enregistrement](audio.md)
 - La scène `Assets/MonsterDigger/Scenes/Foundation.unity` exerce le socle réutilisé.
 - La scène `Assets/MonsterDigger/Scenes/Main.unity` contient la carte du
   cimetière en trois secteurs. Le départ est compact, les deux extensions
@@ -16,6 +20,10 @@
   carte ouverte donne environ 60 à 61 secondes en sprint. Le fossoyeur utilise
   le joystick Brototo, les commandes clavier d’éditeur et le suivi caméra.
   Le déplacement reste sur un plan horizontal, gravité désactivée.
+  Le suivi utilise l’offset de `Main Camera` au démarrage. Le champ de
+  vision réglé reste la base du zoom de creusage. Le bouton **Keep framing
+  after Play** dans **Player Camera Follow** reporte les réglages du test
+  en mode édition pour pouvoir les enregistrer dans la scène.
   Les enceintes, leurs neuf ouvertures, les poteaux et les murets décoratifs
   ont été réimplantés à partir des gabarits resserrés par l’utilisateur.
   Les neuf portails ont chacun deux vantaux Meshy en miroir autour de

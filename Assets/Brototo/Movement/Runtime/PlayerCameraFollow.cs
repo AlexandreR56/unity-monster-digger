@@ -18,6 +18,15 @@ namespace Brototo.Movement
             velocity = Vector3.zero;
         }
 
+        private void Start() => SnapToTarget();
+
+        public void SnapToTarget()
+        {
+            if (target == null) return;
+            transform.position = GroundPosition(target) + offset;
+            velocity = Vector3.zero;
+        }
+
         private void LateUpdate()
         {
             if (target == null || Time.deltaTime <= 0f) return;

@@ -59,6 +59,7 @@ __pycache__/
 
 # Local editor runs, ad resolver state and untracked source outputs
 /Temp-agent/
+/Recordings/
 /temp-dev/
 /ProjectSettings/AndroidResolverDependencies.xml
 /ProjectSettings/AppLovinInternalSettings.json
