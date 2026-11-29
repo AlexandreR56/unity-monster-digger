@@ -94,4 +94,10 @@
 - Le prefab du fossoyeur corrige le pivot horizontal des bottes à la marche
   et à la course après le retargeting Humanoid. La correction a été vérifiée
   sur 216 poses de marche, de course et de mélange dans Unity.
-- Le lot 1 est à démarrer après autorisation explicite.
+- Le volet créatures du lot 1 a démarré. Les sources Meshy **Skeleton** et
+  **Frankenstein** sont validées par l’utilisateur. Les douze pièces, leurs
+  définitions et leurs icônes sont importées sur le rig Humanoid commun
+  dans `Assets/MonsterDigger/Art/Creatures`. L’import vérifie les matrices,
+  les poids et cinq compositions sur un clip de marche. Le laboratoire
+  jouable, la réanimation et l’enregistrement de la boucle sont à venir.
+  [Assemblage et réanimation](../docs/CREATURE_ASSEMBLY.md)

@@ -41,11 +41,13 @@ def bounds(obj):
             Vector(tuple(max(p[axis] for p in points) for axis in range(3))))
 
 
-def prepare_mesh(config):
-    for obj in list(bpy.data.objects):
-        bpy.data.objects.remove(obj, do_unlink=True)
+def prepare_mesh(config, clear_scene=True):
+    if clear_scene:
+        for obj in list(bpy.data.objects):
+            bpy.data.objects.remove(obj, do_unlink=True)
+    existing = set(bpy.context.scene.objects)
     bpy.ops.import_scene.gltf(filepath=str(ROOT / config['source']))
-    meshes = [obj for obj in bpy.context.scene.objects if obj.type == 'MESH']
+    meshes = [obj for obj in bpy.context.scene.objects if obj not in existing and obj.type == 'MESH']
     for obj in meshes:
         matrix = obj.matrix_world.copy()
         obj.parent = None
@@ -75,7 +77,7 @@ def prepare_mesh(config):
         face.use_smooth = True
     mesh.data.update()
     for obj in list(bpy.context.scene.objects):
-        if obj != mesh:
+        if obj != mesh and obj not in existing:
             bpy.data.objects.remove(obj, do_unlink=True)
     bpy.context.scene.unit_settings.system = 'METRIC'
     bpy.context.scene.unit_settings.scale_length = 1
@@ -120,13 +122,18 @@ def render_references(mesh, folder, config):
     scene.camera = None
 
 
-def reference_rig(mesh, config, folder):
+def create_reference_armature(config):
     with view_context():
         bpy.ops.arp.append_arp(rig_preset='free')
         rig = bpy.context.object
         rig.name = config['asset'] + 'Rig'
         for limb in config['limbs']:
             bpy.ops.arp.add_limb(limbs_presets=limb)
+    return rig
+
+
+def reference_rig(mesh, config, folder):
+    rig = create_reference_armature(config)
     activate(rig)
     bones = {bone.name: {'head':list(bone.head_local), 'tail':list(bone.tail_local),
                          'parent':bone.parent.name if bone.parent else None}
@@ -381,6 +388,9 @@ def main():
     if config['profile'] == 'humanoid':
         from humanoid_creature import author_humanoid
         return author_humanoid(config, folder, arguments[1])
+    if config['profile'] == 'modular-humanoid':
+        from modular_creature import author_modular
+        return author_modular(config, folder, arguments[1])
     if config['profile'] == 'arachnid':
         from arachnid_creature import author_arachnid
         return author_arachnid(config, folder, arguments[1])

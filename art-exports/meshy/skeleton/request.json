@@ -1,0 +1,20 @@
+{
+  "reference_images": [
+    "art-source/characters/skeleton/t-pose/front.png",
+    "art-source/characters/skeleton/t-pose/side.png",
+    "art-source/characters/skeleton/t-pose/back.png"
+  ],
+  "ai_model": "meshy-6-lite",
+  "pose_mode": "t-pose",
+  "should_remesh": true,
+  "topology": "triangle",
+  "target_polycount": 3000,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "texture_prompt": "One cartoon skeleton in T-pose with recognizably thin ivory bones, red cloth hood and waist sash, small worn purple armor bands, belt, exposed stylized toes. Preserve the reference silhouette, rib openings and clear separation between fingers and legs. Hand-painted gothic cartoon, rich muted colors, fine grain. Clean base color without painted contour outlines, dark silhouette borders, strokes, baked shadows, or baked glow. Keep dark accents within the forms, never on their silhouette."
+}

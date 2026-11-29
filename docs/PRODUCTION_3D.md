@@ -124,7 +124,9 @@ Humanoid pour un bipède compatible et Generic pour une morphologie atypique.
 Pour la recette, un modèle Meshy historique et ses repères ont été copiés dans
 un dossier local. Blender a ajusté le rig, lié le maillage et produit un FBX de
 5 000 triangles. L’option `--unity` a copié le FBX. Unity a ensuite créé un
-Avatar Humanoid valide avec 82 os dans le skin. Le modèle d’essai reste local. Les profils de studio
-ne suffisent pas à établir les conventions du futur rig modulaire du jeu.
+Avatar Humanoid valide avec 82 os dans le skin. Le modèle d’essai reste local.
+Le profil `modular-humanoid` partage une armature de référence et exporte
+ses parties avec une palette osseuse vérifiée par Unity. Voir la
+[production modulaire](CREATURE_ASSEMBLY.md).
 
 Source : [documentation Auto-Rig Pro](https://www.lucky3d.fr/auto-rig-pro/doc/auto_rig.html).

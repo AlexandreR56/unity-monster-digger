@@ -1,0 +1,20 @@
+{
+  "reference_images": [
+    "art-source/characters/frankenstein/t-pose/front.png",
+    "art-source/characters/frankenstein/t-pose/side.png",
+    "art-source/characters/frankenstein/t-pose/back.png"
+  ],
+  "ai_model": "meshy-6-lite",
+  "pose_mode": "t-pose",
+  "should_remesh": true,
+  "topology": "triangle",
+  "target_polycount": 3000,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "texture_prompt": "One cartoon Frankenstein monster in T-pose with green skin, broad arms and large hands, stitched flesh, neck bolts, ragged plum vest and trousers, and broad boots. Preserve the exaggerated broad shape, with clear separation of limbs and hands. Hand-painted gothic cartoon, rich muted colors, fine grain. Clean base color without painted contour outlines, dark silhouette borders, strokes, baked shadows, or baked glow. Keep dark accents within the forms, never on their silhouette."
+}

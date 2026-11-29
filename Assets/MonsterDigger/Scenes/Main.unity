@@ -104431,7 +104431,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27d49cc30e947d742aa2e3121842e2b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Brototo.GameplayRecorder::Brototo.Recording.GameplayRecorder
-  recordOnPlay: 1
+  recordOnPlay: 0
   settings:
     framesPerSecond: 30
     outputFolder: Recordings

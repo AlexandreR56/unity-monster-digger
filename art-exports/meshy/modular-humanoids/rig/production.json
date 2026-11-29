@@ -1,0 +1,19 @@
+{
+  "triangles": {
+    "Skeleton_Head": 672,
+    "Skeleton_Torso": 1536,
+    "Skeleton_LeftArm": 390,
+    "Skeleton_RightArm": 380,
+    "Skeleton_LeftLeg": 608,
+    "Skeleton_RightLeg": 538,
+    "Frankenstein_Head": 954,
+    "Frankenstein_Torso": 1118,
+    "Frankenstein_LeftArm": 326,
+    "Frankenstein_RightArm": 326,
+    "Frankenstein_LeftLeg": 859,
+    "Frankenstein_RightLeg": 858
+  },
+  "blender": "5.1.2",
+  "rig": "Auto-Rig Pro Humanoid",
+  "part_count": 12
+}

@@ -62,6 +62,9 @@ def main():
             for kind in ('texture', 'icon'):
                 if unity.get('source_' + kind):
                     files.append((ROOT / unity['source_' + kind], ROOT / unity[kind]))
+            if unity.get('anatomy_icons'):
+                files.extend((icon, ROOT / unity['anatomy_icons'] / icon.name)
+                             for icon in sorted((config.parent / 'icons').glob('*.png')))
             if unity.get('menu'):
                 menus[unity['menu']] = unity.get('execute_method', '')
         for source, target in files:

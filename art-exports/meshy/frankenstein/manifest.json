@@ -1,0 +1,65 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 275,
+    "monthly_credits": 185,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/characters/frankenstein/t-pose/front.png",
+      "sha256": "eadf5c4815ec1c403ee00fbfa7088b0880147d35d72c5b56a954ebf276b7619d"
+    },
+    {
+      "path": "art-source/characters/frankenstein/t-pose/side.png",
+      "sha256": "ef07bddcbf797ee10c062cd1c77572db209ff38744bb34356d0f8f18c6646002"
+    },
+    {
+      "path": "art-source/characters/frankenstein/t-pose/back.png",
+      "sha256": "97e5edc477fc34d66cb0c5710d9ed12344e4fd74a948488508edfa11ed8750ae"
+    }
+  ],
+  "submitted_at": "2026-11-29T13:18:49.991761+00:00",
+  "task_id": "01a22775-4bda-7193-9049-9a8ea4d42398",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795958336599,
+  "finished_at": 1795958427755,
+  "observed_at": "2026-11-29T13:20:45.950249+00:00",
+  "balance_after": {
+    "balance": 245,
+    "monthly_credits": 155,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 4873580,
+      "sha256": "b7f8fbb5d7b3092bcc4eecf1260ba9e5cc6a0ce87e44cbece85218cad9f41d82"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2745628,
+      "sha256": "250ddce598fefe4443cedaa9126f692ed62bbc52413e3ad3ede5ba82bbaaa5f5"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 4720522,
+      "sha256": "13b29a33268c2fcdb6d6dcd8bd92f188193fd3aff51ac52a9bd810cc28e2ef67"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 170221,
+      "sha256": "114a883103dae80f5dc9d26889074c116b275bfa2c78081563b409a90a4ca869"
+    }
+  ],
+  "downloaded_at": "2026-11-29T13:20:51.115264+00:00"
+}
