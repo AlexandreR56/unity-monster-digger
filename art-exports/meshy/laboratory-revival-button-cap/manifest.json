@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 80,
+    "monthly_credits": 0,
+    "permanent_credits": 80,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/laboratory/props/revival-control/button-cap.png",
+      "sha256": "ddf95c96ece32163357096ee816b5a7a6bdace32bb220d9f98065d1245b0a6dd"
+    }
+  ],
+  "submitted_at": "2026-11-29T20:14:53.702023+00:00",
+  "task_id": "01a228f2-3680-7372-8a77-9fba923c1c5b",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795983294983,
+  "finished_at": 1795983334155,
+  "observed_at": "2026-11-29T20:15:54.243388+00:00",
+  "balance_after": {
+    "balance": 65,
+    "monthly_credits": 0,
+    "permanent_credits": 65,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 3325356,
+      "sha256": "e78af11873de9c3858317ddfbc2a8b5bfedc1421596b16a2e1a5085e8f806adf"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 1581832,
+      "sha256": "067e7359fc3c2ecd5c4f92df72571f6f7927e9d7d0cb437d3323eac27e7e03da"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 3283933,
+      "sha256": "2c7ced4df0a79db90c6fc5f9e5cbc2a21941925416713bf164b4c9e9dcf69c9e"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 94278,
+      "sha256": "332410662698caef0148462a3d97228bee371bba563167e78de13f4ba8b9cb47"
+    }
+  ],
+  "downloaded_at": "2026-11-29T20:15:56.277422+00:00"
+}

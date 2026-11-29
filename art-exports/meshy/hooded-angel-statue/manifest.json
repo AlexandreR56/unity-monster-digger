@@ -1,0 +1,61 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 185,
+    "monthly_credits": 95,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/props/hooded-angel-statue/world-polish/front.png",
+      "sha256": "100f64099010796b4f497efedfa22e0573ff43597bb2a02e3a0887db3483eaaf"
+    },
+    {
+      "path": "art-source/environments/cemetery/props/hooded-angel-statue/world-polish/side.png",
+      "sha256": "0d7001b0c2d6c8ab736c1af7481fee7d0e9baf58f49f670c29ea80abdd0d666a"
+    }
+  ],
+  "submitted_at": "2026-11-29T19:59:41.647407+00:00",
+  "task_id": "01a228e4-4d0e-7223-84ad-ebf437b6efcd",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795982385467,
+  "finished_at": 1795982444168,
+  "observed_at": "2026-11-29T20:01:02.146326+00:00",
+  "balance_after": {
+    "balance": 170,
+    "monthly_credits": 80,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5436652,
+      "sha256": "1640bf94bfe450bb238b34c14472c432fdfc44d8178ef353bf172445769ef2fb"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3159020,
+      "sha256": "8389abf0e18ee608e0dddf9c6ab0c28ebe3ddd6916f255efaf76403e1cabff56"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5316620,
+      "sha256": "1ed8dcc420a570f460e396eb11ba2c636dcd3be4c7d323e41442386c077a479a"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 258863,
+      "sha256": "b04be2db3c8995f661aee5a1384687153a5b84d5412098761fd5e5465c6440f8"
+    }
+  ],
+  "downloaded_at": "2026-11-29T20:01:04.346623+00:00"
+}

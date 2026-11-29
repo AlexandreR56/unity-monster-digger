@@ -1,0 +1,20 @@
+{
+  "reference_images": [
+    "art-source/characters/demon/t-pose/front.png",
+    "art-source/characters/demon/t-pose/side.png",
+    "art-source/characters/demon/t-pose/back.png"
+  ],
+  "should_remesh": true,
+  "ai_model": "meshy-6-lite",
+  "pose_mode": "t-pose",
+  "topology": "triangle",
+  "target_polycount": 3500,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "texture_prompt": "Red horned cartoon demon with dark burgundy hair, belted short skirt, broad forearms, knee guards and big feet. No extra appendages. Hand-painted cartoon gothic cemetery prop, with solid materials and detailed bevels. Keep the base color free of painted black outlines, stroke lines, dark silhouette borders, and baked shadows or glow. Let the geometry and lighting define the edges.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 95,
+    "monthly_credits": 5,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/laboratory/props/revival-control/pedestal-front.png",
+      "sha256": "afa502aa1bc38dd9b21dc69a329e497e4ba783be7a17fc6c77047eb5bd181f0e"
+    },
+    {
+      "path": "art-source/environments/laboratory/props/revival-control/pedestal-side.png",
+      "sha256": "46279c452e01dfb643d0af39b8f4d85a19bd94342693447fc4717cb73015b081"
+    }
+  ],
+  "submitted_at": "2026-11-29T20:13:48.851708+00:00",
+  "task_id": "01a228f1-3b8b-7102-bb6f-5a74deaef937",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795983231825,
+  "finished_at": 1795983284122,
+  "observed_at": "2026-11-29T20:14:50.607599+00:00",
+  "balance_after": {
+    "balance": 80,
+    "monthly_credits": 0,
+    "permanent_credits": 80,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 4526780,
+      "sha256": "9e59218cde234320fc0c140f354c1feb6f2e57694100941799a10360383dfc9a"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2830988,
+      "sha256": "59bbac45b9886a25e1e1a2ac38382f7742cf1839e2d7fc951208472b6bb0a42f"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 4406065,
+      "sha256": "9cd5659133ae90c117fe7453ec209e9ed96a0d35856c39c7a83bfc3b72b017fc"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 272169,
+      "sha256": "cbd8ee911997cba090bddb070f4a4907f1d07ec4e97789bca10fdc6f99e8593c"
+    }
+  ],
+  "downloaded_at": "2026-11-29T20:14:53.229967+00:00"
+}

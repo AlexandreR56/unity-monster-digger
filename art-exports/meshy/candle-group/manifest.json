@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 230,
+    "monthly_credits": 140,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/props/candle-group/world-polish/front.png",
+      "sha256": "db8b6be2b49e3371a6a8c83d158feb686dee7412418d868717b926f14d3e789e"
+    }
+  ],
+  "submitted_at": "2026-11-29T19:56:28.587793+00:00",
+  "task_id": "01a228e1-5695-70a6-9b44-c332c300913f",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795982189950,
+  "finished_at": 1795982217839,
+  "observed_at": "2026-11-29T19:57:09.682607+00:00",
+  "balance_after": {
+    "balance": 215,
+    "monthly_credits": 125,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 6299628,
+      "sha256": "e4b1d092be63c540f91deea6f4e996f391f1a1a4e7f598379bb24c8454635273"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3069232,
+      "sha256": "da41e87b389c256f300880551dab4dbd5e20e55dd5afb8a7d0a073db831cc059"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 6239077,
+      "sha256": "5b673bba64f1ee58a2bac42b9c6eb122898fa4e2b9b79df65017408e6c7992ba"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 202122,
+      "sha256": "6f140e7fa5a8ebef0093869a4744145aecef7ae30ace1338c57a2258125c4cf4"
+    }
+  ],
+  "downloaded_at": "2026-11-29T19:57:11.970897+00:00"
+}

@@ -210,6 +210,52 @@ namespace MonsterDigger.Editor
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
+        internal static void RefreshWorldLighting(Transform map, Transform root, Transform player)
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<LightingSettings>($"{Art}/CemeteryNight.asset");
+            var tiles = new Dictionary<Vector2Int, HaloMeshBuilder>();
+            DressLanterns(map, "gothic-lamppost", "Lamppost", tiles);
+            DressLanterns(map, "hanging-lantern", "HangingLantern", tiles);
+            DressLandmarks(map, tiles);
+            foreach (Transform prop in map.GetComponentsInChildren<Transform>(true))
+            {
+                if (prop.name is not ("candle-single" or "candle-group" or "jack-o-lantern"))
+                    continue;
+                var bounds = prop.GetComponentInChildren<MeshRenderer>().bounds;
+                Vector3 flame = bounds.center;
+                if (prop.name != "jack-o-lantern")
+                    flame.y = bounds.max.y - .06f;
+                Add(tiles, Ground(flame), .76f, Warm, .18f, flicker: .08f, phase: flame.x);
+                Add(tiles, flame, .19f, new Color(1f, .70f, .26f), .29f,
+                    billboard: true, flicker: .10f, phase: flame.z);
+            }
+
+            foreach (Transform former in root.Cast<Transform>().Where(child => child.name.StartsWith("Halo tile ", StringComparison.Ordinal)).ToArray())
+                Undo.DestroyObjectImmediate(former.gameObject);
+            foreach (var (cell, builder) in tiles.OrderBy(item => item.Key.x).ThenBy(item => item.Key.y))
+            {
+                string name = $"Halo tile {cell.x} {cell.y}";
+                Transform tile = Group(root, name);
+                tile.localPosition = TileOrigin(cell);
+                tile.gameObject.AddComponent<MeshFilter>().sharedMesh = SaveMesh(builder.Build(name), $"{Art}/Tiles/{name}.asset");
+                var renderer = tile.gameObject.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = settings.haloMaterial;
+                FakeLightSource.PrepareRenderer(renderer);
+            }
+
+            using var ground = new SerializedObject(player.GetComponent<PlayerLightController>());
+            ground.FindProperty("radius").floatValue = 1.86f;
+            ground.FindProperty("intensity").floatValue = .37f;
+            ground.FindProperty("color").colorValue = new Color(1f, .77f, .46f);
+            ground.ApplyModifiedProperties();
+            var fill = AssetDatabase.LoadAssetAtPath<Material>($"{Art}/GravediggerNight.mat");
+            if (fill != null)
+            {
+                fill.SetColor("_EmissionColor", new Color(.26f, .19f, .16f));
+                EditorUtility.SetDirty(fill);
+            }
+        }
+
         private static void DressLanterns(Transform map, string model, string variant, Dictionary<Vector2Int, HaloMeshBuilder> tiles)
         {
             string maskPath = $"{Art}/{variant}Emission.png";
@@ -227,7 +273,7 @@ namespace MonsterDigger.Editor
                     AssetDatabase.CreateAsset(material, variantPath);
                 }
                 material.SetTexture("_EmissionMap", mask);
-                material.SetColor("_EmissionColor", new Color(.73f, .34f, .095f));
+                material.SetColor("_EmissionColor", new Color(.92f, .46f, .16f));
                 material.EnableKeyword("_EMISSION");
                 EditorUtility.SetDirty(material);
 
@@ -239,8 +285,10 @@ namespace MonsterDigger.Editor
                     renderer.sharedMaterial = material;
                     PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
                     float phase = (prop.position.x + prop.position.z * 2.1f) % 7f;
-                    Add(tiles, Ground(center), 2.15f, Warm, .28f, flicker: .07f, phase: phase);
-                    Add(tiles, center, .45f, Warm, .43f, billboard: true, flicker: .09f, phase: phase);
+                    Add(tiles, Ground(center), 1.62f, Warm, .27f, flicker: .07f, phase: phase);
+                    Add(tiles, center, .36f, Warm, .44f, billboard: true, flicker: .09f, phase: phase);
+                    Add(tiles, center, .17f, new Color(1f, .86f, .43f), .23f,
+                        billboard: true, flicker: .09f, phase: phase);
                 }
             }
             finally { Object.DestroyImmediate(sample); }
@@ -274,7 +322,7 @@ namespace MonsterDigger.Editor
         {
             Transform terrace = map.Find("Sector 1 - Entrance and Laboratory/Laboratory Terrace");
             Transform lab = terrace.Find("Laboratory");
-            Add(tiles, Ground(lab.TransformPoint(new Vector3(0f, 0f, -1.9f)), .093f), 2.30f, Warm, .32f);
+            Add(tiles, Ground(lab.TransformPoint(new Vector3(0f, 0f, -1.9f)), .093f), 1.90f, Warm, .27f);
             foreach (var coil in lab.Cast<Transform>().Where(child => child.name.StartsWith("Tesla Coil", StringComparison.Ordinal)))
             {
                 var renderer = coil.GetComponentInChildren<MeshRenderer>();
@@ -282,11 +330,11 @@ namespace MonsterDigger.Editor
                     continue;
                 Bounds body = renderer.bounds;
                 Add(tiles, new Vector3(body.center.x, body.max.y - body.extents.y * .32f, body.center.z),
-                    .48f, Violet, .47f, billboard: true, flicker: .06f);
+                    .41f, Violet, .52f, billboard: true, flicker: .06f);
             }
             Add(tiles, Ground(lab.Find("Experiment Bed").position, .09f), 1.50f, Violet, .26f);
             Vector3 interiorLantern = terrace.Find("Lantern Light").position;
-            Add(tiles, interiorLantern, .53f, Warm, .28f, billboard: true, flicker: .07f);
+            Add(tiles, interiorLantern, .39f, Warm, .35f, billboard: true, flicker: .07f);
 
             Transform arena = map.Find("Sector 1 - Entrance and Laboratory/Arena Site");
             Vector3 entry = arena.position + Vector3.back * .80f;

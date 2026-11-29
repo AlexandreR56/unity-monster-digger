@@ -1,0 +1,65 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 140,
+    "monthly_credits": 50,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/characters/werewolf/t-pose/front.png",
+      "sha256": "2dbaf0f583a3dfc6e92c49bbec9c79e0208deb6e60df5fba9ee07992d41dbbd4"
+    },
+    {
+      "path": "art-source/characters/werewolf/t-pose/side.png",
+      "sha256": "6daa3865ab79f3c960975080154a543344d1e156e411d12267d3958b9a003903"
+    },
+    {
+      "path": "art-source/characters/werewolf/t-pose/back.png",
+      "sha256": "df245ecc6f6f101789dd64ce76b1b310f7071b726d81d993f9bb8faef091cd8e"
+    }
+  ],
+  "submitted_at": "2026-11-29T20:04:33.215504+00:00",
+  "task_id": "01a228e8-c08c-712c-8e99-4ca76f735729",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795982678437,
+  "finished_at": 1795982745747,
+  "observed_at": "2026-11-29T20:05:55.413061+00:00",
+  "balance_after": {
+    "balance": 125,
+    "monthly_credits": 35,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5149244,
+      "sha256": "da75a6206e56616816c14456438cd1c275b1935d569413d6460afb76a7f1408f"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3069108,
+      "sha256": "bb0eadda65eccb3cd664747665885b49262fe97f3ba51b3495fd7fc661c54d5b"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 4964210,
+      "sha256": "67fc6cea3979ad668837828d436c3a4880d4df73669989fb9f018a816160ee21"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 183610,
+      "sha256": "4e9d0cb8d5a65e880cf102f3e89548806c3747b08377db7e2a7290510c85b03f"
+    }
+  ],
+  "downloaded_at": "2026-11-29T20:05:57.755989+00:00"
+}

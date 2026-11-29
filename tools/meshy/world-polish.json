@@ -1,0 +1,107 @@
+{
+  "reference_root": "art-source",
+  "assets": [
+    {
+      "id": "candle-single",
+      "references": [
+        "environments/cemetery/props/candle-single/world-polish/front.png"
+      ],
+      "target_triangles": 700,
+      "t_pose": false,
+      "description": "One standalone carved golden wax candle with melted wax and a compact attached stylized flame."
+    },
+    {
+      "id": "candle-group",
+      "references": [
+        "environments/cemetery/props/candle-group/world-polish/front.png"
+      ],
+      "target_triangles": 1200,
+      "t_pose": false,
+      "description": "One compact cluster of four carved golden wax candles of differing heights with compact attached flames."
+    },
+    {
+      "id": "jack-o-lantern",
+      "references": [
+        "environments/cemetery/props/jack-o-lantern/world-polish/front.png",
+        "environments/cemetery/props/jack-o-lantern/world-polish/side.png"
+      ],
+      "target_triangles": 1200,
+      "t_pose": false,
+      "description": "One rounded orange jack-o-lantern with sculpted eyes, open smiling mouth and a twisted moss green stem."
+    },
+    {
+      "id": "cemetery-sarcophagus",
+      "references": [
+        "environments/cemetery/props/cemetery-sarcophagus/world-polish/front.png",
+        "environments/cemetery/props/cemetery-sarcophagus/world-polish/side.png"
+      ],
+      "target_triangles": 1600,
+      "t_pose": false,
+      "description": "One closed purple stone sarcophagus, tilted lid with a raised cross, carved skull and yellow ring. Keep the heavy footing and moss."
+    },
+    {
+      "id": "hooded-angel-statue",
+      "references": [
+        "environments/cemetery/props/hooded-angel-statue/world-polish/front.png",
+        "environments/cemetery/props/hooded-angel-statue/world-polish/side.png"
+      ],
+      "target_triangles": 2200,
+      "t_pose": false,
+      "description": "One freestanding purple stone hooded angel statue with broad feathered wings and hands clasped on a stone plinth."
+    },
+    {
+      "id": "cemetery-ghost",
+      "references": [
+        "environments/cemetery/props/cemetery-ghost/world-polish/front.png",
+        "environments/cemetery/props/cemetery-ghost/world-polish/side.png"
+      ],
+      "target_triangles": 950,
+      "t_pose": false,
+      "description": "One cute floating lavender sheet ghost with two raised tiny arms and a scalloped hem, two black inset eyes and a little mouth. No plinth."
+    },
+    {
+      "id": "mummy",
+      "references": [
+        "characters/mummy/t-pose/front.png",
+        "characters/mummy/t-pose/side.png",
+        "characters/mummy/t-pose/back.png"
+      ],
+      "target_triangles": 3500,
+      "t_pose": true,
+      "description": "Frayed beige wrappings, warm Egyptian gold and turquoise jewelry, exaggerated head, distinct fingers and feet."
+    },
+    {
+      "id": "werewolf",
+      "references": [
+        "characters/werewolf/t-pose/front.png",
+        "characters/werewolf/t-pose/side.png",
+        "characters/werewolf/t-pose/back.png"
+      ],
+      "target_triangles": 3500,
+      "t_pose": true,
+      "description": "Cartoon purple-furred werewolf, pointing ears, brown trousers and torn burgundy vest. Keep the front, side and back consistent."
+    },
+    {
+      "id": "demon",
+      "references": [
+        "characters/demon/t-pose/front.png",
+        "characters/demon/t-pose/side.png",
+        "characters/demon/t-pose/back.png"
+      ],
+      "target_triangles": 3500,
+      "t_pose": true,
+      "description": "Red horned cartoon demon with dark burgundy hair, belted short skirt, broad forearms, knee guards and big feet. No extra appendages."
+    },
+    {
+      "id": "golem",
+      "references": [
+        "characters/golem/t-pose/front.png",
+        "characters/golem/t-pose/side.png",
+        "characters/golem/t-pose/back.png"
+      ],
+      "target_triangles": 3500,
+      "t_pose": true,
+      "description": "Cartoon violet stone golem with exaggerated rounded rock plates, moss hints, an inset purple chest rune and an old leather belt."
+    }
+  ]
+}

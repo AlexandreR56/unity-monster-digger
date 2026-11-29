@@ -1,0 +1,19 @@
+{
+  "reference_images": [
+    "art-source/characters/werewolf/t-pose/front.png",
+    "art-source/characters/werewolf/t-pose/back.png"
+  ],
+  "should_remesh": true,
+  "ai_model": "meshy-6-lite",
+  "pose_mode": "t-pose",
+  "topology": "triangle",
+  "target_polycount": 3500,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "texture_prompt": "One cartoon purple-furred werewolf with exactly two matching yellow eyes, one on each side of the nose, in a single horizontal row. Solid unmarked purple fur on forehead and temples, no central eye, no eye marking on the snout. Preserve a single symmetrical muzzle, pointed ears, brown trousers and a torn burgundy vest. Neutral T-pose and separated fingers. Hand-painted cartoon gothic cemetery prop, with solid materials and detailed bevels. Keep the base color free of painted black outlines, stroke lines, dark silhouette borders, and baked shadows or glow. Let the geometry and lighting define the edges.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

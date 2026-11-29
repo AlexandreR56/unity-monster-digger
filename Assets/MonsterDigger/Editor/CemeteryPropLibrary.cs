@@ -21,9 +21,9 @@ namespace MonsterDigger.Editor
             "Assets/MonsterDigger/Art/Cemetery/ClassicTombstone/ClassicTombstone.prefab";
         private readonly Dictionary<string, (GameObject Prefab, Vector3 Size)> props = new();
 
-        internal CemeteryPropLibrary()
+        internal CemeteryPropLibrary(IEnumerable<string> additions = null)
         {
-            foreach (string name in Names)
+            foreach (string name in Names.Concat(additions ?? Array.Empty<string>()))
             {
                 GameObject prefab = GetOrCreate(name);
                 MeshRenderer renderer = prefab.GetComponentsInChildren<MeshRenderer>().Single();
@@ -33,6 +33,8 @@ namespace MonsterDigger.Editor
                 {
                     SectorGateAuthoring.Leaf => 1900,
                     SectorGateAuthoring.Padlock => 3500,
+                    "cemetery-sarcophagus" => 1600,
+                    "hooded-angel-statue" => 2200,
                     _ => 1200
                 };
                 if (!mesh.isReadable || mesh.subMeshCount != 1 || mesh.GetIndexCount(0) / 3 > limit ||
@@ -99,9 +101,18 @@ namespace MonsterDigger.Editor
             Material material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             if (material == null)
             {
-                material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
+                string shader = name == "cemetery-ghost" ? "Monster Digger/Ghost Veil" : "Universal Render Pipeline/Lit";
+                material = new Material(Shader.Find(shader)) { name = name };
                 material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath));
-                material.SetFloat("_Smoothness", .12f);
+                if (material.HasProperty("_Smoothness"))
+                    material.SetFloat("_Smoothness", .12f);
+                var glow = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/Glow.png");
+                if (glow != null)
+                {
+                    material.SetTexture("_EmissionMap", glow);
+                    material.SetColor("_EmissionColor", new Color(.96f, .47f, .105f));
+                    material.EnableKeyword("_EMISSION");
+                }
                 AssetDatabase.CreateAsset(material, materialPath);
             }
 

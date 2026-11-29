@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-from image_to_3d import IMAGE_ENDPOINT, ROOT, api, key, write
+from image_to_3d import ENDPOINT, IMAGE_ENDPOINT, ROOT, api, key, write
 
 
 TOOLS = Path(__file__).resolve().parent
@@ -30,8 +30,14 @@ TEXTURE_DIRECTION = (
 @dataclass(frozen=True)
 class Asset:
     name: str
-    reference: Path
+    references: tuple[Path, ...]
     description: str
+    triangles: int
+    t_pose: bool
+
+    @property
+    def endpoint(self):
+        return ENDPOINT if len(self.references) > 1 else IMAGE_ENDPOINT
 
     @property
     def folder(self):
@@ -53,11 +59,12 @@ class Asset:
     def prepare(self):
         self.folder.mkdir(parents=True, exist_ok=True)
         write(self.folder / "request.json", {
-            "reference_images": [self.reference.relative_to(ROOT).as_posix()],
-            "model_type": "smart-topology",
-            "ai_model": "meshy-t2.5",
+            "reference_images": [path.relative_to(ROOT).as_posix() for path in self.references],
+            **({"should_remesh": True, "ai_model": "meshy-6-lite"} if self.endpoint == ENDPOINT else
+               {"model_type": "smart-topology", "ai_model": "meshy-t2.5"}),
+            **({"pose_mode": "t-pose"} if self.t_pose else {}),
             "topology": "triangle",
-            "target_polycount": TARGET_TRIANGLES,
+            "target_polycount": self.triangles,
             "should_texture": True,
             "enable_pbr": False,
             "texture_resolution": "2k",
@@ -65,7 +72,7 @@ class Asset:
             "target_formats": ["fbx", "glb"],
         })
         write(self.folder / "manifest.json", {
-            "endpoint": IMAGE_ENDPOINT,
+            "endpoint": self.endpoint,
             "design_approved": True,
             "submission_authorized": True,
             "announced_credits": CREDITS_PER_ASSET,
@@ -82,18 +89,26 @@ def load_plan(path):
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) or name in names:
             raise ValueError(f"Identifiant d’asset invalide ou répété : {name}")
         names.add(name)
-        reference = (source_root / item["reference"]).resolve()
-        if not source_root.is_relative_to(ROOT) or not reference.is_relative_to(source_root):
-            raise ValueError(f"Référence hors projet : {name}")
-        if reference.suffix.lower() != ".png" or not 0 < reference.stat().st_size <= 20 * 1024 * 1024:
-            raise ValueError(f"Référence PNG invalide ou absente : {name}")
-        with reference.open("rb") as image:
-            if image.read(8) != b"\x89PNG\r\n\x1a\n":
-                raise ValueError(f"Référence PNG illisible : {name}")
+        views = item["references"] if "references" in item else [item["reference"]]
+        if not isinstance(views, list) or not 1 <= len(views) <= 4 or len(set(views)) != len(views):
+            raise ValueError(f"Nombre de vues incorrect ou vues répétées : {name}")
+        references = tuple((source_root / view).resolve() for view in views)
+        for reference in references:
+            if not source_root.is_relative_to(ROOT) or not reference.is_relative_to(source_root):
+                raise ValueError(f"Référence hors projet : {name}")
+            if reference.suffix.lower() != ".png" or not 0 < reference.stat().st_size <= 20 * 1024 * 1024:
+                raise ValueError(f"Référence PNG invalide ou absente : {name}")
+            with reference.open("rb") as image:
+                if image.read(8) != b"\x89PNG\r\n\x1a\n":
+                    raise ValueError(f"Référence PNG illisible : {name}")
         description = item["description"].strip()
         if not description or len(description) + 1 + len(TEXTURE_DIRECTION) > 800:
             raise ValueError(f"Description manquante ou trop longue : {name}")
-        assets.append(Asset(name, reference, description))
+        triangles = item.get("target_triangles", TARGET_TRIANGLES)
+        t_pose = item.get("t_pose", False)
+        if type(triangles) is not int or not 100 <= triangles <= 300000 or type(t_pose) is not bool or (t_pose and len(views) == 1):
+            raise ValueError(f"Profil Meshy invalide : {name}")
+        assets.append(Asset(name, references, description, triangles, t_pose))
     if not assets:
         raise ValueError("La liste Meshy est vide.")
     return assets
@@ -150,7 +165,7 @@ def validate_submissions(assets, approved_credits):
         if state.get("submission_started") and not state.get("task_id"):
             raise RuntimeError(f"Soumission incertaine pour {asset.name}. Vérifier la tâche Meshy avant de reprendre.")
         if state.get("task_id") and (
-            state.get("endpoint") != IMAGE_ENDPOINT or state.get("announced_credits") != CREDITS_PER_ASSET
+            state.get("endpoint") != asset.endpoint or state.get("announced_credits") != CREDITS_PER_ASSET
         ):
             raise RuntimeError(f"La tâche existante de {asset.name} ne correspond pas à ce lot.")
     credits = pending_credits(assets)

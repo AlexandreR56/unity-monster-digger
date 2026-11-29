@@ -24,6 +24,8 @@ namespace MonsterDigger.Exploration
         private bool preferencesChanged;
         private float footerHeight;
         private float bottomInset = -1f;
+        private int lastCarried;
+        private ButtonPressBounce bagPulse;
         private Vector2 footerCanvasSize;
 
         private void Awake()
@@ -38,6 +40,7 @@ namespace MonsterDigger.Exploration
             BindVolume(sound, GameAudioMix.Channel.SoundEffects);
             BindVolume(music, GameAudioMix.Channel.Music);
             footerHeight = footer.sizeDelta.y;
+            bagPulse = shortcuts[0].GetComponent<ButtonPressBounce>();
         }
 
         private void OnEnable()
@@ -97,6 +100,9 @@ namespace MonsterDigger.Exploration
         {
             var findings = exploration.Inventory();
             bag.text = $"{exploration.CarriedCount}/{exploration.BagCapacity}";
+            if (exploration.CarriedCount > lastCarried && bagPulse != null)
+                bagPulse.PlayGuidance();
+            lastCarried = exploration.CarriedCount;
             bones.text = findings.Bones.ToString();
             skulls.text = findings.Skulls.ToString();
             rareSkulls.text = findings.RareSkulls.ToString();

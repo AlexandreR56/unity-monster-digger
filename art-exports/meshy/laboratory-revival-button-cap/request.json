@@ -1,0 +1,17 @@
+{
+  "reference_images": [
+    "art-source/environments/laboratory/props/revival-control/button-cap.png"
+  ],
+  "model_type": "smart-topology",
+  "ai_model": "meshy-t2.5",
+  "topology": "triangle",
+  "target_polycount": 700,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "texture_prompt": "One standalone red domed round pushbutton cap with a clear centered yellow lightning bolt on its upper face. Make the base circular and the underside flat. The cap is a single mechanical moving part with no surrounding receptacle, stand, pedestal or Tesla coils. Hand-painted cartoon gothic cemetery prop, with solid materials and detailed bevels. Keep the base color free of painted black outlines, stroke lines, dark silhouette borders, and baked shadows or glow. Let the geometry and lighting define the edges.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

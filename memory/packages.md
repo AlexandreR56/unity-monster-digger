@@ -14,3 +14,9 @@ et le graphisme du joystick de `Main`. Le mouvement, la pause, les réglages
 audio et le portefeuille utilisent toujours les composants Brototo. Les assets
 GUI Pro-FantasyRPG restent référencés par la recette Foundation. Les deux
 fournisseurs conservent leurs GUID d’origine.
+
+JMO Cartoon FX Remaster est installé sous `Assets/JMO Assets` avec ses GUID
+d’origine et la configuration shader URP du projet. Les anciens modules et
+démonstrations Legacy restent dans le package local fourni. Les effets
+d’exploration réutilisent le matériau d’étoiles de Remaster et les émetteurs
+existants. [Finition du cimetière](../docs/WORLD_POLISH.md)

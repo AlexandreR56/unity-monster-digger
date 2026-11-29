@@ -1,6 +1,18 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- La finition du cimetière ajoute des compositions modulaires, des ombres de
+  contact peintes, des halos resserrés et trois fantômes décoratifs. La boucle
+  d’excavation utilise un marqueur doré peint, trois états de terrain synchronisés
+  avec la pelle et la vraie pièce anatomique à la révélation. Le dépôt après
+  déplacement et sept excavations successives ont été contrôlés en Play Mode.
+  Le comparatif, la vidéo Brototo et les journaux sont dans `Temp-agent/WorldPolish`.
+  [Finition du cimetière et mesures](../docs/WORLD_POLISH.md)
+- Le prefab **Revival Control** contient un piédestal et un capuchon distinct
+  avec un éclair en relief. L’arc fixe entre les sphères a été retiré dans
+  Blender. Le loup-garou révisé à deux yeux est sous
+  `art-exports/meshy/werewolf-two-eyes`, prêt à être examiné avant le rig.
+  JMO Cartoon FX Remaster est disponible dans le projet.
 - `Main` est la scène de démarrage du build. Son HUD d’exploration utilise
   les prefabs natifs GUI-TheStone avec quêtes, compteurs d’or et de diamants
   superposés, réglages et quatre raccourcis ronds imagés sur une barre
@@ -10,9 +22,9 @@
   et crânes rares collectés. Les pages monstres, combat et compétences
   indiquent un verrou tant que leurs systèmes ne sont pas raccordés.
 - Deux musiques alternent dans `Main` via le mixer Brototo. Le recorder
-  est configuré sur `GameManager` avec audio et main de toucher. Les
-  références ont été vérifiées en édition. La lecture et l’export MP4
-  restent à vérifier en Play Mode. [Audio et enregistrement](audio.md)
+  est configuré sur `GameManager` avec audio et main de toucher. La
+  boucle d’exploration a été enregistrée en Play Mode. L’export MP4
+  contient les pistes vidéo et audio. [Audio et enregistrement](audio.md)
 - La scène `Assets/MonsterDigger/Scenes/Foundation.unity` exerce le socle réutilisé.
 - La scène `Assets/MonsterDigger/Scenes/Main.unity` contient la carte du
   cimetière en trois secteurs. Le départ est compact, les deux extensions

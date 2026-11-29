@@ -1,0 +1,18 @@
+{
+  "reference_images": [
+    "art-source/environments/cemetery/props/cemetery-ghost/world-polish/front.png",
+    "art-source/environments/cemetery/props/cemetery-ghost/world-polish/side.png"
+  ],
+  "should_remesh": true,
+  "ai_model": "meshy-6-lite",
+  "topology": "triangle",
+  "target_polycount": 950,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "texture_prompt": "One cute floating lavender sheet ghost with two raised tiny arms and a scalloped hem, two black inset eyes and a little mouth. No plinth. Hand-painted cartoon gothic cemetery prop, with solid materials and detailed bevels. Keep the base color free of painted black outlines, stroke lines, dark silhouette borders, and baked shadows or glow. Let the geometry and lighting define the edges.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

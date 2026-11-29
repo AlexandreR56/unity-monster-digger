@@ -5,6 +5,8 @@ namespace MonsterDigger.Exploration
 {
     public sealed class ExplorationEffects : MonoBehaviour
     {
+        [SerializeField] private SpriteRenderer impactPuff;
+        private float impactAge;
         internal enum Reaction { Surprise, Focus, Effort, Delight, Frustration }
 
         [SerializeField] private LineRenderer wave;
@@ -54,6 +56,14 @@ namespace MonsterDigger.Exploration
         {
             float dt = Time.deltaTime;
             UpdateCamera(dt);
+            if (impactPuff != null && impactPuff.enabled)
+            {
+                impactAge += dt;
+                float puffProgress = Mathf.Clamp01(impactAge / .26f);
+                impactPuff.enabled = puffProgress < 1;
+                impactPuff.transform.localScale = Vector3.one * (.33f + .62f * puffProgress);
+                impactPuff.color = new Color(1f, .78f, .60f, .72f * (1 - puffProgress));
+            }
             if (faceElapsed >= faceDuration)
                 return;
             faceElapsed += dt;
@@ -125,7 +135,7 @@ namespace MonsterDigger.Exploration
 
         internal void Reveal(Vector3 point, bool first)
         {
-            Emit(sparks, point + Vector3.up * .06f, 8, new Color(.7f, 1f, .33f));
+            Emit(sparks, point + Vector3.up * .06f, 8, new Color(1f, .77f, .29f));
             if (first)
             {
                 Play(discoverySound, 1.18f, .71f);
@@ -136,10 +146,20 @@ namespace MonsterDigger.Exploration
         internal void Hit(Vector3 point, bool last)
         {
             kick = last ? .92f : .6f;
+            if (impactPuff != null)
+            {
+                impactPuff.transform.SetPositionAndRotation(point + Vector3.up * .17f, view.transform.rotation);
+                impactPuff.transform.localScale = Vector3.one * .33f;
+                impactPuff.color = new Color(1f, .78f, .60f, .72f);
+                impactPuff.enabled = true;
+                impactAge = 0f;
+            }
             Emit(dust, point + Vector3.up * .05f, last ? 12 : 7, new Color(.74f, .44f, .22f));
-            Play(strikeSound, last ? .92f : 1.07f, last ? 1f : .78f);
+            Play(strikeSound, (last ? .92f : 1.07f) + Mathf.Sin(Time.time * 5.7f) * .04f, last ? 1f : .78f);
             React(Reaction.Effort, .57f);
         }
+
+        internal void EquipShovel() => Play(pickupSound, .80f, .25f);
 
         internal void ThrowDirt(Vector3 point, Vector3 forward, bool last)
         {
@@ -211,6 +231,8 @@ namespace MonsterDigger.Exploration
 
         private void OnDisable()
         {
+            if (impactPuff != null)
+                impactPuff.enabled = false;
             if (wave != null) wave.enabled = false;
             if (halo != null) halo.enabled = false;
             if (detectorLight != null) detectorLight.Hide();

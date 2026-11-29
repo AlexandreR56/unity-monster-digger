@@ -1,0 +1,61 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 200,
+    "monthly_credits": 110,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/props/cemetery-sarcophagus/world-polish/front.png",
+      "sha256": "67f220fa254057d2060ede545386388530d261bd1c6679f4d122e71b35ec8112"
+    },
+    {
+      "path": "art-source/environments/cemetery/props/cemetery-sarcophagus/world-polish/side.png",
+      "sha256": "496fd895dc94c89efeb20c9f974cfc979c7990e00ad7ab7b6521a708ef8c336a"
+    }
+  ],
+  "submitted_at": "2026-11-29T19:58:34.979019+00:00",
+  "task_id": "01a228e3-4b71-703c-8ae8-5c8503e6a273",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795982319776,
+  "finished_at": 1795982374233,
+  "observed_at": "2026-11-29T19:59:38.226383+00:00",
+  "balance_after": {
+    "balance": 185,
+    "monthly_credits": 95,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 4196588,
+      "sha256": "7bccdb5d8e684f5e01a9495d8c0f63fca339e2f262aa3c0ff6988d554bbf1093"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2472000,
+      "sha256": "966551acd48dc53500365ae25f6263482aee507a2ca15ab57342e579d42ce910"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 4099679,
+      "sha256": "f16a5fc76f874f5c0fe4a1b5d002133c1eb61b7a0d5fa4816abdc40ae36cde2c"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 207144,
+      "sha256": "9ed145fbe25d0607c7768124be618bb5b8d7f6ca570e98097efd1475d573887b"
+    }
+  ],
+  "downloaded_at": "2026-11-29T19:59:41.136760+00:00"
+}

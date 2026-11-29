@@ -1,0 +1,34 @@
+{
+  "reference_root": "art-source",
+  "assets": [
+    {
+      "id": "laboratory-revival-pedestal",
+      "references": [
+        "environments/laboratory/props/revival-control/pedestal-front.png",
+        "environments/laboratory/props/revival-control/pedestal-side.png"
+      ],
+      "target_triangles": 2200,
+      "t_pose": false,
+      "description": "One tabletop gothic laboratory control pedestal with two small spherical Tesla coils, gold trim, a sculpted skull and a central empty circular recess angled toward the operator. Leave the entire circular seat empty and visible to receive a separately modeled button."
+    },
+    {
+      "id": "laboratory-revival-button-cap",
+      "references": [
+        "environments/laboratory/props/revival-control/button-cap.png"
+      ],
+      "target_triangles": 700,
+      "t_pose": false,
+      "description": "One standalone red domed round pushbutton cap with a clear centered yellow lightning bolt on its upper face. Make the base circular and the underside flat. The cap is a single mechanical moving part with no surrounding receptacle, stand, pedestal or Tesla coils."
+    },
+    {
+      "id": "werewolf-two-eyes",
+      "references": [
+        "characters/werewolf/t-pose/front.png",
+        "characters/werewolf/t-pose/back.png"
+      ],
+      "target_triangles": 3500,
+      "t_pose": true,
+      "description": "One cartoon purple-furred werewolf with exactly two matching yellow eyes, one on each side of the nose, in a single horizontal row. Solid unmarked purple fur on forehead and temples, no central eye, no eye marking on the snout. Preserve a single symmetrical muzzle, pointed ears, brown trousers and a torn burgundy vest. Neutral T-pose and separated fingers."
+    }
+  ]
+}

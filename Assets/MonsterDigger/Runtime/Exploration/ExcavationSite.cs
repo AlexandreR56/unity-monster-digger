@@ -17,6 +17,13 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Transform find;
         [SerializeField] private bool rare;
         [SerializeField] private BodyPartDefinition anatomy;
+        [SerializeField] private SpriteRenderer discoveryMarker;
+        [SerializeField] private SpriteRenderer soil;
+        [SerializeField] private Sprite[] impacts;
+        [SerializeField] private MeshFilter anatomyMesh;
+        [SerializeField] private MeshRenderer anatomyRenderer;
+        [SerializeField, Min(.38f)] private float revealDuration = .58f;
+        [SerializeField, Min(0f)] private float confirmationDuration = .30f;
 
         private Stage stage;
         private Vector3 moundScale;
@@ -25,7 +32,14 @@ namespace MonsterDigger.Exploration
         private float flightTime;
         private Vector3 flightStart;
         private Vector3 carriedOffset;
-        private const float FlightDuration = .38f;
+        private int depth;
+        private bool excavating;
+        private float soilKick;
+        private Vector3 soilSize, markerSize;
+        private MaterialPropertyBlock anatomyLight;
+        private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
+        private const float PickupDelay = .38f;
+        private const float PickupFlight = .30f;
 
         internal string SiteId => siteId;
         internal bool Accessible => sectorGates == null || !sectorGates.activeInHierarchy;
@@ -33,7 +47,8 @@ namespace MonsterDigger.Exploration
         internal bool IsSkull => find.name == "skull";
         internal BodyPartDefinition Anatomy => anatomy;
         internal Stage State => stage;
-        internal bool ReadyToCollect => stage == Stage.Unearthed && flightTime >= FlightDuration;
+        internal bool ReadyToCollect => stage == Stage.Unearthed && flightTime >= PickupDelay;
+        internal bool Confirmed => discoveryMarker == null || revealTime >= confirmationDuration;
         internal Vector3 Surface => transform.position;
 
         public void Configure(string id, GameObject lockGroup, GameObject earth, SpriteRenderer finishedHole,
@@ -61,15 +76,36 @@ namespace MonsterDigger.Exploration
         {
             moundScale = mound.transform.localScale;
             findScale = find.localScale;
+            if (discoveryMarker != null)
+                markerSize = discoveryMarker.transform.localScale;
+            if (soil != null)
+                soilSize = soil.transform.localScale;
+            if (anatomy != null && anatomyMesh != null)
+                PrepareAnatomy();
             SetStage(Stage.Buried, null, 0, false);
+        }
+
+        private void PrepareAnatomy()
+        {
+            var mesh = anatomy.Mesh;
+            Bounds bounds = mesh.bounds;
+            var visual = anatomyMesh.transform;
+            visual.localRotation = Quaternion.Euler(-90, 0, 0);
+            float size = .54f / Mathf.Max(.01f, Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z)));
+            // The existing pickup transform carries the mesh and keeps the saved site identity.
+            visual.localScale = Vector3.one * size / findScale.x;
+            visual.localPosition = -(visual.localRotation * (bounds.center * visual.localScale.x));
+            anatomyMesh.sharedMesh = mesh;
+            anatomyRenderer.sharedMaterial = anatomy.Materials[0];
         }
 
         internal void SetStage(Stage next, Transform bag, int slot, bool animate)
         {
             flightStart = find.position;
             stage = next;
+            excavating = false;
             revealTime = 0;
-            flightTime = animate ? 0 : FlightDuration;
+            flightTime = animate ? 0 : revealDuration;
             SetDigProgress(0f);
 
             if (next == Stage.Carried)
@@ -86,29 +122,89 @@ namespace MonsterDigger.Exploration
             {
                 find.SetParent(transform, false);
                 find.localScale = findScale;
-                find.localPosition = Vector3.up * (animate && next == Stage.Unearthed ? -.1f : .22f);
+                find.localPosition = Vector3.up * (animate && next == Stage.Unearthed ? .015f : .24f);
                 find.localRotation = Quaternion.identity;
             }
             RefreshVisibility();
+            if (anatomyRenderer != null && (next is Stage.Carried or Stage.Unearthed))
+            {
+                anatomyLight ??= new MaterialPropertyBlock();
+                anatomyRenderer.GetPropertyBlock(anatomyLight, 0);
+                anatomyLight.SetColor(Emission, next == Stage.Unearthed ?
+                    new Color(.41f, .30f, .20f) : new Color(.14f, .11f, .13f));
+                anatomyRenderer.SetPropertyBlock(anatomyLight, 0);
+            }
         }
 
         internal void RefreshVisibility()
         {
             bool open = Accessible;
-            SetActive(mound, stage == Stage.Revealed && open);
-            hole.enabled = stage >= Stage.Unearthed && open;
-            hint.enabled = stage == Stage.Revealed && open;
+            bool marked = stage == Stage.Revealed && open && !excavating;
+            SetActive(mound, discoveryMarker == null && marked);
+            hole.enabled = open && (stage >= Stage.Unearthed || (stage == Stage.Revealed && depth >= 2));
+            hint.enabled = marked;
+            if (discoveryMarker != null)
+            {
+                discoveryMarker.enabled = marked;
+                soil.enabled = stage == Stage.Revealed && open && depth > 0;
+            }
             if (findGlow != null)
-                SetActive(findGlow, open && (stage == Stage.Revealed || stage == Stage.Unearthed));
-            SetActive(find.gameObject, stage == Stage.Carried || (stage == Stage.Unearthed && open));
+                SetActive(findGlow, marked || (open && stage == Stage.Unearthed));
+            SetActive(find.gameObject, stage == Stage.Carried || (open && (stage == Stage.Unearthed ||
+                (stage == Stage.Revealed && depth >= 3 && anatomyMesh != null))));
         }
 
         internal void SetDigProgress(float amount)
         {
+            if (discoveryMarker != null)
+            {
+                progress.enabled = false;
+                if (amount <= 0 && depth != 0)
+                {
+                    depth = 0;
+                    RefreshVisibility();
+                }
+                return;
+            }
             progress.enabled = amount > 0f && Accessible;
             if (progress.enabled)
                 GroundTrace.Arc(progress, Vector3.up * .045f, .68f, amount, 36);
             mound.transform.localScale = Vector3.Scale(moundScale, new Vector3(1f + .12f * amount, 1f - .48f * amount, 1f + .12f * amount));
+        }
+
+        internal void BeginDig()
+        {
+            excavating = true;
+            if (soil == null)
+                return;
+            discoveryMarker.enabled = false;
+            hint.enabled = false;
+            if (findGlow != null)
+                SetActive(findGlow, false);
+        }
+
+        internal void ResetDig()
+        {
+            excavating = false;
+            SetDigProgress(0f);
+            RefreshVisibility();
+        }
+
+        internal void ShowImpact(int stroke)
+        {
+            if (soil == null)
+                return;
+            depth = stroke;
+            soil.sprite = impacts[Mathf.Min(impacts.Length - 1, stroke - 1)];
+            soilKick = 1f;
+            hole.color = new Color(1, 1, 1, stroke == 2 ? .72f : 1f);
+            if (stroke == 3)
+            {
+                find.localPosition = Vector3.up * .018f;
+                find.localScale = findScale * .72f;
+                find.localRotation = Quaternion.Euler(8f, 32f, -14f);
+            }
+            RefreshVisibility();
         }
 
         private void Update()
@@ -116,23 +212,35 @@ namespace MonsterDigger.Exploration
             if (stage == Stage.Revealed && Accessible)
             {
                 revealTime += Time.deltaTime;
-                hint.transform.localScale = Vector3.one * (1f + .09f * Mathf.Sin(revealTime * 6.8f));
+                if (discoveryMarker != null && discoveryMarker.enabled)
+                {
+                    discoveryMarker.transform.localScale = markerSize * (1f + .065f * Mathf.Sin(revealTime * 5.6f));
+                    hint.transform.localScale = Vector3.one * (1f + .045f * Mathf.Sin(revealTime * 5.6f));
+                }
+                else if (hint.enabled)
+                    hint.transform.localScale = Vector3.one * (1f + .09f * Mathf.Sin(revealTime * 6.8f));
+                if (soil != null && soil.enabled && soilKick > 0)
+                {
+                    soilKick = Mathf.MoveTowards(soilKick, 0f, Time.deltaTime * 5f);
+                    soil.transform.localScale = soilSize * (1f + .13f * soilKick);
+                }
             }
 
             if (stage == Stage.Unearthed && Accessible)
             {
-                flightTime = Mathf.Min(flightTime + Time.deltaTime, FlightDuration);
-                float t = flightTime / FlightDuration;
+                flightTime = Mathf.Min(flightTime + Time.deltaTime, revealDuration);
+                float t = flightTime / revealDuration;
                 float hop = Mathf.Sin(t * Mathf.PI);
-                find.localPosition = Vector3.up * (Mathf.Lerp(-.1f, .22f, t) + hop * (rare ? .86f : .72f)
+                find.localPosition = Vector3.up * (Mathf.Lerp(.015f, .28f, t) + hop * (rare ? .98f : .77f)
                     + (t >= 1f ? .028f * Mathf.Sin(Time.time * 5f) : 0f))
-                    + Vector3.right * (.32f * hop);
-                find.localRotation = Quaternion.Euler(15f * hop, Time.time * 100f, 20f * hop);
+                    + Vector3.right * (.36f * hop);
+                find.localScale = findScale * (1f + .28f * hop);
+                find.localRotation = Quaternion.Euler(16f + 12f * hop, Time.time * 96f, 18f * hop);
             }
-            else if (stage == Stage.Carried && flightTime < FlightDuration)
+            else if (stage == Stage.Carried && flightTime < PickupFlight)
             {
-                flightTime = Mathf.Min(flightTime + Time.deltaTime, FlightDuration);
-                float t = Mathf.SmoothStep(0f, 1f, flightTime / FlightDuration);
+                flightTime = Mathf.Min(flightTime + Time.deltaTime, PickupFlight);
+                float t = Mathf.SmoothStep(0f, 1f, flightTime / PickupFlight);
                 Vector3 end = find.parent.TransformPoint(carriedOffset);
                 find.position = Vector3.Lerp(flightStart, end, t) + Vector3.up * (.22f * Mathf.Sin(t * Mathf.PI));
             }

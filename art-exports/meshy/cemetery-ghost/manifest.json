@@ -1,0 +1,61 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 170,
+    "monthly_credits": 80,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/props/cemetery-ghost/world-polish/front.png",
+      "sha256": "482f5e8dea59343c15ec80785a5fc1ac976f79d7a9eccae7c4337e36ea3fd10d"
+    },
+    {
+      "path": "art-source/environments/cemetery/props/cemetery-ghost/world-polish/side.png",
+      "sha256": "b29c575ebe5dcf7aceed3e87411dc1e6230e2585a4b7e66ce7011400dba02310"
+    }
+  ],
+  "submitted_at": "2026-11-29T20:01:04.872028+00:00",
+  "task_id": "01a228e5-93f1-740c-af4e-3dfb2fd28485",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795982469300,
+  "finished_at": 1795982547930,
+  "observed_at": "2026-11-29T20:02:45.954573+00:00",
+  "balance_after": {
+    "balance": 155,
+    "monthly_credits": 65,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 4698524,
+      "sha256": "24216eadb3430a5cd9f28ce07dec46fff01b41a8329e2249020832dc16de9fd9"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2455156,
+      "sha256": "08d996fe318882b19f79daa17176f715c406824be11fdd60ce748e29184433ad"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 4637510,
+      "sha256": "c0201caafd995634b19436ca5dbee7d8668cb6b779093547014f05e335a70cc7"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 165447,
+      "sha256": "26da557a8aeb0a0dcc63445466107f4afbbb10edaa54428fc37f0a954788db57"
+    }
+  ],
+  "downloaded_at": "2026-11-29T20:02:48.745776+00:00"
+}

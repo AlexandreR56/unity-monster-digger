@@ -152,7 +152,10 @@ namespace MonsterDigger.Exploration
         {
             savePath ??= DefaultSavePath;
             foreach (ExcavationSite site in sites)
+            {
                 site.Prepare();
+                site.PaintHole(holePalette);
+            }
             Restore();
             inventory.SetUnlimited(AllowUnlimitedAssembly);
             InventoryChanged?.Invoke();
@@ -218,7 +221,8 @@ namespace MonsterDigger.Exploration
                     pulseTargets.Add(site);
                 nearest = Mathf.Min(nearest, distance);
             }
-            proximity = 1f - nearest / radarRange;
+            float nextProximity = Mathf.SmoothStep(0f, 1f, 1f - nearest / radarRange);
+            proximity = Mathf.Lerp(proximity, nextProximity, .76f);
             pulseTimer = Mathf.Max(waveDuration + .06f, Mathf.Lerp(slowPulse, fastPulse, proximity));
             waveAge = 0;
             waveActive = true;
@@ -269,6 +273,8 @@ namespace MonsterDigger.Exploration
                     return;
                 digging = nearby;
                 digTime = 0;
+                digging.BeginDig();
+                effects.EquipShovel();
                 effects.Focus(true);
                 effects.React(ExplorationEffects.Reaction.Focus, .44f);
             }
@@ -301,6 +307,7 @@ namespace MonsterDigger.Exploration
                     Vector3 contact = tools.ShovelImpactPoint();
                     contact.y = digging.Surface.y;
                     effects.Hit(contact, last);
+                    digging.ShowImpact(stroke + 1);
                 }
                 if (previousStroke < release && currentStroke >= release)
                     effects.ThrowDirt(tools.ShovelThrowPoint(), player.transform.forward, last);
@@ -309,14 +316,13 @@ namespace MonsterDigger.Exploration
             {
                 var completed = digging;
                 CancelDig();
-                completed.PaintHole(holePalette);
                 completed.SetStage(Stage.Unearthed, null, 0, true);
                 Commit();
                 effects.Unearth(completed.Surface, completed.Rare);
             }
         }
 
-        private bool CanDig(ExcavationSite site) => site.State == Stage.Revealed && site.Accessible &&
+        private bool CanDig(ExcavationSite site) => site.State == Stage.Revealed && site.Accessible && site.Confirmed &&
             DistanceSquared(player.transform.position, site.Surface) <= digReach * digReach;
 
         private void CancelDig()
@@ -324,7 +330,7 @@ namespace MonsterDigger.Exploration
             stillTime = 0f;
             if (digging == null)
                 return;
-            digging.SetDigProgress(0f);
+            digging.ResetDig();
             digging = null;
             effects.Focus(false);
             tools.Search();

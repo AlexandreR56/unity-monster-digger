@@ -7,7 +7,14 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Transform visitor;
         [SerializeField] private Renderer canopy;
         [SerializeField] private Bounds interior;
+        [SerializeField] private Material fadeSurface;
+        [SerializeField, Min(.05f)] private float fadeDuration = .23f;
         private bool assemblyOpen;
+        private bool inside;
+        private float opacity = 1f;
+        private Material[] original, fading;
+        private MaterialPropertyBlock tint;
+        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         public void SetAssemblyOpen(bool value) => assemblyOpen = value;
 
@@ -21,17 +28,51 @@ namespace MonsterDigger.Exploration
         private void LateUpdate()
         {
             Bounds threshold = interior;
-            if (!canopy.enabled)
+            if (inside)
                 threshold.Expand(.16f);
-            bool inside = assemblyOpen || threshold.Contains(transform.InverseTransformPoint(visitor.position));
-            if (canopy.enabled == inside)
+            inside = assemblyOpen || threshold.Contains(transform.InverseTransformPoint(visitor.position));
+            if (fadeSurface == null)
+            {
                 canopy.enabled = !inside;
+                return;
+            }
+            float desired = inside ? 0f : 1f;
+            if (opacity == desired)
+                return;
+            if (original == null)
+            {
+                original = canopy.sharedMaterials;
+                fading = new[] { fadeSurface };
+                tint = new MaterialPropertyBlock();
+            }
+            opacity = Mathf.MoveTowards(opacity, desired, Time.deltaTime / fadeDuration);
+            canopy.enabled = opacity > 0;
+            if (opacity <= 0f || opacity >= 1f)
+            {
+                canopy.sharedMaterials = original;
+                canopy.SetPropertyBlock(null);
+            }
+            else
+            {
+                if (canopy.sharedMaterial != fadeSurface)
+                    canopy.sharedMaterials = fading;
+                var color = fadeSurface.color;
+                color.a = opacity;
+                tint.SetColor(BaseColor, color);
+                canopy.SetPropertyBlock(tint);
+            }
         }
 
         private void OnDisable()
         {
             if (canopy != null)
+            {
+                if (original != null)
+                    canopy.sharedMaterials = original;
+                canopy.SetPropertyBlock(null);
                 canopy.enabled = true;
+            }
+            opacity = 1f;
         }
     }
 }

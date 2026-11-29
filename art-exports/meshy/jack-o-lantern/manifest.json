@@ -1,0 +1,61 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 215,
+    "monthly_credits": 125,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/props/jack-o-lantern/world-polish/front.png",
+      "sha256": "be2545d5ff3cf0b5e21c5cc4c02e1a16b0c8e8ccb6e1884e4f700bb4f6ac0825"
+    },
+    {
+      "path": "art-source/environments/cemetery/props/jack-o-lantern/world-polish/side.png",
+      "sha256": "5993da2aa4281cd36a96f024055195be9f6ee86896fc75ca40fa56ba52c0aa93"
+    }
+  ],
+  "submitted_at": "2026-11-29T19:57:12.465869+00:00",
+  "task_id": "01a228e2-071d-71b4-ae13-64998532c165",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795982235372,
+  "finished_at": 1795982300435,
+  "observed_at": "2026-11-29T19:58:31.707911+00:00",
+  "balance_after": {
+    "balance": 200,
+    "monthly_credits": 110,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 3814668,
+      "sha256": "4de4c6f750d24655f1d29537c0ce6f7cb3044c248a767c38f1f070259e3e2d97"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2112792,
+      "sha256": "46f00f6d36901d8992e077198616d14c631d1ec4dc95a8c661415f212654196a"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 3739342,
+      "sha256": "59611d8ed2040695f242602ff544e59924039d8b1eb77d97f2bbc686a0b68b90"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 250330,
+      "sha256": "6fc75704b4c51b2ce060596b366469555a79100dde0826b16994fd77c03267c4"
+    }
+  ],
+  "downloaded_at": "2026-11-29T19:58:34.476242+00:00"
+}
