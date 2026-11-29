@@ -1,6 +1,13 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- `Main` est la scène de démarrage du build. Son HUD d’exploration utilise
+  les prefabs natifs GUI-TheStone avec quêtes, compteurs d’or et de diamants
+  superposés, réglages et quatre raccourcis ronds imagés sur une barre
+  plein écran à 50 % d’opacité. Le joystick reprend
+  aussi le prefab natif du kit. L’inventaire affiche les os, crânes
+  et crânes rares collectés. Les pages monstres, combat et compétences
+  indiquent un verrou tant que leurs systèmes ne sont pas raccordés.
 - La scène `Assets/MonsterDigger/Scenes/Foundation.unity` exerce le socle réutilisé.
 - La scène `Assets/MonsterDigger/Scenes/Main.unity` contient la carte du
   cimetière en trois secteurs. Le départ est compact, les deux extensions
@@ -10,6 +17,8 @@
   Le déplacement reste sur un plan horizontal, gravité désactivée.
   Les enceintes, leurs neuf ouvertures, les poteaux et les murets décoratifs
   ont été réimplantés à partir des gabarits resserrés par l’utilisateur.
+  Les neuf portails ont chacun deux vantaux Meshy en miroir autour de
+  charnières indépendantes et un cadenas à crâne Meshy au centre.
   [Carte du cimetière](../docs/CEMETERY_MAP.md) ·
   [Reprise du sol](../docs/DEV_HANDOFF.md#sol-de-la-scène-principale) ·
   [Référence de composition](../art-source/environments/cemetery/2d/ground-composition-reference.png)

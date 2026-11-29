@@ -44,7 +44,8 @@ namespace Brototo.Movement
             activePointerId = eventData.pointerId;
             movedBeyondTapThreshold = false;
             stick.OnPointerDown(eventData);
-            background.rectTransform.anchoredPosition = handle.rectTransform.anchoredPosition;
+            background.rectTransform.position = stick.transform.position;
+            SyncHandle();
             Show(true);
         }
 
@@ -53,6 +54,7 @@ namespace Brototo.Movement
             if (activePointer == null || activePointerId != eventData.pointerId) return;
             movedBeyondTapThreshold |= MovedBeyondTapThreshold(eventData);
             stick.OnDrag(eventData);
+            SyncHandle();
         }
 
         public void OnPointerUp(PointerEventData eventData)
@@ -85,6 +87,13 @@ namespace Brototo.Movement
         {
             if (background != null) background.enabled = visible;
             if (handle != null) handle.enabled = visible;
+        }
+
+        private void SyncHandle()
+        {
+            // Some visual prefabs share the input origin without hosting the input component.
+            if (handle != null && handle.transform != stick.transform)
+                handle.rectTransform.position = stick.transform.position;
         }
 
         private void OnDisable() => CancelInput();

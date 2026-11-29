@@ -83,6 +83,18 @@ réutilise une seule installation en exploration et dans le cadrage
 sur le personnage quand il entre. Les quatre albédos Unity sont en 1K et
 QuickOutline conserve une épaisseur de 1,5.
 
+### Portails verrouillés des secteurs
+
+Les [références de production](../art-source/environments/cemetery/props/sector-gate)
+contiennent le demi-portail et les deux générations de vues de cadenas.
+Le [vantail retenu](../art-exports/meshy/sector-gate-leaf-open-bars) compte
+1 779 triangles et conserve le vide entre les barreaux en bas à droite.
+Le [cadenas retenu](../art-exports/meshy/sector-gate-skull-padlock) compte
+3 310 triangles. Le moulage à crâne, l’anse et les maillons reprennent les
+nouvelles vues. Meshy a consommé 100 crédits au total avec les deux reprises.
+Les neuf portails utilisent le même vantail en miroir et conservent leurs
+colliders verrouillés. Chaque vantail possède un pivot à sa charnière.
+
 ## Blender, Auto-Rig Pro et Unity
 
 Le pipeline utilise Blender 5.1.2 (Windows) et Auto-Rig Pro 3.79.14 activé dans

@@ -19,6 +19,15 @@ objets déterrés, portés et déposés sont restaurés par la sauvegarde d’ex
 Le trou final reprend l’illustration de la couche de Terrain dominante au
 point de fouille, avec une variante pour chacune des cinq tuiles.
 
+Le HUD utilise GUI-TheStone. Les quantités de l’inventaire et des quêtes
+proviennent de la collecte et de la réserve sauvegardées. Les compteurs
+natifs du kit sont superposés en haut à droite. La police et les proportions
+suivent la [référence du kit](../art-source/ui/references/stone-counter-layout.png).
+Les fonds sont à 50 % d’opacité. L’or lit le portefeuille Brototo et les
+diamants démarrent à 0. Les écrans de créatures, combat
+et compétences affichent un verrou.
+Les contrôles audio agissent sur le mixer avec les réglages Brototo.
+
 Le départ contient sept points. Deux points supplémentaires suivent l’état
 des grilles des secteurs 2 et 3. Les objets sont des os et crânes de travail
 issus du kit **Adorable 3D Items**. La réserve enregistre le dépôt et gardera ces

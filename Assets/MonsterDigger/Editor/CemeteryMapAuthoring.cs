@@ -132,8 +132,8 @@ namespace MonsterDigger.Editor
             Vector2 span = (segment.To - segment.From).normalized;
             float gateWidth = (width + .1f) * BoundaryWidthScale;
             Transform gate = Group(locked, $"Gate {locked.childCount + 1}");
-            props.Fit("iron-gate", gate, center, yaw, new Vector3(gateWidth, 2.15f, .25f));
-            AddBarrier(gate, "Gate Collision", center, yaw, gateWidth + .25f, .37f);
+            Transform blocker = AddBarrier(gate, "Gate Collision", center, yaw, gateWidth + .25f, .37f);
+            SectorGateAuthoring.Dress(gate, blocker, props, gateWidth, segment.UnlockSector);
             if (Mathf.Abs(center.y) < 8f || segment.WallSector == 1 && center.y < -6f)
                 props.Fit("stone-gate-arch", frame, center, yaw, new Vector3(gateWidth + 1.35f, 3.65f, .83f));
             else
@@ -159,13 +159,14 @@ namespace MonsterDigger.Editor
             AddBarrier(frame, "Gate Flank Collision", center, yaw, length + .26f, depth);
         }
 
-        private static void AddBarrier(Transform parent, string name, Vector2 point, float yaw, float length, float depth = .49f)
+        private static Transform AddBarrier(Transform parent, string name, Vector2 point, float yaw, float length, float depth = .49f)
         {
             Transform barrier = Group(parent, name);
             barrier.SetLocalPositionAndRotation(new Vector3(point.x, 0f, point.y), Quaternion.Euler(0f, yaw, 0f));
             var collider = barrier.gameObject.AddComponent<BoxCollider>();
             collider.center = new Vector3(0f, .85f, 0f);
             collider.size = new Vector3(length, 1.9f, depth);
+            return barrier;
         }
 
         internal static Transform Group(Transform parent, string name)

@@ -1,0 +1,61 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 360,
+    "monthly_credits": 270,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/props/sector-gate/padlock-front.png",
+      "sha256": "070d89ad348a58960e5140d6323f8197fb8d70697f88075170e9a3be7258fb8e"
+    },
+    {
+      "path": "art-source/environments/cemetery/props/sector-gate/padlock-side.png",
+      "sha256": "9918d449a1fedf167b8d2d5f9105bfacd715151bea7c441a71800e62f8aa960f"
+    }
+  ],
+  "submitted_at": "2026-11-29T02:58:04.144922+00:00",
+  "task_id": "01a2253c-fedd-74d3-8868-880119fbc543",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795921091067,
+  "finished_at": 1795921117525,
+  "balance_after": {
+    "balance": 345,
+    "monthly_credits": 255,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "observed_at": "2026-11-29T02:59:58.007474+00:00",
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5092284,
+      "sha256": "e65aa5c23c82c33f8ecf4bee630a6317dc76b37e562d5d2f9a9e5363340ad21c"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2830380,
+      "sha256": "ac8ea1fe69ad85fab7aa979f06233e27533f05da44569b35186a51ead3d9efc4"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5013788,
+      "sha256": "0b1c30a2436cd79c3adbe954d96a288be5598155157951869e280d2bb39b37f4"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 238273,
+      "sha256": "72610107ef0b1639ffbd543eb27a7d091dcfbc2f909300f83d27c1f5a5dbe386"
+    }
+  ],
+  "downloaded_at": "2026-11-29T03:00:00.560706+00:00"
+}

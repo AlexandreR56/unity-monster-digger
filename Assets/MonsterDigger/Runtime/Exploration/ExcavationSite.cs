@@ -27,6 +27,7 @@ namespace MonsterDigger.Exploration
         internal string SiteId => siteId;
         internal bool Accessible => sectorGates == null || !sectorGates.activeInHierarchy;
         internal bool Rare => rare;
+        internal bool IsSkull => find.name == "skull";
         internal Stage State => stage;
         internal bool ReadyToCollect => stage == Stage.Unearthed && flightTime >= FlightDuration;
         internal Vector3 Surface => transform.position;

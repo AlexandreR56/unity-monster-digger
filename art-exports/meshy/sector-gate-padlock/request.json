@@ -1,0 +1,18 @@
+{
+  "reference_images": [
+    "art-source/environments/cemetery/props/sector-gate/padlock-front.png",
+    "art-source/environments/cemetery/props/sector-gate/padlock-side.png"
+  ],
+  "ai_model": "meshy-6-lite",
+  "topology": "triangle",
+  "target_polycount": 1200,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "texture_prompt": "One ornate compact padlock, brass skull and keyhole on a deep purple iron body, curved shackle and short linked chain spanning both sides, matching the front and side references. No gate, backdrop or pedestal. Hand-painted gothic game asset. Clean base color with no black silhouette outlines, strokes, baked shadows or glow; use modeled bevels.",
+  "should_remesh": true
+}

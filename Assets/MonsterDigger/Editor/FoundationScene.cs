@@ -125,7 +125,6 @@ namespace MonsterDigger.Foundation
             Set(daily, "claimFont", font);
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new InvalidOperationException("Scene save failed.");
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("[Monster Digger] Foundation scene saved.");
         }

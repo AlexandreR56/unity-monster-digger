@@ -3,14 +3,12 @@ using System.IO;
 using System.Linq;
 using Brototo.Movement;
 using MonsterDigger.Exploration;
-using MonsterDigger.Foundation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace MonsterDigger.Editor
@@ -97,7 +95,6 @@ namespace MonsterDigger.Editor
             audio.spatialBlend = 0;
             var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/Brototo/Gameplay/Resources/GameAudio.mixer");
             audio.outputAudioMixerGroup = mixer.FindMatchingGroups("Sound FX").Single();
-            Hud(root.transform, out Text caption, out Text counter);
 
             var effects = root.AddComponent<ExplorationEffects>();
             effects.Configure(wave, halo, dust, glints, face, portraits, animator.GetBoneTransform(HumanBodyBones.Head),
@@ -106,10 +103,11 @@ namespace MonsterDigger.Editor
                     Clip($"{Art}/Feedback/RadarPing.wav"), Clip($"{Art}/Feedback/ShovelImpact.wav"),
                     Clip($"{BrototoSounds}/Discovery.wav"), Clip($"{BrototoSounds}/CollectPop.wav"),
                     Clip($"{BrototoSounds}/StarChimeFinish.wav")
-                }, caption, counter);
+                });
             var exploration = root.AddComponent<GravediggerExploration>();
             exploration.Configure(player, holder, effects, bag, laboratory, sites);
             exploration.ConfigureHoles(holePalette);
+            ExplorationHudAuthoring.Build(scene, exploration);
             EditorSceneManager.MarkSceneDirty(scene);
             AssetDatabase.SaveAssets();
             if (!EditorSceneManager.SaveScene(scene))
@@ -330,58 +328,6 @@ namespace MonsterDigger.Editor
             line.startColor = line.endColor = color;
             line.enabled = false;
             return line;
-        }
-
-        private static void Hud(Transform root, out Text caption, out Text bag)
-        {
-            var canvas = new GameObject("Exploration HUD", typeof(Canvas), typeof(CanvasScaler));
-            canvas.transform.SetParent(root, false);
-            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.GetComponent<Canvas>().sortingOrder = 20;
-            var scaler = canvas.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080, 1920);
-            scaler.matchWidthOrHeight = .5f;
-            var safe = Rect(canvas.transform, "Safe Area");
-            safe.anchorMin = Vector2.zero;
-            safe.anchorMax = Vector2.one;
-            safe.offsetMin = safe.offsetMax = Vector2.zero;
-            safe.gameObject.AddComponent<FoundationSafeArea>();
-            var badge = Rect(safe, "Bag Badge");
-            badge.anchorMin = badge.anchorMax = Vector2.one;
-            badge.anchoredPosition = new Vector2(-126, -74);
-            badge.sizeDelta = new Vector2(175, 74);
-            var frame = badge.gameObject.AddComponent<Image>();
-            frame.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath("ae9f8677ca3c24a7c80d7217a941f886"));
-            frame.raycastTarget = false;
-            bag = TextLabel(badge, "Bag Count", new Vector2(.5f, .5f), new Vector2(0, 2), new Vector2(165, 66), 38);
-            caption = TextLabel(safe, "Exploration Prompt", new Vector2(.5f, 0), new Vector2(0, 148),
-                new Vector2(1000, 76), 36);
-        }
-
-        private static Text TextLabel(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, int fontSize)
-        {
-            var node = Rect(parent, name);
-            node.anchorMin = node.anchorMax = anchor;
-            node.anchoredPosition = position;
-            node.sizeDelta = size;
-            var label = node.gameObject.AddComponent<Text>();
-            label.font = AssetDatabase.LoadAssetAtPath<Font>(AssetDatabase.GUIDToAssetPath("c16eb7d7c3953489db00312b8b09df4b"));
-            label.fontSize = fontSize;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.color = Ivory;
-            label.raycastTarget = false;
-            var shadow = node.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(.12f, .075f, .15f, 1);
-            shadow.effectDistance = new Vector2(2.5f, -2.5f);
-            return label;
-        }
-
-        private static RectTransform Rect(Transform parent, string name)
-        {
-            var result = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-            result.SetParent(parent, false);
-            return result;
         }
 
         private static Material Material(string name, string shader, Color color, string directory = Art + "/Feedback")

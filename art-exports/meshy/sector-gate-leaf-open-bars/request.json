@@ -1,0 +1,18 @@
+{
+  "reference_images": [
+    "art-source/environments/cemetery/props/sector-gate/gate-leaf.png"
+  ],
+  "ai_model": "meshy-7.1",
+  "topology": "triangle",
+  "target_polycount": 1800,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "texture_prompt": "One isolated forged iron gate leaf, asymmetric with the low hinge on the left and the high closing edge on the right. Keep all vertical bars separated by empty open air above the horizontal foot rail and behind each decorative curl, especially the gap between the last two upright bars at the bottom right. The only rail at the bottom is the thin horizontal member. Purple blackened iron, antique bronze rivets, no baked outlines, dark contour strokes, shadows or backdrop.",
+  "geometry_resolution": "2k",
+  "should_remesh": true
+}

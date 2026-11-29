@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 375,
+    "monthly_credits": 285,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/props/sector-gate/gate-leaf.png",
+      "sha256": "9375e9d05fc1b4c70f1998be97a2630455fa8f67a1bb8bb4cfcfd4790b667294"
+    }
+  ],
+  "submitted_at": "2026-11-29T02:57:59.210916+00:00",
+  "task_id": "01a2253c-ec84-71f5-a2c7-3e19ff4e6beb",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1795921083301,
+  "finished_at": 1795921111202,
+  "balance_after": {
+    "balance": 345,
+    "monthly_credits": 255,
+    "permanent_credits": 90,
+    "monthly_resets_at": 1798286358000
+  },
+  "observed_at": "2026-11-29T02:59:55.603297+00:00",
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5960524,
+      "sha256": "a45e82afb77ebaa42bd1525ffcfaccde426605ff01aa4689bf5e0647ba719ab7"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3238276,
+      "sha256": "4c27ddca7268c4e3ca3a15aaabc51cc4dfbc3808091cbcdb4a4441d4f4e7f2ba"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5900792,
+      "sha256": "fbaaf8fe15a3049a5a8bee8549acc25bab9692778e2a6f17e9d859f449bd2b3f"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 177497,
+      "sha256": "2df730ed1a011fe649c179587d70f0b7814a3c3a38372d1af3b4e1c19f2e2bc5"
+    }
+  ],
+  "downloaded_at": "2026-11-29T02:59:58.522116+00:00"
+}

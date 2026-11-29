@@ -1,6 +1,5 @@
 using Brototo.Gameplay;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace MonsterDigger.Exploration
 {
@@ -18,19 +17,17 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Camera view;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip pulseSound, strikeSound, discoverySound, pickupSound, depositSound;
-        [SerializeField] private Text caption, counter;
 
         private Reaction face;
         private float faceElapsed;
         private float faceDuration;
-        private float captionDuration;
         private float originalFov;
         private float kick;
         private bool focus;
 
         public void Configure(LineRenderer ring, LineRenderer glow, ParticleSystem earth, ParticleSystem shards,
             SpriteRenderer billboard, Sprite[] portraits, Transform headBone, Camera camera, AudioSource audio,
-            AudioClip[] sounds, Text message, Text bag)
+            AudioClip[] sounds)
         {
             wave = ring;
             halo = glow;
@@ -46,8 +43,6 @@ namespace MonsterDigger.Exploration
             discoverySound = sounds[2];
             pickupSound = sounds[3];
             depositSound = sounds[4];
-            caption = message;
-            counter = bag;
         }
 
         private void Start()
@@ -62,12 +57,6 @@ namespace MonsterDigger.Exploration
             kick = Mathf.MoveTowards(kick, 0f, dt * 8.5f);
             float targetFov = originalFov - (focus ? 1.8f : 0f) + kick;
             view.fieldOfView = Mathf.Lerp(view.fieldOfView, targetFov, 1f - Mathf.Exp(-dt * 12f));
-            if (captionDuration > 0)
-            {
-                captionDuration -= dt;
-                if (captionDuration <= 0)
-                    caption.enabled = false;
-            }
             if (faceElapsed >= faceDuration)
                 return;
             faceElapsed += dt;
@@ -156,14 +145,6 @@ namespace MonsterDigger.Exploration
             expression.sprite = faces[(int)emotion];
         }
 
-        internal void Show(string text, float duration)
-        {
-            caption.text = text;
-            caption.enabled = true;
-            captionDuration = duration;
-        }
-
-        internal void Bag(int count, int capacity) => counter.text = $"{count} / {capacity}";
         internal void Focus(bool enabled) => focus = enabled;
 
         private void Play(AudioClip clip, float pitch, float volume)

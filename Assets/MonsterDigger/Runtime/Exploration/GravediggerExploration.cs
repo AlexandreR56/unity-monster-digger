@@ -40,7 +40,6 @@ namespace MonsterDigger.Exploration
         private float proximity;
         private bool waveActive;
         private bool revealedOnWave;
-        private bool explained;
         private bool bagFullReported;
         private Vector3 waveCenter;
         private long sequence;
@@ -76,14 +75,36 @@ namespace MonsterDigger.Exploration
 
         public void ConfigureHoles(ExcavationHolePalette palette) => holePalette = palette;
 
+        internal event Action InventoryChanged;
+        internal int BagCapacity => capacity;
+        internal int CarriedCount => carried.Count;
+
+        internal (int Bones, int Skulls, int RareSkulls, int Stored) Inventory()
+        {
+            int bones = 0, skulls = 0, rareSkulls = 0, stored = 0;
+            foreach (ExcavationSite site in sites)
+            {
+                if (site.State == Stage.Stored)
+                    stored++;
+                if (site.State < Stage.Carried)
+                    continue;
+                if (!site.IsSkull)
+                    bones++;
+                else if (site.Rare)
+                    rareSkulls++;
+                else
+                    skulls++;
+            }
+            return (bones, skulls, rareSkulls, stored);
+        }
+
         private void Start()
         {
             savePath ??= DefaultSavePath;
             foreach (ExcavationSite site in sites)
                 site.Prepare();
             Restore();
-            effects.Bag(carried.Count, capacity);
-            effects.Show("Avance pour sonder le sol", 4.5f);
+            InventoryChanged?.Invoke();
             pulseTimer = .2f;
         }
 
@@ -173,11 +194,6 @@ namespace MonsterDigger.Exploration
 
                 site.SetStage(Stage.Revealed, null, 0, false);
                 effects.Reveal(site.Surface, !revealedOnWave && digging == null);
-                if (!explained)
-                {
-                    explained = true;
-                    effects.Show("Arrête-toi sur le losange pour creuser", 5f);
-                }
                 revealedOnWave = true;
                 pulseTargets.RemoveAt(i);
             }
@@ -268,7 +284,6 @@ namespace MonsterDigger.Exploration
                 if (!bagFullReported)
                 {
                     bagFullReported = true;
-                    effects.Show("Sac plein · retourne au laboratoire", 4f);
                     effects.React(ExplorationEffects.Reaction.Frustration, .75f);
                 }
                 return;
@@ -277,22 +292,18 @@ namespace MonsterDigger.Exploration
             carried.Add(site);
             Commit();
             effects.Pickup();
-            effects.Bag(carried.Count, capacity);
-            if (carried.Count >= capacity)
-                effects.Show("Sac plein · rapporte tes trouvailles", 4f);
+            InventoryChanged?.Invoke();
         }
 
         private void DropOff()
         {
-            int amount = carried.Count;
             foreach (ExcavationSite site in carried)
                 site.SetStage(Stage.Stored, null, 0, false);
             carried.Clear();
             bagFullReported = false;
             Commit();
             effects.Deposit(laboratory.position);
-            effects.Bag(0, capacity);
-            effects.Show(amount == 1 ? "Trouvaille déposée" : $"{amount} trouvailles déposées", 2.5f);
+            InventoryChanged?.Invoke();
         }
 
         private static float DistanceSquared(Vector3 left, Vector3 right)
@@ -373,7 +384,7 @@ namespace MonsterDigger.Exploration
             nearby = null;
             carried.Clear();
             pulseTargets.Clear();
-            waveActive = explained = bagFullReported = false;
+            waveActive = bagFullReported = false;
             pulseTimer = .2f;
             sequence = 0;
             dirty = preservePrimary = false;
@@ -381,8 +392,7 @@ namespace MonsterDigger.Exploration
             foreach (ExcavationSite site in sites)
                 site.SetStage(Stage.Buried, null, 0, false);
             effects.Radar(Vector3.zero, 0, 1, 0);
-            effects.Bag(0, capacity);
-            effects.Show("Avance pour sonder le sol", 4.5f);
+            InventoryChanged?.Invoke();
         }
 
         private void SaveIfDirty()

@@ -14,7 +14,7 @@ namespace MonsterDigger.Editor
         {
             "rounded-tombstone", "broken-tombstone", "rock-small", "rock-medium", "rock-large",
             "dead-tree-01", "dead-tree-02", "stone-wall", "stone-post", "iron-fence-panel",
-            "iron-gate", "stone-gate-arch", "gothic-lamppost", "hanging-lantern"
+            SectorGateAuthoring.Leaf, SectorGateAuthoring.Padlock, "stone-gate-arch", "gothic-lamppost", "hanging-lantern"
         };
         internal const string ClassicTombstone = "classic-tombstone";
         private const string ClassicPath =
@@ -29,7 +29,13 @@ namespace MonsterDigger.Editor
                 MeshRenderer renderer = prefab.GetComponentsInChildren<MeshRenderer>().Single();
                 Mesh mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
                 var color = (Texture2D)renderer.sharedMaterial.GetTexture("_BaseMap");
-                if (!mesh.isReadable || mesh.subMeshCount != 1 || mesh.GetIndexCount(0) / 3 > 1200 ||
+                int limit = name switch
+                {
+                    SectorGateAuthoring.Leaf => 1900,
+                    SectorGateAuthoring.Padlock => 3500,
+                    _ => 1200
+                };
+                if (!mesh.isReadable || mesh.subMeshCount != 1 || mesh.GetIndexCount(0) / 3 > limit ||
                     color == null || color.width != 1024 || color.height != 1024)
                     throw new InvalidOperationException($"Invalid mobile mesh or albedo for {name}.");
                 props.Add(name, (prefab, renderer.bounds.size));
@@ -37,6 +43,8 @@ namespace MonsterDigger.Editor
             GameObject classic = AssetDatabase.LoadAssetAtPath<GameObject>(ClassicPath);
             props.Add(ClassicTombstone, (classic, classic.GetComponentInChildren<MeshRenderer>().bounds.size));
         }
+
+        internal MeshRenderer RendererFor(string name) => props[name].Prefab.GetComponentInChildren<MeshRenderer>();
 
         internal GameObject Place(string name, Transform parent, Vector2 center, float yaw, float height)
         {

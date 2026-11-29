@@ -9,7 +9,8 @@ viennent du registre Unity. Autres modules directs : Android JNI, image conver
 particules et web requests. TextMesh Pro et SDK de monétisation sont décrits dans
 [l’architecture](../docs/TECHNICAL_DESIGN.md).
 
-Layer Lab GUI Pro-FantasyRPG fournit le joystick, les fenêtres audio et le
-calendrier. Le portefeuille de démonstration reprend un cadre de bouton du même
-kit. Les autres packs génériques restent disponibles en vue de leur sélection
-future. Les assets fournisseurs conservent leurs GUID.
+Layer Lab GUI-TheStone fournit les cadres, compteurs, boutons, pictogrammes
+et le graphisme du joystick de `Main`. Le mouvement, la pause, les réglages
+audio et le portefeuille utilisent toujours les composants Brototo. Les assets
+GUI Pro-FantasyRPG restent référencés par la recette Foundation. Les deux
+fournisseurs conservent leurs GUID d’origine.

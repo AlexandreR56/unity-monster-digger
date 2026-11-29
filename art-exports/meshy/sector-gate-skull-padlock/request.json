@@ -1,0 +1,19 @@
+{
+  "reference_images": [
+    "art-source/environments/cemetery/props/sector-gate/skull-padlock-front.png",
+    "art-source/environments/cemetery/props/sector-gate/skull-padlock-side.png"
+  ],
+  "ai_model": "meshy-7.1",
+  "topology": "triangle",
+  "target_polycount": 3200,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "texture_prompt": "One forged purple iron padlock with an aged pale skull faceplate, small warm brass studs and brass keyhole, a single rounded top shackle and heavy open oval chain links extending out on both sides. Faithful to these new front and profile references: sturdy worn metal, round clean bevels, depth behind the relief, violet accents inside the eye sockets and distinct chain holes. Neutral clean base colors free of dark silhouette strokes, painted borders, baked cast shadow and bloom.",
+  "should_remesh": true,
+  "geometry_resolution": "2k"
+}

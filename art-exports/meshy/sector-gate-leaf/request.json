@@ -1,0 +1,17 @@
+{
+  "reference_images": [
+    "art-source/environments/cemetery/props/sector-gate/gate-leaf.png"
+  ],
+  "ai_model": "meshy-t2.5",
+  "topology": "triangle",
+  "target_polycount": 1200,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "texture_prompt": "One asymmetric freestanding half gate in wrought iron. Preserve the single low straight hinge edge on the left and tall straight joining edge on the right, with four vertical bars, an ascending arched upper rail, pointed finials and open perforations between bars. A dark purple iron lattice with restrained brass rivets. No stone pillars, floor, rear wall, second half or additional ironwork. Hand-painted gothic game asset. Clean base color with no black silhouette outlines, strokes, baked shadows or glow; use modeled bevels.",
+  "model_type": "smart-topology"
+}

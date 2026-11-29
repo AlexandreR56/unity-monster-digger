@@ -70,8 +70,8 @@ namespace MonsterDigger.Foundation
             error = null;
             var scene = EditorSceneManager.OpenScene(FoundationScene.ScenePath, OpenSceneMode.Single);
             ValidateAssets(scene.GetRootGameObjects());
-            Require(EditorBuildSettings.scenes.Length == 1 && EditorBuildSettings.scenes[0].enabled
-                && EditorBuildSettings.scenes[0].path == FoundationScene.ScenePath, "Build scene");
+            Require(EditorBuildSettings.scenes.Length > 0 && EditorBuildSettings.scenes[0].enabled
+                && EditorBuildSettings.scenes[0].path == MonsterDigger.Editor.CemeteryGroundAuthoring.ScenePath, "Exploration entry scene");
             foreach (var setting in Resources.LoadAll<EverMakerSDK.EverMakerSettings>(""))
             {
                 Require(string.IsNullOrEmpty(setting.androidBannerAdunit) &&

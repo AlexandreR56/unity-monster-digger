@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/MonsterDigger/Scenes/Foundation.unity
-    guid: bf6d44fa445a5f44c84498fcbc3b1f3f
+    path: Assets/MonsterDigger/Scenes/Main.unity
+    guid: 4a87d2e2c85977e4abe36613821e7dd6
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

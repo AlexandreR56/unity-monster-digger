@@ -45,9 +45,9 @@ Ne pas annoncer un nombre de tokens économisés sans mesure disponible.
   documentation de travail en français. Commenter les raisons non évidentes.
 - Sons existants : consulter `memory/audio.md` et réutiliser spontanément les effets
   appropriés aux nouvelles interactions, comme demandé par l'utilisateur.
-- Interface du jeu : utiliser **Layer Lab GUI Pro-FantasyRPG**, fourni dans ce projet,
-  pour les contrôles génériques hérités. Composer avec ses ressources sans recréer
-  un kit graphique ; inventaire et dépendances dans `memory/packages.md`.
+- Interface du jeu : utiliser **Layer Lab GUI-TheStone** dans `Main`.
+  Composer avec ses ressources sans recréer un kit graphique. FantasyRPG
+  reste référencé par la scène de recette Foundation. Voir `memory/packages.md`.
 - Réutiliser les packages choisis de manière cohérente. Pas de second système parallèle
   de tween, audio, sauvegarde ou publicité sans besoin démontré.
 - Préserver les assets fournisseur ; intégrer via composition, prefabs/variantes ou
