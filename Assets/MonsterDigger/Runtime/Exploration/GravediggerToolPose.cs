@@ -5,13 +5,26 @@ namespace MonsterDigger.Exploration
     [RequireComponent(typeof(Animator))]
     public sealed class GravediggerToolPose : MonoBehaviour
     {
+        internal const int StrokeCount = 3;
+        internal const float ImpactPhase = .32f;
+        internal const float ThrowPhase = .72f;
+        private const float ScoopPhase = .53f;
+        private const float TakeGripPhase = .17f;
+
         [SerializeField] private Transform player;
         [SerializeField] private Transform detector;
         [SerializeField] private Transform shovel;
         [SerializeField] private Transform coil;
+        [SerializeField] private Vector3 rightWristOnShovel = new Vector3(.079f, -.210f, -2.392f);
+        [SerializeField] private Vector3 leftWristOnShovel = new Vector3(-.20f, -.21f, -1.10f);
+
+        // The imported shovel runs along local Z, from the D handle to the blade.
+        private static readonly Vector3 BladeTip = new Vector3(0f, -.29f, 2.23f);
+        private static readonly Vector3 SoilOnBlade = new Vector3(0f, -.22f, 1.55f);
 
         private Animator animator;
         private Transform spine;
+        private Pose authoredRightWristPose;
         private float digging;
         private bool holdingShovel;
         private Vector3 target;
@@ -34,6 +47,10 @@ namespace MonsterDigger.Exploration
         {
             animator = GetComponent<Animator>();
             spine = animator.GetBoneTransform(HumanBodyBones.Spine);
+            authoredRightWristPose = new Pose(player.InverseTransformPoint(shovel.TransformPoint(rightWristOnShovel)),
+                Quaternion.Inverse(player.rotation) * shovel.rotation);
+            // The scene can show the shovel in Edit Mode for pose authoring.
+            ShowTools(false);
             detectorRenderer = detector.GetComponentInChildren<Renderer>();
             emission = new MaterialPropertyBlock();
         }
@@ -58,8 +75,7 @@ namespace MonsterDigger.Exploration
             if (player == null || animator == null || layer != 0)
                 return;
 
-            detector.gameObject.SetActive(!holdingShovel);
-            shovel.gameObject.SetActive(holdingShovel);
+            ShowTools(holdingShovel);
             if (holdingShovel)
                 PoseShovel();
             else
@@ -96,43 +112,100 @@ namespace MonsterDigger.Exploration
 
         private void PoseShovel()
         {
-            Vector3 direction = target - player.position;
-            direction.y = 0f;
-            float reach = Mathf.Min(direction.magnitude, .76f);
-            direction = direction.sqrMagnitude < .002f ? player.forward : direction.normalized;
-            Quaternion facing = Quaternion.LookRotation(direction);
-            float phase = Mathf.Repeat(digging * 2f, 1f);
-            float lift = phase < .55f ? Mathf.SmoothStep(0f, 1f, phase / .55f)
-                : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.55f, .78f, phase));
-            float thrust = 1f - lift;
-            animator.bodyPosition += Vector3.up * (-.045f * thrust) + direction * (.025f * thrust);
-            Vector3 grip = player.position + direction * Mathf.Lerp(.24f, Mathf.Max(.27f, reach - .29f), thrust)
-                + Vector3.up * Mathf.Lerp(.43f, .78f, lift) + player.right * (.055f + .06f * lift);
-            Quaternion toolRotation = facing * Quaternion.Euler(Mathf.Lerp(-34f, 37f, lift), 0f, -12f * lift);
-            shovel.SetPositionAndRotation(grip, toolRotation);
-            animator.SetIKHintPositionWeight(AvatarIKHint.RightElbow, 0f);
-            animator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, 0f);
-            SetGrip(AvatarIKGoal.RightHand, grip, toolRotation, 1f);
-            SetGrip(AvatarIKGoal.LeftHand, shovel.TransformPoint(new Vector3(0f, -.17f, 0f)), toolRotation, .94f);
-            animator.SetLookAtWeight(.55f, .1f, .72f, .3f, .58f);
+            float strokes = digging * StrokeCount;
+            float phase = strokes - Mathf.Min(Mathf.FloorToInt(strokes), StrokeCount - 1);
+            float gripWeight = Ease(0f, TakeGripPhase, strokes);
+            float press = Ease(TakeGripPhase, ImpactPhase, phase) * (1f - Ease(ImpactPhase, ScoopPhase, phase));
+            Pose pose = GetRightWristPose(phase, strokes < 1f);
+            shovel.SetPositionAndRotation(ShovelPoint(pose, Vector3.zero), pose.rotation);
+
+            animator.bodyPosition += (player.forward * (.045f + .018f * press) -
+                player.up * (.042f * press)) * gripWeight;
+            if (spine != null)
+            {
+                Quaternion lean = Quaternion.AngleAxis((18f + 12f * press) * gripWeight, player.right);
+                Quaternion turn = Quaternion.AngleAxis(30f * gripWeight, player.up);
+                animator.SetBoneLocalRotation(HumanBodyBones.Spine,
+                    Quaternion.Inverse(spine.parent.rotation) * lean * turn * spine.rotation);
+            }
+
+            animator.SetIKHintPositionWeight(AvatarIKHint.RightElbow, .75f * gripWeight);
+            animator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, .75f * gripWeight);
+            animator.SetIKHintPosition(AvatarIKHint.RightElbow, player.TransformPoint(new Vector3(.25f, .47f, -.03f)));
+            animator.SetIKHintPosition(AvatarIKHint.LeftElbow, player.TransformPoint(new Vector3(-.22f, .47f, .17f)));
+            SetGrip(AvatarIKGoal.RightHand, pose.position, pose.rotation, 1f);
+            SetGrip(AvatarIKGoal.LeftHand, shovel.TransformPoint(leftWristOnShovel), pose.rotation, gripWeight);
+            animator.SetLookAtWeight(.55f * gripWeight, .1f, .72f, .3f, .58f);
             animator.SetLookAtPosition(target + Vector3.up * .11f);
         }
+
+        internal Vector3 ShovelImpactPoint() => ShovelPoint(GetRightWristPose(ImpactPhase, false), BladeTip);
+
+        internal Vector3 ShovelThrowPoint() => ShovelPoint(GetRightWristPose(ThrowPhase, false), SoilOnBlade);
+
+        private Pose GetRightWristPose(float phase, bool firstStroke)
+        {
+            Vector3 forward = player.forward;
+            float distance = Vector3.Dot(target - player.position, forward);
+            Vector3 soil = player.position + forward * Mathf.Clamp(distance, .58f, .77f);
+            soil.y = target.y - .045f;
+            Vector3 wrist = player.TransformPoint(new Vector3(.095f, .62f, .095f));
+            Quaternion plantedRotation = Quaternion.LookRotation(soil - wrist, player.up);
+            Vector3 plantedWrist = soil - plantedRotation * ScaleShovelPoint(BladeTip - rightWristOnShovel);
+
+            Pose planted = new Pose(plantedWrist, plantedRotation);
+            Pose ready = new Pose(plantedWrist + player.up * .045f - forward * .065f,
+                plantedRotation * Quaternion.Euler(-16f, 0f, 0f));
+            Pose scooped = new Pose(plantedWrist + player.up * .06f - forward * .065f,
+                plantedRotation * Quaternion.Euler(-26f, 0f, 0f));
+            Pose thrown = new Pose(plantedWrist - player.up * .025f - forward * .13f - player.right * .065f,
+                plantedRotation * Quaternion.Euler(-59f, 0f, 0f));
+
+            if (phase < TakeGripPhase)
+            {
+                if (!firstStroke)
+                    return ready;
+                Pose authored = new Pose(player.TransformPoint(authoredRightWristPose.position),
+                    player.rotation * authoredRightWristPose.rotation);
+                return Blend(authored, ready, Ease(0f, TakeGripPhase, phase));
+            }
+            if (phase < ImpactPhase)
+                return Blend(ready, planted, Ease(TakeGripPhase, ImpactPhase, phase));
+            if (phase < ScoopPhase)
+                return Blend(planted, scooped, Ease(ImpactPhase, ScoopPhase, phase));
+            if (phase < ThrowPhase)
+                return Blend(scooped, thrown, Ease(ScoopPhase, ThrowPhase, phase));
+            return Blend(thrown, ready, Ease(ThrowPhase, 1f, phase));
+        }
+
+        private Vector3 ShovelPoint(Pose wrist, Vector3 point) =>
+            wrist.position + wrist.rotation * ScaleShovelPoint(point - rightWristOnShovel);
+
+        private Vector3 ScaleShovelPoint(Vector3 point) => Vector3.Scale(point, shovel.lossyScale);
+
+        private static Pose Blend(Pose from, Pose to, float amount) => new Pose(
+            Vector3.Lerp(from.position, to.position, amount), Quaternion.Slerp(from.rotation, to.rotation, amount));
+
+        private static float Ease(float start, float end, float time) =>
+            Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, end, time));
 
         private void SetGrip(AvatarIKGoal hand, Vector3 point, Quaternion rotation, float weight)
         {
             float sign = hand == AvatarIKGoal.RightHand ? 1f : -1f;
             animator.SetIKPositionWeight(hand, weight);
-            animator.SetIKRotationWeight(hand, .38f);
+            animator.SetIKRotationWeight(hand, .38f * weight);
             animator.SetIKPosition(hand, point);
             animator.SetIKRotation(hand, rotation * Quaternion.Euler(0f, 0f, sign * 82f));
         }
 
-        private void OnDisable()
+        private void OnDisable() => ShowTools(false);
+
+        private void ShowTools(bool showShovel)
         {
             if (detector != null)
-                detector.gameObject.SetActive(true);
+                detector.gameObject.SetActive(!showShovel);
             if (shovel != null)
-                shovel.gameObject.SetActive(false);
+                shovel.gameObject.SetActive(showShovel);
         }
     }
 }

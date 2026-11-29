@@ -21,7 +21,7 @@ namespace MonsterDigger.Editor
         private const string Pickups = "Assets/3D Props - Adorable Items/Adorable 3D Items/Prefabs";
         private const string BrototoSounds = "Assets/Brototo/Gameplay/Audio";
         internal const string RootName = "GameManager";
-        internal const float ShovelScale = .75f;
+        internal const float ShovelScale = .19978501f;
         private static readonly Color Ivory = new Color(1f, .93f, .62f, 1f);
 
         [MenuItem("Tools/Monster Digger/Install exploration")]
@@ -51,6 +51,8 @@ namespace MonsterDigger.Editor
             radar.SetLocalPositionAndRotation(new Vector3(.06f, .449f, .384f), Quaternion.Euler(85.472f, -2.012f, 177.803f));
             radar.localScale = Vector3.one * .73483f;
             var spade = ((GameObject)PrefabUtility.InstantiatePrefab(shovel, equipment)).transform;
+            spade.SetLocalPositionAndRotation(new Vector3(.818f, .58f, .027f),
+                Quaternion.Euler(2.181f, 94.716f, 2.393f));
             spade.localScale = Vector3.one * ShovelScale;
             spade.gameObject.SetActive(false);
             PrefabUtility.RecordPrefabInstancePropertyModifications(radar);

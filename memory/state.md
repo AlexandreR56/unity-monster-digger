@@ -19,6 +19,9 @@
   Les trous utilisent les cinq sprites selon la couche dominante du sol.
   Le radar porte à 1,93 unité. Le menu du composant **Gravedigger Exploration**
   sur **GameManager** efface cette progression.
+  En mode édition, `Main` affiche la pose de prise de la pelle réglée par
+  l’utilisateur. En jeu, elle sert de départ à trois coups d’une seconde,
+  avec prise à deux mains, impact et projection de terre vers l’avant.
   [Détection et excavation](../docs/EXPLORATION.md)
 - La première pierre tombale classique est placée dans `Main`, sur la lisière
   droite de l’allée. Maillage Meshy décimé à 1 200 triangles, albédo Unity 1K,

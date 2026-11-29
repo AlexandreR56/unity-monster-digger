@@ -114,13 +114,17 @@ namespace MonsterDigger.Exploration
             }
         }
 
-        internal void Hit(Vector3 point, bool second)
+        internal void Hit(Vector3 point, bool last)
         {
-            kick = second ? .92f : .6f;
-            Emit(dust, point + Vector3.up * .05f, second ? 22 : 13, new Color(.74f, .44f, .22f));
-            Play(strikeSound, second ? .92f : 1.07f, second ? 1f : .78f);
-            if (!second)
-                React(Reaction.Effort, .57f);
+            kick = last ? .92f : .6f;
+            Emit(dust, point + Vector3.up * .05f, last ? 12 : 7, new Color(.74f, .44f, .22f));
+            Play(strikeSound, last ? .92f : 1.07f, last ? 1f : .78f);
+            React(Reaction.Effort, .57f);
+        }
+
+        internal void ThrowDirt(Vector3 point, Vector3 forward, bool last)
+        {
+            Emit(dust, point, last ? 20 : 15, new Color(.74f, .44f, .22f), forward * 1.65f);
         }
 
         internal void Unearth(Vector3 point, bool rare)
@@ -168,7 +172,8 @@ namespace MonsterDigger.Exploration
             audioSource.PlayOneShot(clip, volume);
         }
 
-        private static void Emit(ParticleSystem system, Vector3 where, int count, Color color)
+        private static void Emit(ParticleSystem system, Vector3 where, int count, Color color,
+            Vector3 launchVelocity = default)
         {
             if (!system.isPlaying)
                 system.Play(false);
@@ -178,7 +183,8 @@ namespace MonsterDigger.Exploration
                 system.Emit(new ParticleSystem.EmitParams
                 {
                     position = where,
-                    velocity = new Vector3(spread.x, Random.Range(.54f, 1.48f), spread.y) * Random.Range(.72f, 1.35f),
+                    velocity = launchVelocity +
+                        new Vector3(spread.x, Random.Range(.54f, 1.48f), spread.y) * Random.Range(.72f, 1.35f),
                     startSize = Random.Range(.025f, .084f),
                     startLifetime = Random.Range(.24f, .6f),
                     startColor = color * Random.Range(.77f, 1.15f)

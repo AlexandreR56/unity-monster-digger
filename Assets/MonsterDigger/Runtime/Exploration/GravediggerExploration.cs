@@ -23,7 +23,7 @@ namespace MonsterDigger.Exploration
         [SerializeField, Min(.1f)] private float slowPulse = 1.75f;
         [SerializeField, Min(.1f)] private float fastPulse = .65f;
         [SerializeField, Min(.2f)] private float digReach = .88f;
-        [SerializeField, Min(.2f)] private float digDuration = 1.03f;
+        [SerializeField, Min(.2f)] private float digDuration = 3f;
         [SerializeField, Min(1)] private int capacity = 6;
         [SerializeField, Min(.5f)] private float depositRange = 1.55f;
         [SerializeField] private bool persist = true;
@@ -220,10 +220,22 @@ namespace MonsterDigger.Exploration
             float progress = Mathf.Clamp01(digTime / digDuration);
             tools.Dig(digging.Surface, progress);
             digging.SetDigProgress(progress);
-            if (before < .39f && progress >= .39f)
-                effects.Hit(digging.Surface, false);
-            if (before < .89f && progress >= .89f)
-                effects.Hit(digging.Surface, true);
+            float previousStroke = before * GravediggerToolPose.StrokeCount;
+            float currentStroke = progress * GravediggerToolPose.StrokeCount;
+            for (int stroke = Mathf.FloorToInt(previousStroke); stroke < GravediggerToolPose.StrokeCount && stroke <= currentStroke; stroke++)
+            {
+                float impact = stroke + GravediggerToolPose.ImpactPhase;
+                float release = stroke + GravediggerToolPose.ThrowPhase;
+                bool last = stroke == GravediggerToolPose.StrokeCount - 1;
+                if (previousStroke < impact && currentStroke >= impact)
+                {
+                    Vector3 contact = tools.ShovelImpactPoint();
+                    contact.y = digging.Surface.y;
+                    effects.Hit(contact, last);
+                }
+                if (previousStroke < release && currentStroke >= release)
+                    effects.ThrowDirt(tools.ShovelThrowPoint(), player.transform.forward, last);
+            }
             if (progress >= 1f)
             {
                 var completed = digging;

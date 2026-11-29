@@ -7,9 +7,10 @@ révèle un losange clair au sol. S’arrêter
 dessus déclenche la fouille au bout d’un court temps d’immobilité. Un mouvement
 interrompt et réinitialise la fouille. La trouvaille reste disponible.
 
-La pelle a deux temps d’impact dans une fouille de 1,03 seconde. L’arc au sol,
-les projections de terre et le léger rapprochement de la caméra accompagnent
-le geste. À la fin, l’objet jaillit avec des étincelles, puis rejoint
+La fouille dure trois secondes. La main gauche rejoint le manche, puis le
+fossoyeur plante la pelle, la ressort et projette la terre devant lui à
+chaque coup. L’arc au sol, les projections de terre et le léger rapprochement
+de la caméra accompagnent le geste. À la fin, l’objet jaillit avec des étincelles, puis rejoint
 automatiquement le sac si le joueur est encore proche. Une trouvaille non
 récupérée reste visible près du trou. Le sac peut contenir six objets.
 S’approcher de l’emplacement du laboratoire dépose les objets transportés dans
@@ -36,7 +37,8 @@ dépôt, frustration quand le sac empêche de récupérer un objet. Les sprites
 regardent la caméra. Les poses des mains utilisent l’IK Humanoid du contrôleur
 existant. La pose du détecteur se règle dans `Exploration Equipment` dans la
 scène. Les mains visent ses poignées sans modifier la position, la rotation
-ou l’échelle de l’outil. L’instance de la pelle est à 75 % de sa taille initiale.
+ou l’échelle de l’outil. La pelle reprend la pose initiale et l’échelle réglées
+dans `Main`. Les deux mains suivent le manche par IK pendant les coups.
 Les sons de découverte, collecte et dépôt passent par le mixer
 Brototo. Un bip et un impact courts accompagnent le détecteur et la pelle.
 
