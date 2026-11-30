@@ -32,7 +32,7 @@ namespace MonsterDigger.Creatures
         private (Vector3 Position, Quaternion Rotation, float Fov) overhead;
         private Vector3 arrivalPosition, sidePosition;
         private bool restored, revivalExit;
-        private float keyIntensity;
+        private float keyIntensity, revivalExitFov;
 
         private void Awake()
         {
@@ -112,13 +112,15 @@ namespace MonsterDigger.Creatures
             float progress = Mathf.Clamp01(elapsed / cameraDuration);
             float blend = Mathf.SmoothStep(0f, 1f, isEntering ? progress : 1f - progress);
             player.transform.position = Vector3.Lerp(arrivalPosition, sidePosition, blend);
+            if (revivalExit && progress > .67f)
+                canopy.SetAssemblyOpen(false);
             table.SetLighting(blend);
             revival?.Present(blend);
             if (playerKey != null)
                 playerKey.intensity = keyIntensity * (1f - blend);
             view.transform.SetPositionAndRotation(Vector3.Lerp(overhead.Position, assemblyView.transform.position, blend),
                 Quaternion.Slerp(overhead.Rotation, assemblyView.transform.rotation, blend));
-            view.fieldOfView = Mathf.Lerp(overhead.Fov, assemblyView.fieldOfView, blend);
+            view.fieldOfView = Mathf.Lerp(overhead.Fov, revivalExit ? revivalExitFov : assemblyView.fieldOfView, blend);
             assemblyUI.Fade(revivalExit ? 0f : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.28f, .95f, blend)),
                 isEntering && progress >= 1);
             assemblyUI.ProjectSlots();
@@ -141,21 +143,26 @@ namespace MonsterDigger.Creatures
 
         public void Revive()
         {
-            if (mode != Mode.Assembly || revival == null || !exploration.TryRevive())
+            if (mode != Mode.Assembly || revival == null)
+                return;
+            int power = exploration.Anatomy.Stats.Power;
+            if (!exploration.TryRevive())
                 return;
             mode = Mode.Revival;
             assemblyUI.Fade(1, false);
+            assemblyUI.PrepareRevivalPower(power);
             revival.StartSequence(table);
         }
 
         private void UpdateRevivalView()
         {
             float focus = revival.CameraFocus;
-            view.fieldOfView = assemblyView.fieldOfView - 3.8f * focus;
+            view.fieldOfView = assemblyView.fieldOfView - 2.6f * focus + .55f * revival.CameraImpulse;
             assemblyUI.Fade(revival.InventoryVisibility, false);
+            assemblyUI.ShowRevivalPower(revival.ShowcaseVisibility);
             if (!revival.Departing)
                 return;
-            view.fieldOfView = assemblyView.fieldOfView;
+            revivalExitFov = view.fieldOfView;
             table.OpenNextDraft();
             revivalExit = true;
             elapsed = 0f;
@@ -173,6 +180,7 @@ namespace MonsterDigger.Creatures
                     playerKey.intensity = keyIntensity;
                 view.transform.SetPositionAndRotation(overhead.Position, overhead.Rotation);
                 view.fieldOfView = overhead.Fov;
+                assemblyUI.ShowRevivalPower(0f);
                 follow.enabled = true;
                 explorationEffects.enabled = true;
                 canopy.SetAssemblyOpen(false);
@@ -193,10 +201,11 @@ namespace MonsterDigger.Creatures
                 exploration != null && explorationEffects != null && player != null && canopy != null &&
                 table != null && assemblyUI != null && explorationHud != null)
             {
-                if (mode == Mode.Revival && revival != null)
+                if (revival != null && (mode == Mode.Revival || revivalExit))
                 {
                     revival.RecoverInterruptedRevival();
-                    table.OpenNextDraft();
+                    if (mode == Mode.Revival)
+                        table.OpenNextDraft();
                 }
                 ResumeExploration();
             }

@@ -140,11 +140,21 @@ namespace MonsterDigger.Editor
                 ("broken-tombstone", -.65f, -.22f, 11, .68f),
                 ("iron-fence-panel", 0, .97f, 7, .60f),
                 ("stone-post", .73f, .91f, 4, .69f));
-            var grove = Composition(library, "DeadTreeComposition",
-                ("dead-tree-02", 0, 0, 19, 2.35f),
-                ("rock-small", -.61f, -.25f, 51, .33f),
-                ("rock-medium", .69f, .11f, 22, .47f));
+            var grove = Composition(library, "HauntedTree",
+                ("dead-tree-02", 0, 0, 15, 3.05f),
+                ("rounded-tombstone", -.83f, .10f, -20, .92f),
+                ("broken-tombstone", .80f, -.26f, 24, .69f),
+                ("jack-o-lantern", -.52f, -.76f, 32, .40f),
+                ("candle-group", .43f, -.83f, -8, .32f),
+                ("rock-small", -.88f, -.53f, 51, .25f),
+                ("rock-medium", .87f, .42f, 22, .42f));
+            var gateWatch = Composition(library, "EntranceWatch",
+                ("gothic-lamppost", 0, 0, 20, 1.73f),
+                ("stone-post", .48f, .38f, 6, .70f),
+                ("jack-o-lantern", -.35f, -.37f, -16, .30f),
+                ("rock-small", .41f, -.27f, 27, .19f));
             var placed = new List<Vector2>();
+            ReplaceStarterProp(grove, "dead-tree-01", new Vector2(4.5f, 4.33f), 12f, .94f);
             foreach (var (prefab, point, yaw, scale) in new[]
             {
                 (grave, new Vector2(4.3f, -.3f), 18f, 1f), (grave, new Vector2(-4.8f, 4.4f), -24f, .92f),
@@ -153,7 +163,9 @@ namespace MonsterDigger.Editor
                 (fenced, new Vector2(7.8f, 3.0f), 11f, 1f), (fenced, new Vector2(61.2f, 11.8f), 18f, 1f),
                 (fenced, new Vector2(-3.18f, -7.8f), -21f, .85f), (fenced, new Vector2(55.3f, 7.2f), 13f, .94f),
                 (rocks, new Vector2(6.15f, -.79f), 34f, 1f), (rocks, new Vector2(-7.8f, 10.1f), 19f, .85f),
-                (grove, new Vector2(7.25f, 7.36f), 29f, .96f), (grove, new Vector2(-44.4f, 17.95f), -12f, 1.07f)
+                (grove, new Vector2(7.25f, 7.36f), 29f, .96f), (grove, new Vector2(-44.4f, 17.95f), -12f, 1.07f),
+                (gateWatch, new Vector2(-4.0f, -12.3f), -20f, 1f),
+                (gateWatch, new Vector2(.9f, -12.8f), 160f, 1f)
             })
                 Place(prefab, point, yaw, scale);
             foreach (var point in new[] { new Vector2(-41.4f, 19.25f), new Vector2(-64.7f, 18.9f),
@@ -162,20 +174,29 @@ namespace MonsterDigger.Editor
 
             if (imported.Contains("cemetery-sarcophagus") && imported.Contains("candle-group"))
             {
-                var sarcophagus = Composition(library, "SarcophagusVigil",
-                    ("cemetery-sarcophagus", 0, 0, -8, .94f), ("candle-group", -.70f, -.43f, 31, .30f),
-                    ("rock-small", .51f, -.42f, 42, .18f), ("rock-small", .72f, .36f, 33, .16f));
+                var sarcophagus = Composition(library, "FuneraryEnclosure",
+                    ("cemetery-sarcophagus", 0, 0, -8, .98f),
+                    ("iron-fence-panel", 0, .95f, 0, .72f),
+                    ("stone-post", -1.08f, .94f, 0, .94f),
+                    ("stone-post", 1.08f, .94f, 0, .94f),
+                    ("candle-group", -.76f, -.56f, 31, .35f),
+                    ("rock-small", .64f, -.58f, 42, .22f), ("rock-small", .84f, .41f, 33, .18f));
                 Place(sarcophagus, new Vector2(-3.65f, 5.9f), -12f, 1f);
                 Place(sarcophagus, new Vector2(60.4f, 5.13f), 12f, 1.34f);
                 Place(sarcophagus, new Vector2(55.4f, 3.1f), -14f, 1.18f);
             }
             if (imported.Contains("hooded-angel-statue") && imported.Contains("candle-single"))
             {
-                var statue = Composition(library, "AngelVigil",
-                    ("hooded-angel-statue", 0, 0, 0, 2.04f), ("candle-single", -.59f, -.39f, 14, .25f),
-                    ("candle-group", .50f, -.35f, 31, .29f));
-                Place(statue, new Vector2(3.4f, -6.85f), -12f, 1f);
-                Place(statue, new Vector2(-46.8f, 15.6f), 19f, 1.22f);
+                var statue = Composition(library, "MonumentalTomb",
+                    ("hooded-angel-statue", 0, 0, 0, 2.90f),
+                    ("broken-tombstone", -.95f, .30f, 19, .76f),
+                    ("rounded-tombstone", .90f, .42f, -15, .94f),
+                    ("candle-single", -.59f, -.63f, 14, .31f),
+                    ("candle-group", .60f, -.76f, 31, .38f),
+                    ("rock-small", .95f, -.27f, 31, .20f));
+                ReplaceStarterProp(statue, CemeteryPropLibrary.ClassicTombstone,
+                    new Vector2(-4.94f, -6.6f), 28f, .96f);
+                Place(statue, new Vector2(-46.8f, 15.6f), 19f, 1.09f);
             }
             if (imported.Contains("jack-o-lantern"))
             {
@@ -197,6 +218,17 @@ namespace MonsterDigger.Editor
                 }
             }
 
+            void ReplaceStarterProp(GameObject prefab, string name, Vector2 point, float yaw, float scale)
+            {
+                var starter = compositions.parent.Find("Sector 1 - Entrance and Laboratory");
+                var source = starter.Cast<Transform>().FirstOrDefault(child =>
+                    string.Equals(child.name.Replace("-", ""), name.Replace("-", ""), StringComparison.OrdinalIgnoreCase)
+                    && Vector2.Distance(new Vector2(child.position.x, child.position.z), point) < .15f);
+                if (source != null)
+                    Undo.DestroyObjectImmediate(source.gameObject);
+                PlaceAt(prefab, point, yaw, scale);
+            }
+
             void Place(GameObject prefab, Vector2 point, float yaw, float scale)
             {
                 if (!routes.ClearOfRoutes(point, .41f) || placed.Any(existing => (point - existing).sqrMagnitude < 1.18f) ||
@@ -206,8 +238,13 @@ namespace MonsterDigger.Editor
                 if (Physics.OverlapBox(position + Vector3.up * .36f, new Vector3(.43f, .31f, .43f))
                     .Any(collider => collider is not TerrainCollider))
                     return;
+                PlaceAt(prefab, point, yaw, scale);
+            }
+
+            void PlaceAt(GameObject prefab, Vector2 point, float yaw, float scale)
+            {
                 var node = (GameObject)PrefabUtility.InstantiatePrefab(prefab, compositions);
-                node.transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
+                node.transform.SetPositionAndRotation(Ground(terrain, point, 0f), Quaternion.Euler(0, yaw, 0));
                 node.transform.localScale = Vector3.one * scale;
                 placed.Add(point);
             }
@@ -223,9 +260,74 @@ namespace MonsterDigger.Editor
             {
                 foreach (var item in pieces)
                     library.Place(item.Asset, root.transform, new Vector2(item.X, item.Z), item.Yaw, item.Height);
+                if (name == "HauntedTree")
+                {
+                    var lantern = library.Place("hanging-lantern", root.transform, new Vector2(.56f, -.12f), 4f, .53f);
+                    lantern.transform.localPosition += Vector3.up * 1.56f;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(lantern.transform);
+                    var trunk = root.AddComponent<CapsuleCollider>();
+                    trunk.center = new Vector3(0f, .63f, 0f);
+                    trunk.radius = .31f;
+                    trunk.height = 1.26f;
+                    AddHauntedTreeAmbient(root.transform);
+                }
+                if (name == "MonumentalTomb")
+                {
+                    var plinth = root.AddComponent<BoxCollider>();
+                    plinth.center = new Vector3(0f, .45f, 0f);
+                    plinth.size = new Vector3(.84f, .90f, .68f);
+                }
                 return PrefabUtility.SaveAsPrefabAsset(root, $"{folder}/{name}.prefab");
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        private static void AddHauntedTreeAmbient(Transform tree)
+        {
+            const string jmo = "Assets/JMO Assets/Cartoon FX Remaster/";
+            var leafPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(jmo +
+                "CFXR Prefabs/Nature/Variants/CFXR3 Falling Leaves B (Lit, Brown).prefab");
+            if (leafPrefab != null)
+            {
+                var leaves = (GameObject)PrefabUtility.InstantiatePrefab(leafPrefab, tree);
+                leaves.name = "Occasional autumn leaves";
+                leaves.transform.localPosition = new Vector3(.18f, 1.40f, -.26f);
+                leaves.transform.localScale *= .33f;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(leaves.transform);
+                foreach (var system in leaves.GetComponentsInChildren<ParticleSystem>(true))
+                {
+                    var main = system.main;
+                    main.loop = true;
+                    main.playOnAwake = true;
+                    main.cullingMode = ParticleSystemCullingMode.Pause;
+                    main.startSizeMultiplier *= .65f;
+                    main.maxParticles = 6;
+                    main.stopAction = ParticleSystemStopAction.None;
+                    var emission = system.emission;
+                    emission.rateOverTime = .9f;
+                    emission.SetBursts(Array.Empty<ParticleSystem.Burst>());
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(system);
+                }
+            }
+
+            var fireflies = Group(tree, "Warm fireflies").gameObject.AddComponent<ParticleSystem>();
+            fireflies.transform.localPosition = new Vector3(0f, .54f, -.65f);
+            var flight = fireflies.main;
+            flight.cullingMode = ParticleSystemCullingMode.Pause;
+            flight.maxParticles = 6;
+            flight.startLifetime = new ParticleSystem.MinMaxCurve(1.7f, 3.1f);
+            flight.startSpeed = new ParticleSystem.MinMaxCurve(.09f, .21f);
+            flight.startSize = new ParticleSystem.MinMaxCurve(.027f, .056f);
+            flight.startColor = new ParticleSystem.MinMaxGradient(new Color(.96f, .60f, .19f, .63f),
+                new Color(.98f, .84f, .38f, .76f));
+            var rate = fireflies.emission;
+            rate.rateOverTime = 1.15f;
+            var volume = fireflies.shape;
+            volume.shapeType = ParticleSystemShapeType.Sphere;
+            volume.radius = .54f;
+            var renderer = fireflies.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(jmo + "CFXR Assets/Graphics/cfxr star ab.mat");
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         private static void BuildDetails(Transform map, Terrain terrain, GameObject previous)
@@ -274,12 +376,22 @@ namespace MonsterDigger.Editor
                     Add(point + new Vector2(edge.x, edge.z), new Vector2(.56f, .42f), node.eulerAngles.y,
                         random.Next(8, 12), DetailTint, .018f);
                 }
+                if (node.parent != null && node.parent.name == "HauntedTree" && tree)
+                {
+                    Add(point + new Vector2(-.54f, -.46f), new Vector2(1.15f, .90f), 38f, 13, DetailTint, .020f);
+                    Add(point + new Vector2(.46f, -.80f), new Vector2(.72f, .47f), -27f, 27,
+                        new Color(.54f, .55f, .66f, .81f), .021f);
+                    Add(point + new Vector2(.72f, -.29f), new Vector2(.89f, .55f), 68f, 9, DetailTint, .021f);
+                }
             }
             foreach (var (x, z, sprite, scale) in new[]
             {
                 (-2.3f, -1.4f, 16, .64f), (2.2f, .8f, 17, .60f), (-3.1f, 5.4f, 11, .63f),
                 (-7.35f, 5.25f, 7, .74f), (-9.0f, 8.0f, 19, .63f), (-9.5f, 7.05f, 20, .76f),
-                (-47.3f, 14.8f, 27, .38f), (58.1f, 6.9f, 28, .43f)
+                (-47.3f, 14.8f, 27, .38f), (58.1f, 6.9f, 28, .43f),
+                (-3.30f, -11.3f, 9, .76f), (-.12f, -10.7f, 23, .52f), (-.28f, -9.9f, 18, .70f),
+                (-2.9f, -8.6f, 21, .57f), (-3.05f, -7.8f, 8, .68f), (-.14f, -7.4f, 16, .56f),
+                (-5.89f, 8.74f, 11, .72f), (-5.45f, 7.8f, 20, .62f), (-3.33f, 7.5f, 17, .75f)
             })
                 Add(new Vector2(x, z), Vector2.one * scale, random.Next(360), sprite, DetailTint, .018f);
 
@@ -376,12 +488,20 @@ namespace MonsterDigger.Editor
             }
             var effects = manager.GetComponent<ExplorationEffects>();
             using var feedback = new SerializedObject(effects);
+            if (feedback.FindProperty("rewardHalo").objectReferenceValue == null)
+            {
+                var halo = Group(manager.transform, "Anatomy reward halo").gameObject.AddComponent<FakeLightSource>();
+                var lighting = AssetDatabase.LoadAssetAtPath<Brototo.Lighting.LightingSettings>(
+                    "Assets/MonsterDigger/Art/Lighting/CemeteryNight.asset");
+                halo.Configure(lighting, Color.white, .34f, 0f, true);
+                feedback.FindProperty("rewardHalo").objectReferenceValue = halo;
+            }
             if (feedback.FindProperty("impactPuff").objectReferenceValue == null)
             {
                 var puff = SpriteNode(manager.transform, "Painted impact puff", dust, .06f, 1f);
                 feedback.FindProperty("impactPuff").objectReferenceValue = puff;
-                feedback.ApplyModifiedProperties();
             }
+            feedback.ApplyModifiedProperties();
             const string particles = "Assets/JMO Assets/Cartoon FX Remaster/CFXR Assets/Graphics/cfxr star ab.mat";
             var sparks = manager.transform.Find("Discovery Glints");
             if (sparks != null)
@@ -416,7 +536,7 @@ namespace MonsterDigger.Editor
         private static void ConfigureOcclusion(Transform map, GameObject manager, Camera view, Transform player)
         {
             var renderers = map.GetComponentsInChildren<Transform>(true)
-                .Where(item => item.name is "dead-tree-01" or "dead-tree-02")
+                .Where(item => item.name is "dead-tree-01" or "dead-tree-02" or "hooded-angel-statue")
                 .Select(item => item.GetComponentInChildren<MeshRenderer>(true)).Where(renderer => renderer != null)
                 .Distinct().ToArray();
             var occlusion = manager.GetComponent<CemeteryOcclusion>() ?? Undo.AddComponent<CemeteryOcclusion>(manager);

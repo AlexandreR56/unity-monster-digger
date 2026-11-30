@@ -151,8 +151,10 @@ namespace MonsterDigger.Exploration
         {
             Vector3 forward = player.forward;
             float distance = Vector3.Dot(target - player.position, forward);
-            Vector3 soil = player.position + forward * Mathf.Clamp(distance, .58f, .77f);
-            soil.y = target.y - .045f;
+            Vector3 soil = target;
+            if (distance < .34f)
+                soil += forward * (.34f - distance);
+            soil.y -= .025f;
             Vector3 wrist = player.TransformPoint(new Vector3(.095f, .62f, .095f));
             Quaternion plantedRotation = Quaternion.LookRotation(soil - wrist, player.up);
             Vector3 plantedWrist = soil - plantedRotation * ScaleShovelPoint(BladeTip - rightWristOnShovel);

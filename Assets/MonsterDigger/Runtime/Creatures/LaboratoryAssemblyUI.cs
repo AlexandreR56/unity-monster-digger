@@ -38,6 +38,9 @@ namespace MonsterDigger.Creatures
         private BodyPartDefinition dragged;
         private int snappedSlot = -1;
         private bool showingUnlimited;
+        private TMP_Text revivalPower;
+        private CanvasGroup revivalPowerGroup;
+        private Canvas revivalPowerCanvas;
         private (int Power, int Speed, int Health, int Count) stats;
         internal bool Dragging => dragged != null;
 
@@ -82,12 +85,61 @@ namespace MonsterDigger.Creatures
                 CancelDrag();
         }
 
+        internal void PrepareRevivalPower(int value)
+        {
+            if (revivalPower == null)
+            {
+                var overlay = new GameObject("Revival overlay", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+                overlay.transform.SetParent(transform.parent, false);
+                revivalPowerCanvas = overlay.GetComponent<Canvas>();
+                revivalPowerCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                revivalPowerCanvas.sortingOrder = GetComponent<Canvas>().sortingOrder + 1;
+                var scaler = overlay.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = GetComponent<CanvasScaler>().referenceResolution;
+                var root = new GameObject("Revived monster power", typeof(RectTransform), typeof(CanvasGroup));
+                var rect = (RectTransform)root.transform;
+                rect.SetParent(overlay.transform, false);
+                rect.anchorMin = rect.anchorMax = new Vector2(.5f, .32f);
+                rect.sizeDelta = new Vector2(480f, 90f);
+                revivalPowerGroup = root.GetComponent<CanvasGroup>();
+                revivalPowerGroup.ignoreParentGroups = true;
+                revivalPowerGroup.blocksRaycasts = revivalPowerGroup.interactable = false;
+                revivalPower = root.AddComponent<TextMeshProUGUI>();
+                var style = revive.GetComponentInChildren<TMP_Text>();
+                revivalPower.font = style.font;
+                revivalPower.fontSharedMaterial = style.fontSharedMaterial;
+                revivalPower.fontSize = 52f;
+                revivalPower.alignment = TextAlignmentOptions.Center;
+                revivalPower.color = new Color(1f, .85f, .46f);
+                revivalPower.raycastTarget = false;
+            }
+            revivalPower.SetText("POWER  {0}", value);
+            ShowRevivalPower(0f);
+        }
+
+        internal void ShowRevivalPower(float visibility)
+        {
+            if (revivalPowerGroup != null)
+            {
+                revivalPowerCanvas.enabled = visibility > .001f;
+                revivalPowerGroup.alpha = visibility;
+            }
+        }
+
         private void OnEnable() => exploration.InventoryChanged += Refresh;
 
         private void OnDisable()
         {
             exploration.InventoryChanged -= Refresh;
+            ShowRevivalPower(0f);
             CancelDrag();
+        }
+
+        private void OnDestroy()
+        {
+            if (revivalPowerCanvas != null)
+                Destroy(revivalPowerCanvas.gameObject);
         }
 
         private void Update()

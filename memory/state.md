@@ -1,6 +1,12 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- Le Polish V3 reprend la réanimation en six phases, les décharges JMO des
+  grandes bobines vers le torse, la révélation anatomique cadrée et le
+  liquide animé du laboratoire. `Main` utilise des compositions modulaires
+  pour l’arbre hanté, la tombe monumentale, l’enclos et les abords de
+  l’entrée. Le bilan décrit les assets, les captures et le périmètre des
+  mesures. [Polish V3](../docs/POLISH_V3.md)
 - La finition V2 de `Main` comprend la ponctuelle chaude du fossoyeur,
   les silhouettes d’arbres atténuées seulement en cas d’occlusion,
   la variation des pavés et les amas de terre synchronisés. Le laboratoire
@@ -125,9 +131,9 @@
   donne accès à tout le catalogue dans un brouillon de test temporaire.
   Six silhouettes en perspective sur la table guident les onglets, le dépôt
   et le remplacement, avec un atlas et un matériau Unlit partagés. La boucle
-  d’assemblage a été vérifiée en Play Mode en portrait. La réanimation,
-  la collection, la vidéo de la boucle complète et le tactile sur téléphone
-  restent à réaliser.
+  d’assemblage a été vérifiée en Play Mode en portrait. La réanimation et
+  la capture de la boucle complète sont détaillées dans les bilans de
+  polish. La recette tactile sur téléphone reste à faire.
   [Assemblage et réanimation](../docs/CREATURE_ASSEMBLY.md)
 - Les influences Auto-Rig Pro hors chaîne sont filtrées après découpe pour
   les familles modulaires. La jambe de Frankenstein avait des poids de

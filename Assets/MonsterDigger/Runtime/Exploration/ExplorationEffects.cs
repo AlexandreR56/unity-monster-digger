@@ -1,4 +1,5 @@
 using Brototo.Gameplay;
+using Brototo.Lighting;
 using UnityEngine;
 
 namespace MonsterDigger.Exploration
@@ -6,7 +7,10 @@ namespace MonsterDigger.Exploration
     public sealed class ExplorationEffects : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer impactPuff;
+        [SerializeField] private FakeLightSource rewardHalo;
         private float impactAge;
+        private float rewardAge, rewardDuration;
+        private Color rewardColor;
         internal enum Reaction { Surprise, Focus, Effort, Delight, Frustration }
 
         [SerializeField] private LineRenderer wave;
@@ -59,6 +63,13 @@ namespace MonsterDigger.Exploration
         {
             float dt = Time.deltaTime;
             UpdateCamera(dt);
+            if (rewardHalo != null && rewardAge < rewardDuration)
+            {
+                rewardAge = Mathf.Min(rewardDuration, rewardAge + dt);
+                float glow = Mathf.SmoothStep(0f, 1f, rewardAge / .17f) *
+                    Mathf.SmoothStep(0f, 1f, (rewardDuration - rewardAge) / .22f);
+                rewardHalo.SetLight(rewardColor, .37f + glow * .20f, glow * .67f);
+            }
             if (impactPuff != null && impactPuff.enabled)
             {
                 impactAge += dt;
@@ -140,10 +151,11 @@ namespace MonsterDigger.Exploration
 
         internal void Reveal(Vector3 point, bool first)
         {
-            Emit(sparks, point + Vector3.up * .06f, 8, new Color(1f, .77f, .29f));
+            Emit(sparks, point + Vector3.up * .06f, first ? 12 : 7, new Color(1f, .77f, .29f));
             if (first)
             {
                 Play(discoverySound, 1.18f, .71f);
+                if (shovelHaptics) DigHaptic();
                 React(Reaction.Surprise, .77f);
             }
         }
@@ -162,6 +174,8 @@ namespace MonsterDigger.Exploration
             }
             Emit(dust, point + Vector3.up * .05f, last ? 15 : 10, soil * new Color(1f, .70f, .53f),
                 fragmentScale: last ? 1.58f : 1.38f);
+            Emit(dust, point + Vector3.up * .06f, last ? 5 : 3, soil * new Color(.89f, .68f, .48f),
+                Vector3.up * .50f, last ? 2.55f : 2.05f);
             Play(strikeSound, (last ? .92f : 1.07f) + Mathf.Sin(Time.time * 5.7f) * .04f, last ? 1f : .78f);
             if (shovelHaptics) DigHaptic();
             if (first) React(Reaction.Effort, .57f);
@@ -176,10 +190,17 @@ namespace MonsterDigger.Exploration
             Emit(dust, point, last ? 8 : 6, soil, forward - side);
         }
 
-        internal void Unearth(Vector3 point, bool rare)
+        internal void Unearth(Vector3 point, Vector3 reward, bool rare)
         {
-            Emit(dust, point + Vector3.up * .08f, 24, new Color(.83f, .54f, .3f));
-            Emit(sparks, point + Vector3.up * .18f, rare ? 30 : 14,
+            if (rewardHalo != null)
+            {
+                rewardAge = 0f;
+                rewardDuration = rare ? .88f : .76f;
+                rewardColor = rare ? new Color(.90f, .43f, 1f) : new Color(1f, .77f, .27f);
+                rewardHalo.transform.position = reward + view.transform.forward * .15f;
+            }
+            Emit(dust, point + Vector3.up * .08f, 17, new Color(.83f, .54f, .3f));
+            Emit(sparks, reward - Vector3.up * .28f, rare ? 22 : 14,
                 rare ? new Color(.92f, .45f, 1f) : new Color(1f, .8f, .33f));
             Play(discoverySound, rare ? 1.25f : .97f, 1f);
             React(Reaction.Delight, .98f);
@@ -271,6 +292,11 @@ namespace MonsterDigger.Exploration
         {
             if (impactPuff != null)
                 impactPuff.enabled = false;
+            if (rewardHalo != null)
+            {
+                rewardAge = rewardDuration;
+                rewardHalo.SetLight(rewardColor, .37f, 0f);
+            }
             if (wave != null) wave.enabled = false;
             if (halo != null) halo.enabled = false;
             if (detectorLight != null) detectorLight.Hide();

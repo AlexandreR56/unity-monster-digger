@@ -38,7 +38,7 @@ namespace MonsterDigger.Editor
             Undo.RecordObject(settings, "Refine moonlight");
             settings.ambient = new Color(.38f, .42f, .54f);
             settings.directionColor = new Color(.82f, .87f, 1f);
-            settings.directionIntensity = .48f;
+            settings.directionIntensity = .58f;
             settings.shadowStrength = .30f;
             root.GetComponent<AmbientLightingController>().Apply();
             EditorUtility.SetDirty(settings);
@@ -266,8 +266,8 @@ namespace MonsterDigger.Editor
                 if (prop.name != "jack-o-lantern")
                     flame.y = bounds.max.y - .06f;
                 Add(tiles, Ground(flame), .76f, Warm, .18f, flicker: .08f, phase: flame.x);
-                Add(tiles, flame, .19f, new Color(1f, .70f, .26f), .29f,
-                    billboard: true, flicker: .10f, phase: flame.z);
+                Add(tiles, flame, .17f, new Color(1f, .76f, .29f), .45f,
+                    billboard: true, flicker: .16f, phase: flame.z);
             }
 
             foreach (Transform former in root.Cast<Transform>().Where(child => child.name.StartsWith("Halo tile ", StringComparison.Ordinal)).ToArray())
@@ -313,7 +313,7 @@ namespace MonsterDigger.Editor
                     AssetDatabase.CreateAsset(material, variantPath);
                 }
                 material.SetTexture("_EmissionMap", mask);
-                material.SetColor("_EmissionColor", new Color(1.65f, .86f, .30f));
+                material.SetColor("_EmissionColor", new Color(2.55f, 1.41f, .42f));
                 material.EnableKeyword("_EMISSION");
                 EditorUtility.SetDirty(material);
 
@@ -326,8 +326,8 @@ namespace MonsterDigger.Editor
                     PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
                     float phase = (prop.position.x + prop.position.z * 2.1f) % 7f;
                     Add(tiles, Ground(center), 1.51f, Warm, .27f, flicker: .07f, phase: phase);
-                    Add(tiles, center, .29f, Warm, .53f, billboard: true, flicker: .09f, phase: phase);
-                    Add(tiles, center, .13f, new Color(1f, .86f, .43f), .41f,
+                    Add(tiles, center, .25f, Warm, .56f, billboard: true, flicker: .09f, phase: phase);
+                    Add(tiles, center, .11f, new Color(1f, .90f, .49f), .60f,
                         billboard: true, flicker: .09f, phase: phase);
                 }
             }
@@ -370,9 +370,9 @@ namespace MonsterDigger.Editor
                     continue;
                 Bounds body = renderer.bounds;
                 Add(tiles, new Vector3(body.center.x, body.max.y - body.extents.y * .32f, body.center.z),
-                    .41f, Violet, .52f, billboard: true, flicker: .06f);
+                    .24f, Violet, .32f, billboard: true, flicker: .06f);
             }
-            Add(tiles, Ground(lab.Find("Experiment Bed").position, .09f), 1.50f, Violet, .26f);
+            Add(tiles, Ground(lab.Find("Experiment Bed").position, .09f), 1.22f, new Color(.82f, .56f, .40f), .23f);
             Vector3 interiorLantern = terrace.Find("Lantern Light").position;
             Add(tiles, interiorLantern, .39f, Warm, .35f, billboard: true, flicker: .07f);
 

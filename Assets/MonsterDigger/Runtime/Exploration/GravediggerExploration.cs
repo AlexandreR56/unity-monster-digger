@@ -38,6 +38,8 @@ namespace MonsterDigger.Exploration
         private ExcavationSite nearby;
         private ExcavationSite digging;
         private float digTime;
+        private CharacterController digMotor;
+        private Vector3 digStance;
         private float stillTime;
         private float sampleTime;
         private float pulseTimer;
@@ -293,7 +295,9 @@ namespace MonsterDigger.Exploration
                     return;
                 digging = nearby;
                 digTime = 0;
-                digging.BeginDig(player.transform.position);
+                digMotor ??= player.GetComponent<CharacterController>();
+                digStance = FindDigStance(digging.Surface);
+                digging.BeginDig(digStance);
                 effects.EquipShovel();
                 effects.Focus(true);
                 effects.React(ExplorationEffects.Reaction.Focus, .44f);
@@ -304,6 +308,8 @@ namespace MonsterDigger.Exploration
                 return;
             }
 
+            if (digTime < .26f && digMotor.enabled)
+                digMotor.Move(Vector3.ClampMagnitude(digStance - player.transform.position, dt * 1.9f));
             Vector3 direction = digging.Surface - player.transform.position;
             direction.y = 0f;
             if (direction.sqrMagnitude > .025f)
@@ -338,8 +344,25 @@ namespace MonsterDigger.Exploration
                 CancelDig();
                 completed.SetStage(Stage.Unearthed, null, 0, true);
                 Commit();
-                effects.Unearth(completed.Surface, completed.ShowcaseRare);
+                effects.Unearth(completed.Surface, completed.RewardCenter, completed.ShowcaseRare);
             }
+        }
+
+        private Vector3 FindDigStance(Vector3 surface)
+        {
+            Vector3 feet = player.transform.position;
+            surface.y = feet.y;
+            Vector3 offset = feet - surface;
+            Vector3 side = Vector3.ProjectOnPlane(effects.View.transform.right, Vector3.up).normalized;
+            Vector3 near = -Vector3.ProjectOnPlane(effects.View.transform.forward, Vector3.up).normalized;
+            if (offset.sqrMagnitude < .025f)
+                offset = side;
+            float lateral = Vector3.Dot(offset.normalized, side);
+            Vector3 heading = offset.normalized;
+            if (Vector3.Dot(heading, near) > .72f)
+                heading = (heading + side * (lateral < 0f ? -.72f : .72f)).normalized;
+            Vector3 desired = surface + heading * Mathf.Min(.67f, digReach * .90f);
+            return feet + Vector3.ClampMagnitude(desired - feet, .46f);
         }
 
         private bool CanDig(ExcavationSite site) => site.State == Stage.Revealed && site.Accessible && site.Confirmed &&

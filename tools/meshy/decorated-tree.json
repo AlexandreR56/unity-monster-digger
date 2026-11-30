@@ -1,0 +1,15 @@
+{
+  "reference_root": "art-source",
+  "assets": [
+    {
+      "id": "decorated-tree",
+      "references": [
+        "environments/cemetery/props/decorated-tree/front.png",
+        "environments/cemetery/props/decorated-tree/side.png"
+      ],
+      "target_triangles": 3500,
+      "t_pose": false,
+      "description": "One gnarled cartoon gothic cemetery tree vignette matching the front and side views. Preserve the spiraling trunk, open negative space between the branching limbs, patches of lime moss, and a single hanging lantern with visible suspension and warm amber glass. Include the compact cluster of two gravestones, carved pumpkin, candles, roots, rocks and tufts at the base. Keep the lantern visibly separate from the branch below its hanger. No rectangular ground slab, scenery behind the tree, additional branches bridging openings, or baked glows."
+    }
+  ]
+}
