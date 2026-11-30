@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Brototo.Gameplay;
 using Brototo.Lighting;
@@ -161,9 +162,124 @@ namespace MonsterDigger.Editor
                 data.FindProperty("anatomy").objectReferenceValue = part;
                 data.ApplyModifiedProperties();
             }
+            BindAnatomyCatalog(exploration, parts);
+        }
+
+        private static void BindAnatomyCatalog(GravediggerExploration exploration, BodyPartDefinition[] parts)
+        {
             using var settings = new SerializedObject(exploration);
             ArrayField(settings.FindProperty("anatomyCatalog"), parts);
             settings.ApplyModifiedProperties();
+        }
+
+        internal static void InstallAdditionalFinds(BodyPartDefinition[] parts, string[] families)
+        {
+            Scene scene = SceneManager.GetSceneByPath(CemeteryGroundAuthoring.ScenePath);
+            if (!scene.isLoaded)
+                scene = EditorSceneManager.OpenScene(CemeteryGroundAuthoring.ScenePath, OpenSceneMode.Additive);
+            var manager = scene.GetRootGameObjects().Single(root => root.name == "GameManager");
+            var exploration = manager.GetComponent<GravediggerExploration>();
+            using var settings = new SerializedObject(exploration);
+            var sites = settings.FindProperty("sites");
+            var installed = new Dictionary<string, ExcavationSite>(StringComparer.Ordinal);
+            for (int i = 0; i < sites.arraySize; i++)
+            {
+                var existing = (ExcavationSite)sites.GetArrayElementAtIndex(i).objectReferenceValue;
+                using var data = new SerializedObject(existing);
+                installed.Add(data.FindProperty("siteId").stringValue, existing);
+            }
+
+            var positions = new[]
+            {
+                new[] { (-2.8f, -3.2f), (-4.2f, -6.5f), (-1f, -6f), (-3.9f, -9.1f), (-1.6f, -11f), (-4.9f, -11.9f) },
+                new[] { (3.4f, -2.7f), (5.8f, -3.8f), (4.35f, -7.6f), (7.5f, -6.9f), (4.6f, -10.3f), (7.1f, -10.8f) },
+                new[] { (10.4f, .8f), (12.2f, -2f), (12.8f, 3.4f), (9.5f, 5.7f), (12.1f, 6.7f), (9.5f, 9.3f) },
+                new[] { (-8.6f, -.3f), (-6.2f, 1.7f), (-9.8f, 2.2f), (-10.9f, 5.2f), (-10.1f, 8.3f), (-7.8f, 10.1f) }
+            };
+            Physics.SyncTransforms();
+            var occupied = installed.Values.Select(site => site.transform.position).ToList();
+            var placements = new List<(BodyPartDefinition Part, string Id, Vector3 Position, ExcavationSite Previous)>();
+            foreach (var part in parts.Where(part => families.Contains(part.Family)).OrderBy(part => part.DefinitionId, StringComparer.Ordinal))
+            {
+                string id = "anatomy-" + part.DefinitionId;
+                if (installed.TryGetValue(id, out var existing))
+                {
+                    if (PrefabUtility.GetCorrespondingObjectFromSource(existing.gameObject) == null)
+                        placements.Add((part, id, existing.transform.position, existing));
+                    continue;
+                }
+                var (x, z) = positions[Array.IndexOf(families, part.Family)][(int)part.Slot];
+                Vector3 position = ClearFindPosition(new Vector3(x, 0f, z), occupied);
+                occupied.Add(position);
+                placements.Add((part, id, position, null));
+            }
+            var bone = AnatomyFindPrefab(installed["entry-path"], "AnatomyFindBone");
+            var skull = AnatomyFindPrefab(installed["crooked-tree"], "AnatomyFindSkull");
+            var parent = installed["entry-path"].transform.parent;
+            foreach (var (part, id, position, previous) in placements)
+            {
+                var template = part.Slot == AnatomicalSlot.Head ? skull : bone;
+                var find = (GameObject)PrefabUtility.InstantiatePrefab(template, parent);
+                Undo.RegisterCreatedObjectUndo(find, "Add anatomical excavation");
+                find.name = id;
+                find.transform.position = position;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(find);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(find.transform);
+                var site = find.GetComponent<ExcavationSite>();
+                using var binding = new SerializedObject(site);
+                binding.FindProperty("siteId").stringValue = id;
+                binding.FindProperty("anatomy").objectReferenceValue = part;
+                binding.ApplyModifiedProperties();
+                if (previous != null)
+                    Undo.DestroyObjectImmediate(previous.gameObject);
+                installed[id] = site;
+            }
+            var all = installed.Values.ToArray();
+            ArrayField(sites, all);
+            settings.ApplyModifiedProperties();
+            BindAnatomyCatalog(exploration, parts.OrderBy(part => part.DefinitionId, StringComparer.Ordinal).ToArray());
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new IOException("Unable to save the anatomy sites in Main.");
+            Debug.Log($"[Monster Digger] {parts.Length} catalogue pieces, {all.Length} excavation sites.");
+        }
+
+        private static GameObject AnatomyFindPrefab(ExcavationSite source, string name)
+        {
+            string path = $"Assets/MonsterDigger/Art/Cemetery/Polish/{name}.prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab != null)
+                return prefab;
+            var template = Object.Instantiate(source.gameObject);
+            try
+            {
+                template.name = name;
+                template.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                using var binding = new SerializedObject(template.GetComponent<ExcavationSite>());
+                binding.FindProperty("siteId").stringValue = "";
+                binding.FindProperty("anatomy").objectReferenceValue = null;
+                binding.ApplyModifiedPropertiesWithoutUndo();
+                return PrefabUtility.SaveAsPrefabAsset(template, path) ??
+                    throw new IOException($"Unable to save {path}.");
+            }
+            finally { Object.DestroyImmediate(template); }
+        }
+
+        private static Vector3 ClearFindPosition(Vector3 center, IEnumerable<Vector3> occupied)
+        {
+            for (int ring = 0; ring <= 4; ring++)
+            for (int direction = 0; direction < (ring == 0 ? 1 : 8); direction++)
+            {
+                float angle = direction * Mathf.PI * .25f;
+                var point = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (ring * .44f);
+                if (occupied.Any(site => (site - point).sqrMagnitude < 3.25f))
+                    continue;
+                if (Physics.OverlapSphere(point + Vector3.up * .32f, .75f, ~0, QueryTriggerInteraction.Ignore)
+                    .Any(collider => collider is not TerrainCollider))
+                    continue;
+                return point;
+            }
+            throw new InvalidOperationException($"No clear excavation position near {center}.");
         }
 
         private static void FrameCamera(Camera view, LaboratoryTable table)

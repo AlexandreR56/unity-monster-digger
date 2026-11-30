@@ -18,15 +18,19 @@ namespace MonsterDigger.Editor
     {
         private const string Folder = "Assets/MonsterDigger/Art/Creatures";
         private const string Model = Folder + "/MonsterDiggerHumanoid.fbx";
+        private const string ExtendedModel = Folder + "/MonsterDiggerExtendedSkins.fbx";
         private const string RigPrefab = Folder + "/MonsterDiggerRig.prefab";
         private const string Clips = "Assets/MonsterDigger/Art/ReferenceHumanoid/Animations/";
         private static readonly AnatomicalSlot[] Slots = (AnatomicalSlot[])Enum.GetValues(typeof(AnatomicalSlot));
+        private static readonly string[] ExtendedFamilies = { "Mummy", "Golem", "Demon", "Werewolf" };
+
+        private static List<BodyPartDefinition> InstalledParts() => AssetDatabase.FindAssets("t:BodyPartDefinition", new[] { Folder })
+            .Select(guid => AssetDatabase.LoadAssetAtPath<BodyPartDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
 
         [MenuItem("Tools/Monster Digger/Validate installed creature skins")]
         private static void ValidateInstalled()
         {
-            var parts = AssetDatabase.FindAssets("t:BodyPartDefinition", new[] { Folder })
-                .Select(guid => AssetDatabase.LoadAssetAtPath<BodyPartDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+            var parts = InstalledParts();
             var preview = EditorSceneManager.NewPreviewScene();
             var instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(RigPrefab));
             SceneManager.MoveGameObjectToScene(instance, preview);
@@ -45,9 +49,21 @@ namespace MonsterDigger.Editor
         }
 
         [MenuItem("Tools/Monster Digger/Import modular creature rig")]
-        public static void Import()
+        public static void Import() => ImportSkins(Model);
+
+        [MenuItem("Tools/Monster Digger/Integrate additional creature families")]
+        public static void IntegrateAdditionalFamilies()
         {
-            var importer = AssetImporter.GetAtPath(Model) as ModelImporter ??
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Run the creature importer in Edit Mode.");
+            ImportSkins(ExtendedModel);
+            ValidateInstalled();
+            LaboratoryAssemblyAuthoring.InstallAdditionalFinds(InstalledParts().ToArray(), ExtendedFamilies);
+        }
+
+        private static void ImportSkins(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as ModelImporter ??
                 throw new InvalidOperationException("Missing modular Humanoid FBX.");
             importer.animationType = ModelImporterAnimationType.Human;
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
@@ -57,7 +73,7 @@ namespace MonsterDigger.Editor
             importer.isReadable = true;
             importer.SaveAndReimport();
 
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(Model);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             var sandbox = EditorSceneManager.NewPreviewScene();
             var instance = Object.Instantiate(model);
             SceneManager.MoveGameObjectToScene(instance, sandbox);
@@ -111,6 +127,15 @@ namespace MonsterDigger.Editor
                 foreach (var family in parts.GroupBy(part => part.Family))
                     if (family.Count() != Slots.Length || family.Select(part => part.Slot).Distinct().Count() != Slots.Length)
                         throw new InvalidOperationException($"Incomplete or duplicate slots in {family.Key}.");
+
+                if (path == ExtendedModel)
+                {
+                    if (parts.Count != ExtendedFamilies.Length * Slots.Length ||
+                        parts.Any(part => !ExtendedFamilies.Contains(part.Family)))
+                        throw new InvalidOperationException("The additional skin export must contain the four new families.");
+                    AssetDatabase.SaveAssets();
+                    return;
+                }
 
                 foreach (var skin in skins)
                 {
@@ -192,7 +217,7 @@ namespace MonsterDigger.Editor
                 paths.GetArrayElementAtIndex(i).stringValue = AnimationUtility.CalculateTransformPath(skin.bones[i], root);
             if (isNew)
             {
-                bool heavy = family == "Frankenstein";
+                bool heavy = family is "Frankenstein" or "Golem";
                 bool arm = slot == AnatomicalSlot.LeftArm || slot == AnatomicalSlot.RightArm;
                 bool leg = slot == AnatomicalSlot.LeftLeg || slot == AnatomicalSlot.RightLeg;
                 data.FindProperty("power").intValue = arm ? (heavy ? 7 : 4) : 1;
@@ -295,6 +320,10 @@ namespace MonsterDigger.Editor
             if (!root.avatar.isHuman || instance.GetComponentsInChildren<Animator>().Length != 1)
                 throw new InvalidOperationException("Expected one rig and Animator per assembly.");
             var thigh = root.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            var leftFoot = root.GetBoneTransform(HumanBodyBones.LeftFoot);
+            var rightFoot = root.GetBoneTransform(HumanBodyBones.RightFoot);
+            var leftSoleFrame = FootYaw.SoleFrame(instance.transform, leftFoot, root.GetBoneTransform(HumanBodyBones.LeftToes));
+            var rightSoleFrame = FootYaw.SoleFrame(instance.transform, rightFoot, root.GetBoneTransform(HumanBodyBones.RightToes));
             root.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             root.Rebind();
             var graph = PlayableGraph.Create("Modular rig validation");
@@ -306,23 +335,42 @@ namespace MonsterDigger.Editor
             graph.Play();
             var sampled = new Mesh();
             int checks = 0;
+            float widestYaw = 0f, correctedYaw = 0f;
             bool motionDetected = false;
             try
             {
-                // S and F are Skeleton and Frankenstein. A dash leaves the slot empty.
-                foreach (string composition in new[] { "SSSSSS", "FFFFFF", "FFFFSS", "SSSSFF", "SSFSSF", "FFF-F-", "SSFSFF" })
+                for (int sample = 0; sample < 24; sample++)
                 {
+                    animation.SetTime(clip.length * sample / 24.0);
+                    graph.Evaluate(.001f);
+                    MeasureFoot(leftFoot, leftSoleFrame);
+                    MeasureFoot(rightFoot, rightSoleFrame);
+                }
+                // A dash leaves the slot empty. Each letter selects a family.
+                string[] families = { "Skeleton", "Frankenstein", "Mummy", "Golem", "Demon", "Werewolf" };
+                const string familyKeys = "SFMGDW";
+                var installed = parts.Select(part => part.Family).ToHashSet();
+                foreach (string composition in new[] { "SSSSSS", "FFFFFF", "FFFFSS", "SSSSFF", "SSFSSF", "FFF-F-", "SSFSFF",
+                    "MMMMMM", "GGGGGG", "DDDDDD", "WWWWWW", "WMGDFM", "GDW-S-", "WDGM--" })
+                {
+                    if (composition.Any(key => key != '-' && !installed.Contains(families[familyKeys.IndexOf(key)])))
+                        continue;
                     foreach (var slot in Slots)
                     {
                         char entry = composition[(int)slot];
                         binder.SetPart(slot, entry == '-' ? null : parts.Single(part => part.Slot == slot &&
-                            part.Family == (entry == 'F' ? "Frankenstein" : "Skeleton")));
+                            part.Family == families[familyKeys.IndexOf(entry)]));
                     }
                     Quaternion firstPose = Quaternion.identity;
                     foreach (float t in new[] { 0f, .25f, .50f, .75f })
                     {
                         animation.SetTime(clip.length * t);
                         graph.Evaluate(.001f);
+                        if (composition[4] != '-' && composition[5] != '-')
+                        {
+                            FootYaw.Limit(instance.transform, leftFoot, leftSoleFrame, 12f, 1f);
+                            FootYaw.Limit(instance.transform, rightFoot, rightSoleFrame, 12f, 1f);
+                        }
                         if (t == 0f)
                             firstPose = thigh.localRotation;
                         else if (Quaternion.Angle(firstPose, thigh.localRotation) > .1f)
@@ -351,9 +399,19 @@ namespace MonsterDigger.Editor
                 throw new InvalidOperationException("The retargeted walk did not animate the left thigh.");
             Directory.CreateDirectory("Temp-agent/CreatureReview");
             string message = $"Verified {parts.Count} bind poses and weight sets, one Humanoid Avatar and Animator, " +
-                $"and {checks} animated skin samples across seven complete, mixed or one-legged creatures.";
+                $"and {checks} animated skin samples across complete, mixed and partial creatures. " +
+                $"Walking foot yaw peak: {widestYaw:F1}° before, {correctedYaw:F1}° after over 48 foot samples.";
             File.WriteAllText("Temp-agent/CreatureReview/unity-rig.txt", message);
             Debug.Log(message);
+
+            void MeasureFoot(Transform foot, Quaternion sole)
+            {
+                widestYaw = Mathf.Max(widestYaw, Mathf.Abs(FootYaw.Measure(instance.transform, foot, sole)));
+                FootYaw.Limit(instance.transform, foot, sole, 12f, 1f);
+                correctedYaw = Mathf.Max(correctedYaw, Mathf.Abs(FootYaw.Measure(instance.transform, foot, sole)));
+                if (correctedYaw > 12.05f)
+                    throw new InvalidOperationException("The retargeted walk exceeded its foot yaw limit.");
+            }
         }
 
         private static void VerifyEdgeLengths(Mesh rest, Mesh pose, string label)

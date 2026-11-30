@@ -22,8 +22,8 @@ namespace MonsterDigger
             animator = visual;
             BindFeet();
             // The skinned boots already turn out by about 15 degrees in the bind pose.
-            leftSoleFrame = SoleFrameInBindPose(leftFoot, -15.5f);
-            rightSoleFrame = SoleFrameInBindPose(rightFoot, 14.4f);
+            leftSoleFrame = FootYaw.SoleFrame(transform, leftFoot, -15.5f);
+            rightSoleFrame = FootYaw.SoleFrame(transform, rightFoot, 14.4f);
         }
 
         private void Awake() => BindFeet();
@@ -45,32 +45,10 @@ namespace MonsterDigger
             rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
         }
 
-        private Quaternion SoleFrameInBindPose(Transform foot, float yaw) =>
-            foot == null ? Quaternion.identity : Quaternion.Inverse(foot.rotation) *
-                transform.rotation * Quaternion.AngleAxis(yaw, Vector3.up);
-
         private void AlignFeet(float weight)
         {
-            if (weight <= 0f)
-                return;
-
-            AlignFoot(leftFoot, leftSoleFrame, weight);
-            AlignFoot(rightFoot, rightSoleFrame, weight);
-        }
-
-        private void AlignFoot(Transform foot, Quaternion soleFrame, float weight)
-        {
-            if (foot == null)
-                return;
-
-            // Isolate the twist around the character's vertical axis, even with a lifted heel.
-            Quaternion boot = Quaternion.Inverse(transform.rotation) * foot.rotation * soleFrame;
-            if (boot.y * boot.y + boot.w * boot.w < .0001f)
-                return;
-
-            float yaw = Mathf.DeltaAngle(0f, 2f * Mathf.Atan2(boot.y, boot.w) * Mathf.Rad2Deg);
-            float correction = Mathf.Clamp(yaw, -maximumFootYaw, maximumFootYaw) - yaw;
-            foot.rotation = Quaternion.AngleAxis(correction * weight, transform.up) * foot.rotation;
+            FootYaw.Limit(transform, leftFoot, leftSoleFrame, maximumFootYaw, weight);
+            FootYaw.Limit(transform, rightFoot, rightSoleFrame, maximumFootYaw, weight);
         }
     }
 }

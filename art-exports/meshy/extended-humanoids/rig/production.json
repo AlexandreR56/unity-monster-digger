@@ -1,0 +1,31 @@
+{
+  "triangles": {
+    "Mummy_Head": 652,
+    "Mummy_Torso": 1532,
+    "Mummy_LeftArm": 408,
+    "Mummy_RightArm": 409,
+    "Mummy_LeftLeg": 782,
+    "Mummy_RightLeg": 730,
+    "Golem_Head": 448,
+    "Golem_Torso": 1428,
+    "Golem_LeftArm": 876,
+    "Golem_RightArm": 914,
+    "Golem_LeftLeg": 648,
+    "Golem_RightLeg": 632,
+    "Demon_Head": 994,
+    "Demon_Torso": 1616,
+    "Demon_LeftArm": 452,
+    "Demon_RightArm": 430,
+    "Demon_LeftLeg": 624,
+    "Demon_RightLeg": 700,
+    "Werewolf_Head": 1247,
+    "Werewolf_Torso": 1584,
+    "Werewolf_LeftArm": 468,
+    "Werewolf_RightArm": 472,
+    "Werewolf_LeftLeg": 610,
+    "Werewolf_RightLeg": 634
+  },
+  "blender": "5.1.2",
+  "rig": "Auto-Rig Pro Humanoid",
+  "part_count": 24
+}

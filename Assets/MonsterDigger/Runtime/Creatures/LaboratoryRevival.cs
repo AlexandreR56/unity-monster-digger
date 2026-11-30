@@ -21,6 +21,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip click, charged, success;
         [SerializeField] private AnimationClip walk;
+        [SerializeField, Range(0f, 30f)] private float maximumWalkingFootYaw = 12f;
         [SerializeField, Min(.1f)] private float activationDuration = .24f;
         [SerializeField, Min(.1f)] private float chargeDuration = .60f;
         [SerializeField, Min(.1f)] private float dischargeDuration = .46f;
@@ -55,6 +56,8 @@ namespace MonsterDigger.Creatures
         private MonsterRigBinder binder;
         private Transform creature;
         private Animator animator;
+        private Transform leftFoot, rightFoot;
+        private Quaternion leftSoleFrame, rightSoleFrame;
         private Joint spine, head, leftArm, rightArm, leftLeg, rightLeg;
         private Joint leftShin, rightShin;
         private Vector3 buttonRest, bedPosition, standPosition, torsoOffset;
@@ -163,6 +166,13 @@ namespace MonsterDigger.Creatures
             rightLeg = new Joint(animator, HumanBodyBones.RightUpperLeg, Present(AnatomicalSlot.RightLeg));
             leftShin = new Joint(animator, HumanBodyBones.LeftLowerLeg, leftLeg.Bone != null);
             rightShin = new Joint(animator, HumanBodyBones.RightLowerLeg, rightLeg.Bone != null);
+            if (CanWalk)
+            {
+                leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                leftSoleFrame = FootYaw.SoleFrame(creature, leftFoot, animator.GetBoneTransform(HumanBodyBones.LeftToes));
+                rightSoleFrame = FootYaw.SoleFrame(creature, rightFoot, animator.GetBoneTransform(HumanBodyBones.RightToes));
+            }
         }
 
         private bool Present(AnatomicalSlot slot) => binder.GetRenderer(slot).enabled;
@@ -296,6 +306,13 @@ namespace MonsterDigger.Creatures
             }
             if (previous < descentDuration && !descending)
                 PrepareWalk();
+            else if (!descending && walkGraph.IsValid())
+            {
+                // Playables evaluated the feet before this LateUpdate. Leave heel lift intact.
+                float weight = Ease((travel - descentDuration) / .12f);
+                FootYaw.Limit(creature, leftFoot, leftSoleFrame, maximumWalkingFootYaw, weight);
+                FootYaw.Limit(creature, rightFoot, rightSoleFrame, maximumWalkingFootYaw, weight);
+            }
             creature.position = position + Vector3.up * hop;
             if (travel >= total)
                 Arrive();

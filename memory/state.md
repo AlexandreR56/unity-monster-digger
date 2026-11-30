@@ -1,6 +1,10 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- La Momie, le Golem, le Démon et le Loup-garou à deux yeux sont assemblables
+  dans `Main`. Le catalogue compte 36 pièces et les 24 nouvelles fouilles
+  sont dans le secteur de départ. La marche de sortie limite la rotation
+  horizontale des pieds après retargeting. [Assemblage des créatures](../docs/CREATURE_ASSEMBLY.md#quatre-familles-supplémentaires)
 - Le Polish V3 reprend la réanimation en six phases, les décharges JMO des
   grandes bobines vers le torse, la révélation anatomique cadrée et le
   liquide animé du laboratoire. `Main` utilise des compositions modulaires
@@ -23,8 +27,8 @@
   [Finition du cimetière et mesures](../docs/WORLD_POLISH.md)
 - Le prefab **Revival Control** contient un piédestal et un capuchon distinct
   avec un éclair en relief. L’arc fixe entre les sphères a été retiré dans
-  Blender. Le loup-garou révisé à deux yeux est sous
-  `art-exports/meshy/werewolf-two-eyes`, prêt à être examiné avant le rig.
+  Blender. La source du Loup-garou à deux yeux est sous
+  `art-exports/meshy/werewolf-two-eyes`.
   JMO Cartoon FX Remaster est disponible dans le projet.
 - `Main` est la scène de démarrage du build. Son HUD d’exploration utilise
   les prefabs natifs GUI-TheStone avec quêtes, compteurs d’or et de diamants

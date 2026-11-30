@@ -1,5 +1,39 @@
 # Assemblage et réanimation des créatures
 
+## Quatre familles supplémentaires
+
+La Momie, le Golem, le Démon et le Loup-garou à deux yeux utilisent les
+maillages Meshy existants. Leurs 24 pièces partagent le rig Humanoid du
+laboratoire. Les skins sont stockés dans un FBX séparé pour préserver les
+références des pièces Skeleton et Frankenstein déjà installées. La découpe
+retient la queue du Loup-garou au torse et garde les épaulières du Golem
+avec son corps. Les quatre albédos sont importés en 1K.
+
+Les pièces se trouvent dans 24 fouilles du secteur de départ. La Momie
+occupe le sud-ouest, le Golem le sud-est, le Démon l’est et le Loup-garou
+l’ouest. Chaque famille possède ses six emplacements. Le laboratoire
+présente le stock disponible en tête de catégorie. Les profils de
+statistiques d’origine servent de réglage initial, avec le profil lourd
+pour le Golem. Les neuf fouilles historiques gardent leurs identifiants.
+
+```sh
+python3 tools/rigging/build_creature.py art-exports/meshy/extended-humanoids/rig/rig.json --stage build --unity
+```
+
+Le menu **Tools > Monster Digger > Integrate additional creature families**
+importe les pièces et leurs miniatures, vérifie les poses de référence sur
+le prefab existant et raccorde le catalogue et les sites dans `Main`.
+Les nouveaux sites utilisent les deux prefabs de fouille dans
+`Assets/MonsterDigger/Art/Cemetery/Polish`.
+
+Pendant la marche de sortie, la réanimation corrige uniquement la rotation
+horizontale excessive des pieds après le retargeting de `DwarfWalk`.
+La correction entre progressivement et conserve le déroulé vertical du
+pied. En mode édition, le pic mesuré sur 48 poses de pieds passe de
+82,3° à 12,0°. Le contrôle Unity vérifie 36 palettes de poids et de bind
+poses et 312 déformations échantillonnées sur des créatures complètes,
+hybrides et incomplètes.
+
 ## Phase 1 — Skeleton et Frankenstein
 
 Les références utilisateur de face, profil et dos sont classées sous

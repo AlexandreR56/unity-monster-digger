@@ -244,8 +244,13 @@ namespace MonsterDigger.Creatures
             tab = category;
             page = 0;
             filtered.Clear();
+            var inventory = exploration.Anatomy;
+            if (!inventory.Unlimited)
+                foreach (var part in exploration.AnatomyCatalog)
+                    if (Category(part.Slot) == tab && inventory.Available(part) > 0)
+                        filtered.Add(part);
             foreach (var part in exploration.AnatomyCatalog)
-                if (Category(part.Slot) == tab)
+                if (Category(part.Slot) == tab && (inventory.Unlimited || inventory.Available(part) == 0))
                     filtered.Add(part);
             Refresh();
         }

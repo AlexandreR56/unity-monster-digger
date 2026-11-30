@@ -24,10 +24,16 @@ def smooth(minimum, maximum, value):
 
 
 def align_mesh(mesh, source, target):
+    neck_width = source.get('neck_width')
+    leg_width = source.get('leg_width', 1)
     for vertex in mesh.data.vertices:
         x, y, z = vertex.co
         width = abs(x)
         aligned_height = remap(z, source['height_marks'], target['height_marks'])
+        if neck_width is not None:
+            # Keep high shoulder plates with the torso when the source has a short neck.
+            outside_neck = smooth(neck_width, neck_width + .045, width)
+            aligned_height -= outside_neck * max(0, aligned_height - target['height_marks'][5] + .02)
         shoulder_height = source['height_marks'][4]
         # Leave the head and torso width intact while aligning the joint centers.
         arm = smooth(shoulder_height - .15, shoulder_height - .075, z)
@@ -38,7 +44,8 @@ def align_mesh(mesh, source, target):
         aligned_leg = remap(z, source['height_marks'][:4], target['leg_centers'])
         aligned_arm = remap(width, source['arm_marks'], target['arm_marks'])
         depth = remap(z, source['height_marks'], source['depth_offsets'])
-        vertex.co = (math.copysign(width + arm * (aligned_arm - width) + leg * (aligned_leg - original_leg), x),
+        leg_shift = aligned_leg - original_leg + (width - original_leg) * (leg_width - 1)
+        vertex.co = (math.copysign(width + arm * (aligned_arm - width) + leg * leg_shift, x),
                      y + depth, aligned_height)
     if mesh.data.has_custom_normals:
         activate(mesh)
@@ -78,7 +85,7 @@ def plane(editable, origin, normal, keep_positive):
         face.smooth = False
 
 
-def keep_masks(seams):
+def keep_masks(seams, rear_hip_slope=0):
     arm, hip, neck, overlap = (seams[key] for key in ('arm', 'hip', 'neck', 'overlap'))
     def height(value, above):
         return ((0, 0, value), (0, 0, 1), above)
@@ -88,14 +95,17 @@ def keep_masks(seams):
         limit = arm - overlap if outside else arm + overlap
         return ((side * limit, 0, .655), (side, 0, .63), outside)
 
+    def pelvis(value, above):
+        return ((0, .04, value), (0, rear_hip_slope, 1), above)
+
     return {
         'Head': [height(neck - overlap, True)],
-        'Torso': [height(neck + overlap, False), height(hip - overlap, True),
+        'Torso': [height(neck + overlap, False), pelvis(hip - overlap, True),
                   shoulder(1, False), shoulder(-1, False)],
         'LeftArm': [shoulder(1, True), height(hip, True), height(neck, False)],
         'RightArm': [shoulder(-1, True), height(hip, True), height(neck, False)],
-        'LeftLeg': [height(hip + overlap, False), ((0, 0, 0), (1, 0, 0), True)],
-        'RightLeg': [height(hip + overlap, False), ((0, 0, 0), (1, 0, 0), False)],
+        'LeftLeg': [pelvis(hip + overlap, False), ((0, 0, 0), (1, 0, 0), True)],
+        'RightLeg': [pelvis(hip + overlap, False), ((0, 0, 0), (1, 0, 0), False)],
     }
 
 
@@ -297,7 +307,9 @@ def author_modular(config, folder, stage):
     if stage == 'export':
         bpy.ops.wm.open_mainfile(filepath=str(folder / 'character-rigged.blend'))
         rig = bpy.data.objects[config['asset'] + 'Rig']
-        parts = [obj for obj in bpy.context.scene.objects if obj.type == 'MESH' and '_' in obj.name]
+        families = {family['asset'] for family in config['families']}
+        parts = [obj for obj in bpy.context.scene.objects if obj.type == 'MESH' and
+                 obj.name.partition('_')[0] in families and obj.find_armature() == rig]
         export(rig, parts, folder, config)
         return render_icons(parts, folder)
     meshes = []
@@ -313,8 +325,9 @@ def author_modular(config, folder, stage):
         bpy.ops.wm.save_as_mainfile(filepath=str(folder / 'references.blend'))
         return
     parts = []
-    masks = keep_masks(config['seams'])
-    for mesh in meshes:
+    for mesh, family in zip(meshes, config['families']):
+        # A rearward slope keeps the werewolf's tail attached to its torso.
+        masks = keep_masks(config['seams'], family.get('rear_hip_slope', 0))
         bind(mesh, rig)
         parts.extend(extract_parts(mesh, rig, masks, config['seams']))
         bpy.data.objects.remove(mesh, do_unlink=True)
