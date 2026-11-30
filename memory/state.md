@@ -1,6 +1,11 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- Le Polish V4 corrige l’émission des lanternes et rééquilibre la directionnelle
+  nocturne. La réanimation passe par une pose basse et une descente visible,
+  puis le dernier monstre accompagne le fossoyeur. Le stock illimité de
+  développement est désactivé dans `Main`. L’audit et les résultats de recette
+  figurent dans [Polish V4](../docs/POLISH_V4.md).
 - La Momie, le Golem, le Démon et le Loup-garou à deux yeux sont assemblables
   dans `Main`. Le catalogue compte 36 pièces et les 24 nouvelles fouilles
   sont dans le secteur de départ. La marche de sortie limite la rotation
@@ -60,7 +65,7 @@
   [Carte du cimetière](../docs/CEMETERY_MAP.md) ·
   [Reprise du sol](../docs/DEV_HANDOFF.md#sol-de-la-scène-principale) ·
   [Référence de composition](../art-source/environments/cemetery/2d/ground-composition-reference.png)
-- `Main` contient la détection automatique, neuf sites d’excavation, les
+- `Main` contient la détection automatique, 33 sites d’excavation, les
   deux outils Meshy, le sac de six objets et le dépôt à la terrasse du
   laboratoire. Cinq réactions du fossoyeur accompagnent les événements.
   Les états des trouvailles sont sauvegardés avec Brototo. Les contrôles

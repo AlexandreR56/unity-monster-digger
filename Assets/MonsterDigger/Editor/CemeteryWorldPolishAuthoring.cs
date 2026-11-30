@@ -70,6 +70,110 @@ namespace MonsterDigger.Editor
             Debug.Log($"World polish installed. {imported.Length} new Meshy props available for the compositions.");
         }
 
+        [MenuItem("Tools/Monster Digger/Apply exploration polish V4")]
+        private static void RefineExploration()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != CemeteryGroundAuthoring.ScenePath || EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Open Main in Edit Mode.");
+            var roots = scene.GetRootGameObjects();
+            var map = roots.Single(node => node.name == "Cemetery Layout").transform;
+            var terrain = roots.Single(node => node.name == "Cemetery Ground").GetComponent<Terrain>();
+            var manager = roots.Single(node => node.name == "GameManager");
+            var view = roots.Single(node => node.name == "Main Camera").GetComponent<Camera>();
+            var player = roots.Single(node => node.name == "Gravedigger").transform;
+            var occlusion = manager.GetComponent<CemeteryOcclusion>();
+            var night = roots.Single(root => root.name == "Cemetery Lighting").transform;
+            using var exploration = new SerializedObject(manager.GetComponent<GravediggerExploration>());
+            var siteSettings = exploration.FindProperty("sites");
+            var sites = Enumerable.Range(0, siteSettings.arraySize)
+                .Select(index => siteSettings.GetArrayElementAtIndex(index).objectReferenceValue as ExcavationSite)
+                .Where(site => site != null).ToArray();
+            exploration.FindProperty("unlimitedAssemblyParts").boolValue = false;
+            exploration.ApplyModifiedProperties();
+            Vector3 cameraOffset = view.transform.position - player.position;
+            // Tall monuments and their clustered foreground props need room for the full excavation silhouette.
+            var monuments = map.GetComponentsInChildren<Transform>()
+                .Where(node => node.name == "hooded-angel-statue")
+                .Select(node => new Vector2(node.position.x, node.position.z)).ToArray();
+            Physics.SyncTransforms();
+            var edits = new List<string> { $"{sites.Length} authored excavation points" };
+            foreach (var site in sites)
+            {
+                Vector3 start = site.transform.position;
+                if (Clear(start, site))
+                    continue;
+                var options = new List<Vector3>();
+                for (int ring = 1; ring <= 12; ring++)
+                for (int direction = 0; direction < 12; direction++)
+                {
+                    float angle = direction * Mathf.PI / 6f;
+                    options.Add(start + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (ring * .25f));
+                }
+                int next = options.FindIndex(point => Clear(point, site));
+                if (next < 0)
+                {
+                    edits.Add($"{site.name}: no clear local candidate at {start}");
+                    continue;
+                }
+                Undo.RecordObject(site.transform, "Keep excavation clear of scenery");
+                site.transform.position = options[next];
+                PrefabUtility.RecordPrefabInstancePropertyModifications(site.transform);
+                edits.Add($"{site.name}: {start} -> {options[next]}");
+            }
+
+            var compositions = map.Find("Cemetery Compositions");
+            var edges = compositions.Find("V4 path verges") ?? Group(compositions, "V4 path verges");
+            if (edges.childCount == 0)
+                foreach (var (asset, x, z, angle) in new[]
+                {
+                    ("PumpkinPair", -3.4f, -13.1f, 16f), ("RockCluster", 3.1f, -9.4f, -10f),
+                    ("PumpkinPair", 7.9f, -.7f, -9f), ("RockCluster", -8.7f, 6.5f, 26f),
+                    ("PumpkinPair", -4.7f, 8.15f, 37f)
+                })
+                {
+                    var position = Ground(terrain, new Vector2(x, z), 0f);
+                    if (sites.Any(site => (site.transform.position - position).sqrMagnitude < 2.56f))
+                        continue;
+                    if (Physics.OverlapSphere(position + Vector3.up * .29f, .52f, ~0,
+                            QueryTriggerInteraction.Ignore).Any(collider => collider is not TerrainCollider))
+                        continue;
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Compositions/{asset}.prefab");
+                    var detail = (GameObject)PrefabUtility.InstantiatePrefab(prefab, edges);
+                    Undo.RegisterCreatedObjectUndo(detail, "Dress a path verge");
+                    detail.transform.SetPositionAndRotation(position, Quaternion.Euler(0, angle, 0));
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(detail.transform);
+                }
+            BuildDetails(map, terrain, roots.SingleOrDefault(root => root.name == Marker));
+            CemeteryNightLightingAuthoring.RefreshWorldLighting(map, night, player);
+            EditorSceneManager.MarkSceneDirty(scene);
+            AssetDatabase.SaveAssets();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new IOException("Unable to save exploration polish in Main.");
+            Directory.CreateDirectory("Temp-agent/PolishV4");
+            File.WriteAllLines("Temp-agent/PolishV4/excavation-visibility.txt", edits);
+
+            bool Clear(Vector3 point, ExcavationSite current)
+            {
+                Vector2 ground = new(point.x, point.z);
+                if (monuments.Any(monument => (monument - ground).sqrMagnitude < 2.85f * 2.85f) ||
+                    sites.Any(site => site != current && (site.transform.position - point).sqrMagnitude < 2.56f))
+                    return false;
+                if (Physics.OverlapSphere(point + Vector3.up * .30f, .57f, ~0, QueryTriggerInteraction.Ignore)
+                    .Any(collider => collider is not TerrainCollider && !collider.transform.IsChildOf(player)))
+                    return false;
+                // Gameplay uses a fixed exploration angle. Give the ground contact a line of sight.
+                Vector3 opening = point + Vector3.up * .065f;
+                Vector3 side = view.transform.right * .44f;
+                Vector3 near = -Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized;
+                Vector3 origin = point + cameraOffset + near * .58f;
+                return !occlusion.IsObstructed(origin, opening) &&
+                    !occlusion.IsObstructed(origin + side, opening + side) &&
+                    !occlusion.IsObstructed(origin - side, opening - side) &&
+                    !occlusion.IsObstructed(origin, opening + near * .43f);
+            }
+        }
+
         [MenuItem("Tools/Monster Digger/Soften painted terrain transitions")]
         private static void SoftenCurrentTerrain()
         {
@@ -391,7 +495,9 @@ namespace MonsterDigger.Editor
                 (-47.3f, 14.8f, 27, .38f), (58.1f, 6.9f, 28, .43f),
                 (-3.30f, -11.3f, 9, .76f), (-.12f, -10.7f, 23, .52f), (-.28f, -9.9f, 18, .70f),
                 (-2.9f, -8.6f, 21, .57f), (-3.05f, -7.8f, 8, .68f), (-.14f, -7.4f, 16, .56f),
-                (-5.89f, 8.74f, 11, .72f), (-5.45f, 7.8f, 20, .62f), (-3.33f, 7.5f, 17, .75f)
+                (-5.89f, 8.74f, 11, .72f), (-5.45f, 7.8f, 20, .62f), (-3.33f, 7.5f, 17, .75f),
+                (-2.62f, -10.14f, 9, .73f), (.25f, -10.5f, 21, .64f), (3.4f, 6.75f, 16, .64f),
+                (2.31f, 7.26f, 10, .83f), (-2.74f, 8.82f, 18, .68f), (-6.5f, 6.58f, 22, .45f)
             })
                 Add(new Vector2(x, z), Vector2.one * scale, random.Next(360), sprite, DetailTint, .018f);
 

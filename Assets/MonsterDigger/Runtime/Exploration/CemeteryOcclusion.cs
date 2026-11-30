@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MonsterDigger.Creatures;
 using UnityEngine;
 
 namespace MonsterDigger.Exploration
@@ -19,6 +20,9 @@ namespace MonsterDigger.Exploration
         private Outline outline;
         private bool outlineEnabled;
         private float opacity = 1f, interval;
+        private LaboratoryController laboratory;
+
+        private void Awake() => TryGetComponent(out laboratory);
 
         private void LateUpdate()
         {
@@ -27,9 +31,26 @@ namespace MonsterDigger.Exploration
             if (interval <= 0f)
             {
                 interval = .11f;
-                candidate = exploration.Suspended ? null : FindObstruction(player.position + Vector3.up * .78f);
-                if (candidate == null && exploration.DigSurface is Vector3 point)
-                    candidate = FindObstruction(point + Vector3.up * .12f);
+                candidate = null;
+                if (!exploration.Suspended)
+                {
+                    Vector3 origin = view.transform.position;
+                    if (exploration.DigSurface is Vector3 point)
+                    {
+                        Vector3 opening = point + Vector3.up * .08f;
+                        Vector3 side = view.transform.right * .46f;
+                        candidate = FindObstruction(origin, opening) ??
+                            FindObstruction(origin, opening + side) ?? FindObstruction(origin, opening - side);
+                    }
+                    candidate ??= FindObstruction(origin, player.position + Vector3.up * .76f);
+                    candidate ??= FindObstruction(origin, player.position + Vector3.up * .43f);
+                    if (candidate == null && laboratory != null && laboratory.EscortPosition is Vector3 creature)
+                    {
+                        Vector3 screen = view.WorldToViewportPoint(creature);
+                        if (screen.z > 0f && screen.x > 0f && screen.x < 1f && screen.y > 0f && screen.y < 1f)
+                            candidate = FindObstruction(origin, creature + Vector3.up * .57f);
+                    }
+                }
             }
             if (fading == null && candidate != null)
             {
@@ -43,7 +64,7 @@ namespace MonsterDigger.Exploration
                 fading.sharedMaterial = fadeMaterials[index];
             }
             if (fading == null) return;
-            opacity = Mathf.MoveTowards(opacity, candidate == fading ? .26f : 1f, 4.5f * dt);
+            opacity = Mathf.MoveTowards(opacity, candidate == fading ? .23f : 1f, 6.7f * dt);
             if (opacity >= 1f && candidate != fading)
             {
                 ResetTree();
@@ -57,9 +78,10 @@ namespace MonsterDigger.Exploration
             fading.SetPropertyBlock(tint);
         }
 
-        private MeshRenderer FindObstruction(Vector3 point)
+        public bool IsObstructed(Vector3 origin, Vector3 point) => FindObstruction(origin, point) != null;
+
+        private MeshRenderer FindObstruction(Vector3 start, Vector3 point)
         {
-            Vector3 start = view.transform.position;
             Vector3 delta = point - start;
             float best = delta.magnitude;
             var sight = new Ray(start, delta / Mathf.Max(.01f, best));

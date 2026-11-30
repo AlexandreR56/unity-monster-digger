@@ -174,8 +174,8 @@ namespace MonsterDigger.Exploration
             }
             Emit(dust, point + Vector3.up * .05f, last ? 15 : 10, soil * new Color(1f, .70f, .53f),
                 fragmentScale: last ? 1.58f : 1.38f);
-            Emit(dust, point + Vector3.up * .06f, last ? 5 : 3, soil * new Color(.89f, .68f, .48f),
-                Vector3.up * .50f, last ? 2.55f : 2.05f);
+            Emit(dust, point + Vector3.up * .06f, last ? 6 : 4, soil * new Color(.89f, .68f, .48f),
+                Vector3.up * .44f, last ? 2.75f : 2.20f);
             Play(strikeSound, (last ? .92f : 1.07f) + Mathf.Sin(Time.time * 5.7f) * .04f, last ? 1f : .78f);
             if (shovelHaptics) DigHaptic();
             if (first) React(Reaction.Effort, .57f);
@@ -203,7 +203,8 @@ namespace MonsterDigger.Exploration
             Emit(sparks, reward - Vector3.up * .28f, rare ? 22 : 14,
                 rare ? new Color(.92f, .45f, 1f) : new Color(1f, .8f, .33f));
             Play(discoverySound, rare ? 1.25f : .97f, 1f);
-            React(Reaction.Delight, .98f);
+            if (rare)
+                React(Reaction.Delight, .57f);
         }
 
         internal void Pickup()

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Brototo.Lighting;
+using Brototo.Movement;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.InputSystem;
@@ -19,21 +20,21 @@ namespace MonsterDigger.Creatures
         [SerializeField] private Renderer capsule;
         [SerializeField] private ParticleSystem sparks;
         [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip click, charged, success;
+        [SerializeField] private AudioClip click, charged, success, landingContact;
         [SerializeField] private AnimationClip walk;
         [SerializeField, Range(0f, 30f)] private float maximumWalkingFootYaw = 12f;
         [SerializeField, Min(.1f)] private float activationDuration = .24f;
         [SerializeField, Min(.1f)] private float chargeDuration = .60f;
         [SerializeField, Min(.1f)] private float dischargeDuration = .46f;
-        [SerializeField, Min(.1f)] private float wakeDuration = .84f;
-        [SerializeField, Min(.1f)] private float showcaseDuration = .76f;
-        [SerializeField, Min(.1f)] private float descentDuration = .52f;
+        [SerializeField, Min(.1f)] private float wakeDuration = 1.10f;
+        [SerializeField, Min(.1f)] private float showcaseDuration = .70f;
+        [SerializeField, Min(.1f)] private float descentDuration = .76f;
         [SerializeField, Min(.1f)] private float gatheringDuration = .88f;
 
         private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
         private static readonly int Activity = Shader.PropertyToID("_Activity");
         private static readonly Color Violet = new(.72f, .34f, 1f);
-        private static readonly Color WarmFill = new(.64f, .44f, .29f);
+        private static readonly Color WarmFill = new(.55f, .46f, .37f);
 
         private struct Joint
         {
@@ -51,6 +52,12 @@ namespace MonsterDigger.Creatures
                 if (Bone != null)
                     Bone.localRotation = Rest * Quaternion.Euler(pitch, yaw, roll);
             }
+
+            internal void Bend(Transform root, float degrees)
+            {
+                if (Bone != null)
+                    Bone.rotation = Quaternion.AngleAxis(degrees, root.right) * Bone.parent.rotation * Rest;
+            }
         }
 
         private MonsterRigBinder binder;
@@ -60,14 +67,15 @@ namespace MonsterDigger.Creatures
         private Quaternion leftSoleFrame, rightSoleFrame;
         private Joint spine, head, leftArm, rightArm, leftLeg, rightLeg;
         private Joint leftShin, rightShin;
-        private Vector3 buttonRest, bedPosition, standPosition, torsoOffset;
-        private Quaternion bedRotation, standRotation;
+        private Vector3 buttonRest, bedPosition, seatedPosition, standPosition, torsoOffset;
+        private Quaternion bedRotation, seatedRotation, standRotation;
         private LineRenderer[] benchArcs;
         private Vector3[] benchTerminals, benchRest;
         private AudioSource chargingAudio;
         private MaterialPropertyBlock glow;
         private float time, travel, idle, lightLevel;
         private bool walkedOff;
+        private bool escorting;
         private PlayableGraph walkGraph;
 
         private float DischargeAt => activationDuration + chargeDuration;
@@ -83,7 +91,8 @@ namespace MonsterDigger.Creatures
             ? Mathf.Sin((time - DischargeAt) * 37f) * (1f - (time - DischargeAt) / dischargeDuration)
             : 0f;
         internal float ShowcaseVisibility => Ease((time - ShowcaseAt) / .16f) * Ease((DepartureAt - time) / .20f);
-        internal bool Departing => walkedOff;
+        internal bool Departing => walkedOff && travel >= descentDuration * .76f;
+        internal Vector3? EscortPosition => walkedOff && creature != null ? creature.position : null;
 
         private void Awake()
         {
@@ -145,9 +154,15 @@ namespace MonsterDigger.Creatures
             Vector3 forward = Vector3.ProjectOnPlane(landing.position - bedPosition, Vector3.up).normalized;
             standRotation = Facing(forward);
             standPosition = bedPosition + Vector3.up * (HasLeg ? .17f : .07f) + forward * .12f;
+            Vector3 hips = animator.GetBoneTransform(HumanBodyBones.Hips).position;
+            Vector3 hipOffset = Quaternion.Inverse(bedRotation) * (hips - bedPosition);
+            Vector3 standingHips = standPosition + standRotation * hipOffset;
+            seatedRotation = Quaternion.Slerp(bedRotation, standRotation, HasLeg ? .76f : .66f);
+            seatedPosition = Vector3.Lerp(hips, standingHips, .52f) + Vector3.up * .05f - seatedRotation * hipOffset;
             torsoOffset = spine.Bone.InverseTransformPoint(table.Target((int)AnatomicalSlot.Torso).position);
             time = travel = idle = 0f;
             walkedOff = false;
+            escorting = false;
             Play(click, .84f, .82f);
         }
 
@@ -179,12 +194,13 @@ namespace MonsterDigger.Creatures
 
         internal void Tick(float dt)
         {
+            if (walkedOff)
+                return;
             float previous = time;
             time += dt;
             float charging = Ease((time - activationDuration) / chargeDuration);
             float shot = time >= DischargeAt ? Ease((WakeAt - time) / dischargeDuration) : 0f;
             float power = time < DischargeAt ? charging * .75f : shot;
-            float lift = Ease((time - WakeAt - wakeDuration * .32f) / (wakeDuration * .68f));
             float display = ShowcaseVisibility;
             float press = Ease(time / .065f) * Ease((activationDuration + .12f - time) / .15f);
             cap.localPosition = buttonRest - cap.localRotation * Vector3.up * (.064f * press);
@@ -221,18 +237,22 @@ namespace MonsterDigger.Creatures
             float wake = Mathf.Clamp01((time - WakeAt) / wakeDuration);
             float arms = Pulse(wake, .02f, .46f);
             float legs = Pulse(wake, .18f, .63f);
+            float sit = Ease((wake - .24f) / .39f);
+            float stand = Ease((wake - .67f) / .33f);
+            float seated = sit * (1f - stand);
             float breath = Mathf.Sin(time * 5.4f) * Ease((wake - .25f) / .45f);
-            float look = Ease((wake - .36f) / .57f);
-            spine.Pose(tremor * 9f - arms * 6f + breath * 3f);
-            head.Pose(tremor * 4f - look * 14f, Mathf.Sin(time * 3f) * display * 9f);
-            leftArm.Pose(tremor * 12f - arms * 36f, 0f, 13f * lift);
-            rightArm.Pose(-tremor * 12f - Pulse(wake, .10f, .59f) * 24f, 0f, -13f * lift);
-            leftLeg.Pose(tremor * 4f - legs * 11f);
-            rightLeg.Pose(-tremor * 4f - Pulse(wake, .27f, .72f) * 9f);
-            leftShin.Pose(legs * 17f);
-            rightShin.Pose(Pulse(wake, .27f, .72f) * 15f);
-            creature.SetPositionAndRotation(Vector3.Lerp(bedPosition, standPosition, lift),
-                Quaternion.Slerp(bedRotation, standRotation, lift));
+            float look = Ease((wake - .12f) / .44f);
+            float pride = Pulse((time - ShowcaseAt) / showcaseDuration, .03f, .72f);
+            creature.SetPositionAndRotation(Vector3.Lerp(Vector3.Lerp(bedPosition, seatedPosition, sit), standPosition, stand),
+                Quaternion.Slerp(Quaternion.Slerp(bedRotation, seatedRotation, sit), standRotation, stand));
+            spine.Pose(tremor * 9f - arms * 6f + breath * 3f + seated * 11f - pride * 9f);
+            head.Pose(tremor * 4f - look * 12f - pride * 9f, Mathf.Sin(time * 3f) * display * 9f);
+            leftArm.Pose(tremor * 12f - arms * 36f + seated * 20f - pride * 12f, 0f, 13f * stand);
+            rightArm.Pose(-tremor * 12f - Pulse(wake, .10f, .59f) * 24f + seated * 12f - pride * 10f, 0f, -13f * stand);
+            leftLeg.Bend(creature, tremor * 4f - legs * 9f - seated * 56f);
+            rightLeg.Bend(creature, -tremor * 4f - Pulse(wake, .27f, .72f) * 7f - seated * 48f);
+            leftShin.Bend(creature, legs * 13f + seated * 67f);
+            rightShin.Bend(creature, Pulse(wake, .27f, .72f) * 12f + seated * 60f);
 
             Energize(power, display);
             SetCreatureFill(WarmFill * (.74f + display * .24f) + Violet * (shot * .62f));
@@ -266,10 +286,7 @@ namespace MonsterDigger.Creatures
                 return;
             float total = descentDuration + gatheringDuration;
             if (travel >= total)
-            {
-                PoseIdle(dt);
                 return;
-            }
 
             float previous = travel;
             travel = Mathf.Min(total, travel + dt);
@@ -279,7 +296,11 @@ namespace MonsterDigger.Creatures
             Vector3 end = descending ? landing.position : gathering.position;
             float stride = Mathf.Sin(blend * Mathf.PI * (descending ? 1f : 5f));
             Vector3 position = Vector3.Lerp(start, end, descending ? Ease(blend) : blend);
-            float hop = descending ? .16f * stride : (!CanWalk && HasLeg ? .10f * Mathf.Abs(stride) : 0f);
+            float jump = Mathf.InverseLerp(.16f, .88f, blend);
+            if (descending)
+                position.y = Mathf.Lerp(start.y, end.y, Ease(jump));
+            float hop = descending ? .13f * Mathf.Sin(Mathf.PI * jump) :
+                (!CanWalk && HasLeg ? .10f * Mathf.Abs(stride) : 0f);
             Vector3 heading = Vector3.ProjectOnPlane(end - start, Vector3.up);
             if (heading.sqrMagnitude > .001f)
             {
@@ -292,10 +313,10 @@ namespace MonsterDigger.Creatures
             {
                 leftArm.Pose(-21f * stride, 0f, 12f);
                 rightArm.Pose(-14f * stride, 0f, -12f);
-                leftLeg.Pose(-18f * stride);
-                rightLeg.Pose(10f * stride);
-                leftShin.Pose(30f * stride);
-                rightShin.Pose(21f * stride);
+                leftLeg.Bend(creature, -25f * stride);
+                rightLeg.Bend(creature, 13f * stride);
+                leftShin.Bend(creature, 35f * stride);
+                rightShin.Bend(creature, 24f * stride);
             }
             else if (!CanWalk)
             {
@@ -305,7 +326,10 @@ namespace MonsterDigger.Creatures
                 rightLeg.Pose(13f * stride);
             }
             if (previous < descentDuration && !descending)
+            {
+                Play(landingContact != null ? landingContact : click, HasLeg ? .40f : .26f, .77f);
                 PrepareWalk();
+            }
             else if (!descending && walkGraph.IsValid())
             {
                 // Playables evaluated the feet before this LateUpdate. Leave heel lift intact.
@@ -354,6 +378,66 @@ namespace MonsterDigger.Creatures
             idle = 0f;
             walkedOff = true;
             SetCreatureFill(WarmFill * .34f);
+        }
+
+        internal void UpdateEscort(PlayerMovement leader, bool travelling, float dt)
+        {
+            if (!walkedOff || creature == null || travel < descentDuration + gatheringDuration)
+                return;
+            Transform guide = leader.transform;
+            Vector3 offset = guide.position - creature.position;
+            offset.y = 0f;
+            Vector3 goal = guide.position - guide.forward * 1.65f + guide.right * .58f;
+            Vector3 path = Vector3.ProjectOnPlane(goal - creature.position, Vector3.up);
+            if (travelling && offset.sqrMagnitude > (escorting ? 2.45f : 5.29f) && path.sqrMagnitude > .16f)
+            {
+                Vector3 motion = ClearEscortStep(path, Mathf.Min(path.magnitude, leader.RunSpeed * dt));
+                if (motion.sqrMagnitude > .000001f)
+                {
+                    if (!escorting)
+                        PrepareWalk();
+                    escorting = true;
+                    creature.rotation = Quaternion.RotateTowards(creature.rotation, Facing(motion), dt * 290f);
+                    creature.position += motion;
+                    if (walkGraph.IsValid())
+                    {
+                        FootYaw.Limit(creature, leftFoot, leftSoleFrame, maximumWalkingFootYaw, 1f);
+                        FootYaw.Limit(creature, rightFoot, rightSoleFrame, maximumWalkingFootYaw, 1f);
+                    }
+                    else
+                    {
+                        idle += dt;
+                        float effort = Mathf.Sin(idle * 11f);
+                        spine.Pose(effort * 5f);
+                        leftArm.Pose(effort * 24f);
+                        rightArm.Pose(-effort * 24f);
+                        leftLeg.Pose(-effort * 16f);
+                        rightLeg.Pose(effort * 16f);
+                    }
+                    return;
+                }
+            }
+            if (escorting)
+            {
+                DestroyWalk();
+                escorting = false;
+            }
+            PoseIdle(dt);
+        }
+
+        private Vector3 ClearEscortStep(Vector3 delta, float distance)
+        {
+            Vector3 origin = creature.position + Vector3.up * .32f;
+            Vector3 direction = delta.normalized;
+            if (!Physics.SphereCast(origin, .24f, direction, out var obstruction, distance + .06f, ~0,
+                    QueryTriggerInteraction.Ignore))
+                return direction * distance;
+            Vector3 wallNormal = Vector3.ProjectOnPlane(obstruction.normal, Vector3.up);
+            Vector3 tangent = Vector3.ProjectOnPlane(direction, wallNormal).normalized;
+            if (tangent.sqrMagnitude < .01f || Physics.SphereCast(origin, .24f, tangent, out _, distance + .025f, ~0,
+                    QueryTriggerInteraction.Ignore))
+                return Vector3.zero;
+            return tangent * distance;
         }
 
         private void PoseIdle(float dt)
@@ -423,7 +507,7 @@ namespace MonsterDigger.Creatures
                 var renderer = benchCoils[i];
                 renderer.transform.localPosition = benchRest[i] + Vector3.up * (.012f * power * Mathf.Sin(time * 66f + i));
                 renderer.GetPropertyBlock(glow, 0);
-                glow.SetColor(Emission, new Color(.52f, .17f, .85f) * (.64f + power * 2.1f));
+                glow.SetColor(Emission, new Color(.52f, .24f, .87f) * (.39f + power * 1.20f));
                 renderer.SetPropertyBlock(glow, 0);
             }
             if (workLight.enabled)

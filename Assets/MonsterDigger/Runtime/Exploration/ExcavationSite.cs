@@ -33,6 +33,7 @@ namespace MonsterDigger.Exploration
         private Vector3 findScale;
         private float revealTime;
         private float flightTime;
+        private Quaternion authoredHoleRotation;
         private Vector3 flightStart;
         private Vector3 carriedOffset;
         private Vector3 pickupScale, heapTarget;
@@ -83,14 +84,20 @@ namespace MonsterDigger.Exploration
         {
             hole.sprite = palette.At(Surface, out Color soilTint);
             SoilTint = soilTint;
-            hole.transform.localScale = Vector3.one * (1.24f / hole.sprite.bounds.size.x);
+            float scale = 1.24f / hole.sprite.bounds.size.x;
+            float variation = Mathf.Repeat(Surface.x * .31f + Surface.z * .57f, 1f);
+            hole.transform.localScale = new Vector3(scale * Mathf.Lerp(.92f, 1.06f, variation),
+                scale * Mathf.Lerp(1.09f, .90f, variation), scale);
+            hole.transform.localRotation = Quaternion.AngleAxis(Mathf.Lerp(-26f, 26f, variation), Vector3.up) * authoredHoleRotation;
+            hole.color = new Color(.90f, .85f, .80f);
             if (spoil != null)
-                spoil.color = SoilTint;
+                spoil.color = Color.Lerp(Color.white, SoilTint, .78f);
         }
 
         internal void Prepare(Camera presentationView)
         {
             view = presentationView;
+            authoredHoleRotation = hole.transform.localRotation;
             moundScale = mound.transform.localScale;
             findScale = find.localScale;
             if (discoveryMarker != null)
@@ -110,7 +117,8 @@ namespace MonsterDigger.Exploration
             Bounds bounds = mesh.bounds;
             var visual = anatomyMesh.transform;
             visual.localRotation = Quaternion.Euler(-90, 0, 0);
-            float size = .54f / Mathf.Max(.01f, Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z)));
+            float presentationSize = anatomy.Slot is AnatomicalSlot.LeftArm or AnatomicalSlot.RightArm ? .58f : .54f;
+            float size = presentationSize / Mathf.Max(.01f, Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z)));
             // The existing pickup transform carries the mesh and keeps the saved site identity.
             visual.localScale = Vector3.one * size / findScale.x;
             visual.localPosition = -(visual.localRotation * (bounds.center * visual.localScale.x));
@@ -178,7 +186,7 @@ namespace MonsterDigger.Exploration
                 anatomyLight ??= new MaterialPropertyBlock();
                 anatomyRenderer.GetPropertyBlock(anatomyLight, 0);
                 anatomyLight.SetColor(Emission, next == Stage.Unearthed ?
-                    (ShowcaseRare ? new Color(.72f, .56f, .93f) : new Color(.86f, .71f, .52f)) :
+                    (ShowcaseRare ? new Color(.54f, .47f, .68f) : new Color(.62f, .55f, .44f)) :
                     new Color(.14f, .11f, .13f));
                 anatomyRenderer.SetPropertyBlock(anatomyLight, 0);
             }
@@ -259,7 +267,7 @@ namespace MonsterDigger.Exploration
             soilKick = 1f;
             if (spoil != null)
                 heapTarget = spoilSize * Mathf.Lerp(.52f, 1.15f, (stroke - 1) * .5f);
-            hole.color = stroke == 2 ? new Color(.87f, .81f, .75f, .87f) : Color.white;
+            hole.color = stroke == 2 ? new Color(.98f, .91f, .84f, .87f) : new Color(.90f, .85f, .80f);
             if (stroke == 3)
             {
                 find.localPosition = Vector3.up * .018f;

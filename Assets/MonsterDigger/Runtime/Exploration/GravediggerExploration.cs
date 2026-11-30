@@ -36,7 +36,7 @@ namespace MonsterDigger.Exploration
         private readonly List<ExcavationSite> pulseTargets = new();
         private readonly List<ExcavationSite> carried = new();
         private ExcavationSite nearby;
-        private ExcavationSite digging;
+        private ExcavationSite digging, revealedReward;
         private float digTime;
         private CharacterController digMotor;
         private Vector3 digStance;
@@ -107,7 +107,9 @@ namespace MonsterDigger.Exploration
         internal RevivedMonster LatestMonster => monsters.Count == 0 ? null : monsters[monsters.Count - 1];
         internal bool IsDigging => digging != null;
         internal bool Suspended => suspended;
-        internal Vector3? DigSurface => digging == null ? null : digging.Surface;
+        internal Vector3? DigSurface => digging != null ? digging.Surface :
+            revealedReward != null && revealedReward.State == Stage.Unearthed && !revealedReward.ReadyToCollect
+                ? revealedReward.Surface : null;
 
         internal void SuspendForLaboratory(bool value)
         {
@@ -343,6 +345,7 @@ namespace MonsterDigger.Exploration
                 var completed = digging;
                 CancelDig();
                 completed.SetStage(Stage.Unearthed, null, 0, true);
+                revealedReward = completed;
                 Commit();
                 effects.Unearth(completed.Surface, completed.RewardCenter, completed.ShowcaseRare);
             }
@@ -391,6 +394,8 @@ namespace MonsterDigger.Exploration
                 return;
             }
             site.SetStage(Stage.Carried, bag, carried.Count, true);
+            if (revealedReward == site)
+                revealedReward = null;
             carried.Add(site);
             Commit();
             effects.Pickup();
@@ -546,7 +551,7 @@ namespace MonsterDigger.Exploration
         private void ResetLiveProgress()
         {
             CancelDig();
-            nearby = null;
+            nearby = revealedReward = null;
             carried.Clear();
             inventory.Reset();
             monsters.Clear();

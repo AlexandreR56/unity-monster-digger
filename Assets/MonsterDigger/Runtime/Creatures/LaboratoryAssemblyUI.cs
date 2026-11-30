@@ -101,20 +101,32 @@ namespace MonsterDigger.Creatures
                 var rect = (RectTransform)root.transform;
                 rect.SetParent(overlay.transform, false);
                 rect.anchorMin = rect.anchorMax = new Vector2(.5f, .32f);
-                rect.sizeDelta = new Vector2(480f, 90f);
+                rect.sizeDelta = new Vector2(300f, 116f);
                 revivalPowerGroup = root.GetComponent<CanvasGroup>();
                 revivalPowerGroup.ignoreParentGroups = true;
                 revivalPowerGroup.blocksRaycasts = revivalPowerGroup.interactable = false;
-                revivalPower = root.AddComponent<TextMeshProUGUI>();
+                var sword = new GameObject("Power sword", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                sword.rectTransform.SetParent(rect, false);
+                sword.rectTransform.anchoredPosition = new Vector2(-70f, 0f);
+                sword.rectTransform.sizeDelta = new Vector2(108f, 108f);
+                sword.sprite = power.transform.Find("Power icon").GetComponent<Image>().sprite;
+                sword.preserveAspect = true;
+                sword.raycastTarget = false;
+                var valueLabel = new GameObject("Power value", typeof(RectTransform), typeof(TextMeshProUGUI));
+                var valueRect = (RectTransform)valueLabel.transform;
+                valueRect.SetParent(rect, false);
+                valueRect.anchoredPosition = new Vector2(53f, 0f);
+                valueRect.sizeDelta = new Vector2(156f, 110f);
+                revivalPower = valueLabel.GetComponent<TextMeshProUGUI>();
                 var style = revive.GetComponentInChildren<TMP_Text>();
                 revivalPower.font = style.font;
                 revivalPower.fontSharedMaterial = style.fontSharedMaterial;
-                revivalPower.fontSize = 52f;
+                revivalPower.fontSize = 88f;
                 revivalPower.alignment = TextAlignmentOptions.Center;
                 revivalPower.color = new Color(1f, .85f, .46f);
                 revivalPower.raycastTarget = false;
             }
-            revivalPower.SetText("POWER  {0}", value);
+            revivalPower.SetText("{0}", value);
             ShowRevivalPower(0f);
         }
 
@@ -124,6 +136,7 @@ namespace MonsterDigger.Creatures
             {
                 revivalPowerCanvas.enabled = visibility > .001f;
                 revivalPowerGroup.alpha = visibility;
+                revivalPowerGroup.transform.localScale = Vector3.one * Mathf.Lerp(.84f, 1f, visibility);
             }
         }
 

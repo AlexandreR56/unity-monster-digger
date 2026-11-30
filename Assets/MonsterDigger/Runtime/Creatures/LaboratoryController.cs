@@ -33,6 +33,7 @@ namespace MonsterDigger.Creatures
         private Vector3 arrivalPosition, sidePosition;
         private bool restored, revivalExit;
         private float keyIntensity, revivalExitFov;
+        internal Vector3? EscortPosition => revival != null ? revival.EscortPosition : null;
 
         private void Awake()
         {
@@ -51,6 +52,7 @@ namespace MonsterDigger.Creatures
                 revival?.RestoreArrival(table.Rig, exploration.LatestMonster, exploration.AnatomyCatalog);
             }
             revival?.WalkOut(dt);
+            revival?.UpdateEscort(player, mode == Mode.Exploration && !exploration.IsDigging, dt);
 
             switch (mode)
             {

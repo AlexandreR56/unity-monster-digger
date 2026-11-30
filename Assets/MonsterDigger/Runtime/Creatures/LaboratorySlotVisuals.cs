@@ -68,7 +68,7 @@ namespace MonsterDigger.Creatures
             var edgeColor = valid ? new Color(.43f, 1f, .58f) :
                 focus ? new Color(1f, .91f, 1f) :
                 category ? new Color(.85f, .62f, 1f) : new Color(.73f, .46f, 1f);
-            edgeColor.a = opacity * contrast * (focus ? .98f : .78f);
+            edgeColor.a = opacity * contrast * (focus ? 1f : .91f);
             var fillColor = new Color(.15f, .053f, .28f,
                 replacing ? 0f : opacity * (state == State.Dimmed ? .18f : .65f));
             Rect mask = masks[slot];

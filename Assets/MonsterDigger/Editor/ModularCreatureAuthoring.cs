@@ -110,9 +110,7 @@ namespace MonsterDigger.Editor
                         if (color == null)
                             throw new InvalidOperationException($"Missing albedo for {name[0]}.");
                         surface.SetTexture("_BaseMap", color);
-                        surface.SetTexture("_EmissionMap", color);
-                        surface.SetColor("_EmissionColor", Color.black);
-                        surface.EnableKeyword("_EMISSION");
+                        CemeteryNightLightingAuthoring.ConfigureMaskedEmission(surface, color, new Color(.007f, .006f, .005f));
                         surface.SetFloat("_Smoothness", .12f);
                         EditorUtility.SetDirty(surface);
                         materials = new[] { surface, mask, ink };

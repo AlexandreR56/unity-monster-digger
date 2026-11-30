@@ -1,5 +1,12 @@
 # Spécifications fonctionnelles et techniques — Monster Digger
 
+> Orientation validée au Polish V4. Le secteur de départ sert de zone sûre. Le
+> fossoyeur y collecte les pièces de ses premiers monstres. Son armée l’accompagne
+> ensuite en exploration et le protège dans des secteurs plus dangereux, où il
+> trouve des pièces plus intéressantes. La spécification du combat et de la
+> progression des vingt premières minutes reste à définir. Les passages ci-dessous
+> décrivant l’arène distincte documentent la boucle historique.
+>
 > Référence maîtresse fournie pour les futurs lots. Pendant l'intervention d'initialisation,
 > les demandes de démarrage du lot 1 des sections 0.2, 9 et 11 sont différées jusqu'à
 > l’autorisation explicite du développeur. Les décisions fonctionnelles restent la référence.

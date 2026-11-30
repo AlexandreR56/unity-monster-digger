@@ -53,7 +53,7 @@ namespace MonsterDigger.Creatures
             var renderer = rig.GetRenderer((AnatomicalSlot)slot);
             warmFill ??= new MaterialPropertyBlock();
             renderer.GetPropertyBlock(warmFill, 0);
-            warmFill.SetColor(Emission, new Color(.64f, .44f, .29f) * lightLevel);
+            warmFill.SetColor(Emission, new Color(.52f, .44f, .35f) * lightLevel);
             renderer.SetPropertyBlock(warmFill, 0);
         }
 

@@ -20,3 +20,7 @@
 Chaque lot reprend les critères de la section 9 de la [référence maîtresse](GAME_DESIGN.md)
 et actualise la [matrice de progression](PROGRESSION.md). Le socle se vérifie sur
 [Foundation](DEV_HANDOFF.md). L’autorisation du développeur ouvre le lot 1.
+
+Le Polish V4 prépare la circulation dans le secteur sûr et introduit un premier
+compagnon. La future spécification de combat en exploration et de progression
+mettra à jour les lots liés aux secteurs dangereux et à l’armée.

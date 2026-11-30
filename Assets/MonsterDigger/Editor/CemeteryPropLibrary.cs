@@ -109,9 +109,8 @@ namespace MonsterDigger.Editor
                 var glow = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/Glow.png");
                 if (glow != null)
                 {
-                    material.SetTexture("_EmissionMap", glow);
-                    material.SetColor("_EmissionColor", new Color(.96f, .47f, .105f));
-                    material.EnableKeyword("_EMISSION");
+                    CemeteryNightLightingAuthoring.ConfigureMaskedEmission(material, glow, name == "jack-o-lantern"
+                        ? new Color(1.75f, .90f, .24f) : new Color(2.15f, 1.49f, .56f));
                 }
                 AssetDatabase.CreateAsset(material, materialPath);
             }

@@ -298,7 +298,7 @@ namespace MonsterDigger.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(view);
         }
 
-        [MenuItem("Tools/Monster Digger/Apply laboratory polish V3")]
+        [MenuItem("Tools/Monster Digger/Apply laboratory polish V4")]
         private static void RefineInstalledPresentation()
         {
             var scene = SceneManager.GetActiveScene();
@@ -313,11 +313,15 @@ namespace MonsterDigger.Editor
             var tabs = ui.FindProperty("tabs");
             for (int i = 0; i < tabs.arraySize; i++)
             {
-                var icon = (RectTransform)((Button)tabs.GetArrayElementAtIndex(i).objectReferenceValue).transform.Find("Icon");
+                var image = ((Button)tabs.GetArrayElementAtIndex(i).objectReferenceValue).transform.Find("Icon").GetComponent<Image>();
+                var icon = image.rectTransform;
                 Undo.RecordObject(icon, "Enlarge anatomy category");
-                icon.sizeDelta = new Vector2(151f, 126f);
-                icon.anchoredPosition = new Vector2(0f, 4f);
+                icon.sizeDelta = new Vector2(166f, 141f);
+                icon.anchoredPosition = new Vector2(0f, 7f);
+                Undo.RecordObject(image, "Keep anatomy illustrations distinct");
+                image.sprite = CategoryIcon(i);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(icon);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(image);
             }
             var cards = ui.FindProperty("cards");
             for (int i = 0; i < cards.arraySize; i++)
@@ -328,12 +332,12 @@ namespace MonsterDigger.Editor
                 var frame = card.Find("Carved anatomy frame").GetComponent<Image>();
                 var icon = card.Find("Part illustration").GetComponent<Image>();
                 Undo.RecordObjects(new Object[] { frame, icon.rectTransform, count, count.transform.parent }, "Refine the anatomy card");
-                frame.color = new Color(.87f, .82f, .92f, .58f);
-                icon.rectTransform.sizeDelta = Vector2.one * 184f;
-                icon.rectTransform.anchoredPosition = new Vector2(0f, 6f);
-                count.fontSizeMin = 28f;
-                count.fontSizeMax = 48f;
-                count.transform.parent.localScale = Vector3.one * .96f;
+                frame.color = new Color(.87f, .82f, .92f, .29f);
+                icon.rectTransform.sizeDelta = Vector2.one * 189f;
+                icon.rectTransform.anchoredPosition = new Vector2(0f, 9f);
+                count.fontSizeMin = 30f;
+                count.fontSizeMax = 53f;
+                count.transform.parent.localScale = Vector3.one;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(count);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(count.transform.parent);
             }
@@ -563,7 +567,16 @@ namespace MonsterDigger.Editor
             Undo.RecordObjects(new Object[] { sequence, capsule }, "Wire liquid and JMO lightning");
             capsule.sharedMaterial = liquid;
             PrefabUtility.RecordPrefabInstancePropertyModifications(capsule);
-            Set(sequence, ("benchArcMaterial", bolts), ("capsule", capsule));
+            Set(sequence, ("benchArcMaterial", bolts), ("capsule", capsule),
+                ("landingContact", Load<AudioClip>("Assets/MonsterDigger/Art/Gravedigger/Feedback/ShovelImpact.wav")));
+            using var phases = new SerializedObject(sequence);
+            phases.FindProperty("wakeDuration").floatValue = 1.10f;
+            phases.FindProperty("showcaseDuration").floatValue = .70f;
+            phases.FindProperty("descentDuration").floatValue = .76f;
+            var light = (Light)phases.FindProperty("workLight").objectReferenceValue;
+            phases.ApplyModifiedProperties();
+            Undo.RecordObject(light, "Balance the workshop key");
+            light.color = new Color(1f, .85f, .69f);
         }
 
         private static void PrepareDischarge(GameObject sparks)
@@ -743,11 +756,11 @@ namespace MonsterDigger.Editor
                 tab.sizeDelta = new Vector2(195f, 115f);
                 var image = tab.Find("Icon").GetComponent<Image>();
                 Anchor(image.rectTransform, Middle, Middle, Vector2.zero, 1f);
-                image.rectTransform.sizeDelta = new Vector2(151f, 126f);
-                image.rectTransform.anchoredPosition = new Vector2(0f, 4f);
+                image.rectTransform.sizeDelta = new Vector2(166f, 141f);
+                image.rectTransform.anchoredPosition = new Vector2(0f, 7f);
                 image.preserveAspect = true;
                 image.raycastTarget = false;
-                image.sprite = Load<Sprite>($"{Creatures}/Icons/Frankenstein_{categories[i]}.png");
+                image.sprite = CategoryIcon(i);
                 tabs[i] = PrepButton(tab);
                 foreach (var nativeImage in tab.GetComponentsInChildren<Image>(true))
                     if (nativeImage != image)
@@ -771,14 +784,14 @@ namespace MonsterDigger.Editor
                 Anchor(card, new Vector2(.145f + i * .237f, .61f), Middle, Vector2.zero, 1f);
                 card.sizeDelta = Vector2.one * 205f;
                 card.GetComponent<Image>().raycastTarget = true;
-                var image = Icon(card, "Part illustration", null, new Vector2(0f, 6f), Vector2.one * 184);
+                var image = Icon(card, "Part illustration", null, new Vector2(0f, 9f), Vector2.one * 189);
                 var border = Painted(card, "Carved anatomy frame", "AnatomyFrame");
-                border.color = new Color(.87f, .82f, .92f, .58f);
+                border.color = new Color(.87f, .82f, .92f, .29f);
                 Stretch(border.rectTransform);
-                var count = Badge(card, new Vector2(65f, -74f), "x0", .96f);
+                var count = Badge(card, new Vector2(65f, -74f), "x0", 1f);
                 count.enableAutoSizing = true;
-                count.fontSizeMin = 28f;
-                count.fontSizeMax = 48f;
+                count.fontSizeMin = 30f;
+                count.fontSizeMax = 53f;
                 cards[i] = card.gameObject.AddComponent<LaboratoryPartCard>();
                 Set(cards[i], ("owner", ui), ("image", image), ("count", count));
             }
@@ -865,6 +878,14 @@ namespace MonsterDigger.Editor
         private static Sprite Item(string icon) => Load<Sprite>(
             "Assets/Layer Lab/GUI-TheStone/ResourceData/Sprites/Components/Icon_ItemIcons_(original)/Icon_ItemIcon_" + icon + ".Png");
 
+        private static Sprite CategoryIcon(int category) => Load<Sprite>($"{Creatures}/Icons/" + (category switch
+        {
+            0 => "Skeleton_Head.png",
+            1 => "Frankenstein_Torso.png",
+            2 => "Frankenstein_LeftArm.png",
+            _ => "Skeleton_LeftLeg.png"
+        }));
+
         private static Image Icon(Transform parent, string name, Sprite sprite, Vector2 offset, Vector2 size)
         {
             var rect = NewRect(parent, name);
@@ -928,7 +949,7 @@ namespace MonsterDigger.Editor
             var row = (RectTransform)gauge.transform.Find(name + " gauge");
             var track = row.GetComponent<Image>();
             Undo.RecordObjects(new Object[] { row, track }, "Use painted gauge track");
-            row.sizeDelta = new Vector2(282f, 43f);
+            row.sizeDelta = new Vector2(282f, 47f);
             track.sprite = PaintedSprite("GaugeTrack");
             track.type = Image.Type.Simple;
             track.color = Color.white;
