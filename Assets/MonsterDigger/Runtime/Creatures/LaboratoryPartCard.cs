@@ -18,7 +18,7 @@ namespace MonsterDigger.Creatures
             definition = part;
             available = unlimited || quantity > 0;
             image.sprite = part.Icon;
-            image.color = available ? Color.white : new Color(.74f, .68f, .84f, .58f);
+            image.color = available ? Color.white : new Color(.84f, .83f, .90f, .76f);
             count.transform.parent.gameObject.SetActive(available);
             count.text = unlimited ? (count.font.HasCharacter('∞', true) ? "∞" : "+") : $"x{quantity}";
         }

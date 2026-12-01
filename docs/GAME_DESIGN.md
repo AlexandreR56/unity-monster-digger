@@ -1,5 +1,21 @@
 # Spécifications fonctionnelles et techniques — Monster Digger
 
+## Orientation après le Polish V5
+
+Le cimetière de départ est une zone sûre. Le joueur y collecte ses premières
+pièces anatomiques et assemble ses premiers monstres. Le groupe accompagne le
+joueur dans les secteurs dangereux et le protège pendant l’exploration. Ces
+secteurs donnent accès à de meilleures pièces, puis à des monstres plus
+puissants et à un groupe plus nombreux.
+
+Cette orientation remplace la séparation systématique entre exploration et
+combat décrite dans la spécification initiale ci-dessous. Le combat sur le
+terrain, les ennemis, la formation, le recrutement et la progression des
+secteurs feront l’objet d’une spécification dédiée. Les règles anatomiques et
+les sauvegardes du prototype constituent la base existante. Voir
+[la préparation technique V5](POLISH_V5.md#préparation-de-larmée).
+
+
 > Orientation validée au Polish V4. Le secteur de départ sert de zone sûre. Le
 > fossoyeur y collecte les pièces de ses premiers monstres. Son armée l’accompagne
 > ensuite en exploration et le protège dans des secteurs plus dangereux, où il

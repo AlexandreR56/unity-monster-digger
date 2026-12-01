@@ -58,7 +58,8 @@ namespace MonsterDigger.Editor
                 manager.GetComponentsInChildren<ExcavationSite>(true).Select(site =>
                     new Vector2(site.transform.position.x, site.transform.position.z)).ToArray());
 
-            BuildDetails(map, terrain, roots.SingleOrDefault(node => node.name == Marker));
+            BuildDetails(map, terrain, roots.SingleOrDefault(node => node.name == Marker),
+                manager.GetComponentsInChildren<ExcavationSite>(true));
             ConfigureExcavation(manager);
             ConfigureCanopy(map);
             ConfigureOcclusion(map, manager, view.GetComponent<Camera>(), player.transform);
@@ -80,9 +81,7 @@ namespace MonsterDigger.Editor
             var map = roots.Single(node => node.name == "Cemetery Layout").transform;
             var terrain = roots.Single(node => node.name == "Cemetery Ground").GetComponent<Terrain>();
             var manager = roots.Single(node => node.name == "GameManager");
-            var view = roots.Single(node => node.name == "Main Camera").GetComponent<Camera>();
             var player = roots.Single(node => node.name == "Gravedigger").transform;
-            var occlusion = manager.GetComponent<CemeteryOcclusion>();
             var night = roots.Single(root => root.name == "Cemetery Lighting").transform;
             using var exploration = new SerializedObject(manager.GetComponent<GravediggerExploration>());
             var siteSettings = exploration.FindProperty("sites");
@@ -91,36 +90,7 @@ namespace MonsterDigger.Editor
                 .Where(site => site != null).ToArray();
             exploration.FindProperty("unlimitedAssemblyParts").boolValue = false;
             exploration.ApplyModifiedProperties();
-            Vector3 cameraOffset = view.transform.position - player.position;
-            // Tall monuments and their clustered foreground props need room for the full excavation silhouette.
-            var monuments = map.GetComponentsInChildren<Transform>()
-                .Where(node => node.name == "hooded-angel-statue")
-                .Select(node => new Vector2(node.position.x, node.position.z)).ToArray();
             Physics.SyncTransforms();
-            var edits = new List<string> { $"{sites.Length} authored excavation points" };
-            foreach (var site in sites)
-            {
-                Vector3 start = site.transform.position;
-                if (Clear(start, site))
-                    continue;
-                var options = new List<Vector3>();
-                for (int ring = 1; ring <= 12; ring++)
-                for (int direction = 0; direction < 12; direction++)
-                {
-                    float angle = direction * Mathf.PI / 6f;
-                    options.Add(start + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (ring * .25f));
-                }
-                int next = options.FindIndex(point => Clear(point, site));
-                if (next < 0)
-                {
-                    edits.Add($"{site.name}: no clear local candidate at {start}");
-                    continue;
-                }
-                Undo.RecordObject(site.transform, "Keep excavation clear of scenery");
-                site.transform.position = options[next];
-                PrefabUtility.RecordPrefabInstancePropertyModifications(site.transform);
-                edits.Add($"{site.name}: {start} -> {options[next]}");
-            }
 
             var compositions = map.Find("Cemetery Compositions");
             var edges = compositions.Find("V4 path verges") ?? Group(compositions, "V4 path verges");
@@ -144,34 +114,96 @@ namespace MonsterDigger.Editor
                     detail.transform.SetPositionAndRotation(position, Quaternion.Euler(0, angle, 0));
                     PrefabUtility.RecordPrefabInstancePropertyModifications(detail.transform);
                 }
-            BuildDetails(map, terrain, roots.SingleOrDefault(root => root.name == Marker));
+            BuildDetails(map, terrain, roots.SingleOrDefault(root => root.name == Marker), sites);
             CemeteryNightLightingAuthoring.RefreshWorldLighting(map, night, player);
-            EditorSceneManager.MarkSceneDirty(scene);
             AssetDatabase.SaveAssets();
+            RefineExcavationPlacement();
+        }
+
+        [MenuItem("Tools/Monster Digger/Check excavation placement and visibility")]
+        internal static void RefineExcavationPlacement()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != CemeteryGroundAuthoring.ScenePath || EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Open Main in Edit Mode.");
+            var roots = scene.GetRootGameObjects();
+            var map = roots.Single(node => node.name == "Cemetery Layout").transform;
+            var terrain = roots.Single(node => node.name == "Cemetery Ground").GetComponent<Terrain>();
+            var manager = roots.Single(node => node.name == "GameManager");
+            var view = roots.Single(node => node.name == "Main Camera").GetComponent<Camera>();
+            var player = roots.Single(node => node.name == "Gravedigger").transform;
+            ConfigureOcclusion(map, manager, view, player);
+            var occlusion = manager.GetComponent<CemeteryOcclusion>();
+            var sites = manager.GetComponentsInChildren<ExcavationSite>(true);
+            Vector3 offset = view.transform.position - player.position;
+            Vector3 side = Vector3.ProjectOnPlane(view.transform.right, Vector3.up).normalized;
+            Vector3 near = -Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized;
+            Physics.SyncTransforms();
+            int moved = 0, unresolved = 0;
+            foreach (var site in sites)
+            {
+                Vector3 start = site.transform.position;
+                if (Clear(start, site))
+                    continue;
+
+                bool found = false;
+                for (int ring = 1; ring <= 8 && !found; ring++)
+                for (int direction = 0; direction < 12 && !found; direction++)
+                {
+                    float angle = direction * Mathf.PI / 6f;
+                    var point = start + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (ring * .25f);
+                    if (!Clear(point, site))
+                        continue;
+                    Undo.RecordObject(site.transform, "Keep excavation clear of scenery");
+                    site.transform.position = point;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(site.transform);
+                    Debug.Log($"[Excavation visibility] {site.name}: {start:F2} → {point:F2}");
+                    found = true;
+                    moved++;
+                }
+                if (!found)
+                {
+                    Debug.LogWarning($"[Excavation visibility] {site.name}: no clear placement within 2 m of {start:F2}");
+                    unresolved++;
+                }
+            }
+
+            Debug.Log($"[Excavation visibility] {sites.Length} sites, {moved} moved, {unresolved} unresolved");
+            EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
-                throw new IOException("Unable to save exploration polish in Main.");
-            Directory.CreateDirectory("Temp-agent/PolishV4");
-            File.WriteAllLines("Temp-agent/PolishV4/excavation-visibility.txt", edits);
+                throw new IOException("Unable to save excavation placement in Main.");
 
             bool Clear(Vector3 point, ExcavationSite current)
             {
-                Vector2 ground = new(point.x, point.z);
-                if (monuments.Any(monument => (monument - ground).sqrMagnitude < 2.85f * 2.85f) ||
+                Vector3 center = terrain.transform.position;
+                Vector3 size = terrain.terrainData.size;
+                if (point.x < center.x || point.z < center.z || point.x > center.x + size.x || point.z > center.z + size.z ||
                     sites.Any(site => site != current && (site.transform.position - point).sqrMagnitude < 2.56f))
                     return false;
-                if (Physics.OverlapSphere(point + Vector3.up * .30f, .57f, ~0, QueryTriggerInteraction.Ignore)
-                    .Any(collider => collider is not TerrainCollider && !collider.transform.IsChildOf(player)))
+                if (Occupied(point, .48f))
                     return false;
-                // Gameplay uses a fixed exploration angle. Give the ground contact a line of sight.
-                Vector3 opening = point + Vector3.up * .065f;
-                Vector3 side = view.transform.right * .44f;
-                Vector3 near = -Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized;
-                Vector3 origin = point + cameraOffset + near * .58f;
-                return !occlusion.IsObstructed(origin, opening) &&
-                    !occlusion.IsObstructed(origin + side, opening + side) &&
-                    !occlusion.IsObstructed(origin - side, opening - side) &&
-                    !occlusion.IsObstructed(origin, opening + near * .43f);
+
+                foreach (float direction in new[] { -1f, 1f })
+                {
+                    Vector3 feet = point + side * (.64f * direction);
+                    if (Occupied(feet, .28f) || Occupied(Vector3.Lerp(feet, point, .42f), .27f))
+                        continue;
+                    Vector3 origin = feet + offset;
+                    Vector3 opening = point + Vector3.up * .08f;
+                    Vector3 reward = point + Vector3.up * 1.01f + near * .27f - side * (.27f * direction);
+                    if (!occlusion.IsObstructed(origin, feet + Vector3.up * .78f) &&
+                        !occlusion.IsObstructed(origin, opening) &&
+                        !occlusion.IsObstructed(origin, opening - side * (.35f * direction)) &&
+                        !occlusion.IsObstructed(origin, reward))
+                        return true;
+                }
+                return false;
             }
+
+            bool Occupied(Vector3 point, float radius) =>
+                Physics.OverlapCapsule(point + Vector3.up * (radius + .04f), point + Vector3.up * .84f, radius,
+                    ~0, QueryTriggerInteraction.Ignore)
+                    .Any(collider => collider is not TerrainCollider && !collider.transform.IsChildOf(player));
         }
 
         [MenuItem("Tools/Monster Digger/Soften painted terrain transitions")]
@@ -434,12 +466,31 @@ namespace MonsterDigger.Editor
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
-        private static void BuildDetails(Transform map, Terrain terrain, GameObject previous)
+        [MenuItem("Tools/Monster Digger/Apply painted cemetery verges")]
+        private static void RefineGroundDetails()
         {
-            if (previous != null)
-                Undo.DestroyObjectImmediate(previous);
-            var root = new GameObject(Marker);
-            Undo.RegisterCreatedObjectUndo(root, "Add batched ground details");
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != CemeteryGroundAuthoring.ScenePath || EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Open Main in Edit Mode.");
+            var roots = scene.GetRootGameObjects();
+            var map = roots.Single(node => node.name == "Cemetery Layout").transform;
+            var terrain = roots.Single(node => node.name == "Cemetery Ground").GetComponent<Terrain>();
+            var sites = roots.Single(node => node.name == "GameManager").GetComponentsInChildren<ExcavationSite>(true);
+            BuildDetails(map, terrain, roots.SingleOrDefault(root => root.name == Marker), sites);
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new IOException("Unable to save painted cemetery verges in Main.");
+        }
+
+        private static void BuildDetails(Transform map, Terrain terrain, GameObject previous, ExcavationSite[] sites)
+        {
+            GameObject root = previous;
+            if (root == null)
+            {
+                root = new GameObject(Marker);
+                Undo.RegisterCreatedObjectUndo(root, "Add batched ground details");
+            }
             var materials = GroundMaterial();
             var chunks = new Dictionary<Vector2Int, GroundTile>();
             var random = new System.Random(8471);
@@ -501,18 +552,54 @@ namespace MonsterDigger.Editor
             })
                 Add(new Vector2(x, z), Vector2.one * scale, random.Next(360), sprite, DetailTint, .018f);
 
+            // Painted breaks along the paved verge. Spacing and silhouette vary across each cluster.
+            foreach (var (x, z, width, length, angle, sprite) in new[]
+            {
+                (-2.60f, -12.54f, .74f, .40f, 19f, 10), (-.18f, -11.54f, .65f, .44f, 26f, 4),
+                (-2.74f, -10.38f, .86f, .48f, -17f, 11), (-.46f, -9.14f, .66f, .44f, 71f, 20),
+                (.22f, 5.84f, .87f, .52f, 28f, 11), (2.31f, 6.14f, .79f, .44f, -22f, 8),
+                (.12f, 7.69f, .94f, .55f, -10f, 3), (2.97f, 8.82f, .63f, .44f, 40f, 18),
+                (-.14f, 9.16f, .72f, .56f, 77f, 21), (2.85f, 11.76f, .94f, .59f, 9f, 10),
+                (12.68f, .74f, .73f, .47f, 34f, 4), (13.47f, 3.13f, .58f, .36f, -14f, 17)
+            })
+            {
+                var point = new Vector2(x, z);
+                if (ClearOfDigs(point, .95f))
+                    Add(point, new Vector2(width, length), angle, sprite, DetailTint, .022f);
+            }
+
+            // Broad low-opacity washes use two cuts of the painted mossy earth in the existing atlas.
+            foreach (var (x, z, width, length, angle, sprite) in new[]
+            {
+                (-5.85f, 1.26f, 3.35f, 2.08f, -33f, 30), (5.36f, -2.95f, 3.35f, 2.26f, 78f, 31),
+                (-4.15f, -7.98f, 3.00f, 2.34f, 31f, 30), (6.14f, 4.55f, 3.06f, 2.12f, -66f, 31),
+                (5.72f, 10.83f, 3.95f, 2.45f, 17f, 30), (-8.05f, 7.92f, 2.83f, 1.60f, 42f, 31),
+                (2.95f, -5.66f, 3.18f, 1.86f, -21f, 31)
+            })
+            {
+                var point = new Vector2(x, z);
+                if (ClearOfDigs(point, .67f + width * .45f))
+                    Add(point, new Vector2(width, length), angle, sprite, new Color(.69f, .75f, .94f, .45f), .008f);
+            }
+
             string tiles = Art + "/Tiles";
             Directory.CreateDirectory(tiles);
             foreach (var (position, tile) in chunks)
             {
                 string name = $"Ground {position.x} {position.y}";
+                Mesh mesh = Save(tile.Mesh(name), $"{tiles}/{name}.asset");
+                if (root.transform.Find(name) != null)
+                    continue;
                 var obj = Group(root.transform, name);
                 obj.position = Origin(position);
                 var renderer = obj.gameObject.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial = materials;
                 FakeLightSource.PrepareRenderer(renderer);
-                obj.gameObject.AddComponent<MeshFilter>().sharedMesh = Save(tile.Mesh(name), $"{tiles}/{name}.asset");
+                obj.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             }
+
+            bool ClearOfDigs(Vector2 point, float radius) => !sites.Any(site =>
+                (new Vector2(site.transform.position.x, site.transform.position.z) - point).sqrMagnitude < radius * radius);
 
             void Add(Vector2 point, Vector2 size, float yaw, int sprite, Color color, float lift)
             {
@@ -641,24 +728,14 @@ namespace MonsterDigger.Editor
 
         private static void ConfigureOcclusion(Transform map, GameObject manager, Camera view, Transform player)
         {
-            var renderers = map.GetComponentsInChildren<Transform>(true)
-                .Where(item => item.name is "dead-tree-01" or "dead-tree-02" or "hooded-angel-statue")
-                .Select(item => item.GetComponentInChildren<MeshRenderer>(true)).Where(renderer => renderer != null)
-                .Distinct().ToArray();
             var occlusion = manager.GetComponent<CemeteryOcclusion>() ?? Undo.AddComponent<CemeteryOcclusion>(manager);
             using var data = new SerializedObject(occlusion);
             data.FindProperty("view").objectReferenceValue = view;
             data.FindProperty("player").objectReferenceValue = player;
             data.FindProperty("exploration").objectReferenceValue = manager.GetComponent<GravediggerExploration>();
-            var trees = data.FindProperty("trees");
-            var fades = data.FindProperty("fadeMaterials");
-            trees.arraySize = fades.arraySize = renderers.Length;
-            for (int i = 0; i < renderers.Length; i++)
-            {
-                Material solid = renderers[i].sharedMaterial;
-                trees.GetArrayElementAtIndex(i).objectReferenceValue = renderers[i];
-                fades.GetArrayElementAtIndex(i).objectReferenceValue = FadeMaterial(solid, $"{Art}/{solid.name}Fade.mat");
-            }
+            data.FindProperty("scenery").objectReferenceValue = map;
+            data.FindProperty("fadeTemplate").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<Material>(Art + "/hooded-angel-statueFade.mat");
             data.ApplyModifiedProperties();
         }
 

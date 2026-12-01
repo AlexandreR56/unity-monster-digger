@@ -40,6 +40,45 @@ namespace MonsterDigger.Editor
             Selection.activeGameObject = exploration.transform.Find("Exploration HUD").gameObject;
         }
 
+        [MenuItem("Tools/Monster Digger/Install first delivery guidance")]
+        private static void InstallDeliveryGuidance()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != CemeteryGroundAuthoring.ScenePath || EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Open Main in Edit Mode.");
+            var manager = scene.GetRootGameObjects().Single(root => root.name == "GameManager");
+            var hud = manager.GetComponentInChildren<ExplorationHud>(true);
+            ConfigureDeliveryGuidance(hud, hud.transform.Find("Safe Area"), manager.GetComponent<ExplorationEffects>());
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException("Could not save laboratory guidance.");
+        }
+
+        private static void ConfigureDeliveryGuidance(ExplorationHud hud, Transform safe, ExplorationEffects effects)
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(Art + "LaboratoryDirection.png");
+            if (importer.textureType != TextureImporterType.Sprite)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+            Transform existing = safe.Find("Laboratory direction");
+            var arrow = existing != null ? existing.GetComponent<Image>() :
+                AddIcon(safe, "Laboratory direction", Custom("LaboratoryDirection"), Vector2.zero, new Vector2(165f, 101f));
+            arrow.raycastTarget = false;
+            arrow.enabled = false;
+            using var ui = new SerializedObject(hud);
+            ui.FindProperty("laboratoryDirection").objectReferenceValue = arrow;
+            ui.ApplyModifiedProperties();
+            using var settings = new SerializedObject(effects);
+            settings.FindProperty("bagFullSound").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Brototo/Gameplay/Audio/StarChime.wav");
+            settings.ApplyModifiedProperties();
+        }
+
         internal static void Build(Scene scene, GravediggerExploration exploration)
         {
             Sprite bone = Custom("Bone");
@@ -129,6 +168,7 @@ namespace MonsterDigger.Editor
                 BindArray(binding.FindProperty("shortcuts"), shortcuts);
                 BindArray(binding.FindProperty("closers"), closers);
                 binding.ApplyModifiedPropertiesWithoutUndo();
+                ConfigureDeliveryGuidance(hud, safe, state.GetComponent<ExplorationEffects>());
 
                 Undo.RegisterCreatedObjectUndo(root, "Install native Stone HUD");
                 if (previous != null)

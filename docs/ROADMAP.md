@@ -21,6 +21,8 @@ Chaque lot reprend les critères de la section 9 de la [référence maîtresse](
 et actualise la [matrice de progression](PROGRESSION.md). Le socle se vérifie sur
 [Foundation](DEV_HANDOFF.md). L’autorisation du développeur ouvre le lot 1.
 
-Le Polish V4 prépare la circulation dans le secteur sûr et introduit un premier
-compagnon. La future spécification de combat en exploration et de progression
-mettra à jour les lots liés aux secteurs dangereux et à l’armée.
+Le Polish V5 clôt le chantier de présentation avant l’armée. Le prochain lot
+à spécifier couvre l’escorte dans les secteurs dangereux, le combat pendant
+l’exploration et la progression par les pièces trouvées sur place. Les lots
+ci-dessus donnent les jalons historiques à réviser avec cette spécification.
+Voir [la préparation technique de l’armée](POLISH_V5.md#préparation-de-larmée).

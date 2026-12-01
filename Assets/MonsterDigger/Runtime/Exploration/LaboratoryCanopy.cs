@@ -16,6 +16,8 @@ namespace MonsterDigger.Exploration
         private MaterialPropertyBlock tint;
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
+        internal Renderer Roof => canopy;
+
         public void SetAssemblyOpen(bool value) => assemblyOpen = value;
 
         public void Configure(Transform player, Renderer roof, Bounds walkableInterior)

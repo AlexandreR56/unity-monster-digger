@@ -64,10 +64,10 @@ namespace MonsterDigger.Creatures
             bool valid = state is State.Valid or State.ReplaceValid;
             bool focus = state is State.Compatible or State.Replace || valid;
             bool category = state == State.Category;
-            float contrast = state == State.Dimmed ? .23f : state == State.Idle ? .71f : 1f;
+            float contrast = state == State.Dimmed ? .42f : state == State.Idle ? .84f : 1f;
             var edgeColor = valid ? new Color(.43f, 1f, .58f) :
                 focus ? new Color(1f, .91f, 1f) :
-                category ? new Color(.85f, .62f, 1f) : new Color(.73f, .46f, 1f);
+                category ? new Color(.99f, .96f, 1f) : new Color(.80f, .62f, 1f);
             edgeColor.a = opacity * contrast * (focus ? 1f : .91f);
             var fillColor = new Color(.15f, .053f, .28f,
                 replacing ? 0f : opacity * (state == State.Dimmed ? .18f : .65f));

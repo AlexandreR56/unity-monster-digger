@@ -91,6 +91,14 @@ namespace Brototo.Recording.Editor
         private static bool ReadPointer(out Vector2 position, out bool down, out bool held)
         {
 #if ENABLE_INPUT_SYSTEM
+            var touch = Touchscreen.current?.primaryTouch;
+            if (touch != null && (touch.press.isPressed || touch.press.wasReleasedThisFrame))
+            {
+                position = touch.position.ReadValue();
+                down = touch.press.wasPressedThisFrame;
+                held = touch.press.isPressed;
+                return true;
+            }
             var mouse = Mouse.current;
             if (mouse == null) { position = default; down = held = false; return false; }
             position = mouse.position.ReadValue();

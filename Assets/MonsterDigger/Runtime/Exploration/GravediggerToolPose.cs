@@ -57,6 +57,8 @@ namespace MonsterDigger.Exploration
 
         internal void RadarFlash(float proximity) => flash = Mathf.Lerp(.8f, 2.3f, proximity);
 
+        internal void QuietRadar() => flash = 0f;
+
         internal void Search()
         {
             holdingShovel = false;

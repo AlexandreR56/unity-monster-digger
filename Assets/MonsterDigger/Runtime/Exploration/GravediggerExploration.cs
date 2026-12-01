@@ -20,6 +20,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private BodyPartDefinition[] anatomyCatalog = Array.Empty<BodyPartDefinition>();
         [SerializeField] private ExcavationHolePalette holePalette;
         public const float DefaultRadarRange = 5.8f / 3f;
+        private const float PickupRangeSquared = 1.17f * 1.17f;
         [SerializeField, Min(.5f)] private float radarRange = DefaultRadarRange;
         [SerializeField, Min(.1f)] private float waveDuration = .53f;
         [SerializeField, Min(.1f)] private float slowPulse = 1.75f;
@@ -47,7 +48,7 @@ namespace MonsterDigger.Exploration
         private float proximity;
         private bool waveActive;
         private bool revealedOnWave;
-        private bool bagFullReported;
+        private bool searchVisible = true;
         private Vector3 waveCenter;
         private long sequence;
         private bool dirty;
@@ -102,6 +103,11 @@ namespace MonsterDigger.Exploration
         internal event Action InventoryChanged;
         internal int BagCapacity => capacity;
         internal int CarriedCount => carried.Count;
+        internal bool BagFull => carried.Count >= capacity;
+        internal bool GuideFirstDelivery => BagFull && monsters.Count == 0 && !suspended;
+        internal Vector3 LaboratoryEntrance => laboratory.position;
+        internal Vector3 PlayerPosition => player.transform.position;
+        internal Camera View => effects.View;
         internal BodyPartInventory Anatomy => inventory;
         internal IReadOnlyList<BodyPartDefinition> AnatomyCatalog => anatomyCatalog;
         internal RevivedMonster LatestMonster => monsters.Count == 0 ? null : monsters[monsters.Count - 1];
@@ -111,17 +117,14 @@ namespace MonsterDigger.Exploration
             revealedReward != null && revealedReward.State == Stage.Unearthed && !revealedReward.ReadyToCollect
                 ? revealedReward.Surface : null;
 
+        internal Vector3? VisibleReward => (digging != null ? digging : revealedReward)?.VisibleReward;
+
         internal void SuspendForLaboratory(bool value)
         {
             suspended = value;
-            if (!value)
-            {
-                pulseTimer = .28f;
-                return;
-            }
-            CancelDig();
-            waveActive = false;
-            effects.Radar(Vector3.zero, 0f, 1f, 0f);
+            if (value)
+                CancelDig();
+            RefreshSearchPresentation();
         }
 
         internal void DepositAtLaboratory()
@@ -182,6 +185,8 @@ namespace MonsterDigger.Exploration
             }
             Restore();
             inventory.SetUnlimited(AllowUnlimitedAssembly);
+            RefreshSearchPresentation();
+            RefreshCarriedDisplay();
             InventoryChanged?.Invoke();
             pulseTimer = .2f;
         }
@@ -193,15 +198,50 @@ namespace MonsterDigger.Exploration
             float dt = Time.deltaTime;
             if (dt <= 0f || suspended)
                 return;
+            if (player.IsMoveRequested && revealedReward != null && revealedReward.HasAnatomyPresentation)
+                FinishPresentationOnDeparture(revealedReward);
             if ((sampleTime -= dt) <= 0f)
             {
                 sampleTime = .10f;
                 SampleNearby();
             }
-            AdvanceWave(dt);
-            if (digging == null && (pulseTimer -= dt) <= 0)
-                StartWave();
-            AdvanceDig(dt);
+            RefreshSearchPresentation();
+            if (searchVisible)
+            {
+                AdvanceWave(dt);
+                if ((pulseTimer -= dt) <= 0)
+                    StartWave();
+            }
+            if (!BagFull)
+                AdvanceDig(dt);
+            RefreshCarriedDisplay();
+        }
+
+        private void RefreshCarriedDisplay()
+        {
+            bool interaction = DigSurface.HasValue;
+            int first = Mathf.Max(0, carried.Count - ExcavationSite.VisibleCarryLimit);
+            for (int i = 0; i < carried.Count; i++)
+                carried[i].ShowCarried(i - first, !interaction && i >= first);
+        }
+
+        private void RefreshSearchPresentation()
+        {
+            bool show = !suspended && !BagFull && digging == null &&
+                (revealedReward == null || revealedReward.ReadyToCollect);
+            if (show == searchVisible)
+                return;
+            searchVisible = show;
+            foreach (var site in sites)
+                site.SetSearchVisible(show);
+            if (show)
+                pulseTimer = .28f;
+            else
+            {
+                waveActive = false;
+                tools.QuietRadar();
+                effects.Radar(Vector3.zero, 0f, 1f, 0f);
+            }
         }
 
         private void SampleNearby()
@@ -223,7 +263,7 @@ namespace MonsterDigger.Exploration
                     nearby = site;
                     nearest = distance;
                 }
-                else if (site.ReadyToCollect && distance <= 1.17f * 1.17f)
+                else if (site.ReadyToCollect && distance <= PickupRangeSquared)
                     Collect(site);
             }
         }
@@ -300,6 +340,7 @@ namespace MonsterDigger.Exploration
                 digMotor ??= player.GetComponent<CharacterController>();
                 digStance = FindDigStance(digging.Surface);
                 digging.BeginDig(digStance);
+                RefreshSearchPresentation();
                 effects.EquipShovel();
                 effects.Focus(true);
                 effects.React(ExplorationEffects.Reaction.Focus, .44f);
@@ -347,7 +388,7 @@ namespace MonsterDigger.Exploration
                 completed.SetStage(Stage.Unearthed, null, 0, true);
                 revealedReward = completed;
                 Commit();
-                effects.Unearth(completed.Surface, completed.RewardCenter, completed.ShowcaseRare);
+                effects.Unearth(completed);
             }
         }
 
@@ -382,23 +423,30 @@ namespace MonsterDigger.Exploration
             tools.Search();
         }
 
-        private void Collect(ExcavationSite site)
+        private void FinishPresentationOnDeparture(ExcavationSite site)
         {
-            if (carried.Count >= capacity)
+            effects.DismissRewardPresentation();
+            if (!BagFull && site.Accessible && DistanceSquared(player.transform.position, site.Surface) <= PickupRangeSquared)
             {
-                if (!bagFullReported)
-                {
-                    bagFullReported = true;
-                    effects.React(ExplorationEffects.Reaction.Frustration, .75f);
-                }
+                Collect(site);
                 return;
             }
+
+            site.SetStage(Stage.Unearthed, null, 0, false);
+            revealedReward = null;
+        }
+
+        private void Collect(ExcavationSite site)
+        {
+            if (BagFull)
+                return;
             site.SetStage(Stage.Carried, bag, carried.Count, true);
             if (revealedReward == site)
                 revealedReward = null;
             carried.Add(site);
             Commit();
-            effects.Pickup();
+            effects.Pickup(BagFull);
+            RefreshSearchPresentation();
             InventoryChanged?.Invoke();
         }
 
@@ -410,7 +458,7 @@ namespace MonsterDigger.Exploration
                 inventory.Deposit(site.SiteId, site.Anatomy);
             }
             carried.Clear();
-            bagFullReported = false;
+            RefreshSearchPresentation();
             Commit();
             effects.Deposit(laboratory.position);
             InventoryChanged?.Invoke();
@@ -556,7 +604,7 @@ namespace MonsterDigger.Exploration
             inventory.Reset();
             monsters.Clear();
             pulseTargets.Clear();
-            waveActive = bagFullReported = false;
+            waveActive = false;
             pulseTimer = .2f;
             sequence = 0;
             dirty = preservePrimary = false;
@@ -564,6 +612,7 @@ namespace MonsterDigger.Exploration
             foreach (ExcavationSite site in sites)
                 site.SetStage(Stage.Buried, null, 0, false);
             effects.Radar(Vector3.zero, 0, 1, 0);
+            RefreshSearchPresentation();
             InventoryChanged?.Invoke();
         }
 

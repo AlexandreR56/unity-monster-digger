@@ -7,6 +7,7 @@ using UnityEngine.UI;
 
 namespace MonsterDigger.Exploration
 {
+    [DefaultExecutionOrder(120)]
     public sealed class ExplorationHud : MonoBehaviour
     {
         [SerializeField] private GravediggerExploration exploration;
@@ -20,12 +21,16 @@ namespace MonsterDigger.Exploration
         [SerializeField] private RectTransform footer;
         [SerializeField] private TMP_Text gold, bag, bones, skulls, rareSkulls, questCarried, questStored;
         [SerializeField] private Slider sound, music;
+        [SerializeField] private Image laboratoryDirection;
 
         private bool preferencesChanged;
         private float footerHeight;
         private float bottomInset = -1f;
         private int lastCarried;
         private ButtonPressBounce bagPulse;
+        private Vector3 bagScale;
+        private Color bagColor;
+        private float bagHighlight;
         private Vector2 footerCanvasSize;
 
         private void Awake()
@@ -41,6 +46,8 @@ namespace MonsterDigger.Exploration
             BindVolume(music, GameAudioMix.Channel.Music);
             footerHeight = footer.sizeDelta.y;
             bagPulse = shortcuts[0].GetComponent<ButtonPressBounce>();
+            bagScale = bag.rectTransform.localScale;
+            bagColor = bag.color;
         }
 
         private void OnEnable()
@@ -60,6 +67,49 @@ namespace MonsterDigger.Exploration
             ExtendFooterUnderSafeArea();
             if (modal.activeSelf && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                 Close();
+        }
+
+        private void LateUpdate()
+        {
+            if (bagHighlight > 0f)
+            {
+                bagHighlight = Mathf.Max(0f, bagHighlight - Time.deltaTime);
+                float amount = Mathf.SmoothStep(0f, 1f, bagHighlight / .55f);
+                bag.rectTransform.localScale = bagScale * (1f + .27f * amount);
+                bag.color = Color.Lerp(bagColor, new Color(1f, .84f, .45f), amount);
+            }
+            if (laboratoryDirection == null)
+                return;
+
+            bool guide = exploration.GuideFirstDelivery && !modal.activeSelf;
+            laboratoryDirection.enabled = guide;
+            if (!guide)
+                return;
+
+            var arrow = laboratoryDirection.rectTransform;
+            var safe = (RectTransform)arrow.parent;
+            var view = exploration.View;
+            Vector3 entrance = exploration.LaboratoryEntrance;
+            Vector3 target = view.WorldToScreenPoint(entrance + Vector3.up * 1.05f);
+            Vector3 player = exploration.PlayerPosition;
+            Vector3 heading = Vector3.ProjectOnPlane(entrance - player, Vector3.up);
+            Vector2 origin = view.WorldToScreenPoint(player + Vector3.up * 1.05f);
+            Vector2 forward = (Vector2)view.WorldToScreenPoint(player + Vector3.up * 1.05f + heading.normalized) - origin;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(safe, target, null, out Vector2 position);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(safe, origin, null, out Vector2 localPlayer);
+
+            Rect area = safe.rect;
+            float left = area.xMin + 158f, right = area.xMax - 158f;
+            float bottom = area.yMin + 300f, top = area.yMax - 365f;
+            if (target.z <= 0f)
+                position = localPlayer + forward.normalized * area.size.magnitude;
+            position.x = Mathf.Clamp(position.x, left, right);
+            position.y = Mathf.Clamp(position.y, bottom, top);
+            float pulse = .5f + .5f * Mathf.Sin(Time.time * 5.2f);
+            arrow.anchoredPosition = position;
+            arrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg - 13f);
+            arrow.localScale = Vector3.one * Mathf.Lerp(.91f, 1.05f, pulse);
+            laboratoryDirection.color = new Color(1f, 1f, 1f, Mathf.Lerp(.78f, 1f, pulse));
         }
 
         private void ExtendFooterUnderSafeArea()
@@ -100,8 +150,12 @@ namespace MonsterDigger.Exploration
         {
             var findings = exploration.Inventory();
             bag.text = $"{exploration.CarriedCount}/{exploration.BagCapacity}";
-            if (exploration.CarriedCount > lastCarried && bagPulse != null)
-                bagPulse.PlayGuidance();
+            if (exploration.CarriedCount > lastCarried)
+            {
+                bagPulse?.PlayGuidance();
+                if (exploration.BagFull)
+                    bagHighlight = .55f;
+            }
             lastCarried = exploration.CarriedCount;
             bones.text = findings.Bones.ToString();
             skulls.text = findings.Skulls.ToString();
@@ -137,6 +191,11 @@ namespace MonsterDigger.Exploration
         private void OnDisable()
         {
             Close();
+            bagHighlight = 0f;
+            bag.rectTransform.localScale = bagScale;
+            bag.color = bagColor;
+            if (laboratoryDirection != null)
+                laboratoryDirection.enabled = false;
             economy.Changed -= RefreshGold;
             exploration.InventoryChanged -= RefreshInventory;
         }

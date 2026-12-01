@@ -1,117 +1,282 @@
 using System.Collections.Generic;
 using MonsterDigger.Creatures;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace MonsterDigger.Exploration
 {
+    [DefaultExecutionOrder(110)]
     public sealed class CemeteryOcclusion : MonoBehaviour
     {
         [SerializeField] private Camera view;
         [SerializeField] private Transform player;
         [SerializeField] private GravediggerExploration exploration;
-        [SerializeField] private MeshRenderer[] trees;
-        [SerializeField] private Material[] fadeMaterials;
+        [SerializeField] private Transform scenery;
+        [SerializeField] private Material fadeTemplate;
 
-        private readonly Dictionary<Mesh, (Vector3[] Vertices, int[] Indices)> geometry = new();
         private static readonly int ColorId = Shader.PropertyToID("_BaseColor");
+        private readonly Dictionary<Mesh, (Vector3[] Vertices, int[] Indices)> geometry = new();
+        private readonly Dictionary<Material, Material> fadeMaterials = new();
+        private readonly Dictionary<Outline, int> suppressedOutlines = new();
+        private readonly List<Obstacle> obstacles = new();
+        private readonly List<Obstacle> nearby = new();
+        private readonly List<Obstacle> fading = new();
+        private readonly HashSet<Obstacle> blocked = new();
         private MaterialPropertyBlock tint;
-        private MeshRenderer candidate, fading;
-        private Material solid;
-        private Outline outline;
-        private bool outlineEnabled;
-        private float opacity = 1f, interval;
         private LaboratoryController laboratory;
+        private float timeToSample;
+        private bool indexed;
+
+        private sealed class Obstacle
+        {
+            public MeshRenderer Renderer;
+            public Mesh Mesh;
+            public Outline Outline;
+            public Bounds Bounds;
+            public Material[] Solid;
+            public MaterialPropertyBlock[] OriginalBlocks;
+            public float Opacity = 1f;
+        }
 
         private void Awake() => TryGetComponent(out laboratory);
 
-        private void LateUpdate()
+        private void IndexScenery()
         {
-            float dt = Time.deltaTime;
-            interval -= dt;
-            if (interval <= 0f)
-            {
-                interval = .11f;
-                candidate = null;
-                if (!exploration.Suspended)
-                {
-                    Vector3 origin = view.transform.position;
-                    if (exploration.DigSurface is Vector3 point)
-                    {
-                        Vector3 opening = point + Vector3.up * .08f;
-                        Vector3 side = view.transform.right * .46f;
-                        candidate = FindObstruction(origin, opening) ??
-                            FindObstruction(origin, opening + side) ?? FindObstruction(origin, opening - side);
-                    }
-                    candidate ??= FindObstruction(origin, player.position + Vector3.up * .76f);
-                    candidate ??= FindObstruction(origin, player.position + Vector3.up * .43f);
-                    if (candidate == null && laboratory != null && laboratory.EscortPosition is Vector3 creature)
-                    {
-                        Vector3 screen = view.WorldToViewportPoint(creature);
-                        if (screen.z > 0f && screen.x > 0f && screen.x < 1f && screen.y > 0f && screen.y < 1f)
-                            candidate = FindObstruction(origin, creature + Vector3.up * .57f);
-                    }
-                }
-            }
-            if (fading == null && candidate != null)
-            {
-                int index = System.Array.IndexOf(trees, candidate);
-                if (index < 0) return;
-                fading = candidate;
-                solid = fading.sharedMaterial;
-                outline = fading.GetComponentInParent<Outline>();
-                outlineEnabled = outline != null && outline.enabled;
-                if (outlineEnabled) outline.enabled = false;
-                fading.sharedMaterial = fadeMaterials[index];
-            }
-            if (fading == null) return;
-            opacity = Mathf.MoveTowards(opacity, candidate == fading ? .23f : 1f, 6.7f * dt);
-            if (opacity >= 1f && candidate != fading)
-            {
-                ResetTree();
+            if (indexed || scenery == null || fadeTemplate == null)
                 return;
+            indexed = true;
+            var roof = scenery.GetComponentInChildren<LaboratoryCanopy>(true)?.Roof;
+            foreach (var renderer in scenery.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (renderer == roof || !renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null ||
+                    !filter.sharedMesh.isReadable)
+                    continue;
+                Material surface = renderer.sharedMaterial;
+                if (surface == null || surface.shader != fadeTemplate.shader ||
+                    surface.renderQueue >= (int)RenderQueue.Transparent || renderer.bounds.size.y < .24f)
+                    continue;
+                obstacles.Add(new Obstacle
+                {
+                    Renderer = renderer,
+                    Mesh = filter.sharedMesh,
+                    Outline = renderer.GetComponentInParent<Outline>()
+                });
             }
-            tint ??= new MaterialPropertyBlock();
-            fading.GetPropertyBlock(tint);
-            Color color = solid.color;
-            color.a = opacity;
-            tint.SetColor(ColorId, color);
-            fading.SetPropertyBlock(tint);
         }
 
-        public bool IsObstructed(Vector3 origin, Vector3 point) => FindObstruction(origin, point) != null;
-
-        private MeshRenderer FindObstruction(Vector3 start, Vector3 point)
+        private void LateUpdate()
         {
-            Vector3 delta = point - start;
-            float best = delta.magnitude;
-            var sight = new Ray(start, delta / Mathf.Max(.01f, best));
-            MeshRenderer result = null;
-            foreach (var tree in trees)
+            if (view == null || exploration == null || player == null)
+                return;
+            IndexScenery();
+            float dt = Time.deltaTime;
+            timeToSample -= dt;
+            if (timeToSample <= 0f)
             {
-                if (!tree.enabled || !tree.gameObject.activeInHierarchy ||
-                    !tree.bounds.IntersectRay(sight, out float entry) || entry >= best)
+                timeToSample = .08f;
+                blocked.Clear();
+                if (!exploration.Suspended)
+                {
+                    Vector3 feet = player.position;
+                    Vector3? surface = exploration.DigSurface;
+                    Vector3? reward = exploration.VisibleReward;
+                    Vector3? escort = laboratory != null ? laboratory.EscortPosition : null;
+                    CacheNearby(feet, surface, reward, escort);
+                    Sample(feet + Vector3.up * .32f);
+                    Sample(feet + Vector3.up * .84f);
+                    if (surface is Vector3 point)
+                    {
+                        Vector3 opening = point + Vector3.up * .08f;
+                        Vector3 side = view.transform.right * .44f;
+                        Sample(opening);
+                        Sample(opening + side);
+                        Sample(opening - side);
+                    }
+                    if (reward is Vector3 piece)
+                    {
+                        Vector3 side = view.transform.right * .20f;
+                        Vector3 up = view.transform.up * .19f;
+                        Sample(piece);
+                        Sample(piece + side);
+                        Sample(piece - side);
+                        Sample(piece + up);
+                        Sample(piece - up);
+                    }
+                    if (escort is Vector3 companion)
+                        Sample(companion + Vector3.up * .57f);
+                }
+                foreach (Obstacle obstacle in blocked)
+                    if (obstacle.Solid == null)
+                        BeginFade(obstacle);
+            }
+
+            for (int i = fading.Count - 1; i >= 0; i--)
+            {
+                Obstacle obstacle = fading[i];
+                float goal = blocked.Contains(obstacle) ? .18f : 1f;
+                float opacity = Mathf.MoveTowards(obstacle.Opacity, goal, dt * (goal < 1f ? 12f : 6f));
+                if (opacity >= 1f && goal >= 1f)
+                {
+                    Restore(obstacle);
+                    fading.RemoveAt(i);
+                }
+                else if (opacity != obstacle.Opacity)
+                    SetOpacity(obstacle, opacity);
+            }
+        }
+
+        private void CacheNearby(Vector3 feet, Vector3? surface, Vector3? reward, Vector3? escort)
+        {
+            var volume = new Bounds(view.transform.position, Vector3.zero);
+            volume.Encapsulate(feet + Vector3.up);
+            if (surface.HasValue) volume.Encapsulate(surface.Value);
+            if (reward.HasValue) volume.Encapsulate(reward.Value);
+            if (escort.HasValue) volume.Encapsulate(escort.Value + Vector3.up);
+            volume.Expand(1.2f);
+            nearby.Clear();
+            foreach (Obstacle obstacle in obstacles)
+            {
+                MeshRenderer renderer = obstacle.Renderer;
+                if (!renderer || !renderer.enabled || !renderer.gameObject.activeInHierarchy)
                     continue;
-                var filter = tree.GetComponent<MeshFilter>();
-                Mesh mesh = filter.sharedMesh;
+                obstacle.Bounds = renderer.bounds;
+                if (volume.Intersects(obstacle.Bounds))
+                    nearby.Add(obstacle);
+            }
+        }
+
+        private void Sample(Vector3 point)
+        {
+            Vector3 screen = view.WorldToViewportPoint(point);
+            if (screen.z <= 0f || screen.x <= 0f || screen.x >= 1f || screen.y <= 0f || screen.y >= 1f)
+                return;
+            FindObstructions(view.transform.position, point, blocked);
+        }
+
+        public bool IsObstructed(Vector3 origin, Vector3 point)
+        {
+            IndexScenery();
+            return FindObstructions(origin, point, null);
+        }
+
+        private bool FindObstructions(Vector3 origin, Vector3 point, HashSet<Obstacle> hits)
+        {
+            Vector3 delta = point - origin;
+            float limit = delta.magnitude - .04f;
+            if (limit <= 0f)
+                return false;
+            var ray = new Ray(origin, delta.normalized);
+            foreach (Obstacle obstacle in hits == null ? obstacles : nearby)
+            {
+                MeshRenderer renderer = obstacle.Renderer;
+                if (hits == null && (!renderer || !renderer.enabled || !renderer.gameObject.activeInHierarchy))
+                    continue;
+                if (hits != null && hits.Contains(obstacle))
+                    continue;
+                Bounds bounds = hits == null ? renderer.bounds : obstacle.Bounds;
+                if (!bounds.IntersectRay(ray, out float entry) || entry >= limit)
+                    continue;
+
+                Mesh mesh = obstacle.Mesh;
                 if (!geometry.TryGetValue(mesh, out var cached))
                 {
                     cached = (mesh.vertices, mesh.triangles);
                     geometry.Add(mesh, cached);
                 }
-                Matrix4x4 local = tree.worldToLocalMatrix;
-                Vector3 origin = local.MultiplyPoint3x4(start);
-                Vector3 direction = local.MultiplyVector(sight.direction);
+                Matrix4x4 local = renderer.transform.worldToLocalMatrix;
+                Vector3 start = local.MultiplyPoint3x4(origin);
+                Vector3 direction = local.MultiplyVector(ray.direction);
                 for (int i = 0; i < cached.Indices.Length; i += 3)
                 {
-                    Vector3 a = cached.Vertices[cached.Indices[i]], b = cached.Vertices[cached.Indices[i + 1]],
-                        c = cached.Vertices[cached.Indices[i + 2]];
-                    if (!Intersects(origin, direction, a, b, c, out float depth) || depth >= best - .02f)
+                    Vector3 a = cached.Vertices[cached.Indices[i]];
+                    Vector3 b = cached.Vertices[cached.Indices[i + 1]];
+                    Vector3 c = cached.Vertices[cached.Indices[i + 2]];
+                    if (!Intersects(start, direction, a, b, c, out float depth) || depth >= limit)
                         continue;
-                    best = depth;
-                    result = tree;
+                    if (hits == null)
+                        return true;
+                    hits.Add(obstacle);
+                    break;
                 }
             }
-            return result;
+            return hits != null && hits.Count > 0;
+        }
+
+        private void BeginFade(Obstacle obstacle)
+        {
+            Outline outline = obstacle.Outline;
+            if (outline != null)
+            {
+                if (suppressedOutlines.TryGetValue(outline, out int count))
+                    suppressedOutlines[outline] = count + 1;
+                else if (outline.enabled)
+                {
+                    outline.enabled = false;
+                    suppressedOutlines.Add(outline, 1);
+                }
+            }
+
+            MeshRenderer renderer = obstacle.Renderer;
+            obstacle.Solid = renderer.sharedMaterials;
+            if (obstacle.OriginalBlocks == null || obstacle.OriginalBlocks.Length != obstacle.Solid.Length)
+                obstacle.OriginalBlocks = new MaterialPropertyBlock[obstacle.Solid.Length];
+            var materials = new Material[obstacle.Solid.Length];
+            for (int i = 0; i < materials.Length; i++)
+            {
+                var original = obstacle.OriginalBlocks[i] ??= new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(original, i);
+                materials[i] = GetFadeMaterial(obstacle.Solid[i]);
+            }
+            renderer.sharedMaterials = materials;
+            fading.Add(obstacle);
+        }
+
+        private Material GetFadeMaterial(Material source)
+        {
+            if (source == null || source.shader != fadeTemplate.shader ||
+                source.renderQueue >= (int)RenderQueue.Transparent)
+                return source;
+            if (fadeMaterials.TryGetValue(source, out Material material))
+                return material;
+
+            material = new Material(source);
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_ZWrite", 0f);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_SrcBlend", (float)BlendMode.One);
+            material.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            material.SetShaderPassEnabled("ShadowCaster", false);
+            material.SetShaderPassEnabled("DepthOnly", false);
+            fadeMaterials.Add(source, material);
+            return material;
+        }
+
+        private void SetOpacity(Obstacle obstacle, float opacity)
+        {
+            obstacle.Opacity = opacity;
+            tint ??= new MaterialPropertyBlock();
+            if (!obstacle.Renderer)
+                return;
+            for (int i = 0; i < obstacle.Solid.Length; i++)
+            {
+                Material source = obstacle.Solid[i];
+                if (source == null || !fadeMaterials.ContainsKey(source))
+                    continue;
+                MaterialPropertyBlock original = obstacle.OriginalBlocks[i];
+                obstacle.Renderer.GetPropertyBlock(tint);
+                Color color = original.HasColor(ColorId) ? original.GetColor(ColorId) :
+                    tint.HasColor(ColorId) ? tint.GetColor(ColorId) : source.color;
+                if (!original.isEmpty)
+                    obstacle.Renderer.GetPropertyBlock(tint, i);
+                color.a *= opacity;
+                tint.SetColor(ColorId, color);
+                obstacle.Renderer.SetPropertyBlock(tint, i);
+            }
         }
 
         private static bool Intersects(Vector3 origin, Vector3 direction, Vector3 a, Vector3 b, Vector3 c, out float depth)
@@ -120,7 +285,10 @@ namespace MonsterDigger.Exploration
             Vector3 span = b - a, edge = c - a;
             Vector3 p = Vector3.Cross(direction, edge);
             float determinant = Vector3.Dot(span, p);
-            if (Mathf.Abs(determinant) < .00001f) return false;
+            // Imported props can have millimetre mesh coordinates under a very large Transform.
+            // Compare against a relative tolerance while preserving the world distance parameter.
+            float tolerance = 1e-10f * span.sqrMagnitude * edge.sqrMagnitude * direction.sqrMagnitude;
+            if (determinant * determinant <= tolerance) return false;
             float inverse = 1 / determinant;
             Vector3 from = origin - a;
             float u = Vector3.Dot(from, p) * inverse;
@@ -132,16 +300,44 @@ namespace MonsterDigger.Exploration
             return depth > 0;
         }
 
-        private void ResetTree()
+        private void Restore(Obstacle obstacle)
         {
-            if (fading == null) return;
-            fading.SetPropertyBlock(null);
-            fading.sharedMaterial = solid;
-            if (outlineEnabled && outline != null) outline.enabled = true;
-            fading = null;
-            opacity = 1f;
+            if (obstacle.Renderer)
+            {
+                obstacle.Renderer.sharedMaterials = obstacle.Solid;
+                for (int i = 0; i < obstacle.Solid.Length; i++)
+                {
+                    MaterialPropertyBlock original = obstacle.OriginalBlocks[i];
+                    obstacle.Renderer.SetPropertyBlock(original.isEmpty ? null : original, i);
+                }
+            }
+            obstacle.Solid = null;
+            obstacle.Opacity = 1f;
+            Outline outline = obstacle.Outline;
+            if (outline == null || !suppressedOutlines.TryGetValue(outline, out int count))
+                return;
+            if (count > 1)
+                suppressedOutlines[outline] = count - 1;
+            else
+            {
+                suppressedOutlines.Remove(outline);
+                outline.enabled = true;
+            }
         }
 
-        private void OnDisable() => ResetTree();
+        private void OnDisable()
+        {
+            foreach (Obstacle obstacle in fading)
+                Restore(obstacle);
+            fading.Clear();
+            blocked.Clear();
+            timeToSample = 0f;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Material material in fadeMaterials.Values)
+                Destroy(material);
+        }
     }
 }

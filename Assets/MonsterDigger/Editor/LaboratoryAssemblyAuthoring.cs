@@ -352,6 +352,76 @@ namespace MonsterDigger.Editor
                 throw new InvalidOperationException("Could not save the laboratory polish.");
         }
 
+        [MenuItem("Tools/Monster Digger/Apply laboratory polish V5")]
+        private static void SimplifyInstalledInventory()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != CemeteryGroundAuthoring.ScenePath || EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Open Main in Edit Mode.");
+            var manager = scene.GetRootGameObjects().Single(root => root.name == "GameManager");
+            var hud = manager.GetComponentInChildren<LaboratoryAssemblyUI>(true);
+            using var ui = new SerializedObject(hud);
+            var tabs = ui.FindProperty("tabs");
+            var selections = ui.FindProperty("tabSelection");
+            for (int i = 0; i < tabs.arraySize; i++)
+                StyleCategory((Button)tabs.GetArrayElementAtIndex(i).objectReferenceValue,
+                    (Image)selections.GetArrayElementAtIndex(i).objectReferenceValue, i);
+
+            var cards = ui.FindProperty("cards");
+            for (int i = 0; i < cards.arraySize; i++)
+                StyleCard(((LaboratoryPartCard)cards.GetArrayElementAtIndex(i).objectReferenceValue).transform);
+
+            foreach (string name in new[] { "power", "speed", "health" })
+            {
+                var gauge = (LaboratoryGauge)ui.FindProperty(name).objectReferenceValue;
+                var row = (RectTransform)gauge.transform.Find(char.ToUpperInvariant(name[0]) + name.Substring(1) + " gauge");
+                Undo.RecordObject(row, "Thicken statistic gauge");
+                row.sizeDelta = new Vector2(row.sizeDelta.x, 52f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(row);
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new IOException("Unable to save laboratory inventory in Main.");
+        }
+
+        private static void StyleCategory(Button button, Image selection, int index)
+        {
+            var background = (Image)button.targetGraphic;
+            var icon = button.transform.Find("Icon").GetComponent<Image>();
+            RectTransform rect = icon.rectTransform;
+            Undo.RecordObjects(new Object[] { background, selection, icon, rect }, "Simplify anatomy category");
+            background.sprite = PaintedSprite("InventoryCell");
+            background.color = new Color(.82f, .74f, .91f);
+            selection.sprite = PaintedSprite("CategoryGold");
+            selection.color = new Color(1f, .91f, .74f);
+            icon.sprite = PaintedSprite(index switch
+            {
+                0 => "CategoryHead", 1 => "CategoryTorso", 2 => "CategoryArms", _ => "CategoryLegs"
+            });
+            rect.sizeDelta = new Vector2(157f, 104f);
+            rect.anchoredPosition = new Vector2(0f, 1f);
+            foreach (Object changed in new Object[] { background, selection, icon, rect })
+                PrefabUtility.RecordPrefabInstancePropertyModifications(changed);
+        }
+
+        private static void StyleCard(Transform card)
+        {
+            Sprite sprite = PaintedSprite("InventoryCell");
+            var nativeHitArea = card.GetComponent<Image>();
+            var border = card.Find("Carved anatomy frame").GetComponent<Image>();
+            var thumbnail = card.Find("Part illustration").GetComponent<Image>().rectTransform;
+            Undo.RecordObjects(new Object[] { nativeHitArea, border, thumbnail, border.transform }, "Simplify inventory card");
+            nativeHitArea.color = Color.clear;
+            border.sprite = sprite;
+            border.type = Image.Type.Sliced;
+            border.color = new Color(.78f, .69f, .86f);
+            border.transform.SetAsFirstSibling();
+            thumbnail.sizeDelta = Vector2.one * 194f;
+            thumbnail.anchoredPosition = new Vector2(0f, 7f);
+            foreach (Object changed in new Object[] { nativeHitArea, border, thumbnail, border.transform })
+                PrefabUtility.RecordPrefabInstancePropertyModifications(changed);
+        }
+
         [MenuItem("Tools/Monster Digger/Frame assembly camera from table targets")]
         private static void Reframe()
         {
@@ -775,6 +845,7 @@ namespace MonsterDigger.Editor
                 Stretch(selections[i].rectTransform);
                 selections[i].transform.SetSiblingIndex(normal.transform.GetSiblingIndex() + 1);
                 selections[i].enabled = false;
+                StyleCategory(tabs[i], selections[i], i);
             }
 
             var cards = new LaboratoryPartCard[4];
@@ -794,6 +865,7 @@ namespace MonsterDigger.Editor
                 count.fontSizeMax = 53f;
                 cards[i] = card.gameObject.AddComponent<LaboratoryPartCard>();
                 Set(cards[i], ("owner", ui), ("image", image), ("count", count));
+                StyleCard(card);
             }
             var previous = SmallButton(lower, "Previous page", new Vector2(0f, .61f), new Vector2(19, 0), 58f);
             var next = SmallButton(lower, "Next page", new Vector2(1f, .61f), new Vector2(-19, 0), 58f);
@@ -864,12 +936,14 @@ namespace MonsterDigger.Editor
         {
             string path = $"{Creatures}/PolishUI/{image}.png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            if (importer.textureType != TextureImporterType.Sprite)
+            Vector4 border = image == "InventoryCell" ? new Vector4(38, 36, 38, 36) : Vector4.zero;
+            if (importer.textureType != TextureImporterType.Sprite || importer.spriteBorder != border)
             {
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
                 importer.alphaIsTransparency = true;
                 importer.mipmapEnabled = false;
+                importer.spriteBorder = border;
                 importer.SaveAndReimport();
             }
             return Load<Sprite>(path);
@@ -949,7 +1023,7 @@ namespace MonsterDigger.Editor
             var row = (RectTransform)gauge.transform.Find(name + " gauge");
             var track = row.GetComponent<Image>();
             Undo.RecordObjects(new Object[] { row, track }, "Use painted gauge track");
-            row.sizeDelta = new Vector2(282f, 47f);
+            row.sizeDelta = new Vector2(282f, 52f);
             track.sprite = PaintedSprite("GaugeTrack");
             track.type = Image.Type.Simple;
             track.color = Color.white;

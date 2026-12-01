@@ -1,6 +1,28 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- À l’extraction, la pièce anatomique monte dans le tiers supérieur de
+  l’écran et atteint trois fois sa taille de révélation précédente. Elle
+  reste présentée deux secondes devant un bandeau noir à 50 % qui entre
+  par la gauche et sort par la droite. Repartir ferme la présentation et
+  ramasse immédiatement la pièce si elle est à portée et que le sac a de la place.
+- Le Polish V5 suit les obstacles du cimetière depuis la caméra jusqu’au
+  fossoyeur, au trou et à la pièce en mouvement. Il simplifie le laboratoire,
+  signale la première livraison avec une flèche dorée et réutilise l’atlas de
+  sol pour les bordures. La scène conserve les 33 positions de fouille.
+  Le parcours vierge enregistré atteint le premier objet à 5,75 s et
+  l’exploration accompagnée à 62,75 s. Le rechargement du compagnon,
+  la compilation Android et les charges fixes dans l’éditeur sont vérifiés.
+  La recette sur téléphone reste ouverte. [Bilan V5](../docs/POLISH_V5.md)
+- Les sources 2D reçues dans `temp-dev` sont classées dans les dossiers
+  [interface du laboratoire](../art-source/environments/laboratory/interface/polish-v5/),
+  [cadrages](../art-source/environments/laboratory/framing/) et
+  [sol du cimetière](../art-source/environments/cemetery/2d/world-polish/).
+  Les deux vues de l’arbre étaient identiques aux références
+  [déjà classées](../art-source/environments/cemetery/props/decorated-tree/).
+- La prochaine étape vise l’escorte et le combat dans les secteurs dangereux.
+  La sauvegarde contient plusieurs enregistrements de monstres. La scène
+  instancie le dernier monstre comme compagnon. [Game design](../docs/GAME_DESIGN.md)
 - Le Polish V4 corrige l’émission des lanternes et rééquilibre la directionnelle
   nocturne. La réanimation passe par une pose basse et une descente visible,
   puis le dernier monstre accompagne le fossoyeur. Le stock illimité de
@@ -67,7 +89,9 @@
   [Référence de composition](../art-source/environments/cemetery/2d/ground-composition-reference.png)
 - `Main` contient la détection automatique, 33 sites d’excavation, les
   deux outils Meshy, le sac de six objets et le dépôt à la terrasse du
-  laboratoire. Cinq réactions du fossoyeur accompagnent les événements.
+  laboratoire. Cinq réactions du fossoyeur accompagnent les événements,
+  avec des pictogrammes agrandis à 2,5 fois leur taille précédente et
+  légèrement rehaussés au-dessus de sa tête.
   Les états des trouvailles sont sauvegardés avec Brototo. Les contrôles
   de la boucle ont été réalisés en mode édition.
   Les trous utilisent les cinq sprites selon la couche dominante du sol.

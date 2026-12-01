@@ -1,6 +1,7 @@
 using Brototo.Gameplay;
 using Brototo.Lighting;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MonsterDigger.Exploration
 {
@@ -11,6 +12,11 @@ namespace MonsterDigger.Exploration
         private float impactAge;
         private float rewardAge, rewardDuration;
         private Color rewardColor;
+        private ExcavationSite backdropReward;
+        private RectTransform rewardBackdrop;
+        private float backdropExitAge, backdropDepth, backdropCenterY;
+        private const float BackdropSlideOut = .18f;
+        private const float BackdropViewportHeight = .34f;
         internal enum Reaction { Surprise, Focus, Effort, Delight, Frustration }
 
         [SerializeField] private LineRenderer wave;
@@ -23,7 +29,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Transform head;
         [SerializeField] private Camera view;
         [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip pulseSound, strikeSound, discoverySound, pickupSound, depositSound;
+        [SerializeField] private AudioClip pulseSound, strikeSound, discoverySound, pickupSound, depositSound, bagFullSound;
 
         private Reaction face;
         private float faceElapsed;
@@ -63,6 +69,7 @@ namespace MonsterDigger.Exploration
         {
             float dt = Time.deltaTime;
             UpdateCamera(dt);
+            UpdateRewardBackdrop(dt);
             if (rewardHalo != null && rewardAge < rewardDuration)
             {
                 rewardAge = Mathf.Min(rewardDuration, rewardAge + dt);
@@ -88,9 +95,9 @@ namespace MonsterDigger.Exploration
             float jitter = face == Reaction.Frustration ? Mathf.Sin(faceElapsed * 52f) * .028f * fade : 0f;
             Transform bubble = expression.transform;
             bubble.position = head.position + Vector3.up * .15f +
-                view.transform.up * (.64f + .14f * t) + view.transform.right * jitter;
+                view.transform.up * (.76f + .14f * t) + view.transform.right * jitter;
             bubble.rotation = view.transform.rotation;
-            bubble.localScale = Vector3.one * (.66f + .34f * appear + .13f * Mathf.Sin(Mathf.PI * appear));
+            bubble.localScale = Vector3.one * (2.5f * (.66f + .34f * appear + .13f * Mathf.Sin(Mathf.PI * appear)));
             expression.color = new Color(1f, 1f, 1f, appear * fade);
             expression.enabled = t < 1f;
         }
@@ -190,8 +197,15 @@ namespace MonsterDigger.Exploration
             Emit(dust, point, last ? 8 : 6, soil, forward - side);
         }
 
-        internal void Unearth(Vector3 point, Vector3 reward, bool rare)
+        internal void Unearth(ExcavationSite site)
         {
+            Vector3 reward = site.RewardCenter;
+            bool rare = site.ShowcaseRare;
+            if (site.ShowingAnatomy)
+            {
+                backdropReward = site;
+                backdropExitAge = 0f;
+            }
             if (rewardHalo != null)
             {
                 rewardAge = 0f;
@@ -199,7 +213,7 @@ namespace MonsterDigger.Exploration
                 rewardColor = rare ? new Color(.90f, .43f, 1f) : new Color(1f, .77f, .27f);
                 rewardHalo.transform.position = reward + view.transform.forward * .15f;
             }
-            Emit(dust, point + Vector3.up * .08f, 17, new Color(.83f, .54f, .3f));
+            Emit(dust, site.Surface + Vector3.up * .08f, 17, new Color(.83f, .54f, .3f));
             Emit(sparks, reward - Vector3.up * .28f, rare ? 22 : 14,
                 rare ? new Color(.92f, .45f, 1f) : new Color(1f, .8f, .33f));
             Play(discoverySound, rare ? 1.25f : .97f, 1f);
@@ -207,9 +221,71 @@ namespace MonsterDigger.Exploration
                 React(Reaction.Delight, .57f);
         }
 
-        internal void Pickup()
+        private void UpdateRewardBackdrop(float dt)
         {
-            Play(pickupSound, 1.1f, .9f);
+            float slide;
+            if (backdropReward != null && backdropReward.ShowingAnatomy)
+            {
+                if (rewardBackdrop == null)
+                    CreateRewardBackdrop();
+
+                // Place the transparent strip behind the real mesh so it retains normal depth testing.
+                Bounds bounds = backdropReward.AnatomyBounds;
+                Vector3 forward = view.transform.forward;
+                Vector3 absoluteForward = new(Mathf.Abs(forward.x), Mathf.Abs(forward.y), Mathf.Abs(forward.z));
+                Vector3 frame = view.WorldToViewportPoint(backdropReward.RewardCenter);
+                float rear = view.WorldToViewportPoint(bounds.center).z + Vector3.Dot(bounds.extents, absoluteForward);
+                backdropDepth = Mathf.Max(Mathf.Max(frame.z, rear), view.nearClipPlane) + .05f;
+                backdropCenterY = Mathf.Clamp(frame.y, BackdropViewportHeight * .5f, 1f - BackdropViewportHeight * .5f);
+                slide = Mathf.SmoothStep(-1f, 0f, backdropReward.ExtractionProgress);
+            }
+            else
+            {
+                backdropReward = null;
+                if (rewardBackdrop == null || !rewardBackdrop.gameObject.activeSelf)
+                    return;
+                backdropExitAge += dt;
+                if (backdropExitAge >= BackdropSlideOut)
+                {
+                    rewardBackdrop.gameObject.SetActive(false);
+                    return;
+                }
+                slide = Mathf.SmoothStep(0f, 1f, backdropExitAge / BackdropSlideOut);
+            }
+
+            Vector3 corner = view.ViewportToWorldPoint(new Vector3(0f, 0f, backdropDepth));
+            Vector3 dimensions = view.ViewportToWorldPoint(new Vector3(1f, BackdropViewportHeight, backdropDepth)) - corner;
+            rewardBackdrop.sizeDelta = new Vector2(Vector3.Dot(dimensions, view.transform.right),
+                Vector3.Dot(dimensions, view.transform.up));
+            rewardBackdrop.SetPositionAndRotation(
+                view.ViewportToWorldPoint(new Vector3(.5f + slide, backdropCenterY, backdropDepth)), view.transform.rotation);
+            rewardBackdrop.gameObject.SetActive(true);
+        }
+
+        private void CreateRewardBackdrop()
+        {
+            var root = new GameObject("Anatomy reveal backdrop", typeof(RectTransform), typeof(Canvas));
+            root.SetActive(false);
+            rewardBackdrop = (RectTransform)root.transform;
+            rewardBackdrop.SetParent(transform, false);
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.worldCamera = view;
+
+            var shade = new GameObject("Shade", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            shade.rectTransform.SetParent(rewardBackdrop, false);
+            shade.rectTransform.anchorMin = Vector2.zero;
+            shade.rectTransform.anchorMax = Vector2.one;
+            shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
+            shade.color = new Color(0f, 0f, 0f, .5f);
+            shade.raycastTarget = false;
+        }
+
+        internal void Pickup(bool full)
+        {
+            Play(full && bagFullSound != null ? bagFullSound : pickupSound, 1.1f, .9f);
+            if (full)
+                React(Reaction.Delight, .65f);
         }
 
         internal void Deposit(Vector3 point)
@@ -291,13 +367,9 @@ namespace MonsterDigger.Exploration
 
         private void OnDisable()
         {
+            DismissRewardPresentation();
             if (impactPuff != null)
                 impactPuff.enabled = false;
-            if (rewardHalo != null)
-            {
-                rewardAge = rewardDuration;
-                rewardHalo.SetLight(rewardColor, .37f, 0f);
-            }
             if (wave != null) wave.enabled = false;
             if (halo != null) halo.enabled = false;
             if (detectorLight != null) detectorLight.Hide();
@@ -305,6 +377,18 @@ namespace MonsterDigger.Exploration
             if (view != null && CameraFovIsAdjusted)
                 view.fieldOfView = baseFov;
             fovOffset = 0f;
+        }
+
+        internal void DismissRewardPresentation()
+        {
+            backdropReward = null;
+            if (rewardBackdrop != null)
+                rewardBackdrop.gameObject.SetActive(false);
+            if (rewardHalo != null)
+            {
+                rewardAge = rewardDuration;
+                rewardHalo.SetLight(rewardColor, .37f, 0f);
+            }
         }
     }
 }

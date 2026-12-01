@@ -200,7 +200,8 @@ namespace MonsterDigger.Creatures
             time += dt;
             float charging = Ease((time - activationDuration) / chargeDuration);
             float shot = time >= DischargeAt ? Ease((WakeAt - time) / dischargeDuration) : 0f;
-            float power = time < DischargeAt ? charging * .75f : shot;
+            float buildupPulse = .86f + .14f * Mathf.Sin(time * 33f);
+            float power = time < DischargeAt ? charging * (.61f + .26f * buildupPulse) : shot;
             float display = ShowcaseVisibility;
             float press = Ease(time / .065f) * Ease((activationDuration + .12f - time) / .15f);
             cap.localPosition = buttonRest - cap.localRotation * Vector3.up * (.064f * press);
