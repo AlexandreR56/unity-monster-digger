@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa599dbffffcb1e4a81d5fc5cf1ce687, type: 3}
+  m_Name: CreatureAnimationSet
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Creatures.CreatureAnimationSet
+  lightRun: {fileID: -203655887218126122, guid: 3a2de26cdf0caed4b9e0e0dcfeb71089, type: 3}
+  zombieRun: {fileID: -203655887218126122, guid: ee08d8a79cbe95e429c62f3b6bb2db6f, type: 3}
+  mutantRun: {fileID: -203655887218126122, guid: bef6aa30ab0189c4485b63e1b709f7f9, type: 3}
+  runningCrawl: {fileID: -203655887218126122, guid: 25b0fa251d4ba0e4eb3f2b86e85af4e9, type: 3}
+  zombieIdle: {fileID: -203655887218126122, guid: 515305de3f94c7945b1dff6939c34f55, type: 3}
+  zombieCrawl: {fileID: -203655887218126122, guid: 6ba7876a09afe1641b11b4e765cec54a, type: 3}
+  zombieScream: {fileID: -203655887218126122, guid: 1e810f1c0ba3253468711f1b8019a4f4, type: 3}
+  mutantRoar: {fileID: -203655887218126122, guid: e8ebf4e5d76e47541aac2e8fcda448d6, type: 3}

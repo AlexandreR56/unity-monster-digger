@@ -145,6 +145,12 @@ namespace MonsterDigger.Editor
 
                 var binder = instance.AddComponent<MonsterRigBinder>();
                 var data = new SerializedObject(binder);
+                var animations = AssetDatabase.LoadAssetAtPath<CreatureAnimationSet>(CreatureAnimationAuthoring.CatalogPath);
+                if (animations != null)
+                {
+                    data.FindProperty("animations").objectReferenceValue = animations;
+                    instance.GetComponent<Animator>().applyRootMotion = false;
+                }
                 var slots = data.FindProperty("slots");
                 foreach (AnatomicalSlot slot in Slots)
                 {

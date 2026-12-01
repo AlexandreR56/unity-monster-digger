@@ -85,7 +85,7 @@ Animator:
   m_Controller: {fileID: 0}
   m_CullingMode: 1
   m_UpdateMode: 0
-  m_ApplyRootMotion: 1
+  m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
@@ -113,6 +113,7 @@ MonoBehaviour:
   - {fileID: 732518975050697341}
   - {fileID: 2034763430135317693}
   - {fileID: 3923944502993225076}
+  animations: {fileID: 11400000, guid: 3fe3d70093b5cef4b9ece9cff69c2785, type: 2}
 --- !u!1 &178923577730320720
 GameObject:
   m_ObjectHideFlags: 0

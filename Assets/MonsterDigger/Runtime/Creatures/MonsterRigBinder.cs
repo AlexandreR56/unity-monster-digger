@@ -8,7 +8,13 @@ namespace MonsterDigger.Creatures
     public sealed class MonsterRigBinder : MonoBehaviour
     {
         [SerializeField] private SkinnedMeshRenderer[] slots = new SkinnedMeshRenderer[6];
+        [SerializeField] private CreatureAnimationSet animations;
+        private readonly BodyPartDefinition[] parts = new BodyPartDefinition[BodyPartInventory.SlotCount];
         private readonly Dictionary<string, Transform> bonesByPath = new(StringComparer.Ordinal);
+
+        internal BodyPartDefinition PartAt(AnatomicalSlot slot) => parts[(int)slot];
+
+        internal CreatureMotion Motion => animations != null ? animations.Select(this) : new(CreatureGait.Light, 1f, 0f);
 
         public SkinnedMeshRenderer GetRenderer(AnatomicalSlot slot) => slots[(int)slot];
 
@@ -19,6 +25,7 @@ namespace MonsterDigger.Creatures
             {
                 renderer.enabled = false;
                 renderer.sharedMesh = null;
+                parts[(int)slot] = null;
                 return;
             }
             if (part.Slot != slot || part.Mesh == null || part.BonePaths == null ||
@@ -40,6 +47,7 @@ namespace MonsterDigger.Creatures
             renderer.sharedMesh = part.Mesh;
             renderer.localBounds = part.LocalBounds;
             renderer.enabled = true;
+            parts[(int)slot] = part;
         }
 
         private Transform ResolveBone(string path)

@@ -270,3 +270,38 @@ six pièces restent à vérifier sur téléphone. La capture se trouve dans
   d’accès à l’arène et la progression économique sont indépendantes de cette
   finition. Les mesures et prises V2 sont regroupées dans
   [Finition V2](POLISH_V2.md).
+
+## Démarche des créatures assemblées
+
+Les 12 FBX fournis sont dans `Assets/MonsterDigger/Art/Creatures/Animations`.
+Le menu **Tools > Monster Digger > Import creature animations** configure
+les clips Humanoid et référence le catalogue sur le prefab du rig commun.
+L’escorte et la sortie du laboratoire gardent le déplacement piloté par le
+jeu. Les changements d’allure utilisent un fondu sur le même Animator.
+
+| Composition | Mouvement |
+| --- | --- |
+| Squelette ou profil neutre | Démarche légère et course `Running` |
+| Frankenstein | Pas traînant et `Zombie Run` plus lent |
+| Momie | Démarche voûtée et `Zombie Run` plus vif |
+| Golem | Cadence lourde et `Mutant Run` ralenti |
+| Démon | Cadence nerveuse et `Mutant Run` |
+| Loup-garou avec quatre membres | `Running Crawl` à vive allure |
+| Loup-garou à deux jambes avec un bras manquant | Course bipède `Running` |
+| Créature à zéro ou une jambe avec deux bras | `Zombie Crawl` calé sur les appuis des bras |
+| Créature à une jambe avec un seul bras | Balancement asymétrique et foulée procédurale |
+
+Une paire de jambes de la même famille donne la démarche. Le torse tranche
+pour les jambes mixtes. Les torses de Momie et Frankenstein utilisent
+`Zombie Idle` lorsque deux jambes sont présentes. Les créatures dotées
+des quatre membres et d’une tête expressive peuvent jouer `Zombie Scream`
+ou `Mutant Roaring` une fois à leur arrivée au sol, tant que l’escorte
+reste immobile. Le profil se recalcule à partir des pièces à chaque
+réanimation et à la reconstruction depuis une sauvegarde.
+
+`Kicking`, `Punching`, `Stabbing` et `Zombie Attack` sont importés pour les
+actions de combat à spécifier. Les clips les plus utiles à ajouter sont
+une marche lourde, une marche légère, une marche de mort-vivant traînante,
+un déplacement sur une jambe avec un seul bras, et un repos au ras du sol
+pour les corps qui rampent. Des transitions debout-quadrupède permettraient
+de donner davantage de poids au passage en course du Loup-garou.

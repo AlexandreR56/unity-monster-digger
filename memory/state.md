@@ -1,6 +1,12 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- Les 12 FBX reçus sont classés dans `Assets/MonsterDigger/Art/Creatures/Animations`.
+  L’escorte sélectionne sa démarche selon les jambes et le torse, sa
+  locomotion basse selon ses appuis et sa réaction d’arrivée selon la tête.
+  [Démarche des créatures](../docs/CREATURE_ASSEMBLY.md#démarche-des-créatures-assemblées)
+- Le guidage du tutoriel utilise la nouvelle flèche dorée à crâne, archivée
+  dans `art-source/environments/cemetery/2d/world-polish/`.
 - À l’extraction, la pièce anatomique monte dans le tiers supérieur de
   l’écran et atteint trois fois sa taille de révélation précédente. Elle
   reste présentée deux secondes devant un bandeau noir à 50 % qui entre

@@ -107,7 +107,7 @@ namespace MonsterDigger.Exploration
             position.y = Mathf.Clamp(position.y, bottom, top);
             float pulse = .5f + .5f * Mathf.Sin(Time.time * 5.2f);
             arrow.anchoredPosition = position;
-            arrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg - 13f);
+            arrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg);
             arrow.localScale = Vector3.one * Mathf.Lerp(.91f, 1.05f, pulse);
             laboratoryDirection.color = new Color(1f, 1f, 1f, Mathf.Lerp(.78f, 1f, pulse));
         }
