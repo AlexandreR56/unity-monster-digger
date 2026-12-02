@@ -9,7 +9,7 @@ namespace Brototo.Gameplay
     public sealed class EconomyState : MonoBehaviour
     {
         public const int DailyRewardDays = 7;
-        private const int SchemaVersion = 1;
+        private const int SchemaVersion = 2;
 
         [SerializeField] private bool persist;
         [SerializeField] private string saveSlot = "economy";
@@ -27,6 +27,7 @@ namespace Brototo.Gameplay
             public int coins;
             public int claims;
             public long lastClaimDay;
+            public string latestRecoveryPayment;
         }
 
         public int Coins => state.coins;
@@ -66,8 +67,15 @@ namespace Brototo.Gameplay
         public bool TryCreditCoins(int amount) => CanCreditCoins(amount)
             && Commit(Coins + amount, state.claims, state.lastClaimDay);
 
-        public bool TrySpendCoins(int amount) => canWrite && amount > 0 && Coins >= amount
+        public bool CanSpendCoins(int amount) => canWrite && amount > 0 && Coins >= amount;
+
+        public bool TrySpendCoins(int amount) => CanSpendCoins(amount)
             && Commit(Coins - amount, state.claims, state.lastClaimDay);
+
+        internal bool HasRecoveryPayment(string id) => !string.IsNullOrEmpty(id) && state.latestRecoveryPayment == id;
+
+        internal bool TrySpendCoinsForRecovery(int amount, string payment) => HasRecoveryPayment(payment) ||
+            (CanSpendCoins(amount) && Commit(Coins - amount, state.claims, state.lastClaimDay, payment));
 
         public int DailyRewardCoins(int day) => Mathf.Clamp(coinsPerRewardDay, 1, int.MaxValue / DailyRewardDays)
             * Mathf.Clamp(day, 1, DailyRewardDays);
@@ -91,12 +99,13 @@ namespace Brototo.Gameplay
             return true;
         }
 
-        private bool Commit(int coins, int claims, long lastClaimDay)
+        private bool Commit(int coins, int claims, long lastClaimDay, string recoveryPayment = null)
         {
             var next = new Snapshot
             {
                 schemaVersion = SchemaVersion, sequence = state.sequence + 1,
-                coins = coins, claims = claims, lastClaimDay = lastClaimDay
+                coins = coins, claims = claims, lastClaimDay = lastClaimDay,
+                latestRecoveryPayment = recoveryPayment ?? state.latestRecoveryPayment
             };
             if (persist)
             {
@@ -124,7 +133,7 @@ namespace Brototo.Gameplay
             Changed?.Invoke();
         }
 
-        private static bool IsValid(Snapshot data) => data.schemaVersion == SchemaVersion
+        private static bool IsValid(Snapshot data) => data.schemaVersion is 1 or SchemaVersion
             && data.sequence >= 0 && data.sequence < long.MaxValue && data.coins >= 0
             && data.claims >= 0 && data.claims <= DailyRewardDays
             && (data.claims == 0 ? data.lastClaimDay == 0 : data.lastClaimDay > 0);

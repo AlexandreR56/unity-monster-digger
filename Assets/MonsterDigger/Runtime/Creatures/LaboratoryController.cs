@@ -1,4 +1,6 @@
 using Brototo.Gameplay;
+using Brototo.Monetization;
+using Brototo.Recording;
 using Brototo.Movement;
 using MonsterDigger.Exploration;
 using UnityEngine;
@@ -23,6 +25,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] private LaboratoryTable table;
         [SerializeField] private LaboratoryRevival revival;
         [SerializeField] private Light playerKey;
+        [SerializeField] private ArmySector sector;
         [SerializeField, Min(.25f)] private float entryRadius = 1.05f;
         [SerializeField, Min(.05f)] private float cameraDuration = .85f;
 
@@ -33,12 +36,43 @@ namespace MonsterDigger.Creatures
         private Vector3 arrivalPosition, sidePosition;
         private bool restored, revivalExit;
         private float keyIntensity, revivalExitFov;
-        internal Vector3? EscortPosition => revival != null ? revival.EscortPosition : null;
+        private readonly CreatureArmy army = new();
+        private RevivedMonster arriving;
+        private SectorGate gate;
+        private ArmyCombat combat;
+        private MonumentalTomb tomb;
+        private FullscreenAds recoveryAds;
+        private float gateDelay = -1f;
+        private Vector3 startPosition;
+        private Quaternion startRotation;
+        internal Vector3? EscortPosition => revival?.EscortPosition ?? army.FirstPosition;
 
         private void Awake()
         {
             if (playerKey != null)
                 keyIntensity = playerKey.intensity;
+            startPosition = player.transform.position;
+            startRotation = player.transform.rotation;
+            if (sector != null)
+            {
+                sector.Laboratory = this;
+                gate = new SectorGate(sector.firstGate, entrance.position);
+                combat = new ArmyCombat(sector, army, player, exploration, revival, sector.rigTemplate, ReturnToLaboratory);
+            }
+        }
+
+        private void Update() => recoveryAds?.Tick();
+
+        internal bool CanBuyRecovery => combat?.CanBuyRecovery == true;
+        internal bool CanShowRecoveryAd => sector != null && sector.RecoveryInReach && recoveryAds?.RewardedReady == true &&
+            combat?.GetRecoveryCandidate() != null;
+        internal void BuyRecovery() => combat?.BuyRecovery();
+        internal void ShowRecoveryAd()
+        {
+            if (!CanShowRecoveryAd)
+                return;
+            var candidate = combat.GetRecoveryCandidate();
+            recoveryAds.TryShowRewarded("creature_recovery", () => combat.RecoverRewarded(candidate), null);
         }
 
         private void LateUpdate()
@@ -49,10 +83,52 @@ namespace MonsterDigger.Creatures
             if (!restored)
             {
                 restored = true;
-                revival?.RestoreArrival(table.Rig, exploration.LatestMonster, exploration.AnatomyCatalog);
+                if (revival != null)
+                    army.Restore(table.Rig, revival, exploration.Monsters, exploration.AnatomyCatalog);
+                if (gate != null)
+                {
+                    if (sector.offerRewardedRecovery)
+                        recoveryAds = new FullscreenAds(GetComponent<GameplayRecorder>(), pause, null);
+                    combat.ReconcileRecoveryPayments();
+                    bool open = exploration.GateOpened || exploration.Monsters.Count > 0;
+                    gate.Restore(open);
+                    if (open && !exploration.GateOpened)
+                        exploration.MarkGateOpened();
+                    combat.Spawn();
+                    if (sector.tombLid != null && sector.tombReward != null)
+                        tomb = new MonumentalTomb(sector, exploration, combat);
+                    exploration.ProgressReset += ResetArmy;
+                    exploration.ExcavationCompleted += OnExcavationCompleted;
+                }
             }
+
+            if (gate?.Playing == true)
+            {
+                if (gate.Tick(follow, dt, GateImpact))
+                {
+                    exploration.GateGuide = gate.Position;
+                    exploration.SuspendForLaboratory(false);
+                    player.SetInputSuppressed(false);
+                }
+                return;
+            }
+
+            if (combat?.TickPlayerDefeat(dt) == true)
+                return;
             revival?.WalkOut(dt);
-            revival?.UpdateEscort(player, mode == Mode.Exploration && !exploration.IsDigging, dt);
+            ReceiveArrival();
+            if (mode == Mode.Exploration)
+            {
+                combat?.Tick(dt, !exploration.Suspended);
+                if (combat?.PlayerFalling == true)
+                    return;
+                tomb?.Tick(army, player.transform.position, dt);
+                army.Tick(player, exploration.IsDigging, dt, combat, tomb);
+                if (gate != null && TickGateDelay(dt))
+                    return;
+                if (exploration.GateGuide.HasValue && !sector.IsSafe(player.transform.position))
+                    exploration.GateGuide = null;
+            }
 
             switch (mode)
             {
@@ -61,6 +137,8 @@ namespace MonsterDigger.Creatures
                     offset.y = 0;
                     if (offset.sqrMagnitude > (entryRadius + .48f) * (entryRadius + .48f))
                         armed = true;
+                    if (offset.sqrMagnitude < 3.24f)
+                        combat?.RecoverAtLaboratory();
                     if (armed && offset.sqrMagnitude <= entryRadius * entryRadius && pause.CanOpenMenu && !exploration.IsDigging)
                     {
                         player.SetInputSuppressed(true);
@@ -77,6 +155,7 @@ namespace MonsterDigger.Creatures
                     MoveCamera(dt, isEntering: true);
                     break;
                 case Mode.Assembly:
+                    combat?.RecoverAtLaboratory();
                     assemblyUI.ProjectSlots();
                     if (revival != null && !assemblyUI.Dragging && revival.Pressed(view))
                         Revive();
@@ -90,6 +169,66 @@ namespace MonsterDigger.Creatures
                     break;
             }
         }
+
+        private void ReceiveArrival()
+        {
+            if (arriving == null)
+                return;
+            var actor = revival.TakeArrival();
+            if (actor == null)
+                return;
+            army.Add(arriving, actor);
+            if (gate != null && exploration.Monsters.Count == 1 && !exploration.GateOpened)
+                gateDelay = 2.45f;
+            arriving = null;
+        }
+
+        private bool TickGateDelay(float dt)
+        {
+            if (gateDelay < 0f || !pause.CanOpenMenu)
+                return false;
+            gateDelay = Mathf.Max(0f, gateDelay - dt);
+            if (gateDelay > 0f)
+                return false;
+            gateDelay = -1f;
+            exploration.MarkGateOpened();
+            player.SetInputSuppressed(true);
+            exploration.SuspendForLaboratory(true);
+            gate.Begin(follow, exploration);
+            return true;
+        }
+
+        private void GateImpact(Vector3 position) => combat.Play(sector.gateBurst, position, sector.gateClip);
+
+        private void ReturnToLaboratory()
+        {
+            Vector3 position = entrance.position + (startPosition - entrance.position).normalized * 2.05f;
+            position.y = startPosition.y;
+            player.RestorePose(position, startRotation);
+            army.Regroup(position, startRotation);
+            follow.SnapToTarget();
+            exploration.SuspendForLaboratory(false);
+            player.SetInputSuppressed(false);
+            combat.RecoverAtLaboratory();
+        }
+
+        private void ResetArmy()
+        {
+            army.Dispose();
+            combat.Dispose();
+            gateDelay = -1f;
+            if (gate.Playing)
+            {
+                gate.Finish(follow);
+                exploration.SuspendForLaboratory(false);
+                player.SetInputSuppressed(false);
+            }
+            gate.Restore(false);
+            tomb?.Reset();
+            combat.Spawn();
+        }
+
+        private void OnExcavationCompleted(Vector3 position) => combat.OnExcavation(position);
 
         private void BeginApproach()
         {
@@ -148,7 +287,7 @@ namespace MonsterDigger.Creatures
             if (mode != Mode.Assembly || revival == null)
                 return;
             int power = exploration.Anatomy.Stats.Power;
-            if (!exploration.TryRevive())
+            if (!exploration.TryRevive(out arriving))
                 return;
             mode = Mode.Revival;
             assemblyUI.Fade(1, false);
@@ -197,8 +336,26 @@ namespace MonsterDigger.Creatures
             player.SetInputSuppressed(false);
         }
 
+        private void OnDestroy()
+        {
+            if (exploration != null)
+            {
+                exploration.ProgressReset -= ResetArmy;
+                exploration.ExcavationCompleted -= OnExcavationCompleted;
+            }
+            recoveryAds?.Dispose();
+            combat?.Dispose();
+            army.Dispose();
+        }
+
         private void OnDisable()
         {
+            if (gate?.Playing == true)
+            {
+                gate.Finish(follow);
+                exploration.SuspendForLaboratory(false);
+                player.SetInputSuppressed(false);
+            }
             if (Application.isPlaying && mode != Mode.Exploration && view != null && follow != null &&
                 exploration != null && explorationEffects != null && player != null && canopy != null &&
                 table != null && assemblyUI != null && explorationHud != null)

@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 35,
+    "monthly_credits": 0,
+    "permanent_credits": 35,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/characters/skeleton-king/accessories/skeleton-king-crown.png",
+      "sha256": "1ec8b194ce8a1ee63047a19d2209b23440285801c84f2b8134835ba5aca415fd"
+    }
+  ],
+  "submitted_at": "2026-12-02T22:44:01.243564+00:00",
+  "task_id": "01a238ed-d812-77c1-8562-62b3f2e70314",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1796251444258,
+  "finished_at": 1796251480351,
+  "observed_at": "2026-12-02T22:44:46.266476+00:00",
+  "balance_after": {
+    "balance": 20,
+    "monthly_credits": 0,
+    "permanent_credits": 20,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5095980,
+      "sha256": "5b13739efab585d872812f925ac78cabf640591169463f02e8393d226d2b5b98"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2785352,
+      "sha256": "e078f65bb1eac6146d55254f9b7c38eb58dbafc9678e81ca4e3830a1f8ba10f6"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5034469,
+      "sha256": "bd67b7b22191bbd4d7e38f4bc3db73aee5c432f35c046d2729298a83ab2f32bc"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 244778,
+      "sha256": "73257fc93f77f7e1b896f911b2376ac217c1c0104eb0a8656e5ed334ab190c51"
+    }
+  ],
+  "downloaded_at": "2026-12-02T22:44:49.244748+00:00"
+}

@@ -14,6 +14,7 @@ names = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 plans = {
     'world-polish': 'Cemetery/Props',
     'world-polish-followup': 'Laboratory/RevivalControl',
+    'army-v1': 'Cemetery/Props',
 }
 items = [
     (item, destination)

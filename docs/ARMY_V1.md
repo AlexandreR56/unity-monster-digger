@@ -1,0 +1,132 @@
+# Armée, combat et progression V1
+
+La scène [Main](../Assets/MonsterDigger/Scenes/Main.unity) contient la zone
+sûre du laboratoire et le cimetière abandonné au-delà du portail nord.
+Le portail s’ouvre 2,45 s après l’arrivée de la première création.
+La mise en scène dure 3,55 s et libère le collider pendant l’ouverture
+des battants. Le tutoriel reprend la flèche dorée de livraison.
+Une sauvegarde qui contient déjà une créature restaure le portail ouvert.
+L’accès au troisième secteur reste fermé.
+
+## Fonctionnement
+
+- Le laboratoire transfère le rig exact de la créature réanimée à l’armée.
+  Au rechargement, il remonte les mêmes pièces sur le rig commun. Les créatures
+  partagent les clips, chacune avec un Animator et un graphe de locomotion.
+- Les places s’étalent en arcs derrière le joueur et s’écartent pendant la fouille.
+  Les passages utilisent une trace des positions déjà traversées par le
+  fossoyeur. Le déplacement teste les obstacles par balayage de sphère.
+  La séparation locale n’ajoute pas de colliders aux compagnons.
+- Le polygone des murs de départ délimite la zone sûre. La poursuite prend fin
+  à cette limite ou au-delà de la laisse de la rencontre. Les alliés sont
+  rappelés à 7,5 m du fossoyeur et reprennent le combat dans un rayon de 3,2 m
+  après le rappel. La recherche de menaces est échantillonnée toutes les 0,16 s.
+- Les statistiques calculées par l’inventaire pilotent les dégâts, la vitesse
+  et la santé des alliés. L’impact de mêlée intervient à 0,27 s, avec
+  vérification de la portée et de la ligne de vue. Les poses utilisent les
+  membres présents. Les ennemis affichent leur jauge pendant l’engagement.
+- Les récompenses d’ennemis humanoïdes reprennent exactement une pièce de
+  la composition affichée. La récompense passe par la révélation habituelle,
+  puis par le sac et le dépôt au laboratoire. Un sac plein laisse la pièce
+  sur place, y compris au rechargement. Un identifiant par rencontre lie
+  le résultat, la récompense et la source consommée.
+- Le schéma 4 Brototo enregistre l’ouverture du portail, les trouvailles
+  de combat, les blessures et les échéances de récupération. Il garde la
+  lecture des schémas 1 à 3. La première créature vaincue est récupérable
+  gratuitement dès le retour. Les suivantes attendent 12 s par défaut.
+  Le raccourci Armée propose une récupération immédiate à proximité du
+  laboratoire, pour 8 pièces si le portefeuille le permet. L’option
+  publicitaire utilise Brototo MAX derrière le réglage
+  **Offer Rewarded Recovery**, désactivé dans la scène livrée.
+- Le retour du fossoyeur près du laboratoire conserve le sac, les monnaies
+  et les créatures. Le tombeau monumental demande trois compagnons disponibles
+  par défaut. Son couvercle et le corps reprennent deux pièces séparées dans
+  Blender à partir du sarcophage déjà intégré.
+
+## Réglages de départ
+
+Les valeurs se modifient dans **Army Sector** sur **GameManager**.
+Le premier secteur dangereux comporte six nouvelles fouilles. Le ver apparaît
+avec une probabilité de 14 % par excavation. Le signal précède son apparition
+de 0,54 s. Hors de la zone sûre avec un compagnon actif, le ver combat et
+peut donner 4 pièces. Dans les autres cas, il s’enfuit.
+
+| Rencontre | Santé | Dégâts | Vitesse | Intervalle d’attaque | Pièce |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Premier Squelette | 16 | 3 | 1,62 | 1,55 s | Tête de Squelette |
+| Squelette sauvage | 27 | 5 | 1,85 | 1,30 s | Bras gauche de Squelette |
+| Frankenstein corrompu | 58 | 12 | 1,38 | 1,70 s | Torse de Frankenstein |
+| Hybride | 69 | 13 | 1,83 | 1,25 s | Bras gauche de Démon |
+| Roi des squelettes | 178 | 21 | 1,43 | 1,72 s | Torse de Golem |
+| Ver agressif | 22 | 4 | 1,75 | 1,30 s | 4 pièces |
+
+## Assets
+
+- [Références 2D](../art-source/interface/army-v1/) de la deuxième livraison.
+  Les huit PNG sont classés et importés en sprites. Le HUD emploie les icônes
+  de groupe, puissance, crâne de danger, couronne, soin et récupération.
+- [Couronne](../art-exports/meshy/skeleton-king-crown/) et
+  [ver](../art-exports/meshy/giant-grave-worm/) générés par Meshy pour 30 crédits.
+  Blender produit respectivement 1 196 et 4 996 triangles. L’import limite
+  l’albédo à 1K et applique QuickOutline à 1,5. Le ver utilise des mouvements
+  d’émergence, de fuite et de frappe sur sa racine.
+- L’explosion électrique, l’impact étoilé et l’âme reprennent JMO. Les sons
+  MagicCombine, CollectPop et Discovery passent par le mixer Brototo.
+- Le [lot Meshy](../tools/meshy/army-v1.json) contient aussi le coffre, le
+  sarcophage de la nouvelle référence, l’épaulière et le sceptre. Les quatre
+  tâches demandent 60 crédits. Le solde relevé après la couronne et le ver
+  est de 5 crédits.
+
+## Recette et capture
+
+Depuis **Main**, démarrer avec une progression neuve. La route de recette
+collecte les six premières pièces au radar, les dépose puis remplit la table.
+Le portail nord mène au premier Squelette. Le brasier du portail et la
+flèche apparaissent automatiquement. En poursuivant vers le nord, les
+fouilles du secteur complètent le butin de combat pour une deuxième création.
+Le panneau Armée affiche les créatures prêtes, blessées et en récupération.
+
+Les contrôles ont utilisé une sauvegarde isolée. Depuis une partie neuve,
+la première fouille a été ramassée à 7,21 s et la première réanimation
+confirmée à 63,96 s. Le premier compagnon a traversé le portail, vaincu le
+Squelette automatiquement et le fossoyeur a ramassé la tête dans son sac.
+La reprise de cette sauvegarde a permis de récolter trois autres pièces,
+de les déposer, de réanimer une deuxième créature et de déplacer les deux.
+Le test ciblé a laissé le Roi des squelettes vaincre un allié en combat
+automatique, avant de vérifier son identité après récupération gratuite. Ce
+test a placé le joueur aux points de contrôle de la rencontre et du laboratoire.
+
+Au rechargement, le portail a réapparu ouvert, les deux créatures ont exactement
+retrouvé leurs maillages et le premier butin est resté unique.
+La compilation des scripts Android a réussi avec et sans le symbole
+EverMaker. ADB ne détectait aucun téléphone.
+
+La [vidéo de recette](../Temp-agent/ArmyV1/Monster-Digger-Army-V1.mp4) monte
+trois prises Gameplay Recorder depuis la même progression isolée, avec
+audio et pointeur de simulation. Le parcours et les deux créations sont
+joués dans Main. La dernière prise utilise les points de contrôle du test
+de défaite et de récupération.
+
+## Mesures dans l’éditeur
+
+Le test de circulation rejoue sept points de passage sur un aller-retour
+entre le laboratoire et le cimetière abandonné. Le recorder et les ennemis
+sont désactivés pendant cet échantillon. Le décompte du portail indique
+les compagnons déjà au-delà du seuil au demi-tour du joueur. Les appels
+de dessin proviennent de UnityStats.
+
+| Compagnons | Images/s moyennes | GPU moyen | Draw calls max. | SetPass max. | GC max./image | Déjà passés au demi-tour |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 251,9 | 0,68 ms | 119 | 45 | 37 667 octets | 1/1 |
+| 3 | 300,7 | 0,65 ms | 157 | 63 | 104 123 octets | 3/3 |
+| 5 | 285,4 | 0,66 ms | 194 | 77 | 86 905 octets | 5/5 |
+| 10 | 256,2 | 0,65 ms | 283 | 101 | 104 923 octets | 10/10 |
+| 20 | 233,9 | 0,66 ms | 432 | 146 | 38 959 octets | 17/20 |
+
+Les sept points ont été atteints pour chaque taille de groupe. À vingt,
+trois compagnons avaient encore du retard au demi-tour. Le passage en grand
+groupe, la lisibilité des combats nombreux et la cible des 60 i/s restent
+à mesurer sur appareil. Les deux comportements du ver, le tombeau à trois
+et les options de récupération payante restent à éprouver dans une partie.
+Le retour du fossoyeur rétablit directement le cadrage au laboratoire.
+La transition de caméra reste à finir.

@@ -1,0 +1,57 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 20,
+    "monthly_credits": 0,
+    "permanent_credits": 20,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/characters/giant-grave-worm/giant-grave-worm.png",
+      "sha256": "ed274a96cd76fc74ad271817877c0fb21600e4b067c7f975aaa16a7220219483"
+    }
+  ],
+  "submitted_at": "2026-12-02T22:44:48.967728+00:00",
+  "task_id": "01a238ee-93b0-74aa-8e6d-611d8d4d26db",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1796251492445,
+  "finished_at": 1796251523421,
+  "observed_at": "2026-12-02T22:45:34.227451+00:00",
+  "balance_after": {
+    "balance": 5,
+    "monthly_credits": 0,
+    "permanent_credits": 5,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 6129660,
+      "sha256": "d464c93b2d5cebd4fc88afba5092dfba50e5392f035af4423fc69be3bf59f70a"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3158464,
+      "sha256": "1f9f8940e209de5cea4b4f2936a65d724ac930424bf704c0f511c9aede1658be"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5924976,
+      "sha256": "bdb2a5bf0e90fa8707dab2a39a9b47feea08071addee421b0d0e7359a462dbcb"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 170553,
+      "sha256": "4d0a967893c07f1092fe92f50c09b36fd7b1498e9ef9da300b10cef7caba5109"
+    }
+  ],
+  "downloaded_at": "2026-12-02T22:45:39.036995+00:00"
+}

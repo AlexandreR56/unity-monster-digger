@@ -29,6 +29,7 @@ namespace MonsterDigger.Exploration
         [SerializeField, Min(0f)] private float confirmationDuration = .30f;
 
         private Stage stage;
+        internal bool IsCombatDrop { get; private set; }
         private Vector3 moundScale;
         private Vector3 findScale;
         private float revealTime;
@@ -88,6 +89,16 @@ namespace MonsterDigger.Exploration
             progress = fill;
             find = item;
             rare = isRare;
+        }
+
+        internal void ConfigureEncounterFind(string id, BodyPartDefinition definition, bool isDrop, GameObject gate)
+        {
+            siteId = id;
+            anatomy = definition;
+            rare = definition.Rarity >= PartRarity.Rare;
+            find.name = definition.Slot == AnatomicalSlot.Head ? "skull" : "bone";
+            IsCombatDrop = isDrop;
+            sectorGates = gate;
         }
 
         public void ConfigureHole(SpriteRenderer finishedHole) => hole = finishedHole;
@@ -269,7 +280,7 @@ namespace MonsterDigger.Exploration
             bool open = Accessible;
             bool marked = searchVisible && stage == Stage.Revealed && open && !excavating;
             SetActive(mound, discoveryMarker == null && marked);
-            hole.enabled = open && (stage >= Stage.Unearthed || (stage == Stage.Revealed && depth > 0));
+            hole.enabled = !IsCombatDrop && open && (stage >= Stage.Unearthed || (stage == Stage.Revealed && depth > 0));
             hint.enabled = marked;
             if (discoveryMarker != null)
             {
@@ -279,7 +290,7 @@ namespace MonsterDigger.Exploration
             if (findGlow != null)
                 SetActive(findGlow, marked || (open && stage == Stage.Unearthed));
             if (spoil != null)
-                spoil.enabled = open && (depth > 0 || stage == Stage.Unearthed);
+                spoil.enabled = !IsCombatDrop && open && (depth > 0 || stage == Stage.Unearthed);
             SetActive(find.gameObject, (stage == Stage.Carried && carryVisible) || (open && (stage == Stage.Unearthed ||
                 (stage == Stage.Revealed && depth >= 3 && anatomyMesh != null))));
         }

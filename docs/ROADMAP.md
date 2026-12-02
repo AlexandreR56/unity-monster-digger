@@ -21,8 +21,8 @@ Chaque lot reprend les critères de la section 9 de la [référence maîtresse](
 et actualise la [matrice de progression](PROGRESSION.md). Le socle se vérifie sur
 [Foundation](DEV_HANDOFF.md). L’autorisation du développeur ouvre le lot 1.
 
-Le Polish V5 clôt le chantier de présentation avant l’armée. Le prochain lot
-à spécifier couvre l’escorte dans les secteurs dangereux, le combat pendant
-l’exploration et la progression par les pièces trouvées sur place. Les lots
-ci-dessus donnent les jalons historiques à réviser avec cette spécification.
-Voir [la préparation technique de l’armée](POLISH_V5.md#préparation-de-larmée).
+Le Polish V5 clôt le chantier de présentation. Army V1 intègre l’escorte,
+le portail nord et le combat en exploration dans les deux premiers secteurs.
+La recette, les réglages et le profilage figurent dans
+[le bilan Army V1](ARMY_V1.md). Le tableau ci-dessus conserve les jalons
+historiques de la première spécification.

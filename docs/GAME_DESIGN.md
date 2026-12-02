@@ -9,11 +9,9 @@ secteurs donnent accès à de meilleures pièces, puis à des monstres plus
 puissants et à un groupe plus nombreux.
 
 Cette orientation remplace la séparation systématique entre exploration et
-combat décrite dans la spécification initiale ci-dessous. Le combat sur le
-terrain, les ennemis, la formation, le recrutement et la progression des
-secteurs feront l’objet d’une spécification dédiée. Les règles anatomiques et
-les sauvegardes du prototype constituent la base existante. Voir
-[la préparation technique V5](POLISH_V5.md#préparation-de-larmée).
+combat de la spécification initiale. La boucle Army V1 couvrant le laboratoire
+et le cimetière abandonné est décrite dans [le bilan Army V1](ARMY_V1.md).
+Les passages historiques sur l’arène documentent la version initiale.
 
 
 > Orientation validée au Polish V4. Le secteur de départ sert de zone sûre. Le

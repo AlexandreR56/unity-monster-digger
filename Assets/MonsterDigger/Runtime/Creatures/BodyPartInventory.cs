@@ -22,6 +22,11 @@ namespace MonsterDigger.Creatures
         public string[] parts;
         public string[] sources;
         public int power, speed, health;
+        public int damage;
+        public long recoveryUtcTicks;
+        public string recoveryPayment;
+        public int recoveryCost;
+        internal bool Defeated => damage >= System.Math.Max(1, health);
     }
 
     internal sealed class BodyPartInventory

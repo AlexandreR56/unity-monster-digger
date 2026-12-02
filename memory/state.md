@@ -26,9 +26,15 @@
   [sol du cimetière](../art-source/environments/cemetery/2d/world-polish/).
   Les deux vues de l’arbre étaient identiques aux références
   [déjà classées](../art-source/environments/cemetery/props/decorated-tree/).
-- La prochaine étape vise l’escorte et le combat dans les secteurs dangereux.
-  La sauvegarde contient plusieurs enregistrements de monstres. La scène
-  instancie le dernier monstre comme compagnon. [Game design](../docs/GAME_DESIGN.md)
+- Army V1 raccorde l’armée anatomique, le portail nord et le combat de terrain
+  dans les deux premiers secteurs. Les huit icônes de remplacement sont dans
+  [art-source/interface/army-v1](../art-source/interface/army-v1/).
+  La couronne et le ver sont sortis de Meshy, puis passés dans Blender.
+  Les quatre références 3D restantes sont classées avec le lot Meshy. Les
+  contrôles Unity couvrent le premier combat, deux créations, la récupération
+  gratuite et la reprise. Au demi-tour du test à 20 créatures, 17 ont franchi
+  le portail. La recette tactile et les performances sur mobile restent ouvertes.
+  [Bilan Army V1](../docs/ARMY_V1.md)
 - Le Polish V4 corrige l’émission des lanternes et rééquilibre la directionnelle
   nocturne. La réanimation passe par une pose basse et une descente visible,
   puis le dernier monstre accompagne le fossoyeur. Le stock illimité de

@@ -1,0 +1,59 @@
+{
+  "reference_root": "art-source",
+  "assets": [
+    {
+      "id": "army-reward-chest",
+      "references": [
+        "environments/cemetery/props/army-reward-chest/army-reward-chest.png"
+      ],
+      "target_triangles": 1500,
+      "description": "Standalone closed gothic treasure chest with readable lock and lid seam.",
+      "t_pose": false
+    },
+    {
+      "id": "skeleton-king-crown",
+      "references": [
+        "characters/skeleton-king/accessories/skeleton-king-crown.png"
+      ],
+      "target_triangles": 1200,
+      "description": "Standalone wearable royal crown. Keep bottom open with a circular inner rim.",
+      "t_pose": false
+    },
+    {
+      "id": "skeleton-king-scepter",
+      "references": [
+        "characters/skeleton-king/accessories/skeleton-king-scepter.png"
+      ],
+      "target_triangles": 1400,
+      "description": "Standalone royal scepter, straight shaft with a clean grip.",
+      "t_pose": false
+    },
+    {
+      "id": "army-monumental-tomb",
+      "references": [
+        "environments/cemetery/props/army-monumental-tomb/army-monumental-tomb.png"
+      ],
+      "target_triangles": 2200,
+      "description": "Standalone monumental stone sarcophagus. Keep a defined horizontal seam between the lid and the base.",
+      "t_pose": false
+    },
+    {
+      "id": "giant-grave-worm",
+      "references": [
+        "characters/giant-grave-worm/giant-grave-worm.png"
+      ],
+      "target_triangles": 5000,
+      "description": "One cartoon grave worm in a natural upright burrowing pose, strong bilateral symmetry, continuous body and readable face.",
+      "t_pose": false
+    },
+    {
+      "id": "skeleton-king-pauldron",
+      "references": [
+        "characters/skeleton-king/accessories/skeleton-king-pauldron.png"
+      ],
+      "target_triangles": 1200,
+      "description": "One standalone royal pauldron, with clean attachment space underneath.",
+      "t_pose": false
+    }
+  ]
+}

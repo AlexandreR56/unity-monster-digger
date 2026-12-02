@@ -35,6 +35,7 @@ namespace MonsterDigger.Editor
                     SectorGateAuthoring.Padlock => 3500,
                     "cemetery-sarcophagus" => 1600,
                     "hooded-angel-statue" => 2200,
+                    "giant-grave-worm" => 5000,
                     _ => 1200
                 };
                 if (!mesh.isReadable || mesh.subMeshCount != 1 || mesh.GetIndexCount(0) / 3 > limit ||

@@ -1,5 +1,6 @@
 using Brototo.Gameplay;
 using Brototo.Movement;
+using MonsterDigger.Creatures;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -23,6 +24,14 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Slider sound, music;
         [SerializeField] private Image laboratoryDirection;
 
+        [SerializeField] private ArmySector sector;
+        [SerializeField] private TMP_Text armyNumber, armyPower, armyReady, armyHurt, armyRecovering;
+
+        [SerializeField] private Button payRecovery, rewardedRecovery;
+        [SerializeField] private Image nearbyDanger;
+
+        private int displayedActive = -1, displayedPower = -1, displayedWounded = -1, displayedDefeated = -1;
+        private float refreshArmyAfter;
         private bool preferencesChanged;
         private float footerHeight;
         private float bottomInset = -1f;
@@ -40,6 +49,10 @@ namespace MonsterDigger.Exploration
                 int page = i;
                 shortcuts[i].onClick.AddListener(() => Open(page));
             }
+            if (payRecovery != null)
+                payRecovery.onClick.AddListener(() => sector.Laboratory?.BuyRecovery());
+            if (rewardedRecovery != null)
+                rewardedRecovery.onClick.AddListener(() => sector.Laboratory?.ShowRecoveryAd());
             foreach (Button close in closers)
                 close.onClick.AddListener(Close);
             BindVolume(sound, GameAudioMix.Channel.SoundEffects);
@@ -65,6 +78,11 @@ namespace MonsterDigger.Exploration
         private void Update()
         {
             ExtendFooterUnderSafeArea();
+            if (Time.unscaledTime >= refreshArmyAfter)
+            {
+                RefreshArmy();
+                refreshArmyAfter = Time.unscaledTime + .2f;
+            }
             if (modal.activeSelf && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                 Close();
         }
@@ -81,7 +99,7 @@ namespace MonsterDigger.Exploration
             if (laboratoryDirection == null)
                 return;
 
-            bool guide = exploration.GuideFirstDelivery && !modal.activeSelf;
+            bool guide = (exploration.GuideFirstDelivery || exploration.GateGuide.HasValue) && !modal.activeSelf;
             laboratoryDirection.enabled = guide;
             if (!guide)
                 return;
@@ -89,7 +107,7 @@ namespace MonsterDigger.Exploration
             var arrow = laboratoryDirection.rectTransform;
             var safe = (RectTransform)arrow.parent;
             var view = exploration.View;
-            Vector3 entrance = exploration.LaboratoryEntrance;
+            Vector3 entrance = exploration.GateGuide ?? exploration.LaboratoryEntrance;
             Vector3 target = view.WorldToScreenPoint(entrance + Vector3.up * 1.05f);
             Vector3 player = exploration.PlayerPosition;
             Vector3 heading = Vector3.ProjectOnPlane(entrance - player, Vector3.up);
@@ -142,6 +160,53 @@ namespace MonsterDigger.Exploration
             modal.SetActive(false);
             SaveAudio();
             pause.CloseMenu(this);
+        }
+
+        private void RefreshArmy()
+        {
+            if (sector == null)
+                return;
+            bool canPay = sector.Laboratory?.CanBuyRecovery == true;
+            bool canWatch = sector.Laboratory?.CanShowRecoveryAd == true;
+            if (payRecovery != null)
+                payRecovery.gameObject.SetActive(canPay);
+            if (rewardedRecovery != null)
+                rewardedRecovery.gameObject.SetActive(canWatch);
+            int active = 0, power = 0, wounded = 0, defeated = 0;
+            foreach (var creature in exploration.Monsters)
+            {
+                if (creature.Defeated)
+                    defeated++;
+                else
+                {
+                    active++;
+                    power += creature.power;
+                    if (creature.damage > 0)
+                        wounded++;
+                }
+            }
+
+            if (nearbyDanger != null)
+            {
+                bool nearGate = exploration.GateOpened && !exploration.Suspended &&
+                    (exploration.PlayerPosition - sector.GatePosition).sqrMagnitude <= 25f;
+                nearbyDanger.enabled = nearGate && !modal.activeSelf;
+                nearbyDanger.color = power >= 45 ? new Color(.57f, 1f, .52f) :
+                    power >= 22 ? new Color(1f, .74f, .37f) : new Color(1f, .50f, .50f);
+            }
+
+            if (active == displayedActive && power == displayedPower && wounded == displayedWounded &&
+                defeated == displayedDefeated)
+                return;
+            displayedActive = active;
+            displayedPower = power;
+            displayedWounded = wounded;
+            displayedDefeated = defeated;
+            armyNumber.SetText("{0}", active);
+            armyPower.SetText("{0}", power);
+            armyReady.SetText("{0}", active - wounded);
+            armyHurt.SetText("{0}", wounded);
+            armyRecovering.SetText("{0}", defeated);
         }
 
         private void RefreshGold() => gold.text = economy.Coins.ToString("N0");
