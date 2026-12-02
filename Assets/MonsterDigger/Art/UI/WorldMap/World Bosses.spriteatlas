@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: World Bosses
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 1
+      compressionQuality: 50
+      maxTextureSize: 2048
+      textureCompression: 0
+      filterMode: 1
+      generateMipMaps: 0
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings:
+    - serializedVersion: 4
+      m_BuildTarget: DefaultTexturePlatform
+      m_MaxTextureSize: 2048
+      m_ResizeAlgorithm: 0
+      m_TextureFormat: -1
+      m_TextureCompression: 1
+      m_CompressionQuality: 50
+      m_CrunchedCompression: 0
+      m_AllowsAlphaSplitting: 0
+      m_Overridden: 0
+      m_IgnorePlatformSupport: 0
+      m_AndroidETC2FallbackOverride: 0
+      m_ForceMaximumCompressionQuality_BC6H_BC7: 0
+    packingSettings:
+      serializedVersion: 2
+      padding: 4
+      blockOffset: 1
+      allowAlphaSplitting: 0
+      enableRotation: 0
+      enableTightPacking: 0
+      enableAlphaDilation: 0
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: 21300000, guid: b7b628a232ad3b54db4eca69cd7850ee, type: 3}
+    - {fileID: 21300000, guid: 1b47d20f91a333743a44b3caad8f16ec, type: 3}
+    - {fileID: 21300000, guid: e6ef97feba3cc9243bad97215aaa5fb3, type: 3}
+    - {fileID: 21300000, guid: 1a292757525a4f544b71073ee2e9075e, type: 3}
+    - {fileID: 21300000, guid: a897bdb3ac745a842b84a9abe8c23559, type: 3}
+    - {fileID: 21300000, guid: 1f0d7c6df2631ff48963922cadfeeb37, type: 3}
+    - {fileID: 21300000, guid: a4427f66337cd5944a8f571fbc964a91, type: 3}
+    - {fileID: 21300000, guid: 824de5950f9b5544389402e590007af2, type: 3}
+    - {fileID: 21300000, guid: 2438015919274db4888ead02e2f6f268, type: 3}
+    - {fileID: 21300000, guid: 40ccd40df7c58c54f988b248a3712c00, type: 3}
+    - {fileID: 21300000, guid: d5ac7a042ab4525429515401b8b56713, type: 3}
+    - {fileID: 21300000, guid: 65d86c47e4d569b4eb2eb8ebed9eee8c, type: 3}
+    - {fileID: 21300000, guid: 434c4e41a5b1b1d41b703cd5d9d5e854, type: 3}
+    - {fileID: 21300000, guid: 03c02b44636bcb742ac329491100f269, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys: []
+  m_MasterAtlas: {fileID: 0}
+  m_PackedSprites: []
+  m_PackedSpriteNamesToIndex: []
+  m_RenderDataMap: {}
+  m_Tag: World Bosses
+  m_IsVariant: 0
+  m_Guid: 00000000000000000000000000000000

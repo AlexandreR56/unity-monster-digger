@@ -28,6 +28,7 @@ namespace MonsterDigger.Creatures
         private readonly ArmySector sector;
         private readonly CreatureArmy army;
         private readonly PlayerMovement player;
+        private readonly CharacterController playerCollider;
         private readonly GravediggerExploration exploration;
         private readonly LaboratoryRevival revival;
         private readonly MonsterRigBinder template;
@@ -51,6 +52,7 @@ namespace MonsterDigger.Creatures
             this.sector = sector;
             this.army = army;
             this.player = player;
+            playerCollider = player.GetComponent<CharacterController>();
             this.exploration = exploration;
             this.revival = revival;
             this.template = template;
@@ -59,6 +61,20 @@ namespace MonsterDigger.Creatures
         }
 
         internal bool PlayerFalling => defeatTime > 0f;
+        internal bool IsEngaged
+        {
+            get
+            {
+                foreach (var enemy in enemies)
+                    if (!enemy.Defeated && !enemy.Returning && !enemy.Dormant &&
+                        (enemy.ThreatensPlayer || enemy.Target != null))
+                        return true;
+                foreach (var member in army.Members)
+                    if (!member.Record.Defeated && member.Target != null && !member.Target.Defeated)
+                        return true;
+                return false;
+            }
+        }
 
         internal void Spawn()
         {
@@ -267,7 +283,8 @@ namespace MonsterDigger.Creatures
                 Vector3 goal = engaged ? (allyValid ? target.Position : position) : enemy.Setup.position;
                 Vector3 delta = CreatureArmy.Horizontal(goal - enemy.Position);
                 float stop = engaged ? Reach * enemy.Setup.scale : .32f;
-                bool inRange = engaged && delta.sqrMagnitude <= stop * stop && ClearStrike(enemy.Position, goal);
+                bool inRange = engaged && delta.sqrMagnitude <= stop * stop &&
+                    ClearStrike(enemy.Position, goal, allyValid ? null : playerCollider);
                 UpdateDisplay(enemy, engaged);
                 if (inRange && enemy.AttackTime <= 0f && enemy.Cooldown <= 0f)
                 {
@@ -464,7 +481,7 @@ namespace MonsterDigger.Creatures
         private void ChooseTarget(Enemy enemy, Vector3 playerPosition, float distance)
         {
             if (!enemy.ThreatensPlayer && distance <= enemy.Setup.awareness &&
-                ClearStrike(enemy.Position, playerPosition))
+                ClearStrike(enemy.Position, playerPosition, playerCollider))
             {
                 enemy.ThreatensPlayer = true;
                 exploration.ShowDanger();
@@ -642,11 +659,11 @@ namespace MonsterDigger.Creatures
         }
 
         private static float Distance(Vector3 a, Vector3 b) => CreatureArmy.Horizontal(a - b).magnitude;
-        private static bool ClearStrike(Vector3 a, Vector3 b)
+        private static bool ClearStrike(Vector3 a, Vector3 b, Collider target = null)
         {
             Vector3 delta = CreatureArmy.Horizontal(b - a);
-            return delta.sqrMagnitude < .01f || !Physics.Raycast(a + Raised, delta.normalized, delta.magnitude,
-                ~0, QueryTriggerInteraction.Ignore);
+            return delta.sqrMagnitude < .01f || !Physics.Raycast(a + Raised, delta.normalized, out var hit,
+                delta.magnitude, ~0, QueryTriggerInteraction.Ignore) || hit.collider == target;
         }
 
         internal void Dispose()

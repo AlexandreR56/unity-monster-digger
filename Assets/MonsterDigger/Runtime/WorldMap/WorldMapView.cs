@@ -1,0 +1,445 @@
+using System;
+using System.Collections.Generic;
+using MonsterDigger.Foundation;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using Territory = MonsterDigger.WorldMap.WorldMapCatalog.Territory;
+
+namespace MonsterDigger.WorldMap
+{
+    internal sealed class WorldMapView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
+        IInitializePotentialDragHandler, IDragHandler, IScrollHandler
+    {
+        private struct Contact
+        {
+            internal Vector2 Position, Start;
+            internal bool Panned;
+        }
+
+        private readonly Dictionary<int, Contact> contacts = new(2);
+        private readonly List<WorldTerritoryView> tiles = new();
+        private readonly List<(WorldMapRouteGraphic Graphic, Territory From, Territory To)> routes = new();
+        private RectTransform viewport, content;
+        private CanvasGroup panel;
+        private Image playerPin, portrait, transition, fill;
+        private TextMeshProUGUI title, description, meter;
+        private Button travelButton, claimButton;
+        private WorldMapProgress progress;
+        private WorldMapArt art;
+        private Territory selected;
+        private Action onClosed;
+        private Vector2 boundsSize, boundsCenter;
+        private Vector2 lastViewport;
+        private float zoom, fit, fade, travelTime = -1f;
+        private bool closing, multiTouch, travelSucceeded;
+        internal bool IsShowing => panel != null && panel.gameObject.activeSelf;
+
+        internal static WorldMapView Create(Transform parent, WorldMapProgress progress)
+        {
+            var art = Resources.Load<WorldMapArt>("MonsterDigger/WorldMap");
+            if (art == null)
+                return null;
+            var shell = WorldMapUi.Box(parent, "World Map");
+            WorldMapUi.Stretch(shell);
+            var view = shell.gameObject.AddComponent<WorldMapView>();
+            view.art = art;
+            view.progress = progress;
+            view.Build(shell);
+            shell.gameObject.SetActive(false);
+            return view;
+        }
+
+        private void Build(RectTransform shell)
+        {
+            panel = shell.gameObject.AddComponent<CanvasGroup>();
+            var backdrop = WorldMapUi.Box(shell, "Night sky").gameObject.AddComponent<WorldMapSky>();
+            WorldMapUi.Stretch(backdrop.rectTransform);
+            backdrop.raycastTarget = true;
+            var safe = WorldMapUi.Box(shell, "Map Safe Area");
+            WorldMapUi.Stretch(safe);
+            safe.gameObject.AddComponent<FoundationSafeArea>();
+
+            viewport = WorldMapUi.Box(safe, "Map Viewport");
+            viewport.gameObject.AddComponent<RectMask2D>();
+            WorldMapUi.Stretch(viewport, new Vector2(18, 296), new Vector2(-18, -134));
+            var hit = viewport.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            hit.raycastTarget = true;
+            content = WorldMapUi.Box(viewport, "World coordinates");
+            BuildLandscape();
+            BuildHeader(safe);
+            BuildDetails(safe);
+            transition = WorldMapUi.Picture(shell, "Travel veil", null, default);
+            WorldMapUi.Stretch(transition.rectTransform);
+            transition.color = new Color(.033f, .019f, .068f, 0f);
+            transition.enabled = false;
+        }
+
+        private void BuildLandscape()
+        {
+            var byId = new Dictionary<string, Territory>();
+            Vector2 min = new(float.MaxValue, float.MaxValue), max = new(float.MinValue, float.MinValue);
+            foreach (var territory in progress.Catalog.territories)
+            {
+                byId.Add(territory.id, territory);
+                min = Vector2.Min(min, territory.position - territory.size * .53f);
+                max = Vector2.Max(max, territory.position + territory.size * .53f);
+            }
+            boundsCenter = (min + max) * .5f;
+            boundsSize = max - min + new Vector2(48, 48);
+            foreach (var territory in progress.Catalog.territories)
+            {
+                var mist = WorldMapUi.Picture(content, "Distant haze", art.fog,
+                    new Vector2(520, 262), territory.position + new Vector2(0, -89));
+                mist.color = new Color(.42f, .29f, .84f, .29f);
+            }
+            foreach (var route in progress.Catalog.routes)
+            {
+                if (!byId.TryGetValue(route.from, out var from) || !byId.TryGetValue(route.to, out var to))
+                    continue;
+                var graphic = WorldMapUi.Box(content, "Passage " + from.id + " · " + to.id, boundsSize)
+                    .gameObject.AddComponent<WorldMapRouteGraphic>();
+                graphic.raycastTarget = false;
+                graphic.From = from.position + from.pathAnchor;
+                graphic.To = to.position + to.pathAnchor;
+                graphic.Bend = (graphic.From + graphic.To) * .5f + route.bend;
+                graphic.Bridge = route.bridge;
+                routes.Add((graphic, from, to));
+            }
+            foreach (var territory in progress.Catalog.territories)
+            {
+                var tile = Instantiate(art.territoryPrefab, content);
+                tile.Bind(territory, art);
+                tiles.Add(tile);
+            }
+            playerPin = WorldMapUi.Picture(content, "Gravedigger", art.player, new Vector2(90, 90));
+        }
+
+        private void BuildHeader(RectTransform safe)
+        {
+            var header = WorldMapUi.Box(safe, "Map Header");
+            header.anchorMin = new Vector2(0, 1);
+            header.anchorMax = Vector2.one;
+            header.pivot = new Vector2(.5f, 1);
+            header.sizeDelta = new Vector2(0, 132f);
+            var heading = WorldMapUi.Label(header, art.font, "CARTE DU MONDE", 51f, new Vector2(650, 90), new Vector2(0, 4));
+            heading.color = WorldMapUi.Gold;
+
+            var close = WorldMapUi.StoneButton(header, art.closeButton, "Close map",
+                new Vector2(90, 90), Vector2.zero);
+            var closeRect = (RectTransform)close.transform;
+            closeRect.anchorMin = closeRect.anchorMax = new Vector2(1f, .5f);
+            closeRect.anchoredPosition = new Vector2(-72f, 0f);
+            close.onClick.AddListener(Close);
+            var center = WorldMapUi.StoneButton(header, art.iconButton, "Center on player",
+                new Vector2(90, 90), Vector2.zero, art.target);
+            var centerRect = (RectTransform)center.transform;
+            centerRect.anchorMin = centerRect.anchorMax = new Vector2(0f, .5f);
+            centerRect.anchoredPosition = new Vector2(72f, 0f);
+            center.onClick.AddListener(CenterOnPlayer);
+        }
+
+        private void BuildDetails(RectTransform safe)
+        {
+            var details = WorldMapUi.Box(safe, "Territory Details");
+            details.anchorMin = Vector2.zero;
+            details.anchorMax = Vector2.right;
+            details.pivot = new Vector2(.5f, 0f);
+            details.anchoredPosition = new Vector2(0f, 14f);
+            details.sizeDelta = new Vector2(-68f, 264f);
+
+            var shade = WorldMapUi.Picture(details, "Territory panel", null, default);
+            WorldMapUi.Stretch(shade.rectTransform);
+            shade.color = new Color(.095f, .063f, .176f, .99f);
+            var rule = WorldMapUi.Picture(details, "Gold rule", null, default);
+            WorldMapUi.Stretch(rule.rectTransform, new Vector2(0, 0), new Vector2(0, -258));
+            rule.color = new Color(.64f, .40f, .24f);
+
+            portrait = WorldMapUi.Picture(details, "Territory portrait", null, new Vector2(198, 198), new Vector2(-361, 9));
+            title = WorldMapUi.Label(details, art.font, "Territory", 43f, new Vector2(660, 58), new Vector2(104, 87));
+            title.color = WorldMapUi.Gold;
+            title.alignment = TextAlignmentOptions.Left;
+            description = WorldMapUi.Label(details, art.font, "State", 29f, new Vector2(675, 44), new Vector2(106, 34));
+            description.alignment = TextAlignmentOptions.Left;
+            description.enableAutoSizing = true;
+            description.fontSizeMin = 21f;
+            description.fontSizeMax = 29f;
+            meter = WorldMapUi.Label(details, art.font, "Progress", 28f, new Vector2(97, 40), new Vector2(390, -10));
+            var track = WorldMapUi.Picture(details, "Progress track", null, new Vector2(535, 11), new Vector2(46, -11));
+            track.color = new Color(.24f, .15f, .37f);
+            fill = WorldMapUi.Picture(track.transform, "Progress fill", null, default);
+            WorldMapUi.Stretch(fill.rectTransform);
+            fill.color = new Color(.86f, .57f, .31f);
+            travelButton = ActionButton(details, "VOYAGER", 37, Travel);
+            claimButton = ActionButton(details, "RÉCOMPENSE", 303, Claim);
+        }
+
+        private Button ActionButton(Transform parent, string label, float x, UnityEngine.Events.UnityAction action)
+        {
+            var button = WorldMapUi.StoneButton(parent, art.actionButton, label, new Vector2(245, 76), new Vector2(x, -77));
+            var text = button.GetComponentInChildren<TMP_Text>(true);
+            text.text = label;
+            text.fontSize = 23f;
+            button.onClick.AddListener(action);
+            return button;
+        }
+
+        internal void Open(Action closed)
+        {
+            onClosed = closed;
+            closing = false;
+            travelTime = -1f;
+            travelSucceeded = false;
+            fade = 0f;
+            panel.alpha = 0f;
+            panel.interactable = panel.blocksRaycasts = true;
+            transition.enabled = false;
+            gameObject.SetActive(true);
+            Canvas.ForceUpdateCanvases();
+            lastViewport = viewport.rect.size;
+            FitMap();
+            Territory current = progress.Current;
+            Select(current);
+            playerPin.rectTransform.anchoredPosition = current.Project(progress.PlayerPosition);
+        }
+
+        private void Select(Territory territory)
+        {
+            if (territory == null)
+                return;
+            selected = territory;
+            foreach (var tile in tiles)
+                tile.Refresh(progress, tile.Territory == selected);
+            foreach (var route in routes)
+                route.Graphic.Show(progress.IsAccessible(route.From) && progress.IsAccessible(route.To));
+            RefreshDetails();
+        }
+
+        private void RefreshDetails()
+        {
+            bool open = progress.IsAccessible(selected);
+            bool known = progress.IsKnown(selected);
+            int percent = progress.Percent(selected);
+            bool claimed = progress.RewardClaimed(selected);
+            title.text = selected.title;
+            portrait.sprite = open || known ? art.For(selected.id).portrait : art.For(selected.id).silhouette;
+            if (portrait.sprite == null)
+                portrait.sprite = art.For(selected.id).illustration;
+            portrait.preserveAspect = true;
+            portrait.color = open || known ? Color.white : new Color(.72f, .46f, .98f);
+            description.text = open
+                ? (claimed ? "Récompense près du laboratoire" :
+                    percent == 100 ? "Territoire complété" :
+                    string.IsNullOrEmpty(selected.boss) ? "Zone sûre" : selected.boss)
+                : known ? selected.unlockHint : "Territoire inconnu";
+            if (!open && known && !string.IsNullOrEmpty(selected.boss) && selected.access == WorldMapCatalog.Access.Planned)
+                description.text = selected.boss + "  ·  " + selected.unlockHint;
+            fill.rectTransform.parent.gameObject.SetActive(open);
+            fill.rectTransform.anchorMax = new Vector2(percent / 100f, 1f);
+            meter.enabled = open;
+            meter.SetText("{0}%", percent);
+            bool destination = progress.Destination(selected) != null;
+            travelButton.gameObject.SetActive(destination);
+            travelButton.interactable = destination && progress.CanTravel;
+            if (destination)
+                travelButton.GetComponentInChildren<TMP_Text>().text = progress.CanTravel ? "VOYAGER" : "INDISPONIBLE";
+            claimButton.gameObject.SetActive(open && percent == 100 && !claimed && selected.reward != null);
+        }
+
+        private void Claim()
+        {
+            if (progress.TryClaim(selected))
+                Select(selected);
+        }
+
+        private void Travel()
+        {
+            if (!progress.CanTravel || progress.Destination(selected) == null)
+                return;
+            travelTime = 0f;
+            travelSucceeded = false;
+            panel.interactable = false;
+            transition.enabled = true;
+        }
+
+        internal void Close()
+        {
+            if (!IsShowing || travelTime >= 0f)
+                return;
+            closing = true;
+            panel.interactable = false;
+            contacts.Clear();
+        }
+
+        internal void HideImmediately()
+        {
+            if (!IsShowing)
+                return;
+            contacts.Clear();
+            multiTouch = false;
+            gameObject.SetActive(false);
+            var closed = onClosed;
+            onClosed = null;
+            closed?.Invoke();
+        }
+
+        private void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+                Close();
+            if (closing)
+            {
+                fade = Mathf.MoveTowards(fade, 0f, dt * 5.5f);
+                panel.alpha = fade;
+                if (fade <= 0f)
+                    HideImmediately();
+                return;
+            }
+            fade = Mathf.MoveTowards(fade, 1f, dt * 4.4f);
+            panel.alpha = Mathf.SmoothStep(0f, 1f, fade);
+            if (travelTime >= 0f)
+            {
+                travelTime += dt;
+                if (travelTime < .24f)
+                {
+                    transition.color = new Color(.033f, .019f, .068f, travelTime / .24f);
+                    return;
+                }
+                if (!travelSucceeded)
+                {
+                    travelSucceeded = progress.Travel(selected);
+                    if (!travelSucceeded)
+                    {
+                        transition.enabled = false;
+                        travelTime = -1f;
+                        panel.interactable = true;
+                        RefreshDetails();
+                        return;
+                    }
+                    transition.color = new Color(.033f, .019f, .068f, 1f);
+                    return;
+                }
+                travelTime = -1f;
+                Close();
+                return;
+            }
+
+            if (lastViewport != viewport.rect.size)
+            {
+                lastViewport = viewport.rect.size;
+                FitMap();
+            }
+            foreach (var tile in tiles)
+                tile.Animate(progress, dt);
+            float pulse = 1f + Mathf.Sin(Time.unscaledTime * 4.5f) * .07f;
+            playerPin.rectTransform.localScale = Vector3.one * pulse;
+        }
+
+        private void FitMap()
+        {
+            fit = Mathf.Min(viewport.rect.width / boundsSize.x, viewport.rect.height / boundsSize.y);
+            fit = Mathf.Max(.12f, fit);
+            SetCanvas(fit, -boundsCenter * fit);
+        }
+
+        private void CenterOnPlayer()
+        {
+            var current = progress.Current;
+            Select(current);
+            float scale = fit * 1.65f;
+            SetCanvas(scale, -current.Project(progress.PlayerPosition) * scale);
+        }
+
+        private void SetCanvas(float scale, Vector2 position)
+        {
+            zoom = scale;
+            content.localScale = new Vector3(scale, scale, 1);
+            Vector2 overflow = Vector2.Max(Vector2.zero, (boundsSize * scale - viewport.rect.size) * .5f);
+            // At overview scale the islands stay framed. At exploration scale players can center a coastal position.
+            overflow += viewport.rect.size * (.5f * Mathf.InverseLerp(fit, fit * 1.65f, scale));
+            Vector2 origin = -boundsCenter * scale;
+            content.anchoredPosition = new Vector2(
+                Mathf.Clamp(position.x, origin.x - overflow.x, origin.x + overflow.x),
+                Mathf.Clamp(position.y, origin.y - overflow.y, origin.y + overflow.y));
+        }
+
+        private void ZoomAt(float factor, Vector2 oldCenter, Vector2 newCenter)
+        {
+            float scale = Mathf.Clamp(zoom * factor, fit, fit * 3.2f);
+            Vector2 relative = (oldCenter - content.anchoredPosition) / zoom;
+            SetCanvas(scale, newCenter - relative * scale);
+        }
+
+        private bool ViewportPoint(PointerEventData pointer, out Vector2 position) =>
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, pointer.position, pointer.pressEventCamera, out position);
+
+        public void OnInitializePotentialDrag(PointerEventData eventData) => eventData.useDragThreshold = false;
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (closing || travelTime >= 0f || contacts.Count >= 2 ||
+                !ViewportPoint(eventData, out Vector2 point) || !viewport.rect.Contains(point))
+                return;
+            contacts[eventData.pointerId] = new Contact { Position = point, Start = point };
+            if (contacts.Count == 2)
+                multiTouch = true;
+        }
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (!contacts.TryGetValue(eventData.pointerId, out var contact) ||
+                !ViewportPoint(eventData, out Vector2 point))
+                return;
+            if (contacts.Count == 2)
+            {
+                foreach (var other in contacts)
+                {
+                    if (other.Key == eventData.pointerId)
+                        continue;
+                    Vector2 anchor = other.Value.Position;
+                    float previous = Mathf.Max(1f, Vector2.Distance(contact.Position, anchor));
+                    ZoomAt(Vector2.Distance(point, anchor) / previous,
+                        (contact.Position + anchor) * .5f, (point + anchor) * .5f);
+                    break;
+                }
+            }
+            else
+                SetCanvas(zoom, content.anchoredPosition + point - contact.Position);
+            contact.Panned |= (point - contact.Start).sqrMagnitude > 144f;
+            contact.Position = point;
+            contacts[eventData.pointerId] = contact;
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (!contacts.Remove(eventData.pointerId, out var contact))
+                return;
+            if (!multiTouch && !contact.Panned && ViewportPoint(eventData, out Vector2 viewPoint))
+            {
+                Vector2 point = (viewPoint - content.anchoredPosition) / zoom;
+                for (int i = tiles.Count - 1; i >= 0; i--)
+                {
+                    Territory territory = tiles[i].Territory;
+                    Vector2 offset = point - territory.position;
+                    Vector2 local = new(offset.x / (territory.size.x * .47f), offset.y / (territory.size.y * .47f));
+                    if (local.sqrMagnitude > 1f)
+                        continue;
+                    Select(territory);
+                    break;
+                }
+            }
+            if (contacts.Count == 0)
+                multiTouch = false;
+        }
+
+        public void OnScroll(PointerEventData eventData)
+        {
+            if (!closing && travelTime < 0f && ViewportPoint(eventData, out Vector2 point) && viewport.rect.Contains(point))
+                ZoomAt(Mathf.Pow(1.13f, eventData.scrollDelta.y), point, point);
+        }
+    }
+}

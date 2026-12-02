@@ -1,0 +1,292 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65ebf4e6778f7894ab7d68c8f75b86bf, type: 3}
+  m_Name: WorldMapCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.WorldMap.WorldMapCatalog
+  territories:
+  - id: safe-cemetery
+    title: "Cimeti\xE8re s\xE9curis\xE9"
+    biome: "Cimeti\xE8re"
+    boss: 
+    unlockHint: 
+    neighbours:
+    - abandoned-cemetery
+    anatomyFamilies:
+    - Skeleton
+    - Frankenstein
+    - Mummy
+    - Golem
+    - Demon
+    - Werewolf
+    access: 0
+    position: {x: -241, y: -588}
+    size: {x: 500, y: 458}
+    pathAnchor: {x: 133, y: -73}
+    worldBounds:
+      serializedVersion: 2
+      x: -17
+      y: -17
+      width: 34
+      height: 34
+    landmarks:
+    - id: laboratory
+      title: Laboratoire
+      discoveryEncounter: 
+      kind: 0
+      world: {x: -3.8266919, y: 0, z: 6.896618}
+      radius: 3
+    - id: north-gate
+      title: Portail nord
+      discoveryEncounter: 
+      kind: 1
+      world: {x: -0.0009816885, y: 0, z: 16.882954}
+      radius: 3.2
+    objectives:
+    - kind: 0
+      id: sector2/dig-
+      excludePrefix: 1
+      count: 6
+    - kind: 1
+      id: north-gate
+      excludePrefix: 0
+      count: 1
+    reward: {fileID: 11400000, guid: f5c57c599b31c324a9178af58fd8ad9c, type: 2}
+    destinationId: laboratory
+  - id: abandoned-cemetery
+    title: "Cimeti\xE8re abandonn\xE9"
+    biome: "Cimeti\xE8re"
+    boss: Roi des squelettes
+    unlockHint: "R\xE9animer la premi\xE8re cr\xE9ature"
+    neighbours:
+    - safe-cemetery
+    - putrid-swamp
+    anatomyFamilies:
+    - Skeleton
+    - Frankenstein
+    - Mummy
+    - Golem
+    - Demon
+    - Werewolf
+    access: 1
+    position: {x: 235, y: -558}
+    size: {x: 500, y: 458}
+    pathAnchor: {x: -133, y: -65}
+    worldBounds:
+      serializedVersion: 2
+      x: -32
+      y: 17
+      width: 64
+      height: 42
+    landmarks:
+    - id: old-cemetery-waystone
+      title: "Portail du vieux cimeti\xE8re"
+      discoveryEncounter: 
+      kind: 6
+      world: {x: 1.6608704, y: 0, z: 21.032936}
+      radius: 3.3
+    - id: skeleton-king
+      title: Roi des squelettes
+      discoveryEncounter: encounter/skeleton-king
+      kind: 2
+      world: {x: 0, y: 0, z: 46}
+      radius: 8
+    - id: monumental-tomb
+      title: Tombeau monumental
+      discoveryEncounter: sector2/monumental-tomb
+      kind: 3
+      world: {x: -3.65, y: 0, z: 35.25}
+      radius: 6
+    objectives:
+    - kind: 0
+      id: sector2/dig-
+      excludePrefix: 0
+      count: 6
+    - kind: 1
+      id: old-cemetery-waystone
+      excludePrefix: 0
+      count: 1
+    - kind: 2
+      id: encounter/skeleton-king
+      excludePrefix: 0
+      count: 1
+    - kind: 2
+      id: sector2/monumental-tomb
+      excludePrefix: 0
+      count: 1
+    reward: {fileID: 11400000, guid: 31a0d2bebbb18144e8dc9357dc1e57ad, type: 2}
+    destinationId: old-cemetery-waystone
+  - id: putrid-swamp
+    title: Marais putride
+    biome: Marais
+    boss: Abomination
+    unlockHint: "Acc\xE8s \xE0 venir"
+    neighbours:
+    - abandoned-cemetery
+    - ancient-necropolis
+    anatomyFamilies: []
+    access: 2
+    position: {x: -238, y: -224}
+    size: {x: 500, y: 458}
+    pathAnchor: {x: 0, y: -72}
+    worldBounds:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    landmarks: []
+    objectives: []
+    reward: {fileID: 0}
+    destinationId: 
+  - id: ancient-necropolis
+    title: "N\xE9cropole antique"
+    biome: "D\xE9sert"
+    boss: Pharaon maudit
+    unlockHint: "Acc\xE8s \xE0 venir"
+    neighbours:
+    - putrid-swamp
+    - haunted-forest
+    anatomyFamilies: []
+    access: 2
+    position: {x: 242, y: -212}
+    size: {x: 500, y: 458}
+    pathAnchor: {x: 0, y: -72}
+    worldBounds:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    landmarks: []
+    objectives: []
+    reward: {fileID: 0}
+    destinationId: 
+  - id: haunted-forest
+    title: "For\xEAt maudite"
+    biome: "For\xEAt"
+    boss: Loup-garou Alpha
+    unlockHint: "Acc\xE8s \xE0 venir"
+    neighbours:
+    - ancient-necropolis
+    - infernal-lands
+    anatomyFamilies: []
+    access: 2
+    position: {x: -249, y: 126}
+    size: {x: 500, y: 458}
+    pathAnchor: {x: 0, y: -72}
+    worldBounds:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    landmarks: []
+    objectives: []
+    reward: {fileID: 0}
+    destinationId: 
+  - id: infernal-lands
+    title: Terres infernales
+    biome: Volcan
+    boss: "Seigneur d\xE9moniaque"
+    unlockHint: "Acc\xE8s \xE0 venir"
+    neighbours:
+    - haunted-forest
+    - titan-ruins
+    anatomyFamilies: []
+    access: 2
+    position: {x: 252, y: 143}
+    size: {x: 500, y: 458}
+    pathAnchor: {x: 0, y: -72}
+    worldBounds:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    landmarks: []
+    objectives: []
+    reward: {fileID: 0}
+    destinationId: 
+  - id: titan-ruins
+    title: Ruines des Titans
+    biome: Montagne
+    boss: Titan de pierre
+    unlockHint: "Acc\xE8s \xE0 venir"
+    neighbours:
+    - infernal-lands
+    - kingdom-of-the-dead
+    anatomyFamilies: []
+    access: 2
+    position: {x: 247, y: 480}
+    size: {x: 500, y: 458}
+    pathAnchor: {x: 0, y: -72}
+    worldBounds:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    landmarks: []
+    objectives: []
+    reward: {fileID: 0}
+    destinationId: 
+  - id: kingdom-of-the-dead
+    title: Royaume des morts
+    biome: Royaume nocturne
+    boss: "N\xE9cromancien"
+    unlockHint: "Acc\xE8s \xE0 venir"
+    neighbours:
+    - titan-ruins
+    anatomyFamilies: []
+    access: 2
+    position: {x: -233, y: 511}
+    size: {x: 500, y: 458}
+    pathAnchor: {x: 0, y: -72}
+    worldBounds:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    landmarks: []
+    objectives: []
+    reward: {fileID: 0}
+    destinationId: 
+  routes:
+  - from: safe-cemetery
+    to: abandoned-cemetery
+    bend: {x: 25, y: -108}
+    bridge: 1
+  - from: abandoned-cemetery
+    to: putrid-swamp
+    bend: {x: -67, y: 45}
+    bridge: 0
+  - from: putrid-swamp
+    to: ancient-necropolis
+    bend: {x: 0, y: -108}
+    bridge: 1
+  - from: ancient-necropolis
+    to: haunted-forest
+    bend: {x: 29, y: 52}
+    bridge: 0
+  - from: haunted-forest
+    to: infernal-lands
+    bend: {x: 0, y: -96}
+    bridge: 1
+  - from: infernal-lands
+    to: titan-ruins
+    bend: {x: 129, y: 10}
+    bridge: 0
+  - from: titan-ruins
+    to: kingdom-of-the-dead
+    bend: {x: 0, y: -101}
+    bridge: 1

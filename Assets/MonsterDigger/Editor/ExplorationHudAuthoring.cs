@@ -127,6 +127,9 @@ namespace MonsterDigger.Editor
                 var closers = new Button[shortcuts.Length];
 
                 var modal = Instantiate(DemoScene("Popup_Settings"), safe, "Menu Overlay");
+                // ExplorationHud owns this overlay's pages. The demo controller expects sibling demo windows.
+                if (modal.TryGetComponent<LayerLabT.heStone.PanelTheStone>(out var demoPanel))
+                    Object.DestroyImmediate(demoPanel);
                 Stretch(modal);
                 var settingsPanel = modal.Find("Popup");
                 ConfigureSettings(settingsPanel, gear, out Slider sound, out Slider music, out closers[5]);

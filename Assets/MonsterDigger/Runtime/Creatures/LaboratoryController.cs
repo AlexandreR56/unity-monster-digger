@@ -200,10 +200,34 @@ namespace MonsterDigger.Creatures
 
         private void GateImpact(Vector3 position) => combat.Play(sector.gateBurst, position, sector.gateClip);
 
+        internal bool CanOpenWorldMap => mode == Mode.Exploration && !exploration.Suspended &&
+            gate?.Playing != true && combat?.PlayerFalling != true;
+        internal bool CanTravelFromMap => CanOpenWorldMap && !exploration.IsDigging &&
+            exploration.GateOpened && gate?.Blocker.activeSelf == false && combat?.IsEngaged != true;
+
+        internal Vector3 MapReturnPosition
+        {
+            get
+            {
+                Vector3 position = entrance.position + (startPosition - entrance.position).normalized * 2.05f;
+                position.y = startPosition.y;
+                return position;
+            }
+        }
+
+        internal bool TryWorldMapTravel(Vector3 destination)
+        {
+            if (!CanTravelFromMap)
+                return false;
+            player.RestorePose(destination, player.transform.rotation);
+            army.Regroup(destination, player.transform.rotation);
+            follow.SnapToTarget();
+            return true;
+        }
+
         private void ReturnToLaboratory()
         {
-            Vector3 position = entrance.position + (startPosition - entrance.position).normalized * 2.05f;
-            position.y = startPosition.y;
+            Vector3 position = MapReturnPosition;
             player.RestorePose(position, startRotation);
             army.Regroup(position, startRotation);
             follow.SnapToTarget();

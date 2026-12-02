@@ -1,6 +1,7 @@
 using Brototo.Gameplay;
 using Brototo.Movement;
 using MonsterDigger.Creatures;
+using MonsterDigger.WorldMap;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -30,6 +31,11 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Button payRecovery, rewardedRecovery;
         [SerializeField] private Image nearbyDanger;
 
+        [SerializeField] private WorldMapProgress worldMap;
+        [SerializeField] private Button mapButton;
+        private WorldMapView mapView;
+        private bool mapGateKnown, mapGateState;
+
         private int displayedActive = -1, displayedPower = -1, displayedWounded = -1, displayedDefeated = -1;
         private float refreshArmyAfter;
         private bool preferencesChanged;
@@ -47,7 +53,10 @@ namespace MonsterDigger.Exploration
             for (int i = 0; i < shortcuts.Length; i++)
             {
                 int page = i;
-                shortcuts[i].onClick.AddListener(() => Open(page));
+                if (worldMap != null && shortcuts[i] == mapButton)
+                    shortcuts[i].onClick.AddListener(OpenMap);
+                else
+                    shortcuts[i].onClick.AddListener(() => Open(page));
             }
             if (payRecovery != null)
                 payRecovery.onClick.AddListener(() => sector.Laboratory?.BuyRecovery());
@@ -78,6 +87,14 @@ namespace MonsterDigger.Exploration
         private void Update()
         {
             ExtendFooterUnderSafeArea();
+            if (worldMap != null && (!mapGateKnown ||
+                (worldMap.CanOpen && mapGateState != worldMap.GateOpened)))
+            {
+                if (mapGateKnown && worldMap.GateOpened)
+                    mapButton.GetComponent<ButtonPressBounce>()?.PlayGuidance();
+                mapGateKnown = true;
+                mapGateState = worldMap.GateOpened;
+            }
             if (Time.unscaledTime >= refreshArmyAfter)
             {
                 RefreshArmy();
@@ -141,6 +158,21 @@ namespace MonsterDigger.Exploration
             bottomInset = inset;
             footerCanvasSize = canvasSize;
             footer.sizeDelta = new Vector2(0f, footerHeight + inset * canvasSize.y);
+        }
+
+        private void OpenMap()
+        {
+            if (!worldMap.CanOpen || !pause.TryOpenMenu(this))
+                return;
+            joystick.CancelInput();
+            mapView ??= WorldMapView.Create(transform, worldMap);
+            if (mapView == null)
+            {
+                pause.CloseMenu(this);
+                Debug.LogError("[Monster Digger] World map art is missing.", this);
+                return;
+            }
+            mapView.Open(() => pause.CloseMenu(this));
         }
 
         private void Open(int page)
@@ -255,6 +287,7 @@ namespace MonsterDigger.Exploration
 
         private void OnDisable()
         {
+            mapView?.HideImmediately();
             Close();
             bagHighlight = 0f;
             bag.rectTransform.localScale = bagScale;

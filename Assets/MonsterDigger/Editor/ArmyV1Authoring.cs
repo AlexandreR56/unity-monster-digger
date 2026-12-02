@@ -146,15 +146,18 @@ namespace MonsterDigger.Editor
             var hudData = new SerializedObject(hud);
             var shortcuts = hudData.FindProperty("shortcuts");
             var army = (UnityEngine.UI.Button)shortcuts.GetArrayElementAtIndex(1).objectReferenceValue;
-            var power = (UnityEngine.UI.Button)shortcuts.GetArrayElementAtIndex(2).objectReferenceValue;
             army.transform.Find("ItemIcon").GetComponent<UnityEngine.UI.Image>().sprite = icons[0];
-            power.transform.Find("ItemIcon").GetComponent<UnityEngine.UI.Image>().sprite = icons[3];
-            power.transform.Find("ItemIcon").localRotation = Quaternion.identity;
-            power.interactable = false;
-            power.transition = UnityEngine.UI.Selectable.Transition.None;
             var bagCounter = (TMPro.TMP_Text)hudData.FindProperty("bag").objectReferenceValue;
             Reference(hudData, "armyNumber", NavigationCounter(army.transform, bagCounter, "Army Count"));
-            Reference(hudData, "armyPower", NavigationCounter(power.transform, bagCounter, "Army Power"));
+            if (hudData.FindProperty("mapButton").objectReferenceValue == null)
+            {
+                var power = (UnityEngine.UI.Button)shortcuts.GetArrayElementAtIndex(2).objectReferenceValue;
+                power.transform.Find("ItemIcon").GetComponent<UnityEngine.UI.Image>().sprite = icons[3];
+                power.transform.Find("ItemIcon").localRotation = Quaternion.identity;
+                power.interactable = false;
+                power.transition = UnityEngine.UI.Selectable.Transition.None;
+                Reference(hudData, "armyPower", NavigationCounter(power.transform, bagCounter, "Army Power"));
+            }
             var pages = hudData.FindProperty("pages");
             var armyPage = (GameObject)pages.GetArrayElementAtIndex(1).objectReferenceValue;
             var lockIcon = armyPage.transform.Find("Locked");

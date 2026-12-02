@@ -57,7 +57,8 @@ namespace MonsterDigger.Exploration
         private string savePath;
         private static string DefaultSavePath =>
             Path.Combine(Application.persistentDataPath, "Brototo", "cemetery-finds.json");
-        private const int Schema = 4;
+        private const int Schema = 5;
+        private readonly HashSet<string> mapDiscoveries = new(StringComparer.Ordinal);
         private readonly List<RevivedMonster> monsters = new();
         private bool suspended;
         private bool gateOpened, firstRecoveryUsed;
@@ -66,6 +67,32 @@ namespace MonsterDigger.Exploration
         internal event Action<Vector3> ExcavationCompleted;
         internal event Action ProgressReset;
         internal bool GateOpened => gateOpened;
+        internal void PlayMapReveal() => effects.MapReveal();
+        internal bool KnowsMapPoint(string id) => mapDiscoveries.Contains(id);
+
+        internal void LearnMapPoint(string id)
+        {
+            if (mapDiscoveries.Add(id))
+                MarkArmyDirty();
+        }
+
+        internal int DiscoveredAnatomicalSlots(string sectorPrefix, bool excludePrefix)
+        {
+            int mask = 0;
+            foreach (var site in activeSites)
+            {
+                bool matches = site.SiteId.StartsWith(sectorPrefix ?? string.Empty, StringComparison.Ordinal);
+                if (site.IsCombatDrop || site.State < Stage.Unearthed || site.Anatomy == null ||
+                    matches == excludePrefix)
+                    continue;
+                mask |= 1 << (int)site.Anatomy.Slot;
+            }
+
+            int count = 0;
+            for (; mask != 0; mask &= mask - 1)
+                count++;
+            return count;
+        }
         internal Vector3? GateGuide { get; set; }
         internal BodyPartDefinition Definition(string id) =>
             Array.Find(anatomyCatalog, part => part != null && part.DefinitionId == id);
@@ -96,26 +123,29 @@ namespace MonsterDigger.Exploration
         internal void ShowDefeat() => effects.React(ExplorationEffects.Reaction.Surprise, 1.1f);
 
         internal bool HasCombatDrop(string id) => activeSites.Exists(site => site.SiteId == id);
-        internal bool CreateCombatDrop(string id, BodyPartDefinition part, Vector3 position)
+        internal bool CreateCombatDrop(string id, BodyPartDefinition part, Vector3 position, bool present = true)
         {
             if (part == null || HasCombatDrop(id))
                 return false;
-            if (revealedReward != null)
+            if (present && revealedReward != null)
             {
                 revealedReward.SetStage(Stage.Unearthed, null, 0, false);
                 effects.DismissRewardPresentation();
             }
             var drop = CreateEncounterFind(id, part, position, true, null);
-            drop.SetStage(Stage.Unearthed, null, 0, true);
-            revealedReward = drop;
+            drop.SetStage(Stage.Unearthed, null, 0, present);
+            if (present)
+                revealedReward = drop;
             if (!SaveSnapshot(inventory.Draft))
             {
-                revealedReward = null;
+                if (present)
+                    revealedReward = null;
                 activeSites.Remove(drop);
                 Destroy(drop.gameObject);
                 return false;
             }
-            effects.Unearth(drop);
+            if (present)
+                effects.Unearth(drop);
             return true;
         }
 
@@ -159,6 +189,7 @@ namespace MonsterDigger.Exploration
             public string[] draft;
             public RevivedMonster[] monsters;
             public bool gateOpened, firstRecoveryUsed;
+            public string[] mapDiscoveries;
         }
 
         public void Configure(PlayerMovement motor, GravediggerToolPose heldTools, ExplorationEffects feedback,
@@ -580,6 +611,8 @@ namespace MonsterDigger.Exploration
             sequence = load.Data.sequence;
             gateOpened = load.Data.gateOpened;
             firstRecoveryUsed = load.Data.firstRecoveryUsed;
+            if (load.Data.mapDiscoveries != null)
+                mapDiscoveries.UnionWith(load.Data.mapDiscoveries);
             var byId = new Dictionary<string, ExcavationSite>();
             foreach (ExcavationSite site in activeSites)
                 byId.Add(site.SiteId, site);
@@ -636,6 +669,13 @@ namespace MonsterDigger.Exploration
                 (snapshot.schemaVersion >= 2 && snapshot.draft?.Length != BodyPartInventory.SlotCount) ||
                 (snapshot.schemaVersion >= 3 && snapshot.monsters == null))
                 return false;
+            if (snapshot.mapDiscoveries != null)
+            {
+                var discoveries = new HashSet<string>();
+                foreach (string id in snapshot.mapDiscoveries)
+                    if (string.IsNullOrWhiteSpace(id) || !discoveries.Add(id))
+                        return false;
+            }
             var ids = new HashSet<string>();
             var stored = new Dictionary<string, string>();
             foreach (StoredFind find in snapshot.finds)
@@ -711,6 +751,7 @@ namespace MonsterDigger.Exploration
             carried.Clear();
             inventory.Reset();
             monsters.Clear();
+            mapDiscoveries.Clear();
             gateOpened = firstRecoveryUsed = false;
             GateGuide = null;
             for (int i = activeSites.Count - 1; i >= 0; i--)
@@ -769,10 +810,14 @@ namespace MonsterDigger.Exploration
                     Array.Resize(ref collection, collection.Length + 1);
                     collection[collection.Length - 1] = revived;
                 }
+                var discoveries = new string[mapDiscoveries.Count];
+                mapDiscoveries.CopyTo(discoveries);
+                Array.Sort(discoveries, StringComparer.Ordinal);
                 var snapshot = new Snapshot
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
-                    draft = draft, monsters = collection, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed
+                    draft = draft, monsters = collection, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
+                    mapDiscoveries = discoveries
                 };
                 SessionFileStore<Snapshot>.Write(savePath, snapshot, preservePrimary);
                 sequence = snapshot.sequence;

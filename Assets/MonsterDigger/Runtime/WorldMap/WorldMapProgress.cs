@@ -1,0 +1,137 @@
+using System;
+using MonsterDigger.Creatures;
+using MonsterDigger.Exploration;
+using UnityEngine;
+using Territory = MonsterDigger.WorldMap.WorldMapCatalog.Territory;
+using Landmark = MonsterDigger.WorldMap.WorldMapCatalog.Landmark;
+
+namespace MonsterDigger.WorldMap
+{
+    public sealed class WorldMapProgress : MonoBehaviour
+    {
+        [SerializeField] private WorldMapCatalog catalog;
+        [SerializeField] private GravediggerExploration exploration;
+        [SerializeField] private ArmySector sector;
+        [SerializeField] private LaboratoryController laboratory;
+        [SerializeField] private GameObject waystone;
+        private float nextSample;
+
+        internal WorldMapCatalog Catalog => catalog;
+        internal Vector3 PlayerPosition => exploration.PlayerPosition;
+        internal bool CanOpen => laboratory.CanOpenWorldMap;
+        internal bool GateOpened => exploration.GateOpened;
+
+        internal Territory Current
+        {
+            get
+            {
+                var wanted = sector.IsSafe(PlayerPosition) || !GateOpened
+                    ? WorldMapCatalog.Access.StartingTerritory : WorldMapCatalog.Access.NorthGate;
+                return Array.Find(catalog.territories, territory => territory.access == wanted);
+            }
+        }
+
+        internal bool IsAccessible(Territory territory) => territory.access == WorldMapCatalog.Access.StartingTerritory ||
+            (territory.access == WorldMapCatalog.Access.NorthGate && GateOpened);
+
+        internal bool IsKnown(Territory territory)
+        {
+            if (territory.access != WorldMapCatalog.Access.Planned)
+                return true;
+            foreach (string adjacent in territory.neighbours)
+            {
+                Territory other = Array.Find(catalog.territories, item => item.id == adjacent);
+                if (other != null && IsAccessible(other))
+                    return true;
+            }
+            return false;
+        }
+
+        internal bool IsDiscovered(Territory territory, Landmark point) => IsAccessible(territory) &&
+            (exploration.KnowsMapPoint(point.id) ||
+            point.kind == WorldMapCatalog.LandmarkKind.Laboratory ||
+            (point.kind == WorldMapCatalog.LandmarkKind.Gate && GateOpened) ||
+            (!string.IsNullOrEmpty(point.discoveryEncounter) && exploration.HasCombatDrop(point.discoveryEncounter)));
+
+        private void Update()
+        {
+            if (Time.deltaTime <= 0f || exploration.Suspended || Time.time < nextSample)
+                return;
+            nextSample = Time.time + .25f;
+            if (waystone != null && waystone.activeSelf != GateOpened)
+                waystone.SetActive(GateOpened);
+            Territory territory = Current;
+            if (territory == null || !IsAccessible(territory))
+                return;
+            Vector3 position = PlayerPosition;
+            foreach (Landmark point in territory.landmarks)
+                if (!IsDiscovered(territory, point) && (position - point.world).sqrMagnitude <= point.radius * point.radius)
+                    exploration.LearnMapPoint(point.id);
+        }
+
+        internal int Percent(Territory territory)
+        {
+            if (!IsAccessible(territory) || territory.objectives.Length == 0)
+                return 0;
+            int complete = 0, total = 0;
+            foreach (var objective in territory.objectives)
+            {
+                total += objective.count;
+                int value = objective.kind switch
+                {
+                    WorldMapCatalog.ObjectiveKind.AnatomicalSlots =>
+                        exploration.DiscoveredAnatomicalSlots(objective.id, objective.excludePrefix),
+                    WorldMapCatalog.ObjectiveKind.Encounter => exploration.HasCombatDrop(objective.id) ? 1 : 0,
+                    _ => KnownLandmark(territory, objective.id) ? 1 : 0
+                };
+                complete += Mathf.Min(value, objective.count);
+            }
+            return total == 0 ? 0 : complete * 100 / total;
+        }
+
+        private bool KnownLandmark(Territory territory, string id)
+        {
+            Landmark point = Array.Find(territory.landmarks, candidate => candidate.id == id);
+            return point != null && IsDiscovered(territory, point);
+        }
+
+        internal bool RevealPending(Territory territory) => territory.access == WorldMapCatalog.Access.NorthGate &&
+            IsAccessible(territory) && !exploration.KnowsMapPoint("reveal/" + territory.id);
+
+        internal void CompleteReveal(Territory territory)
+        {
+            exploration.LearnMapPoint("reveal/" + territory.id);
+            exploration.PlayMapReveal();
+        }
+
+        internal bool CelebrationPending(Territory territory) => !exploration.KnowsMapPoint("completed/" + territory.id);
+        internal void CompleteCelebration(Territory territory)
+        {
+            exploration.LearnMapPoint("completed/" + territory.id);
+            exploration.PlayMapReveal();
+        }
+
+        internal bool RewardClaimed(Territory territory) =>
+            exploration.HasCombatDrop("map-completion/" + territory.id);
+
+        internal bool TryClaim(Territory territory) => territory.reward != null && Percent(territory) == 100 &&
+            exploration.CreateCombatDrop("map-completion/" + territory.id, territory.reward,
+                laboratory.MapReturnPosition + Vector3.right * (territory.access == WorldMapCatalog.Access.StartingTerritory
+                    ? -.52f : .52f), present: false);
+
+        internal Landmark Destination(Territory territory)
+        {
+            if (!GateOpened || !IsAccessible(territory) || string.IsNullOrEmpty(territory.destinationId))
+                return null;
+            Landmark point = Array.Find(territory.landmarks, candidate => candidate.id == territory.destinationId);
+            return point != null && IsDiscovered(territory, point) ? point : null;
+        }
+
+        internal bool CanTravel => laboratory.CanTravelFromMap;
+        internal bool Travel(Territory territory)
+        {
+            Landmark point = Destination(territory);
+            return point != null && laboratory.TryWorldMapTravel(point.world);
+        }
+    }
+}

@@ -281,6 +281,8 @@ namespace MonsterDigger.Exploration
             shade.raycastTarget = false;
         }
 
+        internal void MapReveal() => Play(discoverySound, 1.15f, .52f);
+
         internal void Pickup(bool full)
         {
             Play(full && bagFullSound != null ? bagFullSound : pickupSound, 1.1f, .9f);

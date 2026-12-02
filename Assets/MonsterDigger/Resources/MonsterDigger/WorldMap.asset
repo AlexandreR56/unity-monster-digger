@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 693dc58011e22564c9aec21dded67200, type: 3}
+  m_Name: WorldMap
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.WorldMap.WorldMapArt
+  territoryPrefab: {fileID: 2476060459085104337, guid: 9bf0c6b3238c95d45b7bca8cda85f6cf, type: 3}
+  territories:
+  - id: safe-cemetery
+    illustration: {fileID: 21300000, guid: b0a18774796e8fe4483abbb73d1b5821, type: 3}
+    silhouette: {fileID: 0}
+    portrait: {fileID: 21300000, guid: b0a18774796e8fe4483abbb73d1b5821, type: 3}
+  - id: abandoned-cemetery
+    illustration: {fileID: 21300000, guid: 0c2103f7570baf444bd21a828905e17c, type: 3}
+    silhouette: {fileID: 21300000, guid: b7b628a232ad3b54db4eca69cd7850ee, type: 3}
+    portrait: {fileID: 21300000, guid: 824de5950f9b5544389402e590007af2, type: 3}
+  - id: putrid-swamp
+    illustration: {fileID: 21300000, guid: 4b1e56410007e7743ac81c8f5c71df26, type: 3}
+    silhouette: {fileID: 21300000, guid: 1b47d20f91a333743a44b3caad8f16ec, type: 3}
+    portrait: {fileID: 21300000, guid: 2438015919274db4888ead02e2f6f268, type: 3}
+  - id: ancient-necropolis
+    illustration: {fileID: 21300000, guid: ad6ccffcb621433428e21b92532c6aa5, type: 3}
+    silhouette: {fileID: 21300000, guid: e6ef97feba3cc9243bad97215aaa5fb3, type: 3}
+    portrait: {fileID: 21300000, guid: 40ccd40df7c58c54f988b248a3712c00, type: 3}
+  - id: haunted-forest
+    illustration: {fileID: 21300000, guid: e0e1e002aca39ba418600f7067eac641, type: 3}
+    silhouette: {fileID: 21300000, guid: 1a292757525a4f544b71073ee2e9075e, type: 3}
+    portrait: {fileID: 21300000, guid: d5ac7a042ab4525429515401b8b56713, type: 3}
+  - id: infernal-lands
+    illustration: {fileID: 21300000, guid: 991826b5c7a6720448a73bbc6b3d1221, type: 3}
+    silhouette: {fileID: 21300000, guid: a897bdb3ac745a842b84a9abe8c23559, type: 3}
+    portrait: {fileID: 21300000, guid: 65d86c47e4d569b4eb2eb8ebed9eee8c, type: 3}
+  - id: titan-ruins
+    illustration: {fileID: 21300000, guid: 0dd75ee0400b5f0409c80e1285e955da, type: 3}
+    silhouette: {fileID: 21300000, guid: 1f0d7c6df2631ff48963922cadfeeb37, type: 3}
+    portrait: {fileID: 21300000, guid: 434c4e41a5b1b1d41b703cd5d9d5e854, type: 3}
+  - id: kingdom-of-the-dead
+    illustration: {fileID: 21300000, guid: 0350e2ac14242ea4d94c128e9a57b6a1, type: 3}
+    silhouette: {fileID: 21300000, guid: a4427f66337cd5944a8f571fbc964a91, type: 3}
+    portrait: {fileID: 21300000, guid: 03c02b44636bcb742ac329491100f269, type: 3}
+  player: {fileID: 21300000, guid: 2d9b37f1108fe55428e91f681e3488ee, type: 3}
+  laboratory: {fileID: 21300000, guid: b01cdf4e9ac007345a4f6e1813c58154, type: 3}
+  waystone: {fileID: 21300000, guid: c591a5e243d23f544bdb63b4f77df6be, type: 3}
+  gate: {fileID: 21300000, guid: 869f8c7e95bbe4ea4b47c28684c397e1, type: 3}
+  tomb: {fileID: 21300000, guid: 2bcab38c8f7784a58ad93177de75cdc6, type: 3}
+  chest: {fileID: 21300000, guid: d92d44476f83e4df38779f3767434fff, type: 3}
+  skull: {fileID: 21300000, guid: 406e22841bf02a3499f9f7837f81657a, type: 3}
+  lockFrame: {fileID: 21300000, guid: e9acbfc78e59847b4b400e1e7ef7b35d, type: 3}
+  crown: {fileID: 21300000, guid: d102a6d421544904cbd900f82d252dcf, type: 3}
+  target: {fileID: 21300000, guid: b21089ef157af4f0399336078175b151, type: 3}
+  fog: {fileID: 21300000, guid: b2148e30c279c5643beaed4c14ce2501, type: 3}
+  font: {fileID: 11400000, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}
+  closeButton: {fileID: 5837543428093402800, guid: 12a46f265019e426ab7af5e1962a6c12, type: 3}
+  iconButton: {fileID: 1322762402665239407, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
+  actionButton: {fileID: 8513460832762561123, guid: 60de93d485773488faaa8da3c88d1634, type: 3}

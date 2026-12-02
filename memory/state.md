@@ -1,6 +1,12 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- La carte du monde de Main assemble huit miniatures, sept liaisons et
+  des brouillards indépendants. Le portail nord commande l’ouverture du
+  cimetière abandonné et son animation dans la carte. Les découvertes et
+  récompenses utilisent la sauvegarde Brototo au schéma 5. Les sources
+  de la carte sont classées dans [art-source/interface/world-map](../art-source/interface/world-map/).
+  [Carte du monde](../docs/WORLD_MAP.md)
 - Les 12 FBX reçus sont classés dans `Assets/MonsterDigger/Art/Creatures/Animations`.
   L’escorte sélectionne sa démarche selon les jambes et le torse, sa
   locomotion basse selon ses appuis et sa réaction d’arrivée selon la tête.
@@ -77,6 +83,8 @@
   doré à 100 %. L’inventaire affiche les os, crânes
   et crânes rares collectés. Les pages monstres, combat et compétences
   indiquent un verrou tant que leurs systèmes ne sont pas raccordés.
+  Le HUD gère ses menus. Son instance de Popup_Settings retire le
+  contrôleur de démonstration PanelTheStone pour éviter les références vides.
 - Deux musiques alternent dans `Main` via le mixer Brototo. Le recorder
   est configuré sur `GameManager` avec audio et main de toucher. La
   boucle d’exploration a été enregistrée en Play Mode. L’export MP4
