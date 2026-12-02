@@ -10,9 +10,8 @@ dependencies {
     implementation 'androidx.media3:media3-exoplayer:1.4.1' // Assets/ByteBrewSDK/Editor/ByteBrewDependencies.xml:4
     implementation 'androidx.media3:media3-ui:1.4.1' // Assets/ByteBrewSDK/Editor/ByteBrewDependencies.xml:5
     implementation 'com.android.installreferrer:installreferrer:2.2' // Assets/ByteBrewSDK/Editor/ByteBrewDependencies.xml:6
-    implementation 'com.applovin:applovin-sdk:13.7.0' // Assets/MaxSdk/AppLovin/Editor/Dependencies.xml:4
+    implementation 'com.applovin:applovin-sdk:13.7.1' // Assets/MaxSdk/AppLovin/Editor/Dependencies.xml:4
     implementation 'com.google.android.gms:play-services-ads-identifier:18.1.0' // Assets/EverMakerSDK/Editor/Dependencies.xml:7
-    implementation 'com.google.android.ump:user-messaging-platform:4.0.0' // Assets/MaxSdk/AppLovin/Editor/Dependencies.xml:5
     implementation 'com.google.firebase:firebase-messaging:23.0.0' // Assets/ByteBrewSDK/Editor/ByteBrewDependencies.xml:7
     implementation 'com.tenjin:android-sdk:1.16.7' // Assets/EverMakerSDK/Editor/Dependencies.xml:4
 // Android Resolver Dependencies End
