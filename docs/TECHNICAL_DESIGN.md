@@ -76,6 +76,16 @@ CharacterController et son prefab. Le moteur possède le joystick qu’il
 référence et le désactive en même temps. Les fenêtres modales prennent la pause
 et interrompent le geste actif, qui peut reprendre avec une nouvelle pression.
 
+Dans `Main`, **Cemetery Tap Movement** sur **GameManager** récupère les taps
+du joystick via l’EventSystem et les projette sur le plan du cimetière.
+Le module intégré **AI** de Unity calcule la surface navigable en arrière-plan
+à partir du sol plat et des collisions. Un changement d’état des grilles
+déclenche son recalcul à la prochaine demande de trajet. Seuls les chemins
+complets sont transmis à **PlayerMovement**, qui suit leurs points avec le
+même **CharacterController** et les mêmes animations que le joystick.
+Le glissement, le clavier, les pauses et les transitions qui bloquent
+les commandes annulent la destination.
+
 ## Économie, fenêtres et persistance du socle
 
 `Action → validation → écriture du snapshot → changement publié → animation`

@@ -283,6 +283,8 @@ namespace MonsterDigger.Exploration
 
         internal void MapReveal() => Play(discoverySound, 1.15f, .52f);
 
+        internal void ConfirmDestination() => Play(pickupSound, 1.22f, .24f);
+
         internal void Pickup(bool full)
         {
             Play(full && bagFullSound != null ? bagFullSound : pickupSound, 1.1f, .9f);

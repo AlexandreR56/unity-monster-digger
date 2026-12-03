@@ -1,0 +1,229 @@
+using System.Collections.Generic;
+using Brototo.Movement;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace MonsterDigger.Exploration
+{
+    [DisallowMultipleComponent]
+    public sealed class CemeteryTapMovement : MonoBehaviour
+    {
+        private const float MarkerDuration = .48f;
+        private const int RingSegments = 32;
+        private const int Walkable = 0;
+        private const int NotWalkable = 1;
+
+        [SerializeField] private PlayerMovement player;
+        [SerializeField] private FloatingJoystick joystick;
+        [SerializeField] private Terrain ground;
+        [SerializeField] private Collider[] gateBlockers;
+        [SerializeField] private ExplorationEffects effects;
+        [SerializeField] private Material markerMaterial;
+
+        private readonly List<NavMeshBuildSource> sources = new();
+        private readonly List<NavMeshBuildMarkup> markups = new();
+        private NavMeshPath path;
+        private NavMeshQueryFilter filter;
+        private NavMeshBuildSettings settings;
+        private NavMeshData navigation;
+        private NavMeshDataInstance instance;
+        private AsyncOperation bake;
+        private int bakedGates = -1;
+        private Bounds bounds;
+        private Plane surface;
+        private Vector3? pendingDestination;
+        private LineRenderer marker;
+        private Vector3 markerPosition;
+        private float markerAge;
+        private bool markerAccepted;
+
+        private void Awake()
+        {
+            Vector3 floor = ground.GetPosition();
+            Vector3 size = ground.terrainData.size;
+            bounds = new Bounds(floor + new Vector3(size.x / 2f, 1f, size.z / 2f),
+                new Vector3(size.x, 6f, size.z));
+            surface = new Plane(Vector3.up, floor);
+
+            var capsule = player.GetComponent<CharacterController>();
+            settings = NavMesh.GetSettingsByIndex(0);
+            settings.agentRadius = capsule.radius + capsule.skinWidth + .06f;
+            settings.agentHeight = capsule.height;
+            settings.agentClimb = 0f;
+            settings.overrideVoxelSize = true;
+            settings.voxelSize = .1f;
+            settings.maxJobWorkers = 2;
+            filter = new NavMeshQueryFilter { agentTypeID = settings.agentTypeID, areaMask = 1 << Walkable };
+            path = new NavMeshPath();
+
+            marker = gameObject.AddComponent<LineRenderer>();
+            marker.sharedMaterial = markerMaterial;
+            marker.useWorldSpace = true;
+            marker.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            marker.receiveShadows = false;
+            marker.enabled = false;
+        }
+
+        private void OnEnable() => joystick.Tapped += OnTap;
+        private void Start() => PrepareNavigation();
+
+        private void OnDisable()
+        {
+            joystick.Tapped -= OnTap;
+            player.CancelRoute();
+            ClearFeedback();
+            if (instance.valid) instance.Remove();
+        }
+
+        private void OnDestroy()
+        {
+            if (navigation != null)
+            {
+                if (bake != null && !bake.isDone) NavMeshBuilder.Cancel(navigation);
+                Destroy(navigation);
+            }
+            if (marker != null) Destroy(marker);
+        }
+
+        private void Update()
+        {
+            if (!player.AcceptsDestination || joystick.HasPointer || player.IsMoveRequested)
+                pendingDestination = null;
+            if (bake != null || pendingDestination.HasValue)
+            {
+                if (PrepareNavigation() && pendingDestination is Vector3 target)
+                {
+                    pendingDestination = null;
+                    MoveTo(target);
+                }
+            }
+
+            if (!player.AcceptsDestination || joystick.IsDragging)
+                HideMarker();
+            if (!marker.enabled) return;
+            markerAge += Time.deltaTime;
+            if (markerAge >= MarkerDuration)
+                HideMarker();
+            else
+                DrawMarker();
+        }
+
+        private void OnTap(Vector2 _, Vector2 released)
+        {
+            if (!player.AcceptsDestination) return;
+            player.CancelRoute();
+            ClearFeedback();
+            // Project the release against the current camera so the marker matches the visible ground.
+            Ray ray = effects.View.ScreenPointToRay(released);
+            if (!surface.Raycast(ray, out float distance)) return;
+            Vector3 target = ray.GetPoint(distance);
+            if (PrepareNavigation())
+                MoveTo(target);
+            else
+                pendingDestination = target;
+        }
+
+        private bool PrepareNavigation()
+        {
+            if (bake != null && !bake.isDone)
+                return false;
+            bake = null;
+            // The same colliders that block the player also close paths until the gates open.
+            int closed = 0;
+            for (int i = 0; i < gateBlockers.Length; i++)
+                if (gateBlockers[i].enabled && gateBlockers[i].gameObject.activeInHierarchy)
+                    closed |= 1 << i;
+            if (closed == bakedGates)
+            {
+                if (!instance.valid) instance = NavMesh.AddNavMeshData(navigation);
+                return true;
+            }
+
+            if (instance.valid) instance.Remove();
+            NavMeshBuilder.CollectSources(bounds, Physics.DefaultRaycastLayers, NavMeshCollectGeometry.PhysicsColliders,
+                NotWalkable, markups, sources);
+            sources.RemoveAll(source => source.component is not Collider collider || collider.isTrigger
+                || !collider.enabled || !collider.gameObject.activeInHierarchy
+                || collider.attachedRigidbody != null || collider.gameObject.scene != gameObject.scene
+                || collider.transform.IsChildOf(player.transform));
+
+            Vector3 floorCenter = bounds.center - Vector3.up;
+            // The terrain is visual only. Build the walkable surface on the same flat plane as the motor.
+            sources.Add(new NavMeshBuildSource
+            {
+                shape = NavMeshBuildSourceShape.Box,
+                transform = Matrix4x4.Translate(floorCenter - Vector3.up * .25f),
+                size = new Vector3(bounds.size.x, .5f, bounds.size.z),
+                area = Walkable
+            });
+            navigation ??= new NavMeshData(settings.agentTypeID);
+            bakedGates = closed;
+            bake = NavMeshBuilder.UpdateNavMeshDataAsync(navigation, settings, sources, bounds);
+            return false;
+        }
+
+        private void MoveTo(Vector3 target)
+        {
+            bool reachable = NavMesh.SamplePosition(target, out NavMeshHit end, .38f, filter)
+                && NavMesh.SamplePosition(player.transform.position, out NavMeshHit start, .65f, filter)
+                && NavMesh.CalculatePath(start.position, end.position, filter, path)
+                && path.status == NavMeshPathStatus.PathComplete;
+            if (reachable)
+            {
+                player.FollowRoute(path.corners);
+                target = surface.ClosestPointOnPlane(end.position);
+                effects.ConfirmDestination();
+            }
+            markerPosition = target + Vector3.up * .045f;
+            markerAccepted = reachable;
+            markerAge = 0f;
+            marker.enabled = true;
+            DrawMarker();
+        }
+
+        private void DrawMarker()
+        {
+            float t = markerAge / MarkerDuration;
+            Color color = markerAccepted ? new Color(1f, .8f, .34f) : new Color(1f, .34f, .28f);
+            color.a = 1f - Mathf.SmoothStep(0f, 1f, t);
+            marker.startColor = marker.endColor = color;
+            marker.startWidth = marker.endWidth = .055f;
+            float radius = Mathf.Lerp(.21f, .36f, t);
+            marker.loop = markerAccepted;
+            if (markerAccepted)
+            {
+                marker.positionCount = RingSegments;
+                for (int i = 0; i < RingSegments; i++)
+                {
+                    float angle = 2f * Mathf.PI * i / RingSegments;
+                    marker.SetPosition(i, markerPosition + radius * new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)));
+                }
+            }
+            else
+            {
+                Vector3 diagonal = new Vector3(radius, 0f, radius);
+                Vector3 cross = new Vector3(radius, 0f, -radius);
+                marker.positionCount = 5;
+                marker.SetPosition(0, markerPosition - diagonal);
+                marker.SetPosition(1, markerPosition + diagonal);
+                marker.SetPosition(2, markerPosition);
+                marker.SetPosition(3, markerPosition - cross);
+                marker.SetPosition(4, markerPosition + cross);
+            }
+        }
+
+        private void ClearFeedback()
+        {
+            pendingDestination = null;
+            HideMarker();
+        }
+
+        private void HideMarker()
+        {
+            if (marker != null) marker.enabled = false;
+        }
+
+        private void OnApplicationPause(bool paused) { if (paused) ClearFeedback(); }
+        private void OnApplicationFocus(bool focused) { if (!focused) ClearFeedback(); }
+    }
+}

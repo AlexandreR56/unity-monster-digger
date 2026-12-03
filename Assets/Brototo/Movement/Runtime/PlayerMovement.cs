@@ -9,6 +9,8 @@ namespace Brototo.Movement
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerMovement : MonoBehaviour
     {
+        private const float WaypointTolerance = .035f;
+        private const float BlockedTimeout = .4f;
         [SerializeField] private FloatingJoystick joystick;
         [SerializeField] private Camera movementCamera;
         [SerializeField, Range(0f, 0.4f)] private float deadZone = 0.12f;
@@ -27,11 +29,16 @@ namespace Brototo.Movement
         private Vector3 horizontalVelocity;
         private float verticalVelocity;
         private bool inputSuppressed;
+        private Vector3[] route;
+        private int waypoint;
+        private float blockedTime;
 
         public float Speed { get; private set; }
         public bool IsMoveRequested { get; private set; }
         public float WalkSpeed => walkSpeed;
         public float RunSpeed => runSpeed;
+        public bool AcceptsDestination => isActiveAndEnabled && controller != null && controller.enabled
+            && !inputSuppressed && Time.timeScale > 0f;
 
         public void Configure(FloatingJoystick input, Camera view)
         {
@@ -55,8 +62,26 @@ namespace Brototo.Movement
         public void SetInputSuppressed(bool suppressed)
         {
             inputSuppressed = suppressed;
+            if (suppressed) CancelRoute();
             if (joystick != null)
                 joystick.enabled = isActiveAndEnabled && !suppressed;
+        }
+
+        public void FollowRoute(Vector3[] corners)
+        {
+            CancelRoute();
+            if (AcceptsDestination && corners != null && corners.Length != 0)
+                route = corners;
+        }
+
+        public void CancelRoute()
+        {
+            if (route == null) return;
+            route = null;
+            waypoint = 0;
+            blockedTime = 0f;
+            horizontalVelocity = Vector3.zero;
+            IsMoveRequested = false;
         }
 
         public void RestorePose(Vector3 position, Quaternion rotation)
@@ -78,7 +103,10 @@ namespace Brototo.Movement
             }
             Vector2 input = inputSuppressed ? Vector2.zero : ReadInput();
             float magnitude = input.magnitude;
-            IsMoveRequested = magnitude > deadZone;
+            bool manualMove = magnitude > deadZone;
+            if (manualMove || (joystick != null && joystick.IsDragging))
+                CancelRoute();
+            IsMoveRequested = manualMove;
             float targetSpeed = magnitude <= deadZone ? 0f : magnitude <= walkThreshold
                 ? Mathf.Lerp(0f, walkSpeed, Mathf.InverseLerp(deadZone, walkThreshold, magnitude))
                 : Mathf.Lerp(walkSpeed, runSpeed, Mathf.InverseLerp(walkThreshold, 1f, magnitude));
@@ -89,21 +117,60 @@ namespace Brototo.Movement
             if (forward == Vector3.zero) forward = Vector3.forward;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Vector3 direction = (right * input.x + forward * input.y).normalized;
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            float waypointDistance = 0f;
+            if (route != null)
+            {
+                Vector3 offset = OffsetToWaypoint();
+                if (route != null)
+                {
+                    waypointDistance = offset.magnitude;
+                    direction = offset / waypointDistance;
+                    targetSpeed = waypoint == route.Length - 1
+                        ? Mathf.Min(runSpeed, Mathf.Sqrt(2f * deceleration * waypointDistance))
+                        : runSpeed;
+                    // Follow each segment without carrying sideways velocity into the next corner.
+                    horizontalVelocity = direction * horizontalVelocity.magnitude;
+                    IsMoveRequested = true;
+                }
+            }
             horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, direction * targetSpeed,
-                (targetSpeed > horizontalVelocity.magnitude ? acceleration : deceleration) * Time.deltaTime);
+                (targetSpeed > horizontalVelocity.magnitude ? acceleration : deceleration) * dt);
             if (targetSpeed > 0f)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                    Quaternion.LookRotation(direction), turnSpeed * Time.deltaTime);
+                    Quaternion.LookRotation(direction), turnSpeed * dt);
 
             Vector3 velocity = horizontalVelocity;
+            if (route != null)
+                velocity = Vector3.ClampMagnitude(velocity, waypointDistance / dt);
             if (useGravity)
             {
                 if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-                verticalVelocity += gravity * Time.deltaTime;
+                verticalVelocity += gravity * dt;
                 velocity.y = verticalVelocity;
             }
-            controller.Move(velocity * Time.deltaTime);
-            Speed = Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude;
+            controller.Move(velocity * dt);
+            Vector3 actualVelocity = Vector3.ProjectOnPlane(controller.velocity, Vector3.up);
+            Speed = actualVelocity.magnitude;
+            if (route != null)
+            {
+                blockedTime = Vector3.Dot(actualVelocity, direction) > .05f ? 0f : blockedTime + dt;
+                if (blockedTime >= BlockedTimeout) CancelRoute();
+            }
+        }
+
+        private Vector3 OffsetToWaypoint()
+        {
+            while (waypoint < route.Length)
+            {
+                Vector3 offset = Vector3.ProjectOnPlane(route[waypoint] - transform.position, Vector3.up);
+                if (offset.sqrMagnitude > WaypointTolerance * WaypointTolerance)
+                    return offset;
+                waypoint++;
+            }
+            CancelRoute();
+            return Vector3.zero;
         }
 
         private Vector2 ReadInput()
@@ -130,6 +197,7 @@ namespace Brototo.Movement
 
         private void ResetMotion()
         {
+            CancelRoute();
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
             Speed = 0f;

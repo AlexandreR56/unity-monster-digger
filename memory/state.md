@@ -1,6 +1,11 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- Dans `Main`, toucher brièvement le sol fixe une destination pour le
+  fossoyeur. Le NavMesh Unity utilise les collisions du cimetière et l’état
+  des grilles. Un repère doré confirme la cible et une croix rouge signale
+  un point inaccessible. Le joystick et le clavier reprennent la main.
+  La recette tactile reste à faire. [Commandes et recette](../docs/DEV_HANDOFF.md#sol-de-la-scène-principale)
 - La carte du monde de Main assemble huit miniatures, sept liaisons et
   des brouillards indépendants. Le portail nord commande l’ouverture du
   cimetière abandonné et son animation dans la carte. Les découvertes et

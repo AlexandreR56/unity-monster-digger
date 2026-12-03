@@ -10,11 +10,19 @@ Foundation et sera inscrite au build lorsqu’elle accueillera la boucle jouable
 de prévisualisation et la mesure des traversées.
 [Détection et excavation](EXPLORATION.md) décrit le parcours de jeu et les réglages.
 
-Le fossoyeur démarre près de l’arrivée pavée. En Play Mode, maintenir et
-glisser dans la vue Game pour faire apparaître le joystick flottant. Les flèches
-et WASD pilotent aussi le joueur dans l’éditeur. La caméra suit ses déplacements
-et les murs de **Cemetery Layout** délimitent la zone de départ. Le
-déplacement est horizontal et le Terrain sert au rendu du sol.
+Le fossoyeur démarre près de l’arrivée pavée. En Play Mode, cliquer ou
+toucher brièvement le sol fixe une destination. Le repère doré confirme
+la cible et une croix rouge signale un point inaccessible. Un nouveau
+tap change la destination. Maintenir et glisser dans la vue Game reprend
+la main avec le joystick flottant. Les flèches et WASD font de même dans
+l’éditeur. La caméra suit le fossoyeur sur le plan horizontal.
+
+Pour la recette tactile, viser un point derrière une tombe puis de l’autre
+côté de la grille nord verrouillée. Le premier trajet contourne la tombe
+et le second affiche une croix. Après ouverture, viser à nouveau au-delà
+de la grille. Pendant un trajet, déplacer le joystick ou ouvrir un menu,
+puis vérifier que la destination est annulée. À l’arrivée près d’une fouille
+ou du laboratoire, les interactions suivent les règles de proximité habituelles.
 
 Sélectionner **Cemetery Ground**, puis **Paint Terrain → Paint Texture** pour
 déplacer les lisières, prolonger le pavage ou reprendre une tache de terre.

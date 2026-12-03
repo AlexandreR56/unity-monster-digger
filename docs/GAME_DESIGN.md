@@ -80,6 +80,7 @@ L'arène est distincte de la zone d'exploration pour éviter que les ennemis gê
 2. Déplacement, radar, excavation, collecte
 2.1. Déplacement et détection
 - Joystick dynamique tactile : apparaît au point de contact et se recentre au relâchement. Support clavier/souris dans l'éditeur pour faciliter les tests. Un seul système de déplacement faisant autorité.
+- Un tap sur le sol fixe une destination que le fossoyeur rejoint en contournant les obstacles. Un repère doré confirme la cible et une croix rouge signale un point inaccessible. Un nouveau tap change la cible. Le joystick et le clavier reprennent la main.
 - Caméra inclinée suivant le joueur avec amortissement léger. Aucun contrôle manuel de caméra requis.
 - Le détecteur fonctionne automatiquement, sans bouton à maintenir. Une onde circulaire matérialise les pulsations. Plus le joueur est proche d'un objet enfoui détectable, plus les pulsations sont rapides. La portée et la fréquence sont configurables.
 - Une onde atteignant un point d'excavation révèle un indice visuel localisé au sol. L'indice est lisible même si le joueur ne distingue pas les couleurs. L'indication n'affiche pas nécessairement la nature exacte de l'objet avant sa découverte.

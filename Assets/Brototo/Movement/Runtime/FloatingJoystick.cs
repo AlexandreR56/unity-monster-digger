@@ -11,17 +11,20 @@ namespace Brototo.Movement
     public sealed class FloatingJoystick : MonoBehaviour, IPointerDownHandler, IDragHandler,
         IPointerUpHandler, IInitializePotentialDragHandler
     {
+        private const float TapDuration = .35f;
         [SerializeField] private OnScreenStick stick;
         [SerializeField] private Image background;
         [SerializeField] private Image handle;
         private PointerEventData activePointer;
         private int activePointerId;
         private bool movedBeyondTapThreshold;
+        private float pressedAt;
 
         public event Action<Vector2, Vector2> Tapped;
 
         // PlayerMovement owns the dead zone; avoid applying the Gamepad's dead zone as well.
         public bool HasPointer => activePointer != null;
+        public bool IsDragging => HasPointer && movedBeyondTapThreshold;
         public Vector2 Value => HasPointer && stick.control is Vector2Control control
             ? control.ReadUnprocessedValue() : Vector2.zero;
 
@@ -43,6 +46,7 @@ namespace Brototo.Movement
             activePointer = eventData;
             activePointerId = eventData.pointerId;
             movedBeyondTapThreshold = false;
+            pressedAt = Time.unscaledTime;
             stick.OnPointerDown(eventData);
             background.rectTransform.position = stick.transform.position;
             SyncHandle();
@@ -62,6 +66,7 @@ namespace Brototo.Movement
             if (activePointer == null || activePointerId != eventData.pointerId) return;
             // The full-screen joystick receives taps on the ground through the UI event system.
             bool tapped = !movedBeyondTapThreshold && !MovedBeyondTapThreshold(eventData)
+                && Time.unscaledTime - pressedAt <= TapDuration
                 && eventData.pointerCurrentRaycast.gameObject == gameObject
                 && Screen.safeArea.Contains(eventData.position);
             Vector2 pressed = eventData.pressPosition;
