@@ -1,0 +1,52 @@
+{
+  "endpoint": "/openapi/v1/retexture",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 10,
+  "balance_before": {
+    "balance": 35,
+    "monthly_credits": 0,
+    "permanent_credits": 35,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [],
+  "submitted_at": "2026-12-03T23:33:07.625746+00:00",
+  "task_id": "01a23e41-20f2-74db-8d12-b0e36a3aed7d",
+  "progress": 100,
+  "consumed_credits": 10,
+  "task_error": null,
+  "created_at": 1796340787061,
+  "finished_at": 1796340816857,
+  "observed_at": "2026-12-03T23:33:56.835794+00:00",
+  "balance_after": {
+    "balance": 25,
+    "monthly_credits": 0,
+    "permanent_credits": 25,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 6143100,
+      "sha256": "07a4897c057cddf3d32786f505363c3479311a9e52d04f26d3dc3fac5213def6"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3001144,
+      "sha256": "fc0f7cee877c46920f95672dcbad51f819c8e16f11b5abfe1a9bb25a76a6129a"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5936777,
+      "sha256": "4a84646515d1dcc961480c0c9052078fab0d84f26df99533b2164ff641dba9b2"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 206191,
+      "sha256": "c20b19babebde11abbfbbdfbc124bbeabed227e5d9bf074e45cd68e9c4e63cb7"
+    }
+  ],
+  "downloaded_at": "2026-12-03T23:33:59.654468+00:00"
+}

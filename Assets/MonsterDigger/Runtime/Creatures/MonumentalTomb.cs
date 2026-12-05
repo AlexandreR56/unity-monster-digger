@@ -10,25 +10,44 @@ namespace MonsterDigger.Creatures
         private readonly ArmySector sector;
         private readonly GravediggerExploration exploration;
         private readonly ArmyCombat combat;
+        private readonly string rewardId;
+        private readonly Transform lid;
+        private readonly TMPro.TMP_Text powerLabel;
+        private readonly int requiredPower;
+        private readonly float workerRadius;
+        private readonly BodyPartDefinition[] rewards;
         private readonly Vector3 lidRest;
         private readonly List<CreatureArmy.Member> workers = new();
         private float progress;
         private bool opened;
+        private bool canPush;
+        private int displayedPower = -1;
 
-        internal MonumentalTomb(ArmySector sector, GravediggerExploration exploration, ArmyCombat combat)
+        internal MonumentalTomb(ArmySector sector, GravediggerExploration exploration, ArmyCombat combat,
+            ArmySector.CollectiveTomb setup = null)
         {
             this.sector = sector;
             this.exploration = exploration;
             this.combat = combat;
-            lidRest = sector.tombLid.localPosition;
+            lid = setup?.lid ?? sector.tombLid;
+            powerLabel = setup?.powerLabel ?? sector.tombPowerLabel;
+            requiredPower = setup?.power ?? sector.requiredTombPower;
+            workerRadius = setup != null && setup.workerRadius > 0f ? setup.workerRadius : 1.26f;
+            rewards = setup?.rewards ?? new[] { sector.tombReward };
+            rewardId = setup?.id ?? RewardId;
+            lidRest = lid.localPosition;
             Reset();
         }
 
         internal void Reset()
         {
-            opened = exploration.HasCombatDrop(RewardId);
+            opened = true;
+            for (int i = 0; i < rewards.Length; i++)
+                opened &= exploration.HasCombatDrop(DropId(i));
             progress = opened ? 1f : 0f;
             workers.Clear();
+            canPush = false;
+            ShowPower(false, 0);
             MoveLid();
         }
 
@@ -37,61 +56,86 @@ namespace MonsterDigger.Creatures
             if (opened)
                 return;
             workers.Clear();
-            if ((leader - sector.tombLid.position).sqrMagnitude <= 4.1f * 4.1f)
+            bool near = (leader - lid.parent.position).sqrMagnitude <= 4.1f * 4.1f;
+            int power = 0;
+            if (near)
             {
                 foreach (var member in army.Members)
                 {
                     if (member.Record.Defeated || member.Target != null)
                         continue;
-                    workers.Add(member);
-                    if (workers.Count >= sector.requiredWorkers)
-                        break;
+                    power += member.Record.power;
+                    if (workers.Count < sector.requiredWorkers)
+                        workers.Add(member);
                 }
             }
 
-            bool pushing = workers.Count >= sector.requiredWorkers;
+            canPush = requiredPower > 0
+                ? workers.Count > 0 && power >= requiredPower
+                : workers.Count >= sector.requiredWorkers;
+            ShowPower(near && !canPush && requiredPower > 0, power);
+            bool pushing = canPush;
             for (int i = 0; pushing && i < workers.Count; i++)
                 pushing = CreatureArmy.Horizontal(workers[i].Position - WorkerPosition(i)).sqrMagnitude < .32f;
             progress = Mathf.MoveTowards(progress, pushing ? 1f : 0f, dt / 2.15f);
             if (progress >= 1f)
             {
-                Vector3 drop = sector.tombLid.parent.position - sector.tombLid.parent.forward * 1.6f;
-                if (exploration.CreateCombatDrop(RewardId, sector.tombReward, drop))
+                Transform root = lid.parent;
+                Vector3 drop = root.position - root.forward * 1.6f;
+                opened = true;
+                for (int i = 0; i < rewards.Length; i++)
                 {
-                    opened = true;
-                    combat.Play(sector.gateBurst, sector.tombLid.position, sector.gateClip);
+                    string id = DropId(i);
+                    if (exploration.HasCombatDrop(id)) continue;
+                    Vector3 position = drop + root.right * ((i - (rewards.Length - 1) * .5f) * .85f);
+                    if (exploration.CreateCombatDrop(id, rewards[i], position, present: i == 0)) continue;
+                    opened = false;
+                    break;
                 }
+                if (opened)
+                    combat.Play(sector.gateBurst, lid.position, sector.gateClip);
                 else
                     progress = .92f;
             }
             MoveLid();
         }
 
-        internal bool Assign(CreatureArmy.Member member, ref Vector3 goal, float dt)
+        internal bool Assign(CreatureArmy.Member member, ref Vector3 goal, float dt, out bool pushing)
         {
-            if (opened || workers.Count < sector.requiredWorkers)
+            pushing = false;
+            if (opened || !canPush)
                 return false;
             int index = workers.IndexOf(member);
             if (index < 0)
                 return false;
             goal = WorkerPosition(index);
-            if (CreatureArmy.Horizontal(goal - member.Position).sqrMagnitude > .32f)
-                return false;
-            member.Motion.Push(sector.tombLid.parent.position, progress, dt);
+            pushing = CreatureArmy.Horizontal(goal - member.Position).sqrMagnitude <= .32f;
+            if (pushing) member.Motion.Push(lid.parent.position, progress, dt);
             return true;
         }
 
         private Vector3 WorkerPosition(int index)
         {
-            Transform root = sector.tombLid.parent;
-            float angle = sector.requiredWorkers == 1 ? 180f : Mathf.Lerp(96f, 264f, index / (sector.requiredWorkers - 1f));
-            return root.position + Quaternion.AngleAxis(angle, Vector3.up) * root.forward * 1.26f;
+            Transform root = lid.parent;
+            float angle = workers.Count == 1 ? 180f : Mathf.Lerp(264f, 96f, index / (workers.Count - 1f));
+            return root.position + Quaternion.AngleAxis(angle, Vector3.up) * root.forward * workerRadius;
+        }
+
+        private void ShowPower(bool visible, int power)
+        {
+            if (powerLabel == null) return;
+            powerLabel.gameObject.SetActive(visible);
+            if (!visible || displayedPower == power) return;
+            displayedPower = power;
+            powerLabel.SetText("{0} / {1}", power, requiredPower);
         }
 
         private void MoveLid()
         {
             float eased = Mathf.SmoothStep(0f, 1f, progress);
-            sector.tombLid.localPosition = lidRest + new Vector3(eased * 1.17f, eased * .10f, 0f);
+            lid.localPosition = lidRest + new Vector3(eased * 1.17f, eased * .10f, 0f);
         }
+
+        private string DropId(int index) => index == 0 ? rewardId : rewardId + "/" + (index + 1);
     }
 }

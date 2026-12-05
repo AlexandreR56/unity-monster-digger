@@ -1,0 +1,37 @@
+{
+  "task_id": "01a24139-196d-7615-a8a4-3f903c820414",
+  "status": "SUCCEEDED",
+  "endpoint": "/openapi/v1/image-to-3d",
+  "reference": "art-source/environments/gothic-world/iteration-02/skeletal-warrior-statue.png",
+  "request_id": "76ef26e0-6021-4110-ad74-44e6064757f4",
+  "announced_credits": 15,
+  "submission_started": true,
+  "requested_triangles": 2700,
+  "textured": true,
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1796390592306,
+  "finished_at": 1796390616449,
+  "balance_after": {
+    "balance": 0,
+    "monthly_credits": 0,
+    "permanent_credits": 0,
+    "monthly_resets_at": 1798286358000
+  },
+  "observed_at": "2026-12-04T13:28:48.412585+00:00",
+  "unity_triangles": 2734,
+  "unity_prefab": "Assets/MonsterDigger/Art/Cemetery/Zone02/SkeletalWarriorStatue.prefab",
+  "files": [
+    {
+      "file": "character-source.glb",
+      "bytes": 3025068,
+      "sha256": "ec45470af46d71ee4476bf44c548fb8caee6aed9c3da014bee50c9f51c38ee58"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 256283,
+      "sha256": "e4b2714fde810ff46b75b56bafce36f0953039751d5e39a96a36f4e9fae919b4"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "last_http_status": 402
+}

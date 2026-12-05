@@ -1,0 +1,17 @@
+{
+  "reference_images": [
+    "art-source/environments/cemetery/3d-references/architecture/gothic-footbridge/assembled.png"
+  ],
+  "model_type": "smart-topology",
+  "ai_model": "meshy-t2.5",
+  "topology": "triangle",
+  "target_polycount": 5000,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "texture_prompt": "One symmetrical assembled gothic footbridge. Thick straight rectangular wooden deck with a transverse seam at the violet masonry landing, open skull arch, two pillar-mounted braziers, and thin open rope and chain rails. Preserve the void under the deck and through the arch. Render brazier flames and purple inserts without any glow in the base color. Keep the deck and landing forms clearly separated so they can be cut at the seam in Blender. Hand-painted cartoon gothic cemetery prop, with solid materials and detailed bevels. Keep the base color free of painted black outlines, stroke lines, dark silhouette borders, and baked shadows or glow. Let the geometry and lighting define the edges.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

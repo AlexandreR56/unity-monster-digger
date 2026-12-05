@@ -19,10 +19,12 @@ namespace MonsterDigger.Editor
         private const string Folder = "Assets/MonsterDigger/Art/Creatures";
         private const string Model = Folder + "/MonsterDiggerHumanoid.fbx";
         private const string ExtendedModel = Folder + "/MonsterDiggerExtendedSkins.fbx";
+        private const string GothicModel = Folder + "/GothicSkeletonSkins.fbx";
         private const string RigPrefab = Folder + "/MonsterDiggerRig.prefab";
         private const string Clips = "Assets/MonsterDigger/Art/ReferenceHumanoid/Animations/";
         private static readonly AnatomicalSlot[] Slots = (AnatomicalSlot[])Enum.GetValues(typeof(AnatomicalSlot));
         private static readonly string[] ExtendedFamilies = { "Mummy", "Golem", "Demon", "Werewolf" };
+        internal static readonly string[] GothicFamilies = { "VioletSkeletonWarrior", "SkeletonPirate" };
 
         private static List<BodyPartDefinition> InstalledParts() => AssetDatabase.FindAssets("t:BodyPartDefinition", new[] { Folder })
             .Select(guid => AssetDatabase.LoadAssetAtPath<BodyPartDefinition>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
@@ -56,12 +58,28 @@ namespace MonsterDigger.Editor
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Run the creature importer in Edit Mode.");
-            ImportSkins(ExtendedModel);
+            ImportSkins(ExtendedModel, ExtendedFamilies);
             ValidateInstalled();
             LaboratoryAssemblyAuthoring.InstallAdditionalFinds(InstalledParts().ToArray(), ExtendedFamilies);
         }
 
-        private static void ImportSkins(string path)
+        internal static BodyPartDefinition[] InstallZone02Skins()
+        {
+            foreach (string family in GothicFamilies)
+            {
+                var texture = (TextureImporter)AssetImporter.GetAtPath($"{Folder}/{family}BaseColor.png");
+                if (texture.maxTextureSize != 1024)
+                {
+                    texture.maxTextureSize = 1024;
+                    texture.SaveAndReimport();
+                }
+            }
+            ImportSkins(GothicModel, GothicFamilies);
+            ValidateInstalled();
+            return InstalledParts().Where(part => GothicFamilies.Contains(part.Family)).ToArray();
+        }
+
+        private static void ImportSkins(string path, string[] additionalFamilies = null)
         {
             var importer = AssetImporter.GetAtPath(path) as ModelImporter ??
                 throw new InvalidOperationException("Missing modular Humanoid FBX.");
@@ -126,11 +144,11 @@ namespace MonsterDigger.Editor
                     if (family.Count() != Slots.Length || family.Select(part => part.Slot).Distinct().Count() != Slots.Length)
                         throw new InvalidOperationException($"Incomplete or duplicate slots in {family.Key}.");
 
-                if (path == ExtendedModel)
+                if (additionalFamilies != null)
                 {
-                    if (parts.Count != ExtendedFamilies.Length * Slots.Length ||
-                        parts.Any(part => !ExtendedFamilies.Contains(part.Family)))
-                        throw new InvalidOperationException("The additional skin export must contain the four new families.");
+                    if (parts.Count != additionalFamilies.Length * Slots.Length ||
+                        parts.Any(part => !additionalFamilies.Contains(part.Family)))
+                        throw new InvalidOperationException("The additional skin export contains unexpected families.");
                     AssetDatabase.SaveAssets();
                     return;
                 }

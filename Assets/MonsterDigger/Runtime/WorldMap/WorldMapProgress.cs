@@ -25,7 +25,7 @@ namespace MonsterDigger.WorldMap
         {
             get
             {
-                var wanted = sector.IsSafe(PlayerPosition) || !GateOpened
+                var wanted = !laboratory.PlayerInAbandonedCemetery || !GateOpened
                     ? WorldMapCatalog.Access.StartingTerritory : WorldMapCatalog.Access.NorthGate;
                 return Array.Find(catalog.territories, territory => territory.access == wanted);
             }
@@ -33,6 +33,11 @@ namespace MonsterDigger.WorldMap
 
         internal bool IsAccessible(Territory territory) => territory.access == WorldMapCatalog.Access.StartingTerritory ||
             (territory.access == WorldMapCatalog.Access.NorthGate && GateOpened);
+
+        internal string UnlockHint(Territory territory) =>
+            territory.id == "putrid-swamp" && exploration.HasCombatDrop("encounter/skeleton-king")
+                ? "Passage débloqué · territoire à venir"
+                : territory.unlockHint;
 
         internal bool IsKnown(Territory territory)
         {
@@ -82,6 +87,7 @@ namespace MonsterDigger.WorldMap
                     WorldMapCatalog.ObjectiveKind.AnatomicalSlots =>
                         exploration.DiscoveredAnatomicalSlots(objective.id, objective.excludePrefix),
                     WorldMapCatalog.ObjectiveKind.Encounter => exploration.HasCombatDrop(objective.id) ? 1 : 0,
+                    WorldMapCatalog.ObjectiveKind.CoinReward => sector.economy.HasClaimedCoinReward(objective.id) ? 1 : 0,
                     _ => KnownLandmark(territory, objective.id) ? 1 : 0
                 };
                 complete += Mathf.Min(value, objective.count);

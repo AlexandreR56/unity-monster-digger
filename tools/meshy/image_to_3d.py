@@ -1,4 +1,4 @@
-"""Submit, observe or download an approved Meshy model/rig; no automatic paid retries.
+"""Submit, observe or download an approved Meshy model, texture or rig; no automatic paid retries.
 
 Adapted from Idle Egg Tycoon's collection_bin.py (credentials, API and atomic state).
 Usage: python3 tools/meshy/image_to_3d.py balance | submit|status|download <asset folder>
@@ -20,6 +20,7 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[2]
 ENDPOINT = "/openapi/v1/multi-image-to-3d"
 IMAGE_ENDPOINT = "/openapi/v1/image-to-3d"
+RETEXTURE_ENDPOINT = "/openapi/v1/retexture"
 
 
 def write(path, value):
@@ -126,8 +127,8 @@ def main():
     manifest = folder / "manifest.json"
     state = json.loads(manifest.read_text()) if manifest.exists() else {}
     endpoint = state.get("endpoint", ENDPOINT)
-    if endpoint not in (ENDPOINT, IMAGE_ENDPOINT, "/openapi/v1/rigging"):
-        raise RuntimeError("Unsupported endpoint; expected model generation or rigging.")
+    if endpoint not in (ENDPOINT, IMAGE_ENDPOINT, RETEXTURE_ENDPOINT, "/openapi/v1/rigging"):
+        raise RuntimeError("Unsupported endpoint; expected model generation, retexture or rigging.")
     credential = key()
 
     if args.action == "submit":
@@ -153,15 +154,16 @@ def main():
             references.append({"path": relative, "sha256": hashlib.sha256(content).hexdigest()})
         model_reference = request.pop("reference_model", None)
         if model_reference:
-            if endpoint != "/openapi/v1/rigging" or "model_url" in request or "input_task_id" in request:
-                raise RuntimeError("A local model is only supported as the sole rigging source.")
+            if endpoint not in (RETEXTURE_ENDPOINT, "/openapi/v1/rigging") or "model_url" in request or "input_task_id" in request:
+                raise RuntimeError("A local model must be the sole input model for retexture or rigging.")
             path = (ROOT / model_reference).resolve()
             if not path.is_relative_to(ROOT) or path.suffix.lower() != ".glb":
                 raise RuntimeError("Reference model must be a project GLB file.")
             content = path.read_bytes()
             if not content or len(content) > 100 * 1024 * 1024:
                 raise RuntimeError("Reference model is empty or exceeds the 100 MB data URI limit.")
-            request["model_url"] = "data:model/gltf-binary;base64," + base64.b64encode(content).decode()
+            mime = "application/octet-stream" if endpoint == RETEXTURE_ENDPOINT else "model/gltf-binary"
+            request["model_url"] = f"data:{mime};base64," + base64.b64encode(content).decode()
             references.append({"path": model_reference, "sha256": hashlib.sha256(content).hexdigest()})
         state["balance_before"] = api("/openapi/v1/balance", credential)
         if state["balance_before"].get("balance", 0) < state["announced_credits"]:

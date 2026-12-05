@@ -75,6 +75,10 @@ namespace MonsterDigger.Creatures
 
         internal bool CanWalk => leftLeg.Bone != null && rightLeg.Bone != null;
         internal bool HasLeg => leftLeg.Bone != null || rightLeg.Bone != null;
+        internal float ShotRange { get; private set; }
+        internal float StrikeDelay { get; private set; }
+        internal float ShieldReduction { get; private set; }
+        private bool shootsLeft;
         private void BindCreature(MonsterRigBinder rig)
         {
             binder = rig;
@@ -94,6 +98,14 @@ namespace MonsterDigger.Creatures
             rightLeg = new Joint(animator, HumanBodyBones.RightUpperLeg, Present(AnatomicalSlot.RightLeg));
             leftShin = new Joint(animator, HumanBodyBones.LeftLowerLeg, leftLeg.Bone != null);
             rightShin = new Joint(animator, HumanBodyBones.RightLowerLeg, rightLeg.Bone != null);
+            BodyPartDefinition left = binder.PartAt(AnatomicalSlot.LeftArm);
+            BodyPartDefinition right = binder.PartAt(AnatomicalSlot.RightArm);
+            float leftRange = leftHand != null ? left?.ShotRange ?? 0f : 0f;
+            float rightRange = rightHand != null ? right?.ShotRange ?? 0f : 0f;
+            shootsLeft = leftRange > rightRange;
+            ShotRange = Mathf.Max(leftRange, rightRange);
+            StrikeDelay = Mathf.Min(left?.StrikeDelay ?? 1f, right?.StrikeDelay ?? 1f);
+            ShieldReduction = Mathf.Max(left?.ShieldReduction ?? 0f, right?.ShieldReduction ?? 0f);
             if (CanWalk)
             {
                 leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
@@ -172,7 +184,7 @@ namespace MonsterDigger.Creatures
                 SetFill(WarmFill * .34f);
         }
 
-        internal void Attack(Vector3 target, float phase, float dt)
+        internal void Attack(Vector3 target, float phase, float dt, bool shot = false)
         {
             DestroyWalk();
             Vector3 direction = CreatureArmy.Horizontal(target - creature.position);
@@ -182,7 +194,12 @@ namespace MonsterDigger.Creatures
             float followThrough = Mathf.Sin(Mathf.PI * Mathf.Clamp01((phase - .29f) / .71f));
             spine.Pose(-19f * windup + 25f * followThrough);
             head.Pose(-9f * followThrough);
-            if (rightHand != null)
+            if (shot)
+            {
+                Joint hand = shootsLeft ? leftArm : rightArm;
+                hand.Pose(-80f + 20f * followThrough, 0f, shootsLeft ? 7f : -7f);
+            }
+            else if (rightHand != null)
             {
                 rightArm.Pose(-62f * windup - 108f * followThrough, -20f * followThrough, -18f);
                 leftArm.Pose(-22f * windup, 0f, 13f);
@@ -205,6 +222,15 @@ namespace MonsterDigger.Creatures
             rightLeg.Pose(11f * pressure);
         }
 
+        internal void StandGuard(float dt)
+        {
+            DestroyWalk();
+            idle += dt;
+            PoseIdle(dt);
+            leftArm.Pose(-12f, 0f, 56f);
+            rightArm.Pose(-17f, 0f, -56f);
+        }
+
         internal void Collapse(float progress)
         {
             DestroyWalk();
@@ -215,6 +241,24 @@ namespace MonsterDigger.Creatures
             creature.rotation = Quaternion.LookRotation(heading) * Quaternion.Euler(0f, 0f, 87f * fall);
             spine.Pose(28f * fall);
             head.Pose(19f * fall);
+        }
+
+        internal void Rise(ArmySector.Arrival arrival, Vector3 home, Quaternion heading, float progress)
+        {
+            DestroyWalk();
+            float crouch = 1f - Ease(progress);
+            bool buried = arrival == ArmySector.Arrival.Buried;
+            bool scattered = arrival == ArmySector.Arrival.Scattered;
+            creature.SetPositionAndRotation(home - Vector3.up * (crouch * (buried ? 1.15f : .28f)),
+                heading * Quaternion.Euler(0f, 0f, (scattered ? 78f : buried ? 0f : -13f) * crouch));
+            spine.Pose((buried ? 23f : 38f) * crouch);
+            head.Pose(33f * crouch);
+            leftArm.Pose(-25f * crouch, 0f, (scattered ? 35f : 10f) * crouch);
+            rightArm.Pose(-32f * crouch, 0f, -(scattered ? 45f : 10f) * crouch);
+            leftLeg.Pose(-55f * crouch);
+            rightLeg.Pose(-43f * crouch);
+            leftShin.Pose(79f * crouch);
+            rightShin.Pose(66f * crouch);
         }
 
         internal void PoseMissingLegStride(float stride)

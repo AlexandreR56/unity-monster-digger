@@ -95,6 +95,16 @@ nouvelles vues. Meshy a consommé 100 crédits au total avec les deux reprises.
 Les neuf portails utilisent le même vantail en miroir et conservent leurs
 colliders verrouillés. Chaque vantail possède un pivot à sa charnière.
 
+### Passerelle et squelettes du lot gothique
+
+La passerelle a été générée pour 5 crédits et texturée pour 10 crédits.
+Le tablier et la culée avec arche sont séparés dans Blender et partagent
+leur pivot. Le [lot des squelettes](../tools/meshy/gothic-world-intake.json)
+a généré le guerrier violet et le pirate texturés pour 30 crédits.
+Les 12 pièces anatomiques ont été exportées avec le rig Humanoid commun
+dans Blender et Auto-Rig Pro.
+[Sources et suivi du lot](../art-source/environments/gothic-world/README.md)
+
 ## Blender, Auto-Rig Pro et Unity
 
 Le pipeline utilise Blender 5.1.2 (Windows) et Auto-Rig Pro 3.79.14 activé dans

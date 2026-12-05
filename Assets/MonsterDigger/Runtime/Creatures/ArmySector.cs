@@ -8,6 +8,8 @@ namespace MonsterDigger.Creatures
     [DisallowMultipleComponent]
     public sealed class ArmySector : MonoBehaviour
     {
+        public enum Arrival { Standing, Slumped, Buried, Scattered }
+
         [Serializable]
         public sealed class Encounter
         {
@@ -23,6 +25,13 @@ namespace MonsterDigger.Creatures
             [Min(.3f)] public float scale = 1f;
             public AnatomicalSlot reward = AnatomicalSlot.Torso;
             public bool boss;
+            public Arrival arrival;
+            [Min(0)] public int victoryGold;
+            [Min(0)] public float attackWindup;
+            public Rect arena;
+
+            internal bool InArena(Vector3 point) =>
+                arena.width <= 0f || arena.Contains(new Vector2(point.x, point.z));
         }
 
         [Serializable]
@@ -30,6 +39,22 @@ namespace MonsterDigger.Creatures
         {
             public Vector3 position;
             public BodyPartDefinition part;
+            public BodyPartDefinition alternative;
+            [Range(0f, 1f)] public float alternativeChance;
+
+            internal BodyPartDefinition Draw() =>
+                alternative != null && UnityEngine.Random.value < alternativeChance ? alternative : part;
+        }
+
+        [Serializable]
+        internal sealed class CollectiveTomb
+        {
+            public string id;
+            public Transform lid;
+            public TMPro.TMP_Text powerLabel;
+            [Min(1)] public int power;
+            [Min(.5f)] public float workerRadius = 2f;
+            public BodyPartDefinition[] rewards;
         }
 
         [SerializeField] private GravediggerExploration exploration;
@@ -40,10 +65,14 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal GameObject gateBurst, hitBurst, soulBurst;
         [SerializeField] internal AudioSource sound;
         [SerializeField] internal AudioClip gateClip, hitClip, defeatClip;
+        [SerializeField] internal AudioClip shotClip;
         [SerializeField] internal GameObject crown, worm, ghost;
         [SerializeField] internal Transform tombLid;
         [SerializeField] internal BodyPartDefinition tombReward;
         [SerializeField, Range(1, 5)] internal int requiredWorkers = 3;
+        [SerializeField, Min(0)] internal int requiredTombPower;
+        [SerializeField] internal TMPro.TMP_Text tombPowerLabel;
+        [SerializeField] internal CollectiveTomb massiveTomb;
         [SerializeField] internal MonsterRigBinder rigTemplate;
         [SerializeField] internal EconomyState economy;
         [SerializeField, Range(0, 1)] internal float wormChance = .14f;
@@ -52,6 +81,8 @@ namespace MonsterDigger.Creatures
         [SerializeField, Min(1)] internal int playerHealth = 30;
         [SerializeField, Min(0)] internal int recoveryPrice = 8;
         [SerializeField] internal bool offerRewardedRecovery;
+        [SerializeField] internal bool protectBridgeFromCombat;
+        [SerializeField] internal float combatSouthEdge = 23.2f;
         internal LaboratoryController Laboratory { get; set; }
         internal Vector3 GatePosition { get; private set; }
         internal bool RecoveryInReach => CreatureArmy.Horizontal(exploration.PlayerPosition - exploration.LaboratoryEntrance)
@@ -63,7 +94,7 @@ namespace MonsterDigger.Creatures
             GameObject blocker = firstGate.Find("Gate Collision").gameObject;
             GatePosition = blocker.transform.position;
             for (int i = 0; i < digs.Length; i++)
-                exploration.CreateEncounterFind($"sector2/dig-{i + 1}", digs[i].part, digs[i].position, false, blocker);
+                exploration.CreateEncounterFind($"sector2/dig-{i + 1}", digs[i].Draw(), digs[i].position, false, blocker);
         }
 
         internal bool IsSafe(Vector3 position)
@@ -78,5 +109,8 @@ namespace MonsterDigger.Creatures
             }
             return inside;
         }
+
+        internal bool CanFightAt(Vector3 position) =>
+            !IsSafe(position) && (!protectBridgeFromCombat || position.z >= combatSouthEdge);
     }
 }

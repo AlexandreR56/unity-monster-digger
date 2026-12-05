@@ -1,0 +1,65 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 50,
+    "monthly_credits": 0,
+    "permanent_credits": 50,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/characters/violet-skeleton-warrior/turnaround/t-pose/front.png",
+      "sha256": "bb1a3f0b83b64b2173f5d8f4a1038d672aedf51646bc69ccd6b246b3e8efdee8"
+    },
+    {
+      "path": "art-source/characters/violet-skeleton-warrior/turnaround/t-pose/side.png",
+      "sha256": "df0e49e3dece9e50c0d165facc91d93b5674654003d4756bf9cc04e4ff3fd97e"
+    },
+    {
+      "path": "art-source/characters/violet-skeleton-warrior/turnaround/t-pose/back.png",
+      "sha256": "02c0a22d718a8bc21307bb5c4a53df16d059c70e2de7cd1f3e98bede0a29cb8e"
+    }
+  ],
+  "submitted_at": "2026-12-03T23:32:42.351296+00:00",
+  "task_id": "01a23e40-c6e8-7452-a458-37c44caaecce",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1796340767185,
+  "finished_at": 1796340849209,
+  "observed_at": "2026-12-03T23:34:24.419922+00:00",
+  "balance_after": {
+    "balance": 65,
+    "monthly_credits": 0,
+    "permanent_credits": 65,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 4514428,
+      "sha256": "692d655385bffaa6bd36e2a960c1b90601a300f213d66cea29b591feaa53430e"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2483984,
+      "sha256": "9366d101a8c40dc5d230ee09a47959c33f7e801ecca6444416f5eeafdf732c78"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 4308805,
+      "sha256": "b75bb0939303b472067f97a88b2198a02f77a61e20fb1a10301935ca6bc55dfb"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 170919,
+      "sha256": "e517c2414c5dc16c497c0c1ea80e081b6b3be6abafa971218a34d562d57b53f0"
+    }
+  ],
+  "downloaded_at": "2026-12-03T23:34:26.941375+00:00"
+}

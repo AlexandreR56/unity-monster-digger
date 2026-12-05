@@ -1,0 +1,14 @@
+{
+  "reference_images": [
+    "art-source/environments/cemetery/3d-references/architecture/gothic-footbridge/assembled.png"
+  ],
+  "model_type": "smart-topology",
+  "ai_model": "meshy-t2.5",
+  "topology": "triangle",
+  "target_polycount": 5000,
+  "should_texture": false,
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

@@ -20,6 +20,13 @@ namespace MonsterDigger.Creatures
         [SerializeField, Min(0)] private int speed;
         [SerializeField] private string[] abilityIds = Array.Empty<string>();
         [SerializeField, Min(0)] private int recycleValue;
+        [SerializeField] private GameObject rigidAccessory;
+        [SerializeField] private Vector3 accessoryOffset;
+        [SerializeField] private Vector3 accessoryAngles;
+        [SerializeField, Min(.01f)] private float accessoryScale = 1f;
+        [SerializeField, Min(0f)] private float shotRange;
+        [SerializeField, Range(.55f, 1.8f)] private float strikeDelay = 1f;
+        [SerializeField, Range(0f, .65f)] private float shieldReduction;
         [SerializeField] private Mesh mesh;
         [SerializeField] private Material[] materials;
         [SerializeField] private string[] bonePaths;
@@ -42,5 +49,12 @@ namespace MonsterDigger.Creatures
         internal string[] BonePaths => bonePaths;
         internal string RootBonePath => rootBonePath;
         internal Bounds LocalBounds => localBounds;
+        internal GameObject RigidAccessory => rigidAccessory;
+        internal Vector3 AccessoryOffset => accessoryOffset;
+        internal Vector3 AccessoryAngles => accessoryAngles;
+        internal float AccessoryScale => accessoryScale;
+        internal float ShotRange => shotRange;
+        internal float StrikeDelay => strikeDelay > 0f ? strikeDelay : 1f;
+        internal float ShieldReduction => shieldReduction;
     }
 }

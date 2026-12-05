@@ -1,0 +1,32 @@
+{
+  "task_id": "01a24006-6e1b-761f-a8b8-e71199a1b4b8",
+  "endpoint": "/openapi/v1/image-to-3d",
+  "submission_started": true,
+  "announced_credits": 15,
+  "status": "SUCCEEDED",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1796370498839,
+  "finished_at": 1796370527133,
+  "balance_after": {
+    "balance": 50,
+    "monthly_credits": 0,
+    "permanent_credits": 50,
+    "monthly_resets_at": 1798286358000
+  },
+  "observed_at": "2026-12-04T07:49:39.228181+00:00",
+  "files": [
+    {
+      "file": "preview.png",
+      "bytes": 216562,
+      "sha256": "d6e76d231839913897e35729e0fbb502d803f1b6c06785ad73711fd971909d04"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3383860,
+      "sha256": "4b6b319e181d6626ee0ba32652bea01bcb5c0205e8567042d880a3b3c2c8391f"
+    }
+  ],
+  "downloaded_at": "2026-12-04T07:49:39.591063+00:00"
+}

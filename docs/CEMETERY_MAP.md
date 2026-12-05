@@ -5,6 +5,10 @@ place l’entrée au sud, l’allée au centre, le laboratoire au fond du premie
 enclos et un passage latéral derrière une grille. La carte est dans
 [Main.unity](../Assets/MonsterDigger/Scenes/Main.unity).
 
+La [zone 02 additive](ZONE_02_BLOCKOUT.md) utilise le portail nord comme
+unique sortie de la zone sûre. Les trois anciennes ouvertures latérales et
+sud sont devenues des sections fixes de muret et de grille.
+
 | Secteur | Composition | Accès |
 | --- | --- | --- |
 | 1. Entrée et laboratoire | Allée existante, petites clairières de tombes, terrasse pavée du laboratoire et emplacement de l’arène | Ouvert au départ |

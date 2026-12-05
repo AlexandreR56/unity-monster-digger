@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Brototo.Gameplay;
 using Brototo.Movement;
 using MonsterDigger.Exploration;
 using UnityEngine;
@@ -18,6 +19,10 @@ namespace MonsterDigger.Creatures
             internal CreatureArmy.Member Target;
             internal int HealthPoints;
             internal float AttackTime, Cooldown, HitTime, FallTime, ForgetTime;
+            internal float RiseTime;
+            internal Quaternion SpawnOrientation;
+            internal bool Awakened;
+            internal bool Shooting;
             internal bool ThreatensPlayer, Returning, Defeated, Dormant, IsWorm;
             internal Vector3 Position => Root.position;
             internal string DropId => "encounter/" + Setup.id;
@@ -32,6 +37,7 @@ namespace MonsterDigger.Creatures
         private readonly GravediggerExploration exploration;
         private readonly LaboratoryRevival revival;
         private readonly MonsterRigBinder template;
+        private readonly CoinRewardFeedback coinFeedback;
         private readonly List<Enemy> enemies = new();
         private readonly Queue<ParticleSystem> effects = new();
         private int currentHealth;
@@ -56,6 +62,7 @@ namespace MonsterDigger.Creatures
             this.exploration = exploration;
             this.revival = revival;
             this.template = template;
+            coinFeedback = sector.economy != null ? sector.economy.GetComponent<CoinRewardFeedback>() : null;
             this.respawn = respawn;
             currentHealth = sector.playerHealth;
         }
@@ -81,8 +88,12 @@ namespace MonsterDigger.Creatures
             foreach (var setup in sector.encounters)
             {
                 if (exploration.HasCombatDrop("encounter/" + setup.id))
+                {
+                    AwardVictoryGold(setup, setup.position, false);
                     continue;
-                var rig = CreatureArmy.CreateRig(template, sector.transform, setup.position, Quaternion.identity, setup.parts);
+                }
+                var heading = setup.boss ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
+                var rig = CreatureArmy.CreateRig(template, sector.transform, setup.position, heading, setup.parts);
                 rig.name = setup.id;
                 rig.transform.localScale *= setup.scale;
                 var motion = revival.CreateActor(rig);
@@ -92,7 +103,17 @@ namespace MonsterDigger.Creatures
                     var accessory = Object.Instantiate(sector.crown, motion.head.Bone);
                     accessory.transform.SetLocalPositionAndRotation(new Vector3(0f, .20f, 0f), Quaternion.identity);
                 }
-                var enemy = new Enemy { Setup = setup, Motion = motion, Root = rig.transform, HealthPoints = setup.health };
+                var enemy = new Enemy
+                {
+                    Setup = setup, Motion = motion, Root = rig.transform, HealthPoints = setup.health,
+                    Awakened = setup.arrival == ArmySector.Arrival.Standing,
+                    SpawnOrientation = Quaternion.Euler(0f, 170f, 0f)
+                };
+                if (!enemy.Awakened)
+                {
+                    motion.Rise(setup.arrival, setup.position, enemy.SpawnOrientation, 0f);
+                    motion.SetFill(Color.black);
+                }
                 enemy.Warning = Billboard(setup.boss ? sector.bossIcon : sector.dangerIcon, enemy.Root, "Danger", .38f);
                 enemy.Health = HealthBar(enemy.Root, setup.boss);
                 enemies.Add(enemy);
@@ -221,7 +242,7 @@ namespace MonsterDigger.Creatures
                 return;
             TickWorm(dt);
             Vector3 position = player.transform.position;
-            bool playerSafe = sector.IsSafe(position);
+            bool playerSafe = !sector.CanFightAt(position);
             if (playerSafe)
                 currentHealth = sector.playerHealth;
             bool scan = (scanTime -= dt) <= 0f;
@@ -240,14 +261,18 @@ namespace MonsterDigger.Creatures
                     else
                         enemy.Root.localScale = Vector3.one * Mathf.Max(.01f, enemy.FallTime / .48f);
                     if (enemy.FallTime <= 0f)
+                    {
                         enemy.Root.gameObject.SetActive(false);
+                        AwardVictoryGold(enemy.Setup, enemy.Position, true);
+                    }
                     continue;
                 }
 
                 float playerDistance = Distance(position, enemy.Position);
                 if (scan)
                 {
-                    bool dormant = playerDistance > 29f && Distance(enemy.Setup.position, enemy.Position) < .7f;
+                    bool dormant = !sector.Laboratory.CombatTerritoryResident ||
+                        (playerDistance > 29f && Distance(enemy.Setup.position, enemy.Position) < .7f);
                     if (enemy.Dormant != dormant)
                     {
                         enemy.Dormant = dormant;
@@ -256,10 +281,12 @@ namespace MonsterDigger.Creatures
                 }
                 if (enemy.Dormant)
                     continue;
+                if (!enemy.IsWorm && !enemy.Awakened && !TickArrival(enemy, playerDistance, playerSafe, dt))
+                    continue;
 
                 bool exceedsLeash = Distance(enemy.Position, enemy.Setup.position) > enemy.Setup.leash ||
                     Distance(position, enemy.Setup.position) > enemy.Setup.leash + 2f;
-                if (playerSafe || exceedsLeash)
+                if (playerSafe || exceedsLeash || !enemy.Setup.InArena(position))
                 {
                     Forget(enemy);
                     enemy.Returning = true;
@@ -269,6 +296,8 @@ namespace MonsterDigger.Creatures
                     enemy.Returning = false;
                     enemy.ForgetTime = 1.25f;
                 }
+                if (enemy.Setup.boss && enemy.Returning && Distance(enemy.Position, enemy.Setup.position) < .55f)
+                    enemy.HealthPoints = enemy.Setup.health;
 
                 enemy.Cooldown -= dt;
                 enemy.ForgetTime -= dt;
@@ -278,49 +307,80 @@ namespace MonsterDigger.Creatures
 
                 var target = enemy.Target;
                 bool allyValid = target != null && !target.Record.Defeated && !target.Recalling &&
-                    !sector.IsSafe(target.Position);
+                    sector.CanFightAt(target.Position);
                 bool engaged = !enemy.Returning && !playerSafe && (allyValid || enemy.ThreatensPlayer);
                 Vector3 goal = engaged ? (allyValid ? target.Position : position) : enemy.Setup.position;
                 Vector3 delta = CreatureArmy.Horizontal(goal - enemy.Position);
-                float stop = engaged ? Reach * enemy.Setup.scale : .32f;
+                float melee = Reach * enemy.Setup.scale;
+                float ranged = enemy.Motion?.ShotRange ?? 0f;
+                if (enemy.AttackTime <= 0f)
+                    enemy.Shooting = ranged > melee && delta.sqrMagnitude > melee * melee;
+                float stop = engaged ? (enemy.Shooting ? ranged : melee) : .32f;
                 bool inRange = engaged && delta.sqrMagnitude <= stop * stop &&
                     ClearStrike(enemy.Position, goal, allyValid ? null : playerCollider);
                 UpdateDisplay(enemy, engaged);
                 if (inRange && enemy.AttackTime <= 0f && enemy.Cooldown <= 0f)
                 {
                     enemy.AttackTime = .001f;
-                    enemy.Cooldown = enemy.Setup.attackInterval;
+                    enemy.Cooldown = enemy.Setup.attackInterval *
+                        (enemy.Shooting ? 1.24f : (enemy.Motion?.StrikeDelay ?? 1f));
                 }
                 if (enemy.AttackTime > 0f && engaged)
                 {
                     float previous = enemy.AttackTime;
                     enemy.AttackTime += dt;
+                    float windup = enemy.Setup.attackWindup;
+                    float impactAt = ImpactAt + windup;
+                    float duration = StrikeDuration + windup;
                     if (enemy.Motion != null)
-                        enemy.Motion.Attack(goal, enemy.AttackTime / StrikeDuration, dt);
+                        enemy.Motion.Attack(goal, Mathf.Clamp01((enemy.AttackTime - windup) / StrikeDuration), dt, enemy.Shooting);
                     else
                         MoveWorm(enemy.Root, goal, Vector3.zero, .83f + .38f *
                             Mathf.Sin(Mathf.PI * enemy.AttackTime / StrikeDuration));
-                    if (inRange && previous < ImpactAt && enemy.AttackTime >= ImpactAt)
+                    if (inRange && previous < impactAt && enemy.AttackTime >= impactAt)
                     {
+                        if (enemy.Shooting) PlayShot(enemy.Position);
                         if (allyValid)
                             HurtMember(target, enemy.Setup.damage);
                         else
                             HurtPlayer(enemy.Setup.damage);
                     }
-                    if (enemy.AttackTime >= StrikeDuration)
+                    if (enemy.AttackTime >= duration)
                         enemy.AttackTime = 0f;
                     continue;
                 }
 
                 Vector3 step = delta.sqrMagnitude > stop * stop ?
                     CreatureArmy.Step(enemy.Position, delta, Mathf.Min(delta.magnitude, enemy.Setup.speed * dt)) : Vector3.zero;
-                if (sector.IsSafe(enemy.Position + step))
+                if (!sector.CanFightAt(enemy.Position + step) || !enemy.Setup.InArena(enemy.Position + step))
                     step = Vector3.zero;
-                if (enemy.Motion != null)
+                if (enemy.Setup.boss && !engaged && step.sqrMagnitude < .000001f && enemy.Motion != null)
+                    enemy.Motion.StandGuard(dt);
+                else if (enemy.Motion != null)
                     enemy.Motion.UpdateEscort(step, 1.2f, 2.45f, dt);
                 else
                     MoveWorm(enemy.Root, goal, step, 1f + .055f * Mathf.Sin(Time.time * 14f));
             }
+        }
+
+        private bool TickArrival(Enemy enemy, float distance, bool playerSafe, float dt)
+        {
+            if (enemy.RiseTime <= 0f)
+            {
+                if (playerSafe || distance > enemy.Setup.awareness ||
+                    !ClearStrike(enemy.Setup.position, player.transform.position, playerCollider))
+                    return false;
+                Play(enemy.Setup.arrival == ArmySector.Arrival.Buried ? sector.soulBurst : sector.hitBurst,
+                    enemy.Setup.position + Vector3.up * .32f, sector.defeatClip);
+                enemy.Warning.enabled = true;
+            }
+            enemy.RiseTime += dt;
+            float duration = enemy.Setup.arrival == ArmySector.Arrival.Slumped ? 1.08f : .78f;
+            float progress = Mathf.Clamp01((enemy.RiseTime - .16f) / duration);
+            enemy.Motion.Rise(enemy.Setup.arrival, enemy.Setup.position, enemy.SpawnOrientation, progress);
+            enemy.Motion.SetFill(Color.Lerp(new Color(.53f, .20f, .91f), new Color(.19f, .16f, .13f), progress));
+            enemy.Awakened = progress >= 1f;
+            return enemy.Awakened;
         }
 
         internal void OnExcavation(Vector3 position)
@@ -330,7 +390,7 @@ namespace MonsterDigger.Creatures
                 return;
             wormPosition = position;
             wormDelay = .54f;
-            aggressiveWorm = !sector.IsSafe(position) && army.ActiveCount > 0;
+            aggressiveWorm = sector.CanFightAt(position) && army.ActiveCount > 0;
             Play(sector.hitBurst, position, null);
         }
 
@@ -361,7 +421,7 @@ namespace MonsterDigger.Creatures
 
         private void EmergeWorm()
         {
-            if (!aggressiveWorm || army.ActiveCount == 0 || sector.IsSafe(player.transform.position))
+            if (!aggressiveWorm || army.ActiveCount == 0 || !sector.CanFightAt(player.transform.position))
             {
                 if (harmlessWorm == null)
                     harmlessWorm = Object.Instantiate(sector.worm, sector.transform).transform;
@@ -407,7 +467,7 @@ namespace MonsterDigger.Creatures
         {
             Vector3 position = player.transform.position;
             float distance = Distance(member.Position, position);
-            bool safe = sector.IsSafe(position);
+            bool safe = !sector.CanFightAt(position);
             if (safe || distance > RecallRange)
                 member.Recalling = true;
             else if (member.Recalling && distance < 3.2f)
@@ -434,20 +494,28 @@ namespace MonsterDigger.Creatures
             if (enemy == null)
                 return false;
             goal = enemy.Position;
-            float reach = Reach + (enemy.Setup.scale - 1f) * .22f;
-            bool inRange = Distance(member.Position, goal) <= reach && ClearStrike(member.Position, goal);
+            float melee = Reach + (enemy.Setup.scale - 1f) * .22f;
+            float distanceToEnemy = Distance(member.Position, goal);
+            if (member.AttackTime <= 0f)
+                member.Shooting = member.Motion.ShotRange > melee && distanceToEnemy > melee;
+            float reach = member.Shooting ? member.Motion.ShotRange : melee;
+            bool inRange = distanceToEnemy <= reach && ClearStrike(member.Position, goal);
             if (inRange && member.StrikeCooldown <= 0f && member.AttackTime <= 0f)
             {
                 member.AttackTime = .001f;
-                member.StrikeCooldown = Mathf.Lerp(1.38f, .8f, Mathf.InverseLerp(6, 22, member.Record.speed));
+                member.StrikeCooldown = Mathf.Lerp(1.38f, .8f, Mathf.InverseLerp(6, 22, member.Record.speed))
+                    * (member.Shooting ? 1.24f : member.Motion.StrikeDelay);
             }
             if (member.AttackTime > 0f)
             {
                 float previous = member.AttackTime;
                 member.AttackTime += dt;
-                member.Motion.Attack(goal, member.AttackTime / StrikeDuration, dt);
+                member.Motion.Attack(goal, member.AttackTime / StrikeDuration, dt, member.Shooting);
                 if (inRange && previous < ImpactAt && member.AttackTime >= ImpactAt)
+                {
+                    if (member.Shooting) PlayShot(member.Position);
                     HurtEnemy(enemy, Mathf.Max(2, Mathf.RoundToInt(member.Record.power * .73f)));
+                }
                 if (member.AttackTime >= StrikeDuration)
                     member.AttackTime = 0f;
                 return true;
@@ -475,8 +543,8 @@ namespace MonsterDigger.Creatures
         }
 
         private static bool CanEngage(Enemy enemy, Vector3 leader) =>
-            !enemy.Defeated && !enemy.Returning && !enemy.Dormant &&
-            Distance(enemy.Position, leader) <= EngageRange;
+            !enemy.Defeated && !enemy.Returning && !enemy.Dormant && (enemy.Awakened || enemy.IsWorm) &&
+            enemy.Setup.InArena(leader) && Distance(enemy.Position, leader) <= EngageRange;
 
         private void ChooseTarget(Enemy enemy, Vector3 playerPosition, float distance)
         {
@@ -491,7 +559,8 @@ namespace MonsterDigger.Creatures
             float range = Mathf.Min(enemy.Setup.awareness, distance + 1.2f);
             foreach (var member in army.Members)
             {
-                if (member.Record.Defeated || member.Recalling || sector.IsSafe(member.Position))
+                if (member.Record.Defeated || member.Recalling || !sector.CanFightAt(member.Position) ||
+                    !enemy.Setup.InArena(member.Position))
                     continue;
                 float candidate = Distance(member.Position, enemy.Position);
                 if (candidate < range && ClearStrike(enemy.Position, member.Position))
@@ -513,7 +582,8 @@ namespace MonsterDigger.Creatures
         {
             if (enemy.Defeated)
                 return;
-            enemy.HealthPoints = Mathf.Max(0, enemy.HealthPoints - damage);
+            float shield = enemy.Motion?.ShieldReduction ?? 0f;
+            enemy.HealthPoints = Mathf.Max(0, enemy.HealthPoints - Mathf.Max(1, Mathf.RoundToInt(damage * (1f - shield))));
             enemy.HitTime = .17f;
             Play(sector.hitBurst, enemy.Position + Raised, sector.hitClip);
             if (enemy.HealthPoints > 0)
@@ -535,11 +605,19 @@ namespace MonsterDigger.Creatures
             Play(sector.soulBurst, enemy.Position + Raised, null);
         }
 
+        private void AwardVictoryGold(ArmySector.Encounter setup, Vector3 position, bool animate)
+        {
+            if (setup.victoryGold > 0 && sector.economy != null &&
+                sector.economy.TryClaimCoinReward("victory/" + setup.id, setup.victoryGold) && animate)
+                coinFeedback?.Play(position + Raised, position, setup.victoryGold);
+        }
+
         private void HurtMember(CreatureArmy.Member member, int damage)
         {
             if (member.Record.Defeated)
                 return;
-            int next = member.Record.damage + damage;
+            int hit = Mathf.Max(1, Mathf.RoundToInt(damage * (1f - member.Motion.ShieldReduction)));
+            int next = member.Record.damage + hit;
             Play(sector.hitBurst, member.Position + Raised, sector.hitClip);
             if (next < Mathf.Max(1, member.Record.health))
             {
@@ -590,7 +668,10 @@ namespace MonsterDigger.Creatures
         {
             enemy.Warning.enabled = (enemy.ThreatensPlayer || enemy.Setup.boss) && !enemy.Defeated;
             enemy.Health.enabled = engaged;
-            enemy.Motion?.SetFill(enemy.HitTime > 0f ? new Color(.92f, .29f, .27f) : new Color(.20f, .12f, .15f));
+            bool preparing = enemy.Setup.attackWindup > 0f && enemy.AttackTime > 0f &&
+                enemy.AttackTime < ImpactAt + enemy.Setup.attackWindup;
+            enemy.Motion?.SetFill(enemy.HitTime > 0f ? new Color(.92f, .29f, .27f) :
+                preparing ? new Color(.83f, .26f, .91f) : new Color(.20f, .12f, .15f));
             var rotation = Quaternion.LookRotation(exploration.View.transform.forward, exploration.View.transform.up);
             enemy.Warning.transform.rotation = rotation;
             enemy.Health.transform.rotation = rotation;
@@ -616,6 +697,8 @@ namespace MonsterDigger.Creatures
             renderer.color = boss ? new Color(.94f, .59f, .13f) : new Color(.88f, .19f, .21f);
             return renderer;
         }
+
+        private void PlayShot(Vector3 position) => Play(sector.hitBurst, position + Raised, sector.shotClip);
 
         internal void Play(GameObject effect, Vector3 position, AudioClip clip)
         {

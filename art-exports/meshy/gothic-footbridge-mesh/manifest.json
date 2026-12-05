@@ -1,0 +1,52 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 5,
+  "balance_before": {
+    "balance": 5,
+    "monthly_credits": 0,
+    "permanent_credits": 5,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/cemetery/3d-references/architecture/gothic-footbridge/assembled.png",
+      "sha256": "0aef2f6f701495fb9470ddf9fe2e47502f4ab173abad703b397d6d74cfc37be9"
+    }
+  ],
+  "submitted_at": "2026-12-03T22:59:49.230849+00:00",
+  "task_id": "01a23e22-a901-7777-9090-e1e7683b384a",
+  "progress": 100,
+  "consumed_credits": 5,
+  "task_error": null,
+  "created_at": 1796338789998,
+  "finished_at": 1796338806092,
+  "observed_at": "2026-12-03T23:00:13.231629+00:00",
+  "balance_after": {
+    "balance": 0,
+    "monthly_credits": 0,
+    "permanent_credits": 0,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 173996,
+      "sha256": "852db86d5bf77daff96f0bc80a218d009e9abf883132679a107bb2b151a29ff2"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 94248,
+      "sha256": "98acc08ddd8aee6984280ec31be3059081b15abad7acae743de4f8b24e261bf3"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 170000,
+      "sha256": "a2192231d02298a16875c0d62c001f0047e1449d669c4ad331e45203d99cf8e2"
+    }
+  ],
+  "downloaded_at": "2026-12-03T23:00:14.598307+00:00"
+}

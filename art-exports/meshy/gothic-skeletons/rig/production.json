@@ -1,0 +1,19 @@
+{
+  "triangles": {
+    "VioletSkeletonWarrior_Head": 676,
+    "VioletSkeletonWarrior_Torso": 2790,
+    "VioletSkeletonWarrior_LeftArm": 626,
+    "VioletSkeletonWarrior_RightArm": 634,
+    "VioletSkeletonWarrior_LeftLeg": 1060,
+    "VioletSkeletonWarrior_RightLeg": 1076,
+    "SkeletonPirate_Head": 614,
+    "SkeletonPirate_Torso": 3054,
+    "SkeletonPirate_LeftArm": 436,
+    "SkeletonPirate_RightArm": 466,
+    "SkeletonPirate_LeftLeg": 900,
+    "SkeletonPirate_RightLeg": 1054
+  },
+  "blender": "5.1.2",
+  "rig": "Auto-Rig Pro Humanoid",
+  "part_count": 12
+}

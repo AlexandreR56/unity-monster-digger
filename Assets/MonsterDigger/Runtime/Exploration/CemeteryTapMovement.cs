@@ -16,6 +16,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private PlayerMovement player;
         [SerializeField] private FloatingJoystick joystick;
         [SerializeField] private Terrain ground;
+        [SerializeField] private CemeteryTerritoryStreaming territoryStreaming;
         [SerializeField] private Collider[] gateBlockers;
         [SerializeField] private ExplorationEffects effects;
         [SerializeField] private Material markerMaterial;
@@ -29,6 +30,7 @@ namespace MonsterDigger.Exploration
         private NavMeshDataInstance instance;
         private AsyncOperation bake;
         private int bakedGates = -1;
+        private int bakedTerritories = -1;
         private Bounds bounds;
         private Plane surface;
         private Vector3? pendingDestination;
@@ -133,7 +135,8 @@ namespace MonsterDigger.Exploration
             for (int i = 0; i < gateBlockers.Length; i++)
                 if (gateBlockers[i].enabled && gateBlockers[i].gameObject.activeInHierarchy)
                     closed |= 1 << i;
-            if (closed == bakedGates)
+            int territories = territoryStreaming != null ? territoryStreaming.NavigationRevision : 0;
+            if (closed == bakedGates && territories == bakedTerritories)
             {
                 if (!instance.valid) instance = NavMesh.AddNavMeshData(navigation);
                 return true;
@@ -144,22 +147,44 @@ namespace MonsterDigger.Exploration
                 NotWalkable, markups, sources);
             sources.RemoveAll(source => source.component is not Collider collider || collider.isTrigger
                 || !collider.enabled || !collider.gameObject.activeInHierarchy
-                || collider.attachedRigidbody != null || collider.gameObject.scene != gameObject.scene
-                || collider.transform.IsChildOf(player.transform));
-
-            Vector3 floorCenter = bounds.center - Vector3.up;
-            // The terrain is visual only. Build the walkable surface on the same flat plane as the motor.
-            sources.Add(new NavMeshBuildSource
+                || collider.attachedRigidbody != null || collider.transform.IsChildOf(player.transform)
+                || !(territoryStreaming != null ? territoryStreaming.Includes(collider.gameObject.scene)
+                    : collider.gameObject.scene == gameObject.scene));
+            if (territoryStreaming != null)
             {
-                shape = NavMeshBuildSourceShape.Box,
-                transform = Matrix4x4.Translate(floorCenter - Vector3.up * .25f),
-                size = new Vector3(bounds.size.x, .5f, bounds.size.z),
-                area = Walkable
-            });
+                foreach (MeshCollider surfaceCollider in territoryStreaming.PermanentSurfaces)
+                    AddSurface(surfaceCollider);
+                if (territoryStreaming.TerritorySurface != null)
+                    AddSurface(territoryStreaming.TerritorySurface);
+            }
+            else
+            {
+                Vector3 floorCenter = bounds.center - Vector3.up;
+                sources.Add(new NavMeshBuildSource
+                {
+                    shape = NavMeshBuildSourceShape.Box,
+                    transform = Matrix4x4.Translate(floorCenter - Vector3.up * .25f),
+                    size = new Vector3(bounds.size.x, .5f, bounds.size.z),
+                    area = Walkable
+                });
+            }
             navigation ??= new NavMeshData(settings.agentTypeID);
             bakedGates = closed;
+            bakedTerritories = territories;
             bake = NavMeshBuilder.UpdateNavMeshDataAsync(navigation, settings, sources, bounds);
             return false;
+        }
+
+        private void AddSurface(MeshCollider collider)
+        {
+            sources.RemoveAll(source => source.component == collider);
+            sources.Add(new NavMeshBuildSource
+            {
+                shape = NavMeshBuildSourceShape.Mesh,
+                sourceObject = collider.sharedMesh,
+                transform = collider.transform.localToWorldMatrix,
+                area = Walkable
+            });
         }
 
         private void MoveTo(Vector3 target)

@@ -8,7 +8,7 @@ namespace MonsterDigger.WorldMap
     {
         public enum Access { StartingTerritory, NorthGate, Planned }
         public enum LandmarkKind { Laboratory, Gate, Boss, Tomb, Chest, Merchant, Waystone }
-        public enum ObjectiveKind { AnatomicalSlots, Landmark, Encounter }
+        public enum ObjectiveKind { AnatomicalSlots, Landmark, Encounter, CoinReward }
 
         [Serializable]
         public sealed class Landmark

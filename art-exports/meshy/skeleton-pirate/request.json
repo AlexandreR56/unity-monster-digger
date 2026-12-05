@@ -1,0 +1,20 @@
+{
+  "reference_images": [
+    "art-source/characters/skeleton-pirate/turnaround/t-pose/front.png",
+    "art-source/characters/skeleton-pirate/turnaround/t-pose/side.png",
+    "art-source/characters/skeleton-pirate/turnaround/t-pose/back.png"
+  ],
+  "should_remesh": true,
+  "ai_model": "meshy-6-lite",
+  "pose_mode": "t-pose",
+  "topology": "triangle",
+  "target_polycount": 5000,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "texture_prompt": "One skeleton pirate with bilaterally symmetric anatomy in a true T-pose, open empty hands, both legs separate. Preserve the intentional costume asymmetry, single shoulder plate, burgundy scarf, exposed ribs, diagonal chest strap, belt pouch and heavy boots. Keep the face on one side of the skull. Hand-painted cartoon gothic cemetery prop, with solid materials and detailed bevels. Keep the base color free of painted black outlines, stroke lines, dark silhouette borders, and baked shadows or glow. Let the geometry and lighting define the edges.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

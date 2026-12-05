@@ -76,35 +76,49 @@ MonoBehaviour:
     - Golem
     - Demon
     - Werewolf
+    - VioletSkeletonWarrior
+    - SkeletonPirate
     access: 1
     position: {x: 235, y: -558}
     size: {x: 500, y: 458}
     pathAnchor: {x: -133, y: -65}
     worldBounds:
       serializedVersion: 2
-      x: -32
-      y: 17
-      width: 64
-      height: 42
+      x: -27
+      y: 23
+      width: 52
+      height: 51
     landmarks:
     - id: old-cemetery-waystone
       title: "Portail du vieux cimeti\xE8re"
       discoveryEncounter: 
       kind: 6
-      world: {x: 1.6608704, y: 0, z: 21.032936}
+      world: {x: 2.6, y: 0, z: 26.1}
       radius: 3.3
     - id: skeleton-king
       title: Roi des squelettes
       discoveryEncounter: encounter/skeleton-king
       kind: 2
-      world: {x: 0, y: 0, z: 46}
+      world: {x: 0, y: 0, z: 65.3}
       radius: 8
     - id: monumental-tomb
       title: Tombeau monumental
       discoveryEncounter: sector2/monumental-tomb
       kind: 3
-      world: {x: -3.65, y: 0, z: 35.25}
+      world: {x: 10.7, y: 0, z: 53.8}
       radius: 6
+    - id: zone02/guarded-chest
+      title: "Coffre gard\xE9"
+      discoveryEncounter:
+      kind: 4
+      world: {x: 13.2, y: 0, z: 40.1}
+      radius: 3
+    - id: zone02/royal-chest
+      title: Coffre royal
+      discoveryEncounter: encounter/skeleton-king
+      kind: 4
+      world: {x: 0, y: 0, z: 68.7}
+      radius: 3
     objectives:
     - kind: 0
       id: sector2/dig-
@@ -120,6 +134,14 @@ MonoBehaviour:
       count: 1
     - kind: 2
       id: sector2/monumental-tomb
+      excludePrefix: 0
+      count: 1
+    - kind: 3
+      id: zone02/guarded-chest
+      excludePrefix: 0
+      count: 1
+    - kind: 3
+      id: zone02/royal-chest
       excludePrefix: 0
       count: 1
     reward: {fileID: 11400000, guid: 31a0d2bebbb18144e8dc9357dc1e57ad, type: 2}

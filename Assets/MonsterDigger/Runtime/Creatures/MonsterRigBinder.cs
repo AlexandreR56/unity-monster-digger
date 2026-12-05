@@ -10,6 +10,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] private SkinnedMeshRenderer[] slots = new SkinnedMeshRenderer[6];
         [SerializeField] private CreatureAnimationSet animations;
         private readonly BodyPartDefinition[] parts = new BodyPartDefinition[BodyPartInventory.SlotCount];
+        private readonly GameObject[] accessories = new GameObject[BodyPartInventory.SlotCount];
         private readonly Dictionary<string, Transform> bonesByPath = new(StringComparer.Ordinal);
 
         internal BodyPartDefinition PartAt(AnatomicalSlot slot) => parts[(int)slot];
@@ -23,6 +24,7 @@ namespace MonsterDigger.Creatures
             SkinnedMeshRenderer renderer = GetRenderer(slot);
             if (part == null)
             {
+                UpdateAccessory(slot, null);
                 renderer.enabled = false;
                 renderer.sharedMesh = null;
                 parts[(int)slot] = null;
@@ -48,6 +50,34 @@ namespace MonsterDigger.Creatures
             renderer.localBounds = part.LocalBounds;
             renderer.enabled = true;
             parts[(int)slot] = part;
+            UpdateAccessory(slot, part);
+        }
+
+        private void UpdateAccessory(AnatomicalSlot slot, BodyPartDefinition part)
+        {
+            int index = (int)slot;
+            if (accessories[index] != null)
+            {
+                accessories[index].SetActive(false);
+                if (Application.isPlaying) Destroy(accessories[index]);
+                else DestroyImmediate(accessories[index]);
+                accessories[index] = null;
+            }
+            if (part == null || part.RigidAccessory == null) return;
+            HumanBodyBones anchor = slot switch
+            {
+                AnatomicalSlot.Head => HumanBodyBones.Head,
+                AnatomicalSlot.LeftArm => HumanBodyBones.LeftHand,
+                AnatomicalSlot.RightArm => HumanBodyBones.RightHand,
+                _ => HumanBodyBones.LastBone
+            };
+            if (anchor == HumanBodyBones.LastBone) return;
+            Transform bone = GetComponent<Animator>().GetBoneTransform(anchor);
+            if (bone == null) return;
+            var instance = Instantiate(part.RigidAccessory, bone, false);
+            instance.transform.SetLocalPositionAndRotation(part.AccessoryOffset, Quaternion.Euler(part.AccessoryAngles));
+            instance.transform.localScale *= part.AccessoryScale;
+            accessories[index] = instance;
         }
 
         private Transform ResolveBone(string path)

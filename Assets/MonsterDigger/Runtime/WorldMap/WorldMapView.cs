@@ -234,9 +234,9 @@ namespace MonsterDigger.WorldMap
                 ? (claimed ? "Récompense près du laboratoire" :
                     percent == 100 ? "Territoire complété" :
                     string.IsNullOrEmpty(selected.boss) ? "Zone sûre" : selected.boss)
-                : known ? selected.unlockHint : "Territoire inconnu";
+                : known ? progress.UnlockHint(selected) : "Territoire inconnu";
             if (!open && known && !string.IsNullOrEmpty(selected.boss) && selected.access == WorldMapCatalog.Access.Planned)
-                description.text = selected.boss + "  ·  " + selected.unlockHint;
+                description.text = selected.boss + "  ·  " + progress.UnlockHint(selected);
             fill.rectTransform.parent.gameObject.SetActive(open);
             fill.rectTransform.anchorMax = new Vector2(percent / 100f, 1f);
             meter.enabled = open;

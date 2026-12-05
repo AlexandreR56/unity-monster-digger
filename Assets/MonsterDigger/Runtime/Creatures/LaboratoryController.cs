@@ -26,6 +26,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] private LaboratoryRevival revival;
         [SerializeField] private Light playerKey;
         [SerializeField] private ArmySector sector;
+        [SerializeField] private CemeteryTerritoryStreaming territoryStreaming;
         [SerializeField, Min(.25f)] private float entryRadius = 1.05f;
         [SerializeField, Min(.05f)] private float cameraDuration = .85f;
 
@@ -40,12 +41,18 @@ namespace MonsterDigger.Creatures
         private RevivedMonster arriving;
         private SectorGate gate;
         private ArmyCombat combat;
-        private MonumentalTomb tomb;
+        private MonumentalTomb tomb, massiveTomb;
         private FullscreenAds recoveryAds;
         private float gateDelay = -1f;
         private Vector3 startPosition;
         private Quaternion startRotation;
         internal Vector3? EscortPosition => revival?.EscortPosition ?? army.FirstPosition;
+        internal bool CombatTerritoryResident => territoryStreaming == null || territoryStreaming.TerritorySurface != null;
+        internal bool PlayerInAbandonedCemetery =>
+            territoryStreaming != null ? territoryStreaming.PlayerOnDestination : !sector.IsSafe(player.transform.position);
+        internal ArmySector Sector => sector;
+        internal PlayerMovement ExplorationMotor => player;
+        internal PlayerCameraFollow ExplorationFollow => follow;
 
         private void Awake()
         {
@@ -94,9 +101,12 @@ namespace MonsterDigger.Creatures
                     gate.Restore(open);
                     if (open && !exploration.GateOpened)
                         exploration.MarkGateOpened();
+                    territoryStreaming?.ResumeSavedTerritory();
                     combat.Spawn();
                     if (sector.tombLid != null && sector.tombReward != null)
                         tomb = new MonumentalTomb(sector, exploration, combat);
+                    if (sector.massiveTomb?.lid != null && sector.massiveTomb.rewards?.Length > 0)
+                        massiveTomb = new MonumentalTomb(sector, exploration, combat, sector.massiveTomb);
                     exploration.ProgressReset += ResetArmy;
                     exploration.ExcavationCompleted += OnExcavationCompleted;
                 }
@@ -123,7 +133,8 @@ namespace MonsterDigger.Creatures
                 if (combat?.PlayerFalling == true)
                     return;
                 tomb?.Tick(army, player.transform.position, dt);
-                army.Tick(player, exploration.IsDigging, dt, combat, tomb);
+                massiveTomb?.Tick(army, player.transform.position, dt);
+                army.Tick(player, exploration.IsDigging, dt, combat, tomb, massiveTomb);
                 if (gate != null && TickGateDelay(dt))
                     return;
                 if (exploration.GateGuide.HasValue && !sector.IsSafe(player.transform.position))
@@ -217,12 +228,20 @@ namespace MonsterDigger.Creatures
 
         internal bool TryWorldMapTravel(Vector3 destination)
         {
-            if (!CanTravelFromMap)
+            if (!CanTravelFromMap || (territoryStreaming != null && !territoryStreaming.ReadyForTravel(destination)))
                 return false;
             player.RestorePose(destination, player.transform.rotation);
             army.Regroup(destination, player.transform.rotation);
             follow.SnapToTarget();
             return true;
+        }
+
+        internal bool HasCompanionBeyond(float north)
+        {
+            foreach (var member in army.Members)
+                if (!member.Record.Defeated && member.Position.z >= north)
+                    return true;
+            return false;
         }
 
         private void ReturnToLaboratory()
@@ -249,6 +268,7 @@ namespace MonsterDigger.Creatures
             }
             gate.Restore(false);
             tomb?.Reset();
+            massiveTomb?.Reset();
             combat.Spawn();
         }
 

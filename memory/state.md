@@ -1,6 +1,38 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- Hotfix du sol de la zone sûre. La découpe du Terrain utilise une grille
+  de 1 024 cellules par axe et le contour commun à la falaise et au support
+  physique. Le rebord soutient les clôtures existantes. Le pont conserve
+  son tablier texturé, avec un fond de platelage et des rives jointives.
+  Les fouilles excluent le tablier et le vide. Des pierres irrégulières
+  habillent le rebord extérieur de la zone sûre, avec le matériau des
+  rochers existants et sans collider. [Diagnostic et recette](../docs/CEMETERY_GROUND_HOTFIX.md)
+- L’itération 02 du cimetière organise sept secteurs et ajoute l’arène royale
+  ouverte, la statue, les braseros et l’arbre. Le lot Meshy a utilisé
+  50 crédits. L’entrée attribue 8 pièces dès la première victoire.
+  Le coffre royal accorde 38 pièces et un crâne couronné sur le rig commun.
+  Le nouveau schéma 6 restaure le territoire au point d’arrivée après
+  préchargement. Le mausolée a été rehaussé à 5,1 unités. Trois créatures
+  équipées ont vaincu le Roi et ouvert le tombeau massif à 40 de puissance.
+  [Cahier des charges](../docs/ZONE_02_ITERATION_02_BRIEF.md) · [Bilan Unity](../docs/ZONE_02_ITERATION_02.md)
+- Le cimetière abandonné occupe un plateau additif de 1 982,5 unités².
+  Main conserve le laboratoire et les services. Le préchargement commence
+  à 13 unités de la rive. Le pont nord a un tablier Meshy texturé, au-dessus
+  d’un fond violet à deux couches de parallaxe. Les ouvertures est, ouest
+  et sud de la zone sûre sont des murets avec grille.
+- La zone 02 contient six rencontres, le coffre gardé à 24 pièces d’or,
+  les fouilles équipées, le tombeau collectif déplacé, le mausolée et le
+  parvis du Roi. Les guerriers et brigands utilisent douze pièces sur le
+  Humanoid Auto-Rig Pro commun. Les modèles du mausolée et de trois
+  accessoires complémentaires ont consommé 60 crédits Meshy.
+- Play Mode avec une sauvegarde isolée de schéma 4. Deux compagnons ont
+  traversé et sont revenus par le pont. Le coffre s’est rouvert sur son
+  reçu après rechargement, sans recréditer l’or. Trois prises de Gameplay
+  Recorder documentent la traversée au tap, le premier combat et le
+  mausolée. L’APK Android de test mesure 95,69 Mo. La recette sur téléphone,
+  les compositions du boss et le parcours complet restent à valider.
+  [Cahier des charges](../docs/ZONE_02_BRIEF.md) · [Plan et recette](../docs/ZONE_02_BLOCKOUT.md)
 - Dans `Main`, toucher brièvement le sol fixe une destination pour le
   fossoyeur. Le NavMesh Unity utilise les collisions du cimetière et l’état
   des grilles. Un repère doré confirme la cible et une croix rouge signale
@@ -9,7 +41,7 @@
 - La carte du monde de Main assemble huit miniatures, sept liaisons et
   des brouillards indépendants. Le portail nord commande l’ouverture du
   cimetière abandonné et son animation dans la carte. Les découvertes et
-  récompenses utilisent la sauvegarde Brototo au schéma 5. Les sources
+  récompenses utilisent la sauvegarde Brototo au schéma 6. Les sources
   de la carte sont classées dans [art-source/interface/world-map](../art-source/interface/world-map/).
   [Carte du monde](../docs/WORLD_MAP.md)
 - Les 12 FBX reçus sont classés dans `Assets/MonsterDigger/Art/Creatures/Animations`.

@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3102089776dfc8c48b43195a6b9aac83, type: 3}
+  m_Name: VioletSkeletonWarrior_LeftLeg
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Creatures.BodyPartDefinition
+  definitionId: violetskeletonwarrior.leftleg
+  displayName: VioletSkeletonWarrior Left Leg
+  family: VioletSkeletonWarrior
+  slot: 4
+  rarity: 2
+  icon: {fileID: 21300000, guid: f4bb2af839e08b14eb10fde073772d0b, type: 3}
+  power: 1
+  health: 3
+  speed: 6
+  abilityIds: []
+  recycleValue: 1
+  rigidAccessory: {fileID: 0}
+  accessoryOffset: {x: 0, y: 0, z: 0}
+  accessoryAngles: {x: 0, y: 0, z: 0}
+  accessoryScale: 1
+  shotRange: 0
+  strikeDelay: 1
+  shieldReduction: 0
+  mesh: {fileID: 6820051605161595072, guid: de70d8767cc191044ae337543a21e6a7, type: 3}
+  materials:
+  - {fileID: 2100000, guid: e251b8579e5e1964a8164131c1545481, type: 2}
+  - {fileID: 2100000, guid: 106f3ff43a17d4967a2b64c7a92e49ec, type: 2}
+  - {fileID: 2100000, guid: e3142e5c8e4c277408f572e2b40558e5, type: 2}
+  bonePaths:
+  - root/c_traj
+  - root/c_traj/root.x
+  - root/c_traj/root.x/thigh_stretch.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_pinky1.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_pinky1.l/c_toes_pinky2.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_pinky1.l/c_toes_pinky2.l/c_toes_pinky3.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_ring1.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_ring1.l/c_toes_ring2.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_ring1.l/c_toes_ring2.l/c_toes_ring3.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_middle1.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_middle1.l/c_toes_middle2.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_middle1.l/c_toes_middle2.l/c_toes_middle3.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_index1.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_index1.l/c_toes_index2.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_index1.l/c_toes_index2.l/c_toes_index3.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_thumb1.l
+  - root/c_traj/root.x/thigh_stretch.l/leg_stretch.l/foot.l/toes_01.l/c_toes_thumb1.l/c_toes_thumb2.l
+  - root/c_traj/root.x/thigh_stretch.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_pinky1.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_pinky1.r/c_toes_pinky2.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_pinky1.r/c_toes_pinky2.r/c_toes_pinky3.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_ring1.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_ring1.r/c_toes_ring2.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_ring1.r/c_toes_ring2.r/c_toes_ring3.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_middle1.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_middle1.r/c_toes_middle2.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_middle1.r/c_toes_middle2.r/c_toes_middle3.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_index1.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_index1.r/c_toes_index2.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_index1.r/c_toes_index2.r/c_toes_index3.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_thumb1.r
+  - root/c_traj/root.x/thigh_stretch.r/leg_stretch.r/foot.r/toes_01.r/c_toes_thumb1.r/c_toes_thumb2.r
+  - root/c_traj/root.x/spine_01.x
+  - root/c_traj/root.x/spine_01.x/spine_02.x
+  - root/c_traj/root.x/spine_01.x/spine_02.x/neck.x
+  - root/c_traj/root.x/spine_01.x/spine_02.x/neck.x/head.x
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_thumb1.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_thumb1.r/c_thumb2.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_thumb1.r/c_thumb2.r/c_thumb3.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_pinky1.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_pinky1.r/c_pinky2.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_pinky1.r/c_pinky2.r/c_pinky3.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_ring1.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_ring1.r/c_ring2.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_ring1.r/c_ring2.r/c_ring3.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_middle1.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_middle1.r/c_middle2.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_middle1.r/c_middle2.r/c_middle3.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_index1.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_index1.r/c_index2.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.r/arm_stretch.r/forearm_stretch.r/hand.r/c_index1.r/c_index2.r/c_index3.r
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_thumb1.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_thumb1.l/c_thumb2.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_thumb1.l/c_thumb2.l/c_thumb3.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_pinky1.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_pinky1.l/c_pinky2.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_pinky1.l/c_pinky2.l/c_pinky3.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_ring1.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_ring1.l/c_ring2.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_ring1.l/c_ring2.l/c_ring3.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_middle1.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_middle1.l/c_middle2.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_middle1.l/c_middle2.l/c_middle3.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_index1.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_index1.l/c_index2.l
+  - root/c_traj/root.x/spine_01.x/spine_02.x/shoulder.l/arm_stretch.l/forearm_stretch.l/hand.l/c_index1.l/c_index2.l/c_index3.l
+  rootBonePath: root/c_traj
+  localBounds:
+    m_Center: {x: -0.0778075, y: 0.19066301, z: 0.028298981}
+    m_Extent: {x: 0.100648716, y: 0.27409676, z: 0.14840084}

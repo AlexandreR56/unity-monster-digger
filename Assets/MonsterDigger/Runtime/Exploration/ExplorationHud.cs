@@ -22,6 +22,8 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Button[] closers;
         [SerializeField] private RectTransform footer;
         [SerializeField] private TMP_Text gold, bag, bones, skulls, rareSkulls, questCarried, questStored;
+        [SerializeField] private CoinRewardFeedback coinFeedback;
+        private int displayedGold = -1;
         [SerializeField] private Slider sound, music;
         [SerializeField] private Image laboratoryDirection;
 
@@ -106,6 +108,7 @@ namespace MonsterDigger.Exploration
 
         private void LateUpdate()
         {
+            if (coinFeedback != null) RefreshGold();
             if (bagHighlight > 0f)
             {
                 bagHighlight = Mathf.Max(0f, bagHighlight - Time.deltaTime);
@@ -241,7 +244,13 @@ namespace MonsterDigger.Exploration
             armyRecovering.SetText("{0}", defeated);
         }
 
-        private void RefreshGold() => gold.text = economy.Coins.ToString("N0");
+        private void RefreshGold()
+        {
+            int amount = coinFeedback != null ? coinFeedback.DisplayBalance(economy.Coins) : economy.Coins;
+            if (displayedGold == amount) return;
+            displayedGold = amount;
+            gold.text = amount.ToString("N0");
+        }
 
         private void RefreshInventory()
         {

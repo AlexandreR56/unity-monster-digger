@@ -1,0 +1,65 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 15,
+  "balance_before": {
+    "balance": 85,
+    "monthly_credits": 0,
+    "permanent_credits": 85,
+    "monthly_resets_at": 1798286358000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/characters/skeleton-pirate/turnaround/t-pose/front.png",
+      "sha256": "6ce378f101f8fb08aac1560819d2d6713fd62575b6a70080446a44b7007038a8"
+    },
+    {
+      "path": "art-source/characters/skeleton-pirate/turnaround/t-pose/side.png",
+      "sha256": "29ce26d01f065ff1bfba351e36c84a26034da838774e96c4100992af604e5c80"
+    },
+    {
+      "path": "art-source/characters/skeleton-pirate/turnaround/t-pose/back.png",
+      "sha256": "e6353173f558c3104d839774d00104a57badd8ba801dc4f2534f8c16a39a7c58"
+    }
+  ],
+  "submitted_at": "2026-12-03T23:34:27.480877+00:00",
+  "task_id": "01a23e42-5c32-75c8-b235-e9c6794184ec",
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1796340871184,
+  "finished_at": 1796340945877,
+  "observed_at": "2026-12-03T23:35:49.048178+00:00",
+  "balance_after": {
+    "balance": 110,
+    "monthly_credits": 0,
+    "permanent_credits": 110,
+    "monthly_resets_at": 1798286358000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 4359004,
+      "sha256": "af1c9e38ca32bcbb563c8faf46366106ed9a3898666f434775c9853781ea34a1"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 2446176,
+      "sha256": "bcfe0ae5297623f97a7640c3e2d528a2cc31ee4256516b672bc13011a8778994"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 4152038,
+      "sha256": "e26fa9c3447f6485f2aded6378549dd05c268278159d543203bea26f182ff387"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 160474,
+      "sha256": "f7b7a45355dfeec4e4d174630a26406698641f0e101159e4f92ad10e4e2d356b"
+    }
+  ],
+  "downloaded_at": "2026-12-03T23:35:51.644348+00:00"
+}

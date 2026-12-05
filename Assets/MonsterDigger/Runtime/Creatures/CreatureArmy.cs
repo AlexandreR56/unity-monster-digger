@@ -13,6 +13,7 @@ namespace MonsterDigger.Creatures
             internal int TrailStep;
             internal bool FollowingTrail;
             internal bool Recalling;
+            internal bool Shooting;
             internal float AttackTime, StrikeCooldown, HitTime;
             internal ArmyCombat.Enemy Target;
 
@@ -103,7 +104,8 @@ namespace MonsterDigger.Creatures
             }
         }
 
-        internal void Tick(PlayerMovement player, bool digging, float dt, ArmyCombat combat, MonumentalTomb tomb)
+        internal void Tick(PlayerMovement player, bool digging, float dt, ArmyCombat combat, MonumentalTomb tomb,
+            MonumentalTomb massiveTomb)
         {
             Transform leader = player.transform;
             Vector3 position = leader.position;
@@ -125,12 +127,15 @@ namespace MonsterDigger.Creatures
                 Vector3 goal = FormationGoal(leader, slot++, digging);
                 if (combat != null && combat.PlanMember(member, dt, ref goal))
                     continue;
-                if (member.Target == null && tomb != null && tomb.Assign(member, ref goal, dt))
+                bool pushing = false;
+                bool assignedToTomb = member.Target == null && (tomb?.Assign(member, ref goal, dt, out pushing) == true ||
+                    massiveTomb?.Assign(member, ref goal, dt, out pushing) == true);
+                if (pushing)
                     continue;
                 Vector3 direction = Horizontal(goal - member.Position);
                 if (direction.sqrMagnitude > .12f &&
                     !Clear(member.Position, direction.normalized, direction.magnitude))
-                    direction = member.Target != null ? direction : TrailDirection(member, position, slot - 1);
+                    direction = member.Target != null || assignedToTomb ? direction : TrailDirection(member, position, slot - 1);
                 else
                     member.FollowingTrail = false;
 

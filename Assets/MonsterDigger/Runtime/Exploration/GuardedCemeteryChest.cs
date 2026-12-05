@@ -1,0 +1,76 @@
+using System;
+using Brototo.Gameplay;
+using MonsterDigger.Creatures;
+using UnityEngine;
+
+namespace MonsterDigger.Exploration
+{
+    [DisallowMultipleComponent]
+    public sealed class GuardedCemeteryChest : MonoBehaviour
+    {
+        [SerializeField] private string rewardId = "zone02/guarded-chest";
+        [SerializeField, Min(1)] private int coins = 24;
+        [SerializeField] private string[] guardDrops;
+        [SerializeField] private Transform lid;
+        [SerializeField] private GameObject lockVisual;
+        [SerializeField] private Vector3 openRotation = new(0f, 0f, -106f);
+        [SerializeField, Min(.1f)] private float radius = 2f;
+        [SerializeField] private BodyPartDefinition anatomyReward;
+        private GravediggerExploration exploration;
+        private EconomyState economy;
+        private CoinRewardFeedback feedback;
+        private Quaternion closed;
+        private float reveal;
+
+        internal event Action<string, int> Claimed;
+
+        internal void Bind(GravediggerExploration finds, EconomyState wallet, CoinRewardFeedback coinsFeedback)
+        {
+            exploration = finds;
+            economy = wallet;
+            feedback = coinsFeedback;
+            closed = lid.localRotation;
+            reveal = economy.HasClaimedCoinReward(rewardId) ? 1f : 0f;
+            Pose();
+        }
+
+        private void Update()
+        {
+            if (economy == null || Time.deltaTime <= 0f) return;
+            if (economy.HasClaimedCoinReward(rewardId))
+            {
+                if (reveal < 1f)
+                {
+                    reveal = Mathf.MoveTowards(reveal, 1f, Time.deltaTime / .58f);
+                    Pose();
+                }
+                return;
+            }
+            if (exploration.Suspended || exploration.IsDigging || guardDrops == null || guardDrops.Length == 0)
+                return;
+            Vector3 offset = exploration.PlayerPosition - transform.position;
+            offset.y = 0f;
+            if (offset.sqrMagnitude > radius * radius) return;
+            foreach (string guard in guardDrops)
+                if (!exploration.HasCombatDrop(guard))
+                    return;
+            if (anatomyReward != null)
+            {
+                string drop = rewardId + "/anatomy";
+                if (!exploration.HasCombatDrop(drop) &&
+                    !exploration.CreateCombatDrop(drop, anatomyReward, transform.position - transform.forward * 1.25f))
+                    return;
+            }
+            if (!economy.TryClaimCoinReward(rewardId, coins)) return;
+            lockVisual.SetActive(false);
+            feedback?.Play(transform.position + Vector3.up * .8f, transform.position, coins);
+            Claimed?.Invoke(rewardId, coins);
+        }
+
+        private void Pose()
+        {
+            lid.localRotation = closed * Quaternion.Euler(openRotation * Mathf.SmoothStep(0f, 1f, reveal));
+            lockVisual.SetActive(reveal <= 0f);
+        }
+    }
+}

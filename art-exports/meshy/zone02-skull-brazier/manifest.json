@@ -1,0 +1,37 @@
+{
+  "task_id": "01a24139-0e79-74ab-bdbd-317b8abefbdc",
+  "status": "SUCCEEDED",
+  "endpoint": "/openapi/v1/image-to-3d",
+  "reference": "art-source/environments/gothic-world/iteration-02/skull-brazier.png",
+  "request_id": "eef34a8c-b2e3-433e-98eb-8be6601fd8dd",
+  "announced_credits": 15,
+  "submission_started": true,
+  "requested_triangles": 1600,
+  "textured": true,
+  "progress": 100,
+  "consumed_credits": 15,
+  "task_error": null,
+  "created_at": 1796390590503,
+  "finished_at": 1796390613684,
+  "balance_after": {
+    "balance": 0,
+    "monthly_credits": 0,
+    "permanent_credits": 0,
+    "monthly_resets_at": 1798286358000
+  },
+  "observed_at": "2026-12-04T13:28:48.404483+00:00",
+  "unity_triangles": 1607,
+  "unity_prefab": "Assets/MonsterDigger/Art/Cemetery/Zone02/SkullBrazier.prefab",
+  "files": [
+    {
+      "file": "character-source.glb",
+      "bytes": 3010732,
+      "sha256": "d7c77e90e4d49979c7fe9c097189137864fcbdd8a7eaee0fd29dfd3ff9a3cd03"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 270018,
+      "sha256": "ab7a10e6a9d22569210f6ccb8db9428a08a5dd55105215f16dd521a95fa1cb2c"
+    }
+  ]
+}

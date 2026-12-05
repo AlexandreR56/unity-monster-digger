@@ -101,6 +101,15 @@ namespace MonsterDigger.Exploration
             sectorGates = gate;
         }
 
+        internal void RestoreAnatomy(BodyPartDefinition definition)
+        {
+            if (anatomy == definition) return;
+            anatomy = definition;
+            rare = definition.Rarity >= PartRarity.Rare;
+            find.name = definition.Slot == AnatomicalSlot.Head ? "skull" : "bone";
+            if (anatomyMesh != null) PrepareAnatomy();
+        }
+
         public void ConfigureHole(SpriteRenderer finishedHole) => hole = finishedHole;
 
         internal void PaintHole(ExcavationHolePalette palette)

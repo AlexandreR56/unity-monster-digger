@@ -57,16 +57,25 @@ namespace MonsterDigger.Exploration
         private string savePath;
         private static string DefaultSavePath =>
             Path.Combine(Application.persistentDataPath, "Brototo", "cemetery-finds.json");
-        private const int Schema = 5;
+        private const int Schema = 6;
         private readonly HashSet<string> mapDiscoveries = new(StringComparer.Ordinal);
         private readonly List<RevivedMonster> monsters = new();
         private bool suspended;
-        private bool gateOpened, firstRecoveryUsed;
+        private CemeteryTerritoryStreaming territoryStreaming;
+        private bool gateOpened, firstRecoveryUsed, abandonedCemetery;
         private readonly List<ExcavationSite> activeSites = new();
         private ExcavationSite encounterTemplate;
         internal event Action<Vector3> ExcavationCompleted;
         internal event Action ProgressReset;
         internal bool GateOpened => gateOpened;
+        internal bool ResumeAbandonedCemetery => abandonedCemetery;
+
+        internal void RememberTerritory(bool abandoned)
+        {
+            if (abandonedCemetery == abandoned) return;
+            abandonedCemetery = abandoned;
+            MarkArmyDirty();
+        }
         internal void PlayMapReveal() => effects.MapReveal();
         internal bool KnowsMapPoint(string id) => mapDiscoveries.Contains(id);
 
@@ -188,7 +197,7 @@ namespace MonsterDigger.Exploration
             public StoredFind[] finds;
             public string[] draft;
             public RevivedMonster[] monsters;
-            public bool gateOpened, firstRecoveryUsed;
+            public bool gateOpened, firstRecoveryUsed, abandonedCemetery;
             public string[] mapDiscoveries;
         }
 
@@ -296,6 +305,7 @@ namespace MonsterDigger.Exploration
 
         private void Start()
         {
+            territoryStreaming = GetComponent<CemeteryTerritoryStreaming>();
             savePath ??= DefaultSavePath;
             InitializeSites();
             foreach (ExcavationSite site in activeSites)
@@ -404,7 +414,7 @@ namespace MonsterDigger.Exploration
                 if (site.State >= Stage.Unearthed || !site.Accessible)
                     continue;
                 float distance = Mathf.Sqrt(DistanceSquared(waveCenter, site.Surface));
-                if (distance > radarRange)
+                if (distance > radarRange || !CanExcavateAt(site.Surface))
                     continue;
                 if (site.State == Stage.Buried)
                     pulseTargets.Add(site);
@@ -437,6 +447,11 @@ namespace MonsterDigger.Exploration
                 }
                 if (DistanceSquared(waveCenter, site.Surface) > radius * radius)
                     continue;
+                if (!CanExcavateAt(site.Surface))
+                {
+                    pulseTargets.RemoveAt(i);
+                    continue;
+                }
 
                 site.SetStage(Stage.Revealed, null, 0, false);
                 effects.Reveal(site.Surface, !revealedOnWave && digging == null);
@@ -536,7 +551,11 @@ namespace MonsterDigger.Exploration
         }
 
         private bool CanDig(ExcavationSite site) => site.State == Stage.Revealed && site.Accessible && site.Confirmed &&
-            DistanceSquared(player.transform.position, site.Surface) <= digReach * digReach;
+            DistanceSquared(player.transform.position, site.Surface) <= digReach * digReach &&
+            CanExcavateAt(site.Surface) && CanExcavateAt(player.transform.position);
+
+        private bool CanExcavateAt(Vector3 position) =>
+            territoryStreaming == null || territoryStreaming.CanExcavateAt(position);
 
         private void CancelDig()
         {
@@ -610,6 +629,7 @@ namespace MonsterDigger.Exploration
                 return;
             sequence = load.Data.sequence;
             gateOpened = load.Data.gateOpened;
+            abandonedCemetery = gateOpened && load.Data.abandonedCemetery;
             firstRecoveryUsed = load.Data.firstRecoveryUsed;
             if (load.Data.mapDiscoveries != null)
                 mapDiscoveries.UnionWith(load.Data.mapDiscoveries);
@@ -618,17 +638,24 @@ namespace MonsterDigger.Exploration
                 byId.Add(site.SiteId, site);
             foreach (StoredFind find in load.Data.finds)
             {
+                var definition = Definition(find.definition);
                 if (!byId.TryGetValue(find.id, out ExcavationSite site))
                 {
                     if (!find.combatDrop)
                         continue;
-                    var part = Definition(find.definition);
-                    if (part == null)
+                    if (definition == null)
                     {
                         canWrite = false;
                         continue;
                     }
-                    site = CreateEncounterFind(find.id, part, find.dropPosition, true, null);
+                    site = CreateEncounterFind(find.id, definition, find.dropPosition, true, null);
+                }
+                else if (definition != null)
+                    site.RestoreAnatomy(definition);
+                else if (!string.IsNullOrEmpty(find.definition))
+                {
+                    canWrite = false;
+                    Debug.LogWarning($"[Monster Digger] Missing anatomy definition {find.definition}. Save kept.", this);
                 }
                 Stage stage = (Stage)find.stage;
                 if (stage == Stage.Carried && carried.Count >= capacity)
@@ -638,20 +665,7 @@ namespace MonsterDigger.Exploration
                 if (stage == Stage.Carried)
                     carried.Add(site);
                 if (stage == Stage.Stored)
-                {
-                    BodyPartDefinition definition = site.Anatomy;
-                    if (!string.IsNullOrEmpty(find.definition))
-                    {
-                        definition = Array.Find(anatomyCatalog, candidate => candidate != null &&
-                            candidate.DefinitionId == find.definition);
-                        if (definition == null)
-                        {
-                            canWrite = false;
-                            Debug.LogWarning($"[Monster Digger] Missing anatomy definition {find.definition}. Save kept.", this);
-                        }
-                    }
-                    inventory.Deposit(site.SiteId, definition);
-                }
+                    inventory.Deposit(site.SiteId, string.IsNullOrEmpty(find.definition) ? site.Anatomy : definition);
             }
             if (load.Data.monsters != null)
                 foreach (var monster in load.Data.monsters)
@@ -752,7 +766,7 @@ namespace MonsterDigger.Exploration
             inventory.Reset();
             monsters.Clear();
             mapDiscoveries.Clear();
-            gateOpened = firstRecoveryUsed = false;
+            gateOpened = firstRecoveryUsed = abandonedCemetery = false;
             GateGuide = null;
             for (int i = activeSites.Count - 1; i >= 0; i--)
             {
@@ -801,7 +815,7 @@ namespace MonsterDigger.Exploration
                         combatDrop = site.IsCombatDrop,
                         dropPosition = site.IsCombatDrop ? site.Surface : default,
                         definition = site.State == Stage.Stored ? inventory.DefinitionAtSite(site.SiteId)?.DefinitionId :
-                            site.IsCombatDrop ? site.Anatomy.DefinitionId : null });
+                            site.Anatomy?.DefinitionId });
             try
             {
                 var collection = monsters.ToArray();
@@ -817,6 +831,7 @@ namespace MonsterDigger.Exploration
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
                     draft = draft, monsters = collection, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
+                    abandonedCemetery = abandonedCemetery,
                     mapDiscoveries = discoveries
                 };
                 SessionFileStore<Snapshot>.Write(savePath, snapshot, preservePrimary);

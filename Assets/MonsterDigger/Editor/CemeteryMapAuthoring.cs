@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using MonsterDigger.Creatures;
+using MonsterDigger.Exploration;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -17,6 +19,75 @@ namespace MonsterDigger.Editor
         internal const string Sector3Gates = "Sector 3 Gates";
         internal const float BoundaryWidthScale = .6f;
         internal const float StoneWallDepthScale = 2.1263263f / 2.8054757f;
+
+        [MenuItem("Tools/Monster Digger/Replace unused starter gates")]
+        public static void ReplaceUnusedStarterGates()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlayingOrWillChangePlaymode || scene.path != CemeteryGroundAuthoring.ScenePath ||
+                scene.isDirty || SceneManager.sceneCount != 1)
+                throw new InvalidOperationException("Open saved Main on its own in Edit Mode.");
+
+            var map = scene.GetRootGameObjects().Single(root => root.name == LayoutName).transform;
+            var enclosure = map.Find("Starter Enclosure");
+            var sector = Object.FindAnyObjectByType<ArmySector>();
+            using var sectorData = new SerializedObject(sector);
+            var northGate = (Transform)sectorData.FindProperty("firstGate").objectReferenceValue;
+            if (northGate == null) throw new InvalidOperationException("The north gate must remain assigned.");
+            var sideGates = map.Find(Sector2Gates).Cast<Transform>().Where(gate => gate != northGate).ToArray();
+            if (sideGates.Length == 0) return;
+            if (sideGates.Length != 3) throw new InvalidOperationException("Expected the three unused starter gates.");
+
+            var openings = sideGates.Select(gate =>
+            {
+                var blocker = gate.Find("Gate Collision").GetComponent<BoxCollider>();
+                var arch = enclosure.Cast<Transform>().Single(item =>
+                    (item.position - blocker.transform.position).sqrMagnitude < .04f &&
+                    PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(item.gameObject)
+                        .EndsWith("/stone-gate-arch.prefab", StringComparison.Ordinal));
+                return (gate, blocker, arch);
+            }).ToArray();
+
+            var props = new CemeteryPropLibrary();
+            var navigation = sector.GetComponent<CemeteryTapMovement>();
+            using var navigationData = new SerializedObject(navigation);
+            var blockers = navigationData.FindProperty("gateBlockers");
+            var permanent = openings.Select(opening => (Object)opening.blocker).ToArray();
+            var dynamicBlockers = Enumerable.Range(0, blockers.arraySize)
+                .Select(index => blockers.GetArrayElementAtIndex(index).objectReferenceValue)
+                .Where(reference => reference != null && !permanent.Contains(reference)).ToArray();
+
+            foreach (var (gate, blocker, arch) in openings)
+            {
+                Vector3 center = enclosure.InverseTransformPoint(blocker.transform.position);
+                Vector3 along = enclosure.InverseTransformDirection(blocker.transform.right);
+                float yaw = Mathf.Atan2(-along.z, along.x) * Mathf.Rad2Deg;
+                string side = Mathf.Abs(center.x) > Mathf.Abs(center.z) ? (center.x > 0f ? "East" : "West") : "South";
+                var segment = Group(enclosure, $"{side} low wall and fence");
+                float width = blocker.size.x;
+                const float wallHeight = .66f;
+                var point = new Vector2(center.x, center.z);
+                props.Fit("stone-wall", segment, point, yaw, new Vector3(width + .05f, wallHeight, .53f));
+                var fence = props.Fit("iron-fence-panel", segment, point, yaw, new Vector3(width, .77f, .22f));
+                fence.transform.localPosition += Vector3.up * (wallHeight - .045f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(fence.transform);
+                Undo.RegisterCreatedObjectUndo(segment.gameObject, "Place low wall and fence");
+                Undo.SetTransformParent(blocker.transform, segment, "Keep enclosure collision");
+                Undo.RecordObject(blocker.gameObject, "Rename permanent barrier");
+                blocker.name = "Enclosure collision";
+                Undo.DestroyObjectImmediate(arch.gameObject);
+                Undo.DestroyObjectImmediate(gate.gameObject);
+            }
+
+            blockers.arraySize = dynamicBlockers.Length;
+            for (int i = 0; i < dynamicBlockers.Length; i++)
+                blockers.GetArrayElementAtIndex(i).objectReferenceValue = dynamicBlockers[i];
+            navigationData.ApplyModifiedProperties();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new IOException("Could not save the starter enclosure.");
+            Debug.Log("[Monster Digger] East, west and south starter gates replaced with low walls and fences. North gate retained.");
+        }
 
         [MenuItem("Tools/Monster Digger/Build cemetery map")]
         public static void Build()

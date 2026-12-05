@@ -1,0 +1,20 @@
+{
+  "reference_images": [
+    "art-source/characters/violet-skeleton-warrior/turnaround/t-pose/front.png",
+    "art-source/characters/violet-skeleton-warrior/turnaround/t-pose/side.png",
+    "art-source/characters/violet-skeleton-warrior/turnaround/t-pose/back.png"
+  ],
+  "should_remesh": true,
+  "ai_model": "meshy-6-lite",
+  "pose_mode": "t-pose",
+  "topology": "triangle",
+  "target_polycount": 5000,
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "texture_prompt": "One bilaterally symmetrical armored skeleton warrior in a true T-pose, open empty hands, both legs separate. Keep the violet scarf, steel plates with aged brass trim, bare skull with violet eyes, skull buckle and chunky boots. Clean connected shoulder and arm anatomy for rigging. Keep the face on one side of the skull. Hand-painted cartoon gothic cemetery prop, with solid materials and detailed bevels. Keep the base color free of painted black outlines, stroke lines, dark silhouette borders, and baked shadows or glow. Let the geometry and lighting define the edges.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

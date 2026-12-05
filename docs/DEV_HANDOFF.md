@@ -9,6 +9,8 @@ Foundation et sera inscrite au build lorsqu’elle accueillera la boucle jouable
 [La carte du cimetière](CEMETERY_MAP.md) décrit les trois secteurs, les grilles
 de prévisualisation et la mesure des traversées.
 [Détection et excavation](EXPLORATION.md) décrit le parcours de jeu et les réglages.
+Le [blockout de la zone 02](ZONE_02_BLOCKOUT.md) décrit le pont, le chargement
+additif et la recette de traversée depuis le portail nord.
 
 Le fossoyeur démarre près de l’arrivée pavée. En Play Mode, cliquer ou
 toucher brièvement le sol fixe une destination. Le repère doré confirme

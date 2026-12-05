@@ -1,0 +1,12 @@
+{
+  "ai_model": "meshy-6-lite",
+  "enable_original_uv": false,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "text_style_prompt": "Hand-painted cartoon gothic cemetery footbridge. Distinguish worn chestnut-brown wooden boards, gray-purple slate masonry blocks and arch, aged ochre rope rails and dark iron chains. Bone-ivory weathered skull crest, faded plum pennants and subdued green brazier flame surfaces. Sparse desaturated olive moss along aged stone joints. Albedo only, no painted black contour lines, silhouette borders, cast shadows, glow or baked highlights. Let the geometry and lighting define all edges.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "input_task_id": "01a23e22-a901-7777-9090-e1e7683b384a"
+}
