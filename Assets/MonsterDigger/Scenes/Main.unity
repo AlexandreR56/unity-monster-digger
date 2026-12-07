@@ -58420,7 +58420,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6322107104690334784, guid: 141e05de25b794e7bb3ddb30cf1f268b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 90.119995
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6322107104690334784, guid: 141e05de25b794e7bb3ddb30cf1f268b, type: 3}
       propertyPath: m_SizeDelta.y
@@ -58488,27 +58488,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6827640751620536673, guid: 141e05de25b794e7bb3ddb30cf1f268b, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6827640751620536673, guid: 141e05de25b794e7bb3ddb30cf1f268b, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6827640751620536673, guid: 141e05de25b794e7bb3ddb30cf1f268b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 60.12
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6827640751620536673, guid: 141e05de25b794e7bb3ddb30cf1f268b, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 59
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6827640751620536673, guid: 141e05de25b794e7bb3ddb30cf1f268b, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 45.059998
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6827640751620536673, guid: 141e05de25b794e7bb3ddb30cf1f268b, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -29.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8547153488428005119, guid: 141e05de25b794e7bb3ddb30cf1f268b, type: 3}
       propertyPath: m_text
@@ -75776,7 +75776,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3823590466925098961, guid: 21ba3588d61e57444884772c865ebd03, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9702957
+      value: 0.2999448
       objectReference: {fileID: 0}
     - target: {fileID: 3823590466925098961, guid: 21ba3588d61e57444884772c865ebd03, type: 3}
       propertyPath: m_LocalRotation.x
@@ -75784,7 +75784,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3823590466925098961, guid: 21ba3588d61e57444884772c865ebd03, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.2419219
+      value: 0.95395654
       objectReference: {fileID: 0}
     - target: {fileID: 3823590466925098961, guid: 21ba3588d61e57444884772c865ebd03, type: 3}
       propertyPath: m_LocalRotation.z
@@ -75796,10 +75796,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3823590466925098961, guid: 21ba3588d61e57444884772c865ebd03, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 145.091
       objectReference: {fileID: 0}
     - target: {fileID: 3823590466925098961, guid: 21ba3588d61e57444884772c865ebd03, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6850200564782560870, guid: 21ba3588d61e57444884772c865ebd03, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6850200564782560870, guid: 21ba3588d61e57444884772c865ebd03, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6850200564782560870, guid: 21ba3588d61e57444884772c865ebd03, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6850200564782560870, guid: 21ba3588d61e57444884772c865ebd03, type: 3}
+      propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -135278,7 +135294,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27d49cc30e947d742aa2e3121842e2b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Brototo.GameplayRecorder::Brototo.Recording.GameplayRecorder
-  recordOnPlay: 1
+  recordOnPlay: 0
   settings:
     framesPerSecond: 30
     outputFolder: Recordings
@@ -135487,7 +135503,7 @@ MonoBehaviour:
       width: 0
       height: 0
   - id: skeleton-king
-    position: {x: 0, y: 0, z: 65.3}
+    position: {x: 0, y: 0, z: 68.3}
     parts:
     - {fileID: 11400000, guid: 9fe4e38f911b7204d97a9292bf76a2d1, type: 2}
     - {fileID: 11400000, guid: 500597572e6f1c846b83e10b7ac0de93, type: 2}
@@ -135509,10 +135525,10 @@ MonoBehaviour:
     attackWindup: 0.47
     arena:
       serializedVersion: 2
-      x: -3.8
-      y: 59.55
-      width: 7.6
-      height: 9.85
+      x: -4.2
+      y: 61.1
+      width: 8.4
+      height: 9.65
   - id: zone02-chest-guard
     position: {x: 14.25, y: 0, z: 42.35}
     parts:

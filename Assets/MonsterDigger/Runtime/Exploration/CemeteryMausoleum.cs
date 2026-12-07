@@ -9,7 +9,6 @@ namespace MonsterDigger.Exploration
     public sealed class CemeteryMausoleum : MonoBehaviour
     {
         private const string RevealId = "reveal/zone02/mausoleum";
-        private const string BossDrop = "encounter/skeleton-king";
         [SerializeField] private Transform focus;
         [SerializeField] private Transform approach;
         [SerializeField] private TMP_Text gateCaption;
@@ -34,14 +33,14 @@ namespace MonsterDigger.Exploration
             player = lab.ExplorationMotor;
             follow = lab.ExplorationFollow;
             view = follow.GetComponent<Camera>();
-            bossDefeated = exploration.HasCombatDrop(BossDrop);
+            bossDefeated = CemeteryRoyalCrossing.Unlocked(exploration);
             RefreshGateCaption();
         }
 
         private void LateUpdate()
         {
             if (exploration == null || Time.deltaTime <= 0f) return;
-            bool defeated = exploration.HasCombatDrop(BossDrop);
+            bool defeated = CemeteryRoyalCrossing.Unlocked(exploration);
             if (defeated != bossDefeated)
             {
                 bossDefeated = defeated;

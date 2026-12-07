@@ -34,8 +34,13 @@ namespace MonsterDigger.WorldMap
         internal bool IsAccessible(Territory territory) => territory.access == WorldMapCatalog.Access.StartingTerritory ||
             (territory.access == WorldMapCatalog.Access.NorthGate && GateOpened);
 
+        internal bool RouteUnlocked(Territory from, Territory to) =>
+            (IsAccessible(from) && IsAccessible(to)) ||
+            (from.access == WorldMapCatalog.Access.NorthGate && to.id == CemeteryRoyalCrossing.DestinationId &&
+                CemeteryRoyalCrossing.Unlocked(exploration));
+
         internal string UnlockHint(Territory territory) =>
-            territory.id == "putrid-swamp" && exploration.HasCombatDrop("encounter/skeleton-king")
+            territory.id == CemeteryRoyalCrossing.DestinationId && CemeteryRoyalCrossing.Unlocked(exploration)
                 ? "Passage débloqué · territoire à venir"
                 : territory.unlockHint;
 

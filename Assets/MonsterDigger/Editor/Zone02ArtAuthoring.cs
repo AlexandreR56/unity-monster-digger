@@ -38,16 +38,18 @@ namespace MonsterDigger.Editor
             try
             {
                 Transform terrain = zone.GetRootGameObjects().Single(root => root.GetComponent<MeshCollider>() != null).transform;
-                Transform standIn = terrain.GetComponentsInChildren<Transform>(true).Single(item => item.name == "Mausoleum placeholder");
-                Transform site = standIn.parent;
-                var building = Place(mausoleum, site, "Ruined mausoleum");
-                SetBounds(building, new Vector3(6.7f, 4.8f, 4.6f), new Vector3(-4.5f, 0f, 65.2f));
-                standIn.gameObject.SetActive(false);
-                Transform interactions = terrain.Find("Zone 02 interaction props");
-                interactions.Find("Mausoleum approach").position = new Vector3(-4.15f, 0f, 56.8f);
-                interactions.Find("Mausoleum camera focus").position = new Vector3(-3.8f, 0f, 63.4f);
-                InstallMausoleumMagic(interactions);
-                InstallSwampApproach(interactions, bridgeModel);
+                Transform standIn = terrain.Find("Mausoleum placeholder");
+                if (standIn != null)
+                {
+                    var building = Place(mausoleum, standIn.parent, "Ruined mausoleum");
+                    SetBounds(building, new Vector3(6.7f, 4.8f, 4.6f), new Vector3(-4.5f, 0f, 65.2f));
+                    standIn.gameObject.SetActive(false);
+                    Transform interactions = terrain.Find("Zone 02 interaction props");
+                    interactions.Find("Mausoleum approach").position = new Vector3(-4.15f, 0f, 56.8f);
+                    interactions.Find("Mausoleum camera focus").position = new Vector3(-3.8f, 0f, 63.4f);
+                    InstallMausoleumMagic(interactions);
+                    InstallSwampApproach(interactions, bridgeModel);
+                }
 
                 var bridge = main.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>(true))
                     .Single(item => item.name == "Zone 01 to 02 - Bridge");
@@ -87,12 +89,12 @@ namespace MonsterDigger.Editor
             {
                 Transform FindBridge(Scene scene, string name) => scene.GetRootGameObjects()
                     .SelectMany(root => root.GetComponentsInChildren<Transform>(true))
-                    .Single(item => item.name == name);
+                    .SingleOrDefault(item => item.name == name);
 
                 Transform crossing = FindBridge(main, "Gothic footbridge art");
                 Transform swamp = FindBridge(zone, "Swamp footbridge stub");
                 MatchExistingBridge(crossing);
-                MatchExistingBridge(swamp);
+                if (swamp != null) MatchExistingBridge(swamp);
                 if (!EditorSceneManager.SaveScene(main) || !EditorSceneManager.SaveScene(zone))
                     throw new InvalidOperationException("Could not save both bridge instances.");
             }

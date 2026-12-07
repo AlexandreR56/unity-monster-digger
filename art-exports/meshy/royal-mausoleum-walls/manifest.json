@@ -1,0 +1,31 @@
+{
+  "status": "USER_EXPORT",
+  "source_provider": "Meshy 3D Agent web",
+  "original_exports": [
+    {
+      "path": "original-exports/Meshy_AI_Mausoleum_Arena_Walls_20261207_generate.fbx",
+      "bytes": 361244,
+      "sha256": "ea65a4f6ba0d3ad4149ecbdb366d7dab86f1f080f5258e8bb3307ffe206182d5"
+    },
+    {
+      "path": "original-exports/Meshy_AI_Mausoleum_Arena_Walls_20261207_generate.zip",
+      "bytes": 152268,
+      "sha256": "dd3ddebd4b84fabf188f441696caae14f570fb17d453970c112243a8e2c6d4f6"
+    },
+    {
+      "path": "original-exports/Meshy_AI_Mausoleum_Arena_Walls_20261207_texture (1).zip",
+      "bytes": 16292076,
+      "sha256": "792496bd346c969d55bf8fe8c46d56c4c946c800592e4974ead653a57d1b9e95"
+    },
+    {
+      "path": "original-exports/Meshy_AI_Mausoleum_Arena_Walls_20261207_texture.zip",
+      "bytes": 3340753,
+      "sha256": "ad6404e389954ef8611eea4132980bb9090cdeafa77d4b4c9b83b0f84fd43248"
+    }
+  ],
+  "source_triangles": 19663,
+  "unity_triangles": 6288,
+  "unity_model": "Assets/MonsterDigger/Art/Cemetery/Zone02/RoyalMausoleumWalls.fbx",
+  "unity_base_color": "Assets/MonsterDigger/Art/Cemetery/Zone02/RoyalMausoleumWalls.png",
+  "unity_prefab": "Assets/MonsterDigger/Art/Cemetery/Zone02/RoyalMausoleumWalls.prefab"
+}

@@ -209,7 +209,7 @@ namespace MonsterDigger.Creatures
             return true;
         }
 
-        private void GateImpact(Vector3 position) => combat.Play(sector.gateBurst, position, sector.gateClip);
+        internal void GateImpact(Vector3 position) => combat.Play(sector.gateBurst, position, sector.gateClip);
 
         internal bool CanOpenWorldMap => mode == Mode.Exploration && !exploration.Suspended &&
             gate?.Playing != true && combat?.PlayerFalling != true;

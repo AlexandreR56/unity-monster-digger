@@ -2,6 +2,7 @@ using System;
 using Brototo.Gameplay;
 using MonsterDigger.Creatures;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
 namespace MonsterDigger.Exploration
@@ -21,6 +22,10 @@ namespace MonsterDigger.Exploration
 
         private Scene territory;
         private MeshCollider territorySurface;
+        private Scene swamp;
+        private MeshCollider swampSurface;
+        private CemeteryRoyalCrossing royalCrossing;
+        private CemeteryOcclusion occlusion;
         private AsyncOperation operation;
         private float retryAfter;
         private float retainForTravelUntil;
@@ -30,13 +35,18 @@ namespace MonsterDigger.Exploration
         internal int NavigationRevision { get; private set; }
         internal MeshCollider[] PermanentSurfaces => permanentSurfaces;
         internal MeshCollider TerritorySurface => territorySurface;
-        internal bool Includes(Scene scene) => scene == gameObject.scene || scene == territory;
+        internal MeshCollider RoyalBridgeSurface => royalCrossing != null ? royalCrossing.BridgeSurface : null;
+        internal NavMeshLinkInstance LinkRoyalGate(int agentTypeId) =>
+            royalCrossing != null ? royalCrossing.LinkWhenOpen(agentTypeId) : default;
+        internal MeshCollider SwampSurface => swampSurface;
+        internal bool Includes(Scene scene) => scene == gameObject.scene || scene == territory || scene == swamp;
+        internal void InvalidateNavigation() => NavigationRevision++;
         internal bool PlayerOnDestination => territorySurface != null && exploration.PlayerPosition.z >= farShore;
 
         internal bool CanExcavateAt(Vector3 position)
         {
             // The authored deck has its own walk surface between the two earthen territories.
-            if (Supports(permanentSurfaces[1], position)) return false;
+            if (Supports(permanentSurfaces[1], position) || Supports(RoyalBridgeSurface, position)) return false;
             return Supports(permanentSurfaces[0], position) || Supports(territorySurface, position);
         }
 
@@ -45,6 +55,7 @@ namespace MonsterDigger.Exploration
 
         internal void ResumeSavedTerritory()
         {
+            TryGetComponent(out occlusion);
             progressReady = true;
             if (exploration.ResumeAbandonedCemetery)
                 resumeUntil = Time.time + 3f;
@@ -81,6 +92,16 @@ namespace MonsterDigger.Exploration
                 return;
             exploration.RememberTerritory(PlayerOnDestination);
             float position = exploration.PlayerPosition.z;
+            if (royalCrossing != null && !swamp.isLoaded && Time.unscaledTime >= retryAfter &&
+                royalCrossing.ShouldPreload(exploration.PlayerPosition))
+            {
+                operation = SceneManager.LoadSceneAsync(royalCrossing.DestinationScene, LoadSceneMode.Additive);
+                if (operation != null)
+                    operation.completed += FinishSwampLoading;
+                else
+                    retryAfter = Time.unscaledTime + 2f;
+                return;
+            }
             if (position >= farShore - preloadDistance)
                 RequestTerritory();
             else if (territory.isLoaded && position < farShore - unloadDistance
@@ -120,10 +141,14 @@ namespace MonsterDigger.Exploration
             {
                 var wallet = laboratory.Sector.economy;
                 var coins = wallet.GetComponent<CoinRewardFeedback>();
+                if (occlusion != null) occlusion.AddScenery(territorySurface.transform, 1.3f);
                 foreach (var chest in territorySurface.GetComponentsInChildren<GuardedCemeteryChest>())
                     chest.Bind(exploration, wallet, coins);
                 foreach (var mausoleum in territorySurface.GetComponentsInChildren<CemeteryMausoleum>())
                     mausoleum.Bind(laboratory, exploration);
+                royalCrossing = territorySurface.GetComponentInChildren<CemeteryRoyalCrossing>();
+                if (royalCrossing != null)
+                    royalCrossing.Bind(this, exploration, laboratory);
                 bridgeBarrier.enabled = false;
                 NavigationRevision++;
                 return;
@@ -136,7 +161,14 @@ namespace MonsterDigger.Exploration
 
         private void UnloadTerritory()
         {
+            if (swamp.isLoaded)
+            {
+                UnloadSwamp();
+                return;
+            }
             bridgeBarrier.enabled = true;
+            if (occlusion != null && territorySurface != null) occlusion.RemoveScenery(territorySurface.transform);
+            royalCrossing = null;
             territorySurface = null;
             NavigationRevision++;
             operation = SceneManager.UnloadSceneAsync(territory);
@@ -150,11 +182,48 @@ namespace MonsterDigger.Exploration
             territory = default;
         }
 
+        private void FinishSwampLoading(AsyncOperation load)
+        {
+            operation = null;
+            swamp = SceneManager.GetSceneByPath(royalCrossing.DestinationScene);
+            if (swamp.isLoaded)
+            {
+                foreach (GameObject root in swamp.GetRootGameObjects())
+                    if (root.TryGetComponent(out MeshCollider surface) && royalCrossing.ConnectDestination(surface))
+                    {
+                        swampSurface = surface;
+                        InvalidateNavigation();
+                        return;
+                    }
+                UnloadSwamp();
+            }
+            retryAfter = Time.unscaledTime + 10f;
+            Debug.LogError("[Monster Digger] The swamp loaded without a walkable arrival at the royal bridge.", this);
+        }
+
+        private void UnloadSwamp()
+        {
+            royalCrossing.CloseDestination();
+            swampSurface = null;
+            InvalidateNavigation();
+            operation = SceneManager.UnloadSceneAsync(swamp);
+            if (operation != null)
+                operation.completed += FinishSwampUnloading;
+        }
+
+        private void FinishSwampUnloading(AsyncOperation unload)
+        {
+            operation = null;
+            swamp = default;
+        }
+
         private void OnDestroy()
         {
             if (operation == null) return;
             operation.completed -= FinishLoading;
             operation.completed -= FinishUnloading;
+            operation.completed -= FinishSwampLoading;
+            operation.completed -= FinishSwampUnloading;
         }
     }
 }

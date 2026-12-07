@@ -67,6 +67,7 @@ namespace MonsterDigger.Exploration
         private ExcavationSite encounterTemplate;
         internal event Action<Vector3> ExcavationCompleted;
         internal event Action ProgressReset;
+        internal event Action<string> CombatDropSaved;
         internal bool GateOpened => gateOpened;
         internal bool ResumeAbandonedCemetery => abandonedCemetery;
 
@@ -153,6 +154,7 @@ namespace MonsterDigger.Exploration
                 Destroy(drop.gameObject);
                 return false;
             }
+            CombatDropSaved?.Invoke(id);
             if (present)
                 effects.Unearth(drop);
             return true;

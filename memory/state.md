@@ -1,6 +1,23 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- La zone 2 utilise le nouveau mausolée Meshy et une composition naturelle.
+  La mort validée du Roi ouvre durablement le portail à deux battants via
+  le reçu de combat existant. Le pont vers le marais se termine sur une
+  barrière provisoire et la carte indique le passage débloqué après victoire.
+  La recomposition du cimetière dessine une allée principale, quatre branches
+  vers des lieux précis et une falaise irrégulière sur un plateau de 1 988,14 u².
+  Les deux raccords de pont et les emplacements de gameplay sont conservés.
+  Les cinq braseros ont une flamme violette animée en une passe URP
+  transparente, validée par l’utilisateur.
+  Les quads des flammes sont placés hors des hiérarchies QuickOutline.
+  Le bundle du prefab compile pour Android OpenGLES3.
+  Les statues ont des orientations fixes. Le guerrier de la place funéraire
+  est à 182°. L’ange de la zone sûre a été ajusté par l’utilisateur.
+  La pose de garde et la frappe du Roi gardent ses avant-bras devant lui
+  en orientant les segments du rig dans le repère du corps.
+  [Mausolée](../docs/ROYAL_MAUSOLEUM.md) ·
+  [Composition et recette](../docs/ZONE_02_NATURAL_LEVEL_DESIGN.md)
 - Le marchand est raccordé au reçu du coffre gardé de la zone 2. Le coffre
   fournit 75 or. Détecteur, pelle, sac, bottes et rareté utilisent les niveaux
   du portefeuille Brototo au schéma 4. Le commandement attend une sélection

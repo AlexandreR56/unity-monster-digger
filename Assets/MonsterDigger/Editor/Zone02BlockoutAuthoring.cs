@@ -220,6 +220,7 @@ namespace MonsterDigger.Editor
             Barrier("Swamp exit remains closed", root, new Vector3(-3.5f, .75f, 71.4f), new Vector3(5.5f, .75f, 71.4f),
                 null, 1.5f);
             Dress(root, props);
+            Zone02NaturalAuthoring.Compose(root);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException("Could not save the abandoned cemetery scene.");
             EditorSceneManager.CloseScene(scene, true);
@@ -608,7 +609,7 @@ namespace MonsterDigger.Editor
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
-        private static void AddRimStone(List<Vector3> faces, List<Vector2> uvs, Vector2 center, Vector2 size,
+        internal static void AddRimStone(List<Vector3> faces, List<Vector2> uvs, Vector2 center, Vector2 size,
             float yaw, float top, System.Random random)
         {
             int sides = random.Next(6, 9);

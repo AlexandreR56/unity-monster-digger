@@ -53,6 +53,13 @@ namespace MonsterDigger.Creatures
                 if (Bone != null)
                     Bone.rotation = Quaternion.AngleAxis(degrees, root.right) * Bone.parent.rotation * Rest;
             }
+
+            internal void Aim(Transform tip, Vector3 direction)
+            {
+                if (Bone == null || tip == null) return;
+                Bone.localRotation = Rest;
+                Bone.rotation = Quaternion.FromToRotation(tip.position - Bone.position, direction) * Bone.rotation;
+            }
         }
 
         private MonsterRigBinder binder;
@@ -61,6 +68,7 @@ namespace MonsterDigger.Creatures
         internal Transform hips, leftHand, rightHand, leftFoot, rightFoot;
         private Quaternion leftSoleFrame, rightSoleFrame;
         internal Joint spine, head, leftArm, rightArm, leftLeg, rightLeg;
+        private Joint leftForearm, rightForearm;
         internal Joint leftShin, rightShin;
         private bool rushing;
         private bool arrivalPending;
@@ -94,6 +102,8 @@ namespace MonsterDigger.Creatures
             head = new Joint(animator, HumanBodyBones.Head, Present(AnatomicalSlot.Head));
             leftArm = new Joint(animator, HumanBodyBones.LeftUpperArm, Present(AnatomicalSlot.LeftArm));
             rightArm = new Joint(animator, HumanBodyBones.RightUpperArm, Present(AnatomicalSlot.RightArm));
+            leftForearm = new Joint(animator, HumanBodyBones.LeftLowerArm, leftArm.Bone != null);
+            rightForearm = new Joint(animator, HumanBodyBones.RightLowerArm, rightArm.Bone != null);
             leftLeg = new Joint(animator, HumanBodyBones.LeftUpperLeg, Present(AnatomicalSlot.LeftLeg));
             rightLeg = new Joint(animator, HumanBodyBones.RightUpperLeg, Present(AnatomicalSlot.RightLeg));
             leftShin = new Joint(animator, HumanBodyBones.LeftLowerLeg, leftLeg.Bone != null);
@@ -184,7 +194,7 @@ namespace MonsterDigger.Creatures
                 SetFill(WarmFill * .34f);
         }
 
-        internal void Attack(Vector3 target, float phase, float dt, bool shot = false)
+        internal void Attack(Vector3 target, float phase, float dt, bool shot = false, bool royalPose = false)
         {
             DestroyWalk();
             Vector3 direction = CreatureArmy.Horizontal(target - creature.position);
@@ -194,7 +204,11 @@ namespace MonsterDigger.Creatures
             float followThrough = Mathf.Sin(Mathf.PI * Mathf.Clamp01((phase - .29f) / .71f));
             spine.Pose(-19f * windup + 25f * followThrough);
             head.Pose(-9f * followThrough);
-            if (shot)
+            if (royalPose)
+            {
+                PoseRoyalArms(windup, followThrough);
+            }
+            else if (shot)
             {
                 Joint hand = shootsLeft ? leftArm : rightArm;
                 hand.Pose(-80f + 20f * followThrough, 0f, shootsLeft ? 7f : -7f);
@@ -227,8 +241,18 @@ namespace MonsterDigger.Creatures
             DestroyWalk();
             idle += dt;
             PoseIdle(dt);
-            leftArm.Pose(-12f, 0f, 56f);
-            rightArm.Pose(-17f, 0f, -56f);
+            PoseRoyalArms(Mathf.Sin(idle * 2.8f) * .09f, 0f);
+        }
+
+        private void PoseRoyalArms(float windup, float strike)
+        {
+            // Aim along the arm segments from their bind pose. The two ARP arm chains have mirrored local axes.
+            leftArm.Aim(leftForearm.Bone, creature.TransformDirection(new Vector3(-.40f, -.88f, .26f)));
+            leftForearm.Aim(leftHand, creature.TransformDirection(new Vector3(.16f, -.40f, .89f)));
+            rightArm.Aim(rightForearm.Bone, creature.TransformDirection(new Vector3(.42f + .22f * windup,
+                -.86f + .69f * windup + .63f * strike, .32f + .76f * strike)));
+            rightForearm.Aim(rightHand, creature.TransformDirection(new Vector3(-.16f - .22f * strike,
+                -.35f + .76f * windup, .93f)));
         }
 
         internal void Collapse(float progress)

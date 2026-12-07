@@ -214,7 +214,7 @@ namespace MonsterDigger.WorldMap
             foreach (var tile in tiles)
                 tile.Refresh(progress, tile.Territory == selected);
             foreach (var route in routes)
-                route.Graphic.Show(progress.IsAccessible(route.From) && progress.IsAccessible(route.To));
+                route.Graphic.Show(progress.RouteUnlocked(route.From, route.To));
             RefreshDetails();
         }
 

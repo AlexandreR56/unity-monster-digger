@@ -333,7 +333,8 @@ namespace MonsterDigger.Creatures
                     float impactAt = ImpactAt + windup;
                     float duration = StrikeDuration + windup;
                     if (enemy.Motion != null)
-                        enemy.Motion.Attack(goal, Mathf.Clamp01((enemy.AttackTime - windup) / StrikeDuration), dt, enemy.Shooting);
+                        enemy.Motion.Attack(goal, Mathf.Clamp01((enemy.AttackTime - windup) / StrikeDuration), dt,
+                            enemy.Shooting, royalPose: enemy.Setup.boss);
                     else
                         MoveWorm(enemy.Root, goal, Vector3.zero, .83f + .38f *
                             Mathf.Sin(Mathf.PI * enemy.AttackTime / StrikeDuration));
@@ -354,7 +355,7 @@ namespace MonsterDigger.Creatures
                     CreatureArmy.Step(enemy.Position, delta, Mathf.Min(delta.magnitude, enemy.Setup.speed * dt)) : Vector3.zero;
                 if (!sector.CanFightAt(enemy.Position + step) || !enemy.Setup.InArena(enemy.Position + step))
                     step = Vector3.zero;
-                if (enemy.Setup.boss && !engaged && step.sqrMagnitude < .000001f && enemy.Motion != null)
+                if (enemy.Setup.boss && step.sqrMagnitude < .000001f && enemy.Motion != null)
                     enemy.Motion.StandGuard(dt);
                 else if (enemy.Motion != null)
                     enemy.Motion.UpdateEscort(step, 1.2f, 2.45f, dt);

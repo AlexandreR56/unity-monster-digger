@@ -45,15 +45,21 @@ namespace MonsterDigger.Exploration
             if (indexed || scenery == null || fadeTemplate == null)
                 return;
             indexed = true;
-            var roof = scenery.GetComponentInChildren<LaboratoryCanopy>(true)?.Roof;
-            foreach (var renderer in scenery.GetComponentsInChildren<MeshRenderer>(true))
+            AddScenery(scenery);
+        }
+
+        internal void AddScenery(Transform root, float minimumHeight = .24f)
+        {
+            if (root == null || fadeTemplate == null) return;
+            var roof = root.GetComponentInChildren<LaboratoryCanopy>(true)?.Roof;
+            foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (renderer == roof || !renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null ||
                     !filter.sharedMesh.isReadable)
                     continue;
                 Material surface = renderer.sharedMaterial;
                 if (surface == null || surface.shader != fadeTemplate.shader ||
-                    surface.renderQueue >= (int)RenderQueue.Transparent || renderer.bounds.size.y < .24f)
+                    surface.renderQueue >= (int)RenderQueue.Transparent || renderer.bounds.size.y < minimumHeight)
                     continue;
                 obstacles.Add(new Obstacle
                 {
@@ -61,6 +67,20 @@ namespace MonsterDigger.Exploration
                     Mesh = filter.sharedMesh,
                     Outline = renderer.GetComponentInParent<Outline>()
                 });
+            }
+        }
+
+        internal void RemoveScenery(Transform root)
+        {
+            if (root == null) return;
+            for (int i = obstacles.Count - 1; i >= 0; i--)
+            {
+                var obstacle = obstacles[i];
+                if (obstacle.Renderer && !obstacle.Renderer.transform.IsChildOf(root)) continue;
+                if (fading.Remove(obstacle)) Restore(obstacle);
+                blocked.Remove(obstacle);
+                nearby.Remove(obstacle);
+                obstacles.RemoveAt(i);
             }
         }
 

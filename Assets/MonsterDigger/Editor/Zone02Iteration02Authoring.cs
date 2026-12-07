@@ -9,7 +9,6 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
@@ -56,8 +55,8 @@ namespace MonsterDigger.Editor
             {
                 var terrain = zone.GetRootGameObjects().Single(root => root.GetComponent<MeshCollider>() != null).transform;
                 var interactions = terrain.Find("Zone 02 interaction props");
-                var existing = terrain.GetComponentsInChildren<Transform>(true).Single(node => node.name == "Ruined mausoleum");
-                existing.gameObject.SetActive(false);
+                var existing = terrain.GetComponentsInChildren<Transform>(true).SingleOrDefault(node => node.name == "Ruined mausoleum");
+                if (existing != null) existing.gameObject.SetActive(false);
                 var oldMagic = interactions.Find("Mausoleum magic");
                 if (oldMagic != null) oldMagic.gameObject.SetActive(false);
                 var oldHalo = interactions.Find("Mausoleum violet halo");
@@ -79,71 +78,8 @@ namespace MonsterDigger.Editor
                 SceneManager.SetActiveScene(main);
                 if (!zone.isDirty) EditorSceneManager.CloseScene(zone, true);
             }
-        }
-
-        [MenuItem("Tools/Monster Digger/Align royal mausoleum")]
-        public static void AlignRoyalMausoleum()
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode)
-                throw new InvalidOperationException("Align the mausoleum in Edit Mode.");
-
-            Scene main = SceneManager.GetSceneByPath(MainPath);
-            Scene zone = SceneManager.GetSceneByPath(ZonePath);
-            if (!main.isLoaded || main.isDirty || (zone.isLoaded && zone.isDirty))
-                throw new InvalidOperationException("Open saved Main and save any edits in Zone 02.");
-
-            bool opened = !zone.isLoaded;
-            if (opened) zone = EditorSceneManager.OpenScene(ZonePath, OpenSceneMode.Additive);
-            try
-            {
-                MeshCollider ground = zone.GetRootGameObjects().Single(root => root.GetComponent<MeshCollider>() != null)
-                    .GetComponent<MeshCollider>();
-                Transform royal = ground.transform.Find("Zone 02 iteration 02/07 - Royal mausoleum");
-                Transform building = royal.Find("RoyalOpenMausoleum");
-                building.localScale = Vector3.one * RoyalScale;
-                PrefabUtility.RecordPrefabInstancePropertyModifications(building);
-
-                foreach (var (name, offset) in new[] { ("West wall collision", -RoyalWallOffset),
-                             ("East wall collision", RoyalWallOffset) })
-                {
-                    Transform wall = royal.Find(name);
-                    Vector3 position = wall.position;
-                    position.x = RoyalMausoleumPosition.x + offset;
-                    wall.position = position;
-                    BoxCollider collider = wall.GetComponent<BoxCollider>();
-                    Vector3 size = collider.size;
-                    size.x = RoyalWallThickness;
-                    collider.size = size;
-                }
-
-                var sector = main.GetRootGameObjects().Select(root => root.GetComponent<ArmySector>())
-                    .Single(item => item != null);
-                using var data = new SerializedObject(sector);
-                var encounters = data.FindProperty("encounters");
-                for (int i = 0; i < encounters.arraySize; i++)
-                {
-                    var item = encounters.GetArrayElementAtIndex(i);
-                    if (item.FindPropertyRelative("id").stringValue != "skeleton-king") continue;
-                    item.FindPropertyRelative("arena").rectValue = RoyalArena;
-                    break;
-                }
-                data.ApplyModifiedPropertiesWithoutUndo();
-
-                EditorSceneManager.MarkSceneDirty(zone);
-                if (!EditorSceneManager.SaveScene(zone) || !EditorSceneManager.SaveScene(main))
-                    throw new IOException("Unable to save the royal mausoleum.");
-                var renderer = building.GetComponentInChildren<MeshRenderer>();
-                int floorHits = 0;
-                for (int z = 59; z <= 69; z++)
-                    if (ground.Raycast(new Ray(new Vector3(0f, 2f, z), Vector3.down), out _, 3f))
-                        floorHits++;
-                Debug.Log($"[Royal mausoleum] Uniform scale {RoyalScale}, render size {renderer.bounds.size}. " +
-                    $"Side colliders and boss arena aligned with the walls. Walkable floor: {floorHits}/11 samples.", building);
-            }
-            finally
-            {
-                if (opened && !zone.isDirty) EditorSceneManager.CloseScene(zone, true);
-            }
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(Art + "RoyalMausoleumWalls.fbx") != null)
+                RoyalMausoleumAuthoring.Install();
         }
 
         private static void TuneCombat(ArmySector sector)
@@ -307,7 +243,7 @@ namespace MonsterDigger.Editor
             props.Place("rounded-tombstone", lower, new Vector2(-14.6f, 36.8f), 22f, 1.09f);
 
             Transform plaza = CemeteryMapAuthoring.Group(root, "03 - Funeral square");
-            Place(statue, plaza, new Vector3(-3.3f, 0f, 42.8f), new Vector3(2.42f, 3.64f, 1.74f), 22f);
+            Place(statue, plaza, new Vector3(-3.3f, 0f, 42.8f), new Vector3(2.42f, 3.64f, 1.74f), 182f);
             Block(plaza, "Statue plinth", new Vector3(-3.3f, .43f, 42.8f), new Vector3(1.75f, .86f, 1.25f));
             Brazier(brazier, plaza, new Vector3(-5.1f, 0f, 41.4f));
             Brazier(brazier, plaza, new Vector3(-1.68f, 0f, 43.1f));
@@ -365,6 +301,11 @@ namespace MonsterDigger.Editor
             var gate = (TMP_Text)data.FindProperty("gateCaption").objectReferenceValue;
             data.FindProperty("futureCaption").stringValue = "Marais déverrouillé\nÀ venir";
             data.FindProperty("triggerRadius").floatValue = 2.65f;
+            if (gate == null)
+            {
+                data.ApplyModifiedPropertiesWithoutUndo();
+                return;
+            }
             gate.rectTransform.sizeDelta = new Vector2(3.8f, .92f);
             Transform previous = group.Find("Royal arena power recommendation");
             if (previous != null) Object.DestroyImmediate(previous.gameObject);
@@ -380,47 +321,8 @@ namespace MonsterDigger.Editor
 
         private static void Brazier(GameObject model, Transform group, Vector3 position)
         {
-            var prop = Place(model, group, position, new Vector3(.81f, 1.13f, .81f), 12f);
-            Transform socket = CemeteryMapAuthoring.Group(prop.transform, "Flame socket");
-            socket.position = position + Vector3.up * .79f;
-            var particles = socket.gameObject.AddComponent<ParticleSystem>();
-            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = particles.main;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(.38f, .72f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(.60f, .90f);
-            main.startSize = new ParticleSystem.MinMaxCurve(.28f, .48f);
-            main.startColor = new Color(.76f, .38f, 1f, .54f);
-            main.maxParticles = 12;
-            var emission = particles.emission;
-            emission.rateOverTime = 9f;
-            var shape = particles.shape;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 12f;
-            shape.radius = .065f;
-            shape.rotation = new Vector3(-90f, 0f, 0f);
-            var fading = particles.colorOverLifetime;
-            fading.enabled = true;
-            var gradient = new Gradient();
-            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                new[] { new GradientAlphaKey(.60f, 0f), new GradientAlphaKey(.78f, .18f), new GradientAlphaKey(0f, 1f) });
-            fading.color = gradient;
-            string path = Art + "Brazier Glow.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
-                material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(
-                    "Assets/MonsterDigger/Art/UI/WorldMap/effects/purple_fog.png");
-                material.SetFloat("_Surface", 1f);
-                material.SetFloat("_Blend", 2f);
-                material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-                material.SetFloat("_DstBlend", (float)BlendMode.One);
-                material.SetFloat("_ZWrite", 0f);
-                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                material.renderQueue = (int)RenderQueue.Transparent;
-                AssetDatabase.CreateAsset(material, path);
-            }
-            socket.GetComponent<ParticleSystemRenderer>().sharedMaterial = material;
+            Place(model, group, position, new Vector3(.81f, 1.13f, .81f), 12f);
+            CemeteryBrazierAuthoring.PlaceFlame(group, position + Vector3.up * .94f, .71f);
             var lighting = AssetDatabase.LoadAssetAtPath<Brototo.Lighting.LightingSettings>("Assets/MonsterDigger/Art/Lighting/CemeteryNight.asset");
             var glow = CemeteryMapAuthoring.Group(group, "Violet brazier glow");
             glow.position = position + Vector3.up * .033f;

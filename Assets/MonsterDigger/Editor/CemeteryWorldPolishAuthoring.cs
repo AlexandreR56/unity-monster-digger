@@ -324,7 +324,7 @@ namespace MonsterDigger.Editor
             if (imported.Contains("hooded-angel-statue") && imported.Contains("candle-single"))
             {
                 var statue = Composition(library, "MonumentalTomb",
-                    ("hooded-angel-statue", 0, 0, 0, 2.90f),
+                    ("hooded-angel-statue", 0, 0, 180f, 2.90f),
                     ("broken-tombstone", -.95f, .30f, 19, .76f),
                     ("rounded-tombstone", .90f, .42f, -15, .94f),
                     ("candle-single", -.59f, -.63f, 14, .31f),
@@ -834,7 +834,7 @@ namespace MonsterDigger.Editor
         }
         private static Vector3 Origin(Vector2Int point) => new(point.x * Cell, 0, point.y * Cell);
 
-        private sealed class GroundTile
+        internal sealed class GroundTile
         {
             private static readonly Vector2[] Corners = { new(-.5f, -.5f), new(.5f, -.5f), new(.5f, .5f), new(-.5f, .5f) };
             private readonly List<Vector3> vertices = new();

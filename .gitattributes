@@ -31,6 +31,8 @@ Assets/MonsterDigger/Art/Cemetery/Props/**/*.png filter=lfs diff=lfs merge=lfs -
 Assets/MonsterDigger/Art/Laboratory/**/*.png filter=lfs diff=lfs merge=lfs -text
 Assets/MonsterDigger/Art/Merchant/*.png filter=lfs diff=lfs merge=lfs -text
 art-exports/meshy/merchant-*/original-exports/*.zip filter=lfs diff=lfs merge=lfs -text
+art-exports/meshy/royal-mausoleum-walls/original-exports/*.zip filter=lfs diff=lfs merge=lfs -text
+Assets/MonsterDigger/Art/Cemetery/Zone02/RoyalMausoleumWalls.png filter=lfs diff=lfs merge=lfs -text
 Assets/MonsterDigger/Art/UI/*.png filter=lfs diff=lfs merge=lfs -text
 "Assets/Layer Lab/GUI-TheStone/**/*.[pP][nN][gG]" filter=lfs diff=lfs merge=lfs -text
 "Assets/Layer Lab/GUI-TheStone/**/*.[pP][sS][dD]" filter=lfs diff=lfs merge=lfs -text

@@ -99,7 +99,7 @@ MonoBehaviour:
       title: Roi des squelettes
       discoveryEncounter: encounter/skeleton-king
       kind: 2
-      world: {x: 0, y: 0, z: 65.3}
+      world: {x: 0, y: 0, z: 68.3}
       radius: 8
     - id: monumental-tomb
       title: Tombeau monumental
@@ -117,7 +117,7 @@ MonoBehaviour:
       title: Coffre royal
       discoveryEncounter: encounter/skeleton-king
       kind: 4
-      world: {x: 0, y: 0, z: 68.7}
+      world: {x: 2.4, y: 0, z: 70}
       radius: 3
     objectives:
     - kind: 0
