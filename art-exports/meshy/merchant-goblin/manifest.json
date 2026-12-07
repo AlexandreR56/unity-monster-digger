@@ -1,0 +1,26 @@
+{
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "design_approved": true,
+  "submission_authorized": false,
+  "announced_credits": 30,
+  "status": "USER_EXPORT",
+  "source_file": "goblin-source.glb",
+  "source_sha256": "05a81e4ba06c939be94e04371cf07084f8fd1d0638d965607fcfa5f65a15ace5",
+  "source_triangles": 2173610,
+  "source_provider": "Meshy 3D Agent web",
+  "api_attempt": "Stopped before submission: insufficient API credits.",
+  "mobile_triangles": 5200,
+  "rig_configuration": "art-exports/meshy/merchant-goblin/rig/rig.json",
+  "unity_model": "Assets/MonsterDigger/Art/Merchant/MerchantGoblin.fbx",
+  "unity_base_color": "Assets/MonsterDigger/Art/Merchant/GoblinBaseColor.png",
+  "unity_material": "Assets/MonsterDigger/Art/Merchant/Goblin finish.mat",
+  "unity_prefab": "Assets/MonsterDigger/Art/Merchant/Merchant Goblin.prefab",
+  "unity_controller": "Assets/MonsterDigger/Art/Merchant/Merchant Goblin.controller",
+  "unity_animations": [
+    "Neutral Idle.fbx",
+    "Waving.fbx",
+    "Dwarf Idle.fbx"
+  ],
+  "notes": "Base color reprojected to mobile UVs. ARP humanoid export, Mixamo Humanoid clips. Original mobile export retained without PBR maps. Web task ID and web credits were not supplied.",
+  "skinning_check": "554 lower-coat vertices have zero arm-chain influence after correction. The sampled hands retain full arm-chain influence."
+}

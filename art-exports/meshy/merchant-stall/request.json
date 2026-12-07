@@ -1,0 +1,17 @@
+{
+  "reference_images": [
+    "art-source/environments/merchant/stall-front.png"
+  ],
+  "ai_model": "meshy-t2.5",
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "texture_prompt": "One static gothic wooden stall with purple cloth, stone base, counter and empty shelves. Preserve the frontal silhouette and warm lanterns; no items, writing, vendor, scenery or wheels. Hand-painted base color without painted outlines, halos or baked shadows.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "model_type": "smart-topology",
+  "topology": "triangle",
+  "target_polycount": 5000
+}

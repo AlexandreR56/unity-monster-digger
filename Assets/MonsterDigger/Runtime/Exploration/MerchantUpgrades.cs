@@ -1,0 +1,187 @@
+using System;
+using Brototo.Gameplay;
+using UnityEngine;
+
+namespace MonsterDigger.Exploration
+{
+    [DefaultExecutionOrder(-50)]
+    [DisallowMultipleComponent]
+    public sealed class MerchantUpgrades : MonoBehaviour
+    {
+        public const string UnlockReceipt = "zone02/guarded-chest";
+        public const int FirstChestCoins = 75;
+        private const string IntroductionReceipt = "merchant/introduced";
+
+        public enum Equipment { Detector, Shovel, Bag, Boots, RareFinds, Command }
+        public enum EquipmentRarity { ByLevel, Common, Rare, Epic, Legendary }
+        internal enum Purchase { Success, Locked, Maximum, Insufficient, Stale, SaveFailed }
+
+        [Serializable]
+        public sealed class Level
+        {
+            [Min(0)] public int price;
+            [Min(0)] public float value;
+            public Material material;
+            public EquipmentRarity rarity;
+
+            internal EquipmentRarity RarityAt(int level) => rarity == EquipmentRarity.ByLevel
+                ? (EquipmentRarity)Mathf.Clamp(level, 1, (int)EquipmentRarity.Legendary) : rarity;
+
+            public Level(int price, float value)
+            {
+                this.price = price;
+                this.value = value;
+            }
+        }
+
+        [Serializable]
+        public sealed class Offer
+        {
+            public Equipment equipment;
+            public string id;
+            public string french;
+            public string english;
+            public Sprite icon;
+            public Level[] levels;
+
+            public Offer(Equipment equipment, string id, string french, string english, params Level[] levels)
+            {
+                this.equipment = equipment;
+                this.id = id;
+                this.french = french;
+                this.english = english;
+                this.levels = levels;
+            }
+        }
+
+        [SerializeField] private EconomyState wallet;
+        [SerializeField] private GravediggerExploration exploration;
+        [SerializeField] private Offer[] offers =
+        {
+            new(Equipment.Detector, "detector_range", "Détecteur", "Detector",
+                new(0, 1f), new(35, 1.20f), new(85, 1.50f)),
+            new(Equipment.Shovel, "shovel_speed", "Pelle", "Shovel",
+                new(0, 1f), new(35, .85f), new(85, .70f)),
+            new(Equipment.Bag, "bag_capacity", "Sac", "Bag",
+                new(0, 0), new(45, 2), new(105, 4)),
+            new(Equipment.Boots, "move_speed", "Bottes", "Boots",
+                new(0, 1f), new(55, 1.08f), new(125, 1.16f)),
+            new(Equipment.RareFinds, "detector_quality", "Fouilles rares", "Rare finds",
+                new(0, 1f), new(50, 1.20f), new(115, 1.45f)),
+            new(Equipment.Command, "army_capacity", "Commandement", "Command",
+                new(0, 0), new(75, 1), new(155, 2))
+        };
+
+        internal event Action Changed;
+        internal event Action Unlocked;
+        internal Offer[] Offers => offers;
+        internal int Coins => wallet.Coins;
+        internal bool IsUnlocked => wallet.HasClaimedCoinReward(UnlockReceipt);
+        internal bool Introduced => wallet.HasClaimedCoinReward(IntroductionReceipt);
+        internal bool MarkIntroduced() => wallet.TryRecordMilestone(IntroductionReceipt);
+        private bool wasUnlocked;
+        private bool valid;
+
+        private void Start()
+        {
+            valid = ValidateCatalogue();
+            if (!valid)
+                Debug.LogError("[Monster Digger] Invalid merchant catalogue.", this);
+            wasUnlocked = IsUnlocked;
+            ApplyEquipment();
+            wallet.Changed += OnWalletChanged;
+        }
+
+        private void OnDestroy()
+        {
+            if (wallet != null)
+                wallet.Changed -= OnWalletChanged;
+        }
+
+        private bool ValidateCatalogue()
+        {
+            if (offers == null || offers.Length != Enum.GetValues(typeof(Equipment)).Length) return false;
+            for (int i = 0; i < offers.Length; i++)
+            {
+                var offer = offers[i];
+                if (offer == null || string.IsNullOrWhiteSpace(offer.id) || offer.equipment != (Equipment)i ||
+                    offer.levels == null || offer.levels.Length < 2) return false;
+                for (int j = 0; j < i; j++)
+                    if (offers[j].id == offer.id) return false;
+                foreach (Level level in offer.levels)
+                    if (level == null || level.price < 0 || !float.IsFinite(level.value) ||
+                        level.value < 0f || (offer.equipment != Equipment.Bag && offer.equipment != Equipment.Command &&
+                        level.value <= 0f)) return false;
+            }
+            return true;
+        }
+
+        internal int Current(Offer offer) => Mathf.Min(wallet.CoinUpgradeLevel(offer.id), offer.levels.Length);
+        internal Level Tier(Offer offer, int level) => offer.levels[level - 1];
+        internal Level Next(Offer offer) => Current(offer) < offer.levels.Length ? Tier(offer, Current(offer) + 1) : null;
+
+        internal bool IsAvailable(Offer offer) => IsUnlocked && (offer.equipment switch
+        {
+            Equipment.Command => false,
+            Equipment.Boots or Equipment.RareFinds => HasFirstPurchase,
+            _ => true
+        });
+
+        internal bool HasFirstPurchase => valid &&
+            (Current(offers[(int)Equipment.Detector]) > 1 || Current(offers[(int)Equipment.Shovel]) > 1 ||
+             Current(offers[(int)Equipment.Bag]) > 1);
+
+        internal Purchase TryPurchase(Offer offer, int expectedLevel)
+        {
+            if (!valid || Array.IndexOf(offers, offer) < 0 || !IsAvailable(offer)) return Purchase.Locked;
+            int current = Current(offer);
+            if (current != expectedLevel) return Purchase.Stale;
+            Level next = Next(offer);
+            if (next == null) return Purchase.Maximum;
+            if (Coins < next.price) return Purchase.Insufficient;
+            return wallet.TryPurchaseCoinUpgrade(offer.id, current, next.price) ? Purchase.Success : Purchase.SaveFailed;
+        }
+
+        internal string Stat(Offer offer, Level level, bool french)
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(french ? "fr-FR" : "en-US");
+            return offer.equipment switch
+            {
+                Equipment.Detector => (exploration.BaseRadarRange * level.value).ToString("0.00", culture) + " m",
+                Equipment.Shovel => (exploration.BaseDigDuration * level.value).ToString("0.00", culture) + " s",
+                Equipment.Bag => (exploration.BaseBagCapacity + Mathf.RoundToInt(level.value)).ToString(culture),
+                Equipment.Boots => (level.value * 100f).ToString("0", culture) + " %",
+                Equipment.RareFinds => "×" + level.value.ToString("0.00", culture),
+                _ => "—"
+            };
+        }
+
+        private void OnWalletChanged()
+        {
+            ApplyEquipment();
+            bool unlocked = IsUnlocked;
+            if (unlocked && !wasUnlocked)
+            {
+                wasUnlocked = true;
+                Unlocked?.Invoke();
+            }
+            Changed?.Invoke();
+        }
+
+        private void ApplyEquipment()
+        {
+            if (!valid) return;
+            Level CurrentTier(Equipment item)
+            {
+                Offer offer = offers[(int)item];
+                return Tier(offer, Current(offer));
+            }
+            Level detector = CurrentTier(Equipment.Detector);
+            Level shovel = CurrentTier(Equipment.Shovel);
+            Level bag = CurrentTier(Equipment.Bag);
+            Level boots = CurrentTier(Equipment.Boots);
+            exploration.ApplyEquipment(detector.value, shovel.value, Mathf.RoundToInt(bag.value), boots.value,
+                CurrentTier(Equipment.RareFinds).value, detector.material, shovel.material, bag.material, boots.material);
+        }
+    }
+}

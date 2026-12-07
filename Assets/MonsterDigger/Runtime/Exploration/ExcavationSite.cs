@@ -29,6 +29,15 @@ namespace MonsterDigger.Exploration
         [SerializeField, Min(0f)] private float confirmationDuration = .30f;
 
         private Stage stage;
+        private ArmySector.Dig lootTable;
+
+        internal void SetLootTable(ArmySector.Dig table) => lootTable = table;
+
+        internal void ResolveLoot(float rareWeight)
+        {
+            if (lootTable == null) return;
+            RestoreAnatomy(lootTable.Draw(rareWeight));
+        }
         internal bool IsCombatDrop { get; private set; }
         private Vector3 moundScale;
         private Vector3 findScale;

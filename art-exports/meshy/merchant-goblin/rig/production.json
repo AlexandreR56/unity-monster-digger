@@ -1,0 +1,13 @@
+{
+  "asset": "MerchantGoblin",
+  "rig_tool": "Auto-Rig Pro 3.79.14",
+  "blender": "5.1.2",
+  "rig_type": "HUMANOID",
+  "triangles": 5200,
+  "weighted_bones": 30,
+  "max_influences": 4,
+  "animations": [],
+  "source_preserved": true,
+  "gameplay_tested": false,
+  "visual_approved_by_user": false
+}

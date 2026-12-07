@@ -56,9 +56,11 @@ namespace MonsterDigger.Editor
             Debug.Log($"Imported {imported.Count} humanoid creature clips.\n{report}");
         }
 
-        private static AnimationClip ImportClip(string name, bool loop)
+        private static AnimationClip ImportClip(string name, bool loop) => ImportClip(Folder, name, loop);
+
+        internal static AnimationClip ImportClip(string folder, string name, bool loop)
         {
-            string path = $"{Folder}/{name}.fbx";
+            string path = $"{folder}/{name}.fbx";
             if (AssetImporter.GetAtPath(path) is not ModelImporter importer)
                 throw new InvalidOperationException($"Missing FBX for {name}.");
 
@@ -79,6 +81,9 @@ namespace MonsterDigger.Editor
             if (settings.Length != 1)
                 throw new InvalidOperationException($"Expected one FBX take for {name}, found {settings.Length}.");
             var take = settings[0];
+            bool reimport = take.name != name || take.loopTime != loop || take.loopPose != loop ||
+                !take.lockRootRotation || !take.lockRootHeightY || !take.lockRootPositionXZ ||
+                !take.keepOriginalOrientation || !take.keepOriginalPositionY || take.keepOriginalPositionXZ;
             take.name = name;
             take.loopTime = loop;
             take.loopPose = loop;
@@ -86,8 +91,11 @@ namespace MonsterDigger.Editor
             take.keepOriginalOrientation = true;
             take.keepOriginalPositionY = true;
             take.keepOriginalPositionXZ = false;
-            importer.clipAnimations = settings;
-            importer.SaveAndReimport();
+            if (reimport)
+            {
+                importer.clipAnimations = settings;
+                importer.SaveAndReimport();
+            }
 
             var assets = AssetDatabase.LoadAllAssetsAtPath(path);
             var avatar = assets.OfType<Avatar>().SingleOrDefault();

@@ -8,8 +8,8 @@ namespace MonsterDigger.Exploration
     [DisallowMultipleComponent]
     public sealed class GuardedCemeteryChest : MonoBehaviour
     {
-        [SerializeField] private string rewardId = "zone02/guarded-chest";
-        [SerializeField, Min(1)] private int coins = 24;
+        [SerializeField] private string rewardId = MerchantUpgrades.UnlockReceipt;
+        [SerializeField, Min(1)] private int coins = MerchantUpgrades.FirstChestCoins;
         [SerializeField] private string[] guardDrops;
         [SerializeField] private Transform lid;
         [SerializeField] private GameObject lockVisual;
@@ -34,14 +34,16 @@ namespace MonsterDigger.Exploration
             Pose();
         }
 
-        private void Update()
+        private void Update() => Tick(Time.deltaTime);
+
+        private void Tick(float dt)
         {
-            if (economy == null || Time.deltaTime <= 0f) return;
+            if (economy == null || dt <= 0f) return;
             if (economy.HasClaimedCoinReward(rewardId))
             {
                 if (reveal < 1f)
                 {
-                    reveal = Mathf.MoveTowards(reveal, 1f, Time.deltaTime / .58f);
+                    reveal = Mathf.MoveTowards(reveal, 1f, dt / .58f);
                     Pose();
                 }
                 return;

@@ -6230,7 +6230,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.GuardedCemeteryChest
   rewardId: zone02/guarded-chest
-  coins: 24
+  coins: 75
   guardDrops:
   - encounter/wild-skeleton
   - encounter/zone02-chest-guard

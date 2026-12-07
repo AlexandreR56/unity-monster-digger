@@ -66,3 +66,5 @@ __pycache__/
 /art-exports/meshy/**/*.tmp
 /Assets/MonsterDigger/Scenes/FoundationValidation.local.unity
 /Assets/MonsterDigger/Scenes/FoundationValidation.local.unity.meta
+/Assets/MonsterDigger/Scenes/MerchantValidation.local.unity
+/Assets/MonsterDigger/Scenes/MerchantValidation.local.unity.meta

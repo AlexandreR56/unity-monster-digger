@@ -19,7 +19,7 @@ namespace MonsterDigger.Editor
         private const string Radial = "Assets/Brototo/Lighting/Art/RadialFalloff.png";
         private const string RootName = "Cemetery Lighting";
         private const float TileSize = 18f;
-        private static readonly Color Warm = new(1f, .64f, .30f);
+        internal static readonly Color Warm = new(1f, .64f, .30f);
         private static readonly Color Violet = new(.72f, .34f, 1f);
         private static readonly Color Gold = new(1f, .81f, .36f);
 

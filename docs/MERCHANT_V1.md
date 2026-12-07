@@ -1,0 +1,144 @@
+# Marchand et équipements
+
+Dans `Main`, l’échoppe fait face à l’aire de circulation à l’est du laboratoire,
+sur la route du retour depuis le pont. Le gobelin accueille le joueur au sol, légèrement sur le côté devant
+l’échoppe. Son instance utilise une échelle de 0,67, soit environ un mètre
+du sol au sommet du chapeau. Le côté du comptoir reprend la couleur du
+projecteur d’établi et le halo ambré du sol du laboratoire. Le projecteur
+local sans ombres s’active dans le voisinage du marchand. Le comptoir expose les équipements et l’aperçu du prochain niveau.
+Approcher affiche l’action Marchand. La boutique prend la pause modale Brototo, cadre le comptoir avec
+la caméra principale et laisse le joueur revenir librement à l’exploration.
+Le salut du gobelin et les lanternes signalent l’ouverture en jeu.
+[Demande d’origine](MERCHANT_V1_BRIEF.md)
+
+La boutique donne la priorité aux pictogrammes. Les nombres indiquent le
+niveau, la statistique, le prix et l’or manquant. Les pièces utilisent le
+symbole du portefeuille, et le cadenas, la coche et l’alerte signalent les
+états d’achat. Les paliers affichent Common en blanc, Rare en bleu et Epic
+en violet. Le style Legendary orange doré est disponible pour un futur palier.
+
+## Ouverture, or et migration
+
+Le reçu `zone02/guarded-chest` fait foi. Le coffre attend les deux gardes puis
+crédite 75 or avec son reçu. La boutique observe le portefeuille après ce
+paiement. Au lancement, un reçu existant ouvre la boutique et conserve le
+montant historique du coffre. Un reçu distinct mémorise la première
+présentation visible. Le coffre royal conserve son reçu, ses 38 or et sa
+récompense anatomique.
+
+| Source unique | Or |
+| --- | ---: |
+| Squelette d’entrée | 8 |
+| Squelette sauvage | 10 |
+| Frankenstein corrompu | 24 |
+| Hybride des tombes | 34 |
+| Roi squelette | 48 |
+| Garde de la trésorerie | 12 |
+| Coffre gardé | 75 |
+| Coffre royal | 38 |
+
+La reprise des victoires utilise les reçus de combat existants pour traiter
+les récompenses introduites à partir des défaites déjà sauvegardées. Une
+partie neuve commence à zéro. Le coffre et ses deux gardes fournissent
+97 or, auxquels s’ajoutent les gains des autres rencontres. Les 249 or
+uniques de la zone laissent choisir des spécialisations. Aucun achat ou
+bonus publicitaire ne conditionne la suite du jeu.
+
+## Catalogue dans l’Inspector
+
+Les valeurs de base restent sur les composants fouille, radar, sac et moteur.
+Le catalogue sérialisé est sur `Main > GameManager > Merchant Upgrades`.
+Les prix ont été réduits pour la zone 2, où chaque victoire et coffre
+est réclamable une fois.
+
+| Catégorie | Niveau 1 | Niveau 2 | Niveau 3 | Prix N2 / N3 |
+| --- | --- | --- | --- | --- |
+| Détecteur | 1,93 m | 2,32 m | 2,90 m | 35 / 85 |
+| Pelle | 3,00 s | 2,55 s | 2,10 s | 35 / 85 |
+| Sac | 6 membres | 8 membres | 10 membres | 45 / 105 |
+| Bottes | 100 % | 108 % | 116 % | 55 / 125 |
+| Fouilles rares | ×1,00 | ×1,20 | ×1,45 | 50 / 115 |
+| Commandement | Verrouillé | — | — | — |
+
+Détecteur, pelle et sac sont disponibles à l’ouverture. Le premier achat
+révèle les bottes et la détection rare. Le commandement reste verrouillé
+tant que la collection et l’escorte ne disposent pas d’une sélection
+d’unités actives. Les fouilles éligibles pondèrent leurs deux choix uniquement
+à l’extraction. Par exemple, une alternative rare à 45 % atteint environ
+50 % puis 54 %. Les récompenses de combat et de boss gardent leurs tables.
+
+Le portefeuille Brototo au schéma 4 écrit le débit et le niveau dans le
+même instantané. Le niveau précédent doit correspondre à celui affiché.
+Le changement publié côté jeu et le retour sonore suivent l’écriture.
+Un échec de sauvegarde arrête les transactions locales jusqu’au redémarrage
+et le stockage existant reprend le dernier instantané complet.
+
+## Modèles et animation
+
+| Élément | Source et traitement | Unity |
+| --- | --- | --- |
+| Échoppe | Export web fourni, 5 759 triangles. Deux triangles parasites retirés devant le comptoir. Albédo ramené à 1K, toile, bois et pierre harmonisés à partir de la palette du pavillon. | `Merchant Stall.prefab`, 5 757 triangles, matériau URP, QuickOutline 1,5, collision rectangulaire et obstacle NavMesh. |
+| Gobelin | Export web fourni, 2 173 610 triangles. Réduction à environ 5 200 triangles, reprojection de l’albédo et rig Humanoid Auto-Rig Pro dans Blender. | `Merchant Goblin.prefab`, albédo 1K, matériau URP, QuickOutline 1,5. |
+| Animations du vendeur | Trois FBX Mixamo, un squelette de 65 os et une prise chacun. Neutral Idle ≈ 8,77 s, Waving ≈ 3,17 s, Dwarf Idle ≈ 2,00 s à 30 i/s. | Contrôleur dédié. Boucle idle, salut et idle alternatif ponctuels, root motion désactivé. |
+| Pelle et détecteur | Meshes, UV et attaches du fossoyeur. Variantes argent puis or ciblées sur le métal. | Matériaux partagés entre le joueur et les aperçus du comptoir. |
+| Sac et bottes | UV existants du joueur. Deux variantes 1K communes aux deux emplacements et aperçus découpés à partir du même maillage. | Deux emplacements de matériau supplémentaires sur le corps, avec conservation du skin et des autres matériaux. |
+
+La pondération des épaules, des bras et des mains est limitée au volume
+des manches et des bras. Dans l’échantillon Blender du bas du manteau,
+337 sommets sur 554 avaient auparavant une influence du bras. Les 554
+sommets suivent désormais le corps et les jambes, tandis que les mains
+conservent leurs poids. Le sac suit le haut du torse.
+
+Les références et les prises sources sont archivées hors du build.
+L’appel API préparé pour chaque asset a été arrêté faute de crédits.
+Les sources utilisées proviennent des générations lancées par le
+développeur dans Meshy 3D Agent web. Aucun identifiant de tâche ni montant
+débité du côté web n’a été communiqué.
+[Sources échoppe](../art-exports/meshy/merchant-stall/) ·
+[Sources gobelin et rig](../art-exports/meshy/merchant-goblin/) ·
+[Animations sources](../art-source/characters/merchant/animations/)
+
+## Recette et suite
+
+Ouvrir `Main` et lancer **Tools / Monster Digger / Validate Merchant V1**.
+La recette utilise une copie temporaire de la scène et un portefeuille isolé.
+Elle vérifie le coffre réel dans la scène additive après simulation des
+deux défaites, le salut à la première visite, les prix et les niveaux,
+le double clic, le solde insuffisant, la fermeture, le schéma 3 et le
+refus d’une transaction quand le fichier temporaire n’est pas accessible.
+Les injections servent à couvrir les paliers. Le rythme économique
+complet reste à mesurer sur une partie neuve sans aide.
+La compilation des scripts Player Android couvre les variantes standard
+et EverMaker. Les mesures de FPS, de mémoire et de taille d’APK restent ouvertes.
+
+ByteBrew est déjà présent dans le projet. Les événements réservés au
+marchand sont `merchant_unlocked`, `merchant_opened`, `upgrade_viewed`,
+`upgrade_purchased`, `upgrade_purchase_failed`, `merchant_closed` et,
+si un emplacement publicitaire est activé, `merchant_rewarded_completed`.
+Les relevés de rétention, l’activation Rewarded et les mesures sur un
+téléphone physique attendent la validation du rythme économique.
+
+[Vue du marchand](../art-exports/meshy/merchant-stall/checks/marchand.jpg) ·
+[Comparatif en boutique](../art-exports/meshy/merchant-stall/checks/comparatif-boutique.jpg) ·
+[Vue en jeu](../art-exports/meshy/merchant-stall/checks/en-jeu.jpg)
+
+Le comparatif des trois paliers est documenté en boutique. Les photos
+comparatives des trois paliers pendant une vraie fouille restent à compléter
+sur téléphone.
+
+## Fichiers d’intégration
+
+- `Assets/MonsterDigger/Scenes/Main.unity` pour l’échoppe, le gobelin,
+  le catalogue et l’interface. `Zone02_AbandonedCemetery.unity` pour le coffre.
+- `Assets/MonsterDigger/Art/Merchant/` pour les prefabs, le contrôleur, les clips
+  et les variantes de matériaux.
+- `MerchantShop.cs`, `MerchantUpgrades.cs` et leurs raccordements dans
+  `GravediggerExploration.cs`, `GravediggerToolPose.cs`, `ExcavationSite.cs`,
+  `ExplorationEffects.cs`, `GuardedCemeteryChest.cs` et `LaboratoryController.cs`.
+- `EconomyState.cs`, `PlayerMovement.cs` et `ArmySector.cs` pour le portefeuille,
+  le moteur de déplacement, les victoires et les tables de fouille.
+- `MerchantAuthoring.cs`, `MerchantVendorAuthoring.cs`,
+  `MerchantPlayerEquipmentAuthoring.cs`, `MerchantValidation.cs` et les
+  outils existants d’import des animations, d’éclairage et d’auteur de zone.
+- `tools/rigging/humanoid_creature.py` et les sources archivées sous
+  `art-source/` et `art-exports/meshy/`.

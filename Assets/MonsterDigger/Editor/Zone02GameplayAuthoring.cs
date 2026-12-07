@@ -22,7 +22,7 @@ namespace MonsterDigger.Editor
         private const string CreatureArt = "Assets/MonsterDigger/Art/Creatures";
         private const string AudioArt = "Assets/Brototo/Gameplay/Audio";
         private const string VendorProps = "Assets/3D Props - Adorable Items/Adorable 3D Items/Prefabs/";
-        private const string ChestReward = "zone02/guarded-chest";
+        private const string ChestReward = MerchantUpgrades.UnlockReceipt;
         private const string GuardId = "zone02-chest-guard";
         private static readonly Vector3 BossPosition = new Vector3(0f, 0f, 61.2f);
         private static readonly Vector3 TombPosition = new Vector3(10.7f, 0f, 53.8f);
@@ -189,6 +189,7 @@ namespace MonsterDigger.Editor
         {
             if (parts.Any(part => part == null)) throw new InvalidOperationException($"Missing anatomy for {id}");
             encounter.FindPropertyRelative("id").stringValue = id;
+            encounter.FindPropertyRelative("victoryGold").intValue = MerchantAuthoring.VictoryGold(id);
             encounter.FindPropertyRelative("position").vector3Value = position;
             var anatomy = encounter.FindPropertyRelative("parts");
             anatomy.arraySize = parts.Length;
@@ -290,6 +291,7 @@ namespace MonsterDigger.Editor
             var chestController = chest.AddComponent<GuardedCemeteryChest>();
             using (var data = new SerializedObject(chestController))
             {
+                data.FindProperty("coins").intValue = MerchantUpgrades.FirstChestCoins;
                 data.FindProperty("lid").objectReferenceValue = lid;
                 data.FindProperty("lockVisual").objectReferenceValue = lockVisual;
                 data.FindProperty("openRotation").vector3Value = Mathf.Abs(hinge.x) > Mathf.Abs(hinge.z)

@@ -1,0 +1,17 @@
+{
+  "reference_images": [
+    "art-source/characters/merchant/front.png",
+    "art-source/characters/merchant/side.png",
+    "art-source/characters/merchant/back.png"
+  ],
+  "ai_model": "meshy-7",
+  "should_texture": true,
+  "enable_pbr": false,
+  "texture_resolution": "2k",
+  "texture_prompt": "One elderly green goblin in symmetric neutral T-pose, white hair, round glasses, purple outfit and cap, leather pack. Match these three views of the same figure. Fingers and limbs separated, clean armpits, rigid accessories. Hand-painted base color with no painted outlines, halos or baked shadows.",
+  "target_formats": [
+    "fbx",
+    "glb"
+  ],
+  "pose_mode": "t-pose"
+}

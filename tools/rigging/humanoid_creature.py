@@ -230,10 +230,30 @@ def blend_weights(first, second, amount):
             + [(name, value * amount) for name, value in second])
 
 
+def isolate_arms(weights, point, region):
+    """Keep the arm chain from pulling accessories and the body of a coat."""
+    x, y, z = point
+    arm = smooth(*region['width'], abs(x))
+    arm *= smooth(*region['bottom'], z) * (1 - smooth(*region['top'], z))
+    arm *= 1 - smooth(*region['back'], y)
+    if arm >= 1:
+        return
+    reassigned = 0
+    prefixes = ('shoulder', 'arm_stretch', 'forearm_stretch', 'arm_twist', 'forearm_twist', 'hand')
+    for name in weights:
+        if name.startswith(prefixes) and name.endswith(('.l', '.r')):
+            reassigned += weights[name] * (1 - arm)
+            weights[name] *= arm
+    chest = smooth(*region['waist'], z)
+    weights['root.x'] = weights.get('root.x', 0) + reassigned * (1 - chest)
+    weights['spine_02.x'] = weights.get('spine_02.x', 0) + reassigned * chest
+
+
 def finish_weights(mesh, rig, config):
     """Keep the large stylized head and closed fists coherent, then limit skin weights."""
     names = {group.index: group.name for group in mesh.vertex_groups}
     manual_spider_skin = config.get('skin_profile') == 'spider'
+    arm_region = config.get('arm_skin_region')
     assignments = []
     for vertex in mesh.data.vertices:
         if manual_spider_skin:
@@ -254,6 +274,8 @@ def finish_weights(mesh, rig, config):
             if any(finger in name for finger in ('thumb', 'index', 'middle', 'ring', 'pinky')):
                 name = 'hand' + ('.l' if name.endswith('.l') else '.r')
             weights[name] = weights.get(name, 0) + element.weight
+        if arm_region is not None:
+            isolate_arms(weights, vertex.co, arm_region)
         head = smooth(*config['head_blend'], vertex.co.z)
         if head:
             weights = {name: value * (1 - head) for name, value in weights.items()}

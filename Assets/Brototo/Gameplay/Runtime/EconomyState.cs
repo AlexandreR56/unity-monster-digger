@@ -10,7 +10,7 @@ namespace Brototo.Gameplay
     public sealed class EconomyState : MonoBehaviour
     {
         public const int DailyRewardDays = 7;
-        private const int SchemaVersion = 3;
+        private const int SchemaVersion = 4;
 
         [SerializeField] private bool persist;
         [SerializeField] private string saveSlot = "economy";
@@ -30,6 +30,14 @@ namespace Brototo.Gameplay
             public long lastClaimDay;
             public string latestRecoveryPayment;
             public string[] claimedCoinRewards;
+            public CoinUpgrade[] coinUpgrades;
+        }
+
+        [Serializable]
+        private struct CoinUpgrade
+        {
+            public string id;
+            public int level;
         }
 
         public int Coins => state.coins;
@@ -76,10 +84,43 @@ namespace Brototo.Gameplay
         {
             if (string.IsNullOrWhiteSpace(id) || HasClaimedCoinReward(id) || !CanCreditCoins(amount))
                 return false;
+            return RecordReceipt(id, Coins + amount);
+        }
+
+        public bool TryRecordMilestone(string id) =>
+            canWrite && !string.IsNullOrWhiteSpace(id) && !HasClaimedCoinReward(id) && RecordReceipt(id, Coins);
+
+        private bool RecordReceipt(string id, int coins)
+        {
             string[] claims = state.claimedCoinRewards ?? Array.Empty<string>();
             Array.Resize(ref claims, claims.Length + 1);
             claims[^1] = id;
-            return Commit(Coins + amount, state.claims, state.lastClaimDay, coinRewards: claims);
+            return Commit(coins, state.claims, state.lastClaimDay, coinRewards: claims);
+        }
+
+        public int CoinUpgradeLevel(string id)
+        {
+            if (state.coinUpgrades != null)
+                foreach (CoinUpgrade upgrade in state.coinUpgrades)
+                    if (upgrade.id == id) return upgrade.level;
+            return 1;
+        }
+
+        public bool TryPurchaseCoinUpgrade(string id, int expectedLevel, int cost)
+        {
+            if (!canWrite || string.IsNullOrWhiteSpace(id) || expectedLevel < 1 || expectedLevel == int.MaxValue ||
+                expectedLevel != CoinUpgradeLevel(id) || cost < 0 || Coins < cost)
+                return false;
+
+            var upgrades = state.coinUpgrades == null ? Array.Empty<CoinUpgrade>() : (CoinUpgrade[])state.coinUpgrades.Clone();
+            int index = Array.FindIndex(upgrades, upgrade => upgrade.id == id);
+            if (index < 0)
+            {
+                index = upgrades.Length;
+                Array.Resize(ref upgrades, index + 1);
+            }
+            upgrades[index] = new CoinUpgrade { id = id, level = expectedLevel + 1 };
+            return Commit(Coins - cost, state.claims, state.lastClaimDay, coinUpgrades: upgrades);
         }
 
         public bool CanSpendCoins(int amount) => canWrite && amount > 0 && Coins >= amount;
@@ -114,14 +155,16 @@ namespace Brototo.Gameplay
             return true;
         }
 
-        private bool Commit(int coins, int claims, long lastClaimDay, string recoveryPayment = null, string[] coinRewards = null)
+        private bool Commit(int coins, int claims, long lastClaimDay, string recoveryPayment = null, string[] coinRewards = null,
+            CoinUpgrade[] coinUpgrades = null)
         {
             var next = new Snapshot
             {
                 schemaVersion = SchemaVersion, sequence = state.sequence + 1,
                 coins = coins, claims = claims, lastClaimDay = lastClaimDay,
                 latestRecoveryPayment = recoveryPayment ?? state.latestRecoveryPayment,
-                claimedCoinRewards = coinRewards ?? state.claimedCoinRewards
+                claimedCoinRewards = coinRewards ?? state.claimedCoinRewards,
+                coinUpgrades = coinUpgrades ?? state.coinUpgrades
             };
             if (persist)
             {
@@ -153,7 +196,17 @@ namespace Brototo.Gameplay
             && data.sequence >= 0 && data.sequence < long.MaxValue && data.coins >= 0
             && data.claims >= 0 && data.claims <= DailyRewardDays
             && (data.claims == 0 ? data.lastClaimDay == 0 : data.lastClaimDay > 0)
-            && ValidCoinRewards(data.claimedCoinRewards);
+            && ValidCoinRewards(data.claimedCoinRewards) && ValidCoinUpgrades(data.coinUpgrades);
+
+        private static bool ValidCoinUpgrades(CoinUpgrade[] upgrades)
+        {
+            if (upgrades == null) return true;
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (CoinUpgrade upgrade in upgrades)
+                if (string.IsNullOrWhiteSpace(upgrade.id) || upgrade.level < 2 || !ids.Add(upgrade.id))
+                    return false;
+            return true;
+        }
 
         private static bool ValidCoinRewards(string[] rewards)
         {

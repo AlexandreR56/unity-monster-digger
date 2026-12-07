@@ -42,8 +42,16 @@ namespace MonsterDigger.Creatures
             public BodyPartDefinition alternative;
             [Range(0f, 1f)] public float alternativeChance;
 
-            internal BodyPartDefinition Draw() =>
-                alternative != null && UnityEngine.Random.value < alternativeChance ? alternative : part;
+            internal BodyPartDefinition Draw(float rareWeight)
+            {
+                if (alternative == null) return part;
+                float primaryWeight = (1f - alternativeChance) *
+                    (part.Rarity >= PartRarity.Rare ? rareWeight : 1f);
+                float alternateWeight = alternativeChance *
+                    (alternative.Rarity >= PartRarity.Rare ? rareWeight : 1f);
+                return UnityEngine.Random.value * (primaryWeight + alternateWeight) < alternateWeight
+                    ? alternative : part;
+            }
         }
 
         [Serializable]
@@ -94,7 +102,12 @@ namespace MonsterDigger.Creatures
             GameObject blocker = firstGate.Find("Gate Collision").gameObject;
             GatePosition = blocker.transform.position;
             for (int i = 0; i < digs.Length; i++)
-                exploration.CreateEncounterFind($"sector2/dig-{i + 1}", digs[i].Draw(), digs[i].position, false, blocker);
+            {
+                Dig dig = digs[i];
+                var site = exploration.CreateEncounterFind($"sector2/dig-{i + 1}", dig.part, dig.position, false, blocker);
+                if (dig.alternative != null)
+                    site.SetLootTable(dig);
+            }
         }
 
         internal bool IsSafe(Vector3 position)

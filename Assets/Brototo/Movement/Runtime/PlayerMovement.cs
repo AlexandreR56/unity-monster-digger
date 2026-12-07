@@ -35,8 +35,9 @@ namespace Brototo.Movement
 
         public float Speed { get; private set; }
         public bool IsMoveRequested { get; private set; }
-        public float WalkSpeed => walkSpeed;
-        public float RunSpeed => runSpeed;
+        public float SpeedMultiplier { get; set; } = 1f;
+        public float WalkSpeed => walkSpeed * SpeedMultiplier;
+        public float RunSpeed => runSpeed * SpeedMultiplier;
         public bool AcceptsDestination => isActiveAndEnabled && controller != null && controller.enabled
             && !inputSuppressed && Time.timeScale > 0f;
 
@@ -108,8 +109,8 @@ namespace Brototo.Movement
                 CancelRoute();
             IsMoveRequested = manualMove;
             float targetSpeed = magnitude <= deadZone ? 0f : magnitude <= walkThreshold
-                ? Mathf.Lerp(0f, walkSpeed, Mathf.InverseLerp(deadZone, walkThreshold, magnitude))
-                : Mathf.Lerp(walkSpeed, runSpeed, Mathf.InverseLerp(walkThreshold, 1f, magnitude));
+                ? Mathf.Lerp(0f, WalkSpeed, Mathf.InverseLerp(deadZone, walkThreshold, magnitude))
+                : Mathf.Lerp(WalkSpeed, RunSpeed, Mathf.InverseLerp(walkThreshold, 1f, magnitude));
 
             Vector3 forward = movementCamera != null
                 ? Vector3.ProjectOnPlane(movementCamera.transform.forward, Vector3.up).normalized
@@ -128,8 +129,8 @@ namespace Brototo.Movement
                     waypointDistance = offset.magnitude;
                     direction = offset / waypointDistance;
                     targetSpeed = waypoint == route.Length - 1
-                        ? Mathf.Min(runSpeed, Mathf.Sqrt(2f * deceleration * waypointDistance))
-                        : runSpeed;
+                        ? Mathf.Min(RunSpeed, Mathf.Sqrt(2f * deceleration * waypointDistance))
+                        : RunSpeed;
                     // Follow each segment without carrying sideways velocity into the next corner.
                     horizontalVelocity = direction * horizontalVelocity.magnitude;
                     IsMoveRequested = true;

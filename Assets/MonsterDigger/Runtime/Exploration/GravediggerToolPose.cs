@@ -28,7 +28,7 @@ namespace MonsterDigger.Exploration
         private float digging;
         private bool holdingShovel;
         private Vector3 target;
-        private Renderer detectorRenderer;
+        private Renderer detectorRenderer, shovelRenderer;
         private MaterialPropertyBlock emission;
         private float flash;
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
@@ -204,6 +204,17 @@ namespace MonsterDigger.Exploration
             animator.SetIKRotationWeight(hand, .38f * weight);
             animator.SetIKPosition(hand, point);
             animator.SetIKRotation(hand, rotation * Quaternion.Euler(0f, 0f, sign * 82f));
+        }
+
+        internal void ApplyMaterials(Material detectorMaterial, Material shovelMaterial)
+        {
+            if (detectorMaterial != null)
+                detectorRenderer.sharedMaterial = detectorMaterial;
+            if (shovelMaterial != null)
+            {
+                shovelRenderer ??= shovel.GetComponentInChildren<Renderer>(true);
+                shovelRenderer.sharedMaterial = shovelMaterial;
+            }
         }
 
         private void OnDisable() => ShowTools(false);

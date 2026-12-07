@@ -29,6 +29,7 @@ Assets/MonsterDigger/Art/Cemetery/Ground/ExpandedCemeteryGround.asset filter=lfs
 "Assets/MonsterDigger/Art/Cemetery/Zone02Blockout/Safe Cemetery Terrain.asset" filter=lfs diff=lfs merge=lfs -text
 Assets/MonsterDigger/Art/Cemetery/Props/**/*.png filter=lfs diff=lfs merge=lfs -text
 Assets/MonsterDigger/Art/Laboratory/**/*.png filter=lfs diff=lfs merge=lfs -text
+Assets/MonsterDigger/Art/Merchant/*.png filter=lfs diff=lfs merge=lfs -text
 Assets/MonsterDigger/Art/UI/*.png filter=lfs diff=lfs merge=lfs -text
 "Assets/Layer Lab/GUI-TheStone/**/*.[pP][nN][gG]" filter=lfs diff=lfs merge=lfs -text
 "Assets/Layer Lab/GUI-TheStone/**/*.[pP][sS][dD]" filter=lfs diff=lfs merge=lfs -text

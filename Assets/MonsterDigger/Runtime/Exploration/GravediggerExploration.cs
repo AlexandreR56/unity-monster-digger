@@ -215,9 +215,39 @@ namespace MonsterDigger.Exploration
         public void ConfigureHoles(ExcavationHolePalette palette) => holePalette = palette;
 
         internal event Action InventoryChanged;
-        internal int BagCapacity => capacity;
+        internal float BaseRadarRange => radarRange;
+        internal float BaseDigDuration => digDuration;
+        internal int BaseBagCapacity => capacity;
+        internal int BagCapacity => capacity + bagUpgrade;
+        private float radarMultiplier = 1f, digMultiplier = 1f, rareWeight = 1f;
+        private int bagUpgrade;
+        [SerializeField] private Renderer equipmentRenderer;
+        private Material appliedBag, appliedBoots;
+
+        internal void ApplyEquipment(float radar, float duration, int extraCapacity, float speed, float rarity,
+            Material detector, Material shovel, Material bagMaterial, Material bootsMaterial)
+        {
+            bool capacityChanged = extraCapacity != bagUpgrade;
+            radarMultiplier = radar;
+            digMultiplier = duration;
+            rareWeight = rarity;
+            player.SpeedMultiplier = speed;
+            bagUpgrade = extraCapacity;
+            tools.ApplyMaterials(detector, shovel);
+            if (equipmentRenderer != null && bagMaterial != null && bootsMaterial != null &&
+                (bagMaterial != appliedBag || bootsMaterial != appliedBoots))
+            {
+                // Slots 1 and 2 use the original player UVs. Keep QuickOutline's appended materials.
+                Material[] materials = equipmentRenderer.sharedMaterials;
+                materials[1] = appliedBag = bagMaterial;
+                materials[2] = appliedBoots = bootsMaterial;
+                equipmentRenderer.sharedMaterials = materials;
+            }
+            if (capacityChanged)
+                InventoryChanged?.Invoke();
+        }
         internal int CarriedCount => carried.Count;
-        internal bool BagFull => carried.Count >= capacity;
+        internal bool BagFull => carried.Count >= BagCapacity;
         internal bool GuideFirstDelivery => BagFull && monsters.Count == 0 && !suspended;
         internal Vector3 LaboratoryEntrance => laboratory.position;
         internal Vector3 PlayerPosition => player.transform.position;
@@ -239,6 +269,12 @@ namespace MonsterDigger.Exploration
             if (value)
                 CancelDig();
             RefreshSearchPresentation();
+        }
+
+        internal void DismissWorldOverlays()
+        {
+            effects.DismissReaction();
+            effects.DismissRewardPresentation();
         }
 
         internal void DepositAtLaboratory()
@@ -408,19 +444,20 @@ namespace MonsterDigger.Exploration
             waveCenter = tools.ScanOrigin;
             waveCenter.y = .041f;
             pulseTargets.Clear();
-            float nearest = radarRange;
+            float range = radarRange * radarMultiplier;
+            float nearest = range;
             foreach (ExcavationSite site in activeSites)
             {
                 if (site.State >= Stage.Unearthed || !site.Accessible)
                     continue;
                 float distance = Mathf.Sqrt(DistanceSquared(waveCenter, site.Surface));
-                if (distance > radarRange || !CanExcavateAt(site.Surface))
+                if (distance > range || !CanExcavateAt(site.Surface))
                     continue;
                 if (site.State == Stage.Buried)
                     pulseTargets.Add(site);
                 nearest = Mathf.Min(nearest, distance);
             }
-            float nextProximity = Mathf.SmoothStep(0f, 1f, 1f - nearest / radarRange);
+            float nextProximity = Mathf.SmoothStep(0f, 1f, 1f - nearest / range);
             proximity = Mathf.Lerp(proximity, nextProximity, .76f);
             pulseTimer = Mathf.Max(waveDuration + .06f, Mathf.Lerp(slowPulse, fastPulse, proximity));
             waveAge = 0;
@@ -436,7 +473,7 @@ namespace MonsterDigger.Exploration
                 return;
             waveAge += dt;
             float amount = Mathf.Clamp01(waveAge / waveDuration);
-            float radius = radarRange * (1f - (1f - amount) * (1f - amount));
+            float radius = radarRange * radarMultiplier * (1f - (1f - amount) * (1f - amount));
             for (int i = pulseTargets.Count - 1; i >= 0; i--)
             {
                 ExcavationSite site = pulseTargets[i];
@@ -499,9 +536,10 @@ namespace MonsterDigger.Exploration
                 player.transform.rotation = Quaternion.RotateTowards(player.transform.rotation,
                     Quaternion.LookRotation(direction), 810f * dt);
 
-            float before = digTime / digDuration;
+            float duration = digDuration * digMultiplier;
+            float before = digTime / duration;
             digTime += dt;
-            float progress = Mathf.Clamp01(digTime / digDuration);
+            float progress = Mathf.Clamp01(digTime / duration);
             tools.Dig(digging.Surface, progress);
             digging.SetDigProgress(progress);
             float previousStroke = before * GravediggerToolPose.StrokeCount;
@@ -525,6 +563,7 @@ namespace MonsterDigger.Exploration
             {
                 var completed = digging;
                 CancelDig();
+                completed.ResolveLoot(rareWeight);
                 completed.SetStage(Stage.Unearthed, null, 0, true);
                 revealedReward = completed;
                 Commit();
@@ -658,8 +697,6 @@ namespace MonsterDigger.Exploration
                     Debug.LogWarning($"[Monster Digger] Missing anatomy definition {find.definition}. Save kept.", this);
                 }
                 Stage stage = (Stage)find.stage;
-                if (stage == Stage.Carried && carried.Count >= capacity)
-                    stage = Stage.Unearthed;
                 site.PaintHole(holePalette);
                 site.SetStage(stage, bag, carried.Count, false);
                 if (stage == Stage.Carried)

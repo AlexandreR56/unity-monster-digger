@@ -1,0 +1,19 @@
+{
+  "endpoint": "/openapi/v1/image-to-3d",
+  "design_approved": true,
+  "submission_authorized": false,
+  "announced_credits": 15,
+  "status": "USER_EXPORT",
+  "source_file": "stall-source.glb",
+  "source_sha256": "9377f94dbc3c05bd46fd602775d5e65c21cf174692de8a46beb39cf7cfe7bfc7",
+  "source_triangles": 5759,
+  "source_provider": "Meshy 3D Agent web",
+  "api_attempt": "Stopped before submission: insufficient API credits.",
+  "source_reference": "art-source/environments/merchant/stall-front.png",
+  "unity_triangles": 5757,
+  "unity_model": "Assets/MonsterDigger/Art/Merchant/Stall.fbx",
+  "unity_base_color": "Assets/MonsterDigger/Art/Merchant/StallBaseColor.png",
+  "unity_material": "Assets/MonsterDigger/Art/Merchant/Stall finish.mat",
+  "unity_prefab": "Assets/MonsterDigger/Art/Merchant/Merchant Stall.prefab",
+  "notes": "Two non-structural faces removed from the counter opening. Cloth, wood and stone use the Laboratory Pavilion palette. Web task ID and web credits were not supplied."
+}

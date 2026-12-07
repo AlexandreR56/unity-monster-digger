@@ -213,6 +213,9 @@ namespace MonsterDigger.Creatures
 
         internal bool CanOpenWorldMap => mode == Mode.Exploration && !exploration.Suspended &&
             gate?.Playing != true && combat?.PlayerFalling != true;
+        internal bool CanOpenMerchant => CanOpenWorldMap && !exploration.IsDigging &&
+            combat?.IsEngaged != true && !PlayerInAbandonedCemetery;
+
         internal bool CanTravelFromMap => CanOpenWorldMap && !exploration.IsDigging &&
             exploration.GateOpened && gate?.Blocker.activeSelf == false && combat?.IsEngaged != true;
 

@@ -307,6 +307,12 @@ namespace MonsterDigger.Exploration
             expression.sprite = faces[(int)emotion];
         }
 
+        internal void DismissReaction()
+        {
+            faceElapsed = faceDuration;
+            if (expression != null) expression.enabled = false;
+        }
+
         internal void Focus(bool enabled) => focus = enabled;
 
         private void Play(AudioClip clip, float pitch, float volume)

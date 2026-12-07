@@ -1,6 +1,16 @@
 # État courant
 
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
+- Le marchand est raccordé au reçu du coffre gardé de la zone 2. Le coffre
+  fournit 75 or. Détecteur, pelle, sac, bottes et rareté utilisent les niveaux
+  du portefeuille Brototo au schéma 4. Le commandement attend une sélection
+  d’armée active. L’échoppe reprend la palette du laboratoire et le gobelin
+  utilise le rig Auto-Rig Pro et les trois prises Mixamo fournies. Le vendeur
+  se tient devant l’échoppe à l’échelle 0,67, éclairé par un point chaud local.
+  La boutique utilise des pictogrammes, le symbole d’or et trois libellés de
+  rareté. La recette Play Mode et la compilation des scripts Android
+  standard et EverMaker sont passées. La recette sur téléphone reste ouverte.
+  [Production et recette du marchand](../docs/MERCHANT_V1.md)
 - Hotfix du sol de la zone sûre. La découpe du Terrain utilise une grille
   de 1 024 cellules par axe et le contour commun à la falaise et au support
   physique. Le rebord soutient les clôtures existantes. Le pont conserve
