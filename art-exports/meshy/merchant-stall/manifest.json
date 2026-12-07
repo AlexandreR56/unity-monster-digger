@@ -15,5 +15,22 @@
   "unity_base_color": "Assets/MonsterDigger/Art/Merchant/StallBaseColor.png",
   "unity_material": "Assets/MonsterDigger/Art/Merchant/Stall finish.mat",
   "unity_prefab": "Assets/MonsterDigger/Art/Merchant/Merchant Stall.prefab",
-  "notes": "Two non-structural faces removed from the counter opening. Cloth, wood and stone use the Laboratory Pavilion palette. Web task ID and web credits were not supplied."
+  "notes": "Two non-structural faces removed from the counter opening. Cloth, wood and stone use the Laboratory Pavilion palette. Web task ID and web credits were not supplied.",
+  "additional_original_exports": [
+    {
+      "path": "original-exports/Meshy_AI_Gothic_Merchant_Stall_20261206_generate.fbx",
+      "sha256": "8bd3ebf2686e978a3994dfe275cc4be8c1584204aefb3fb6185699c349307b48",
+      "bytes": 135308
+    },
+    {
+      "path": "original-exports/Meshy_AI_Gothic_Merchant_Stall_20261206_generate.glb",
+      "sha256": "0306ec7c37884148f4035f93f3ac997259f296618bbc4c5596814ebc7d7f228f",
+      "bytes": 109264
+    },
+    {
+      "path": "original-exports/Meshy_AI_Gothic_Merchant_Stall_20261206_texture.zip",
+      "sha256": "b41cdc25a4c8dd4e18b98b680e29ba340e917bdb554098f6bb3c0c92e76e7382",
+      "bytes": 8176853
+    }
+  ]
 }

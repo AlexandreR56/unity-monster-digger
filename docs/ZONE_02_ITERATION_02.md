@@ -6,8 +6,12 @@ La capture locale `MonsterDigger_Main_2026-12-04_09-11-35-938_eadae7.mp4`
 a servi de référence. Les images à 6, 35 et 50 s montrent le raccord du pont,
 la principale perte de l’armée pendant le combat et la sortie sans or.
 Le plateau mesure 1 982,5 unités², soit 2,33 fois la zone sûre.
-Après retour visuel, le mausolée a été rehaussé de 3,65 à 5,1 unités.
-Son emprise de 14,45 × 12,32 et le niveau du sol restent identiques.
+Le mausolée utilise une échelle uniforme de 12,32. Le décor mesure environ
+9,85 unités de large, 5,54 de haut et 11,87 de profondeur. Le passage
+sous l’arche donne directement sur le sol du plateau. Les marches,
+le socle arrière et les fragments dans la salle ont été retirés dans Blender.
+Les collisions se trouvent le long des murs et l’arène du Roi fait
+7,60 unités de large.
 
 ## Parcours et scènes
 
@@ -74,7 +78,7 @@ dans `art-exports/meshy/zone02-*`. Le lot a utilisé 50 crédits.
 
 | Modèle | Triangles source contrôlés | Intégration |
 | --- | ---: | --- |
-| [Mausolée royal ouvert](../art-exports/meshy/zone02-royal-open-mausoleum/manifest.json) | 4 616 → 4 356 | Albédo 1K, sol Meshy retiré de l’intérieur, sol du plateau et colliders latéraux séparés |
+| [Mausolée royal ouvert](../art-exports/meshy/zone02-royal-open-mausoleum/manifest.json) | 4 616 → 3 179 | Albédo 1K, escalier et débris retirés, sol du plateau et colliders latéraux séparés |
 | [Statue du guerrier](../art-exports/meshy/zone02-skeletal-warrior-statue/manifest.json) | 2 734 | Albédo 1K et collider de socle |
 | [Brasero gothique](../art-exports/meshy/zone02-skull-brazier/manifest.json) | 1 607 | Albédo 1K, cuve vide, point VFX et lueur simulée |
 | [Arbre tortueux](../art-exports/meshy/zone02-twisted-dead-tree/manifest.json) | 2 534 | Maillage Meshy, matériau bois uni et collider de tronc |

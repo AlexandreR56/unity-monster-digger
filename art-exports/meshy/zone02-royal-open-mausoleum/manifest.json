@@ -20,7 +20,7 @@
     "monthly_resets_at": 1798286358000
   },
   "observed_at": "2026-12-04T13:28:48.422566+00:00",
-  "unity_triangles": 4356,
+  "unity_triangles": 3179,
   "unity_prefab": "Assets/MonsterDigger/Art/Cemetery/Zone02/RoyalOpenMausoleum.prefab",
   "files": [
     {
@@ -35,5 +35,5 @@
     }
   ],
   "source_triangles": 4616,
-  "corrections": "Open interior floor replaced with the existing Unity play surface; foreground orientation corrected in scene."
+  "corrections": "Removed the interior floor parts, the entrance stair treads and rails, the rear plinth and stray interior fragments. The Unity plateau serves as the arena floor."
 }

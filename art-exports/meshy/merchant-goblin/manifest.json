@@ -22,5 +22,22 @@
     "Dwarf Idle.fbx"
   ],
   "notes": "Base color reprojected to mobile UVs. ARP humanoid export, Mixamo Humanoid clips. Original mobile export retained without PBR maps. Web task ID and web credits were not supplied.",
-  "skinning_check": "554 lower-coat vertices have zero arm-chain influence after correction. The sampled hands retain full arm-chain influence."
+  "skinning_check": "554 lower-coat vertices have zero arm-chain influence after correction. The sampled hands retain full arm-chain influence.",
+  "additional_original_exports": [
+    {
+      "path": "original-exports/Meshy_AI_GoblinMerchant_20261206_generate.fbx",
+      "sha256": "b2801656340ea3fec8a1ef72558a81a5f3562e4e67871d095f6e0c5433a14ff9",
+      "bytes": 63902988
+    },
+    {
+      "path": "original-exports/Meshy_AI_GoblinMerchant_20261206_generate.glb",
+      "sha256": "b896e972b6ad35c2e0ea18b959ce0e7acf777c3acd5d6412a26fef62e190bfd8",
+      "bytes": 52160348
+    },
+    {
+      "path": "original-exports/Meshy_AI_GoblinMerchant_20261206_image-to-3d-texture.zip",
+      "sha256": "882983e8e07c522b07fc2d177010c39d22b3a609d08c9024c5a3919fa5a8fbac",
+      "bytes": 163376868
+    }
+  ]
 }

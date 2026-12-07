@@ -10,6 +10,10 @@
   La boutique utilise des pictogrammes, le symbole d’or et trois libellés de
   rareté. La recette Play Mode et la compilation des scripts Android
   standard et EverMaker sont passées. La recette sur téléphone reste ouverte.
+  Les 17 fichiers source du marchand ont été archivés et vérifiés par SHA-256.
+  Les exports Meshy d’origine sont classés avec les manifestes de
+  [l’échoppe](../art-exports/meshy/merchant-stall/manifest.json) et du
+  [gobelin](../art-exports/meshy/merchant-goblin/manifest.json).
   [Production et recette du marchand](../docs/MERCHANT_V1.md)
 - Hotfix du sol de la zone sûre. La découpe du Terrain utilise une grille
   de 1 024 cellules par axe et le contour commun à la falaise et au support
@@ -25,8 +29,8 @@
   50 crédits. L’entrée attribue 8 pièces dès la première victoire.
   Le coffre royal accorde 38 pièces et un crâne couronné sur le rig commun.
   Le nouveau schéma 6 restaure le territoire au point d’arrivée après
-  préchargement. Le mausolée a été rehaussé à 5,1 unités. Trois créatures
-  équipées ont vaincu le Roi et ouvert le tombeau massif à 40 de puissance.
+  préchargement. Le mausolée utilise une échelle uniforme, avec un accès
+  sans marches et une arène dégagée. Trois créatures équipées ont vaincu le Roi et ouvert le tombeau massif à 40 de puissance.
   [Cahier des charges](../docs/ZONE_02_ITERATION_02_BRIEF.md) · [Bilan Unity](../docs/ZONE_02_ITERATION_02.md)
 - Le cimetière abandonné occupe un plateau additif de 1 982,5 unités².
   Main conserve le laboratoire et les services. Le préchargement commence

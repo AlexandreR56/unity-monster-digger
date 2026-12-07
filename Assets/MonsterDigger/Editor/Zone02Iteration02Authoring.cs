@@ -23,6 +23,11 @@ namespace MonsterDigger.Editor
         private const string Creatures = "Assets/MonsterDigger/Art/Creatures/";
         private const string Crown = "Assets/MonsterDigger/Art/Cemetery/Props/skeleton-king-crown/skeleton-king-crown-gameplay.prefab";
         private const string RoyalChest = "zone02/royal-chest";
+        private const float RoyalScale = 12.32f;
+        private const float RoyalWallOffset = 4.22f;
+        private const float RoyalWallThickness = .59f;
+        private static readonly Rect RoyalArena = new(-3.80f, 59.55f, 7.60f, 9.85f);
+        private static readonly Vector3 RoyalMausoleumPosition = new(0f, .013f, 64.5f);
         private static readonly Vector3 Boss = new(0f, 0f, 65.3f);
         private static readonly Vector3 RoyalReward = new(0f, 0f, 68.7f);
 
@@ -76,6 +81,71 @@ namespace MonsterDigger.Editor
             }
         }
 
+        [MenuItem("Tools/Monster Digger/Align royal mausoleum")]
+        public static void AlignRoyalMausoleum()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Align the mausoleum in Edit Mode.");
+
+            Scene main = SceneManager.GetSceneByPath(MainPath);
+            Scene zone = SceneManager.GetSceneByPath(ZonePath);
+            if (!main.isLoaded || main.isDirty || (zone.isLoaded && zone.isDirty))
+                throw new InvalidOperationException("Open saved Main and save any edits in Zone 02.");
+
+            bool opened = !zone.isLoaded;
+            if (opened) zone = EditorSceneManager.OpenScene(ZonePath, OpenSceneMode.Additive);
+            try
+            {
+                MeshCollider ground = zone.GetRootGameObjects().Single(root => root.GetComponent<MeshCollider>() != null)
+                    .GetComponent<MeshCollider>();
+                Transform royal = ground.transform.Find("Zone 02 iteration 02/07 - Royal mausoleum");
+                Transform building = royal.Find("RoyalOpenMausoleum");
+                building.localScale = Vector3.one * RoyalScale;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(building);
+
+                foreach (var (name, offset) in new[] { ("West wall collision", -RoyalWallOffset),
+                             ("East wall collision", RoyalWallOffset) })
+                {
+                    Transform wall = royal.Find(name);
+                    Vector3 position = wall.position;
+                    position.x = RoyalMausoleumPosition.x + offset;
+                    wall.position = position;
+                    BoxCollider collider = wall.GetComponent<BoxCollider>();
+                    Vector3 size = collider.size;
+                    size.x = RoyalWallThickness;
+                    collider.size = size;
+                }
+
+                var sector = main.GetRootGameObjects().Select(root => root.GetComponent<ArmySector>())
+                    .Single(item => item != null);
+                using var data = new SerializedObject(sector);
+                var encounters = data.FindProperty("encounters");
+                for (int i = 0; i < encounters.arraySize; i++)
+                {
+                    var item = encounters.GetArrayElementAtIndex(i);
+                    if (item.FindPropertyRelative("id").stringValue != "skeleton-king") continue;
+                    item.FindPropertyRelative("arena").rectValue = RoyalArena;
+                    break;
+                }
+                data.ApplyModifiedPropertiesWithoutUndo();
+
+                EditorSceneManager.MarkSceneDirty(zone);
+                if (!EditorSceneManager.SaveScene(zone) || !EditorSceneManager.SaveScene(main))
+                    throw new IOException("Unable to save the royal mausoleum.");
+                var renderer = building.GetComponentInChildren<MeshRenderer>();
+                int floorHits = 0;
+                for (int z = 59; z <= 69; z++)
+                    if (ground.Raycast(new Ray(new Vector3(0f, 2f, z), Vector3.down), out _, 3f))
+                        floorHits++;
+                Debug.Log($"[Royal mausoleum] Uniform scale {RoyalScale}, render size {renderer.bounds.size}. " +
+                    $"Side colliders and boss arena aligned with the walls. Walkable floor: {floorHits}/11 samples.", building);
+            }
+            finally
+            {
+                if (opened && !zone.isDirty) EditorSceneManager.CloseScene(zone, true);
+            }
+        }
+
         private static void TuneCombat(ArmySector sector)
         {
             using var data = new SerializedObject(sector);
@@ -107,7 +177,7 @@ namespace MonsterDigger.Editor
                         item.FindPropertyRelative("awareness").floatValue = 5.2f;
                         item.FindPropertyRelative("leash").floatValue = 6.1f;
                         item.FindPropertyRelative("attackWindup").floatValue = .47f;
-                        item.FindPropertyRelative("arena").rectValue = new Rect(-5.65f, 59.55f, 11.30f, 9.85f);
+                        item.FindPropertyRelative("arena").rectValue = RoyalArena;
                         break;
                 }
             }
@@ -261,9 +331,12 @@ namespace MonsterDigger.Editor
             props.Fit("iron-fence-panel", treasury, new Vector2(14.55f, 44.55f), 15f, new Vector3(2.6f, .92f, .18f));
 
             Transform royal = CemeteryMapAuthoring.Group(root, "07 - Royal mausoleum");
-            Place(mausoleum, royal, new Vector3(0f, .013f, 64.5f), new Vector3(14.45f, 5.1f, 12.32f), 180f, preserveHeight: true);
-            Block(royal, "West wall collision", new Vector3(-6.19f, .64f, 64.6f), new Vector3(.86f, 1.28f, 8.6f));
-            Block(royal, "East wall collision", new Vector3(6.19f, .64f, 64.6f), new Vector3(.86f, 1.28f, 8.6f));
+            var building = (GameObject)PrefabUtility.InstantiatePrefab(mausoleum, royal);
+            building.transform.SetPositionAndRotation(RoyalMausoleumPosition, Quaternion.Euler(0f, 180f, 0f));
+            building.transform.localScale = Vector3.one * RoyalScale;
+            Vector3 wallSize = new(RoyalWallThickness, 1.28f, 8.6f);
+            Block(royal, "West wall collision", new Vector3(-RoyalWallOffset, .64f, 64.6f), wallSize);
+            Block(royal, "East wall collision", new Vector3(RoyalWallOffset, .64f, 64.6f), wallSize);
             Brazier(brazier, royal, new Vector3(-3.45f, 0f, 67.5f));
             Brazier(brazier, royal, new Vector3(3.45f, 0f, 67.5f));
         }
@@ -354,15 +427,14 @@ namespace MonsterDigger.Editor
             glow.gameObject.AddComponent<FakeLightSource>().Configure(lighting, new Color(.65f, .18f, .96f), 1.15f, .32f);
         }
 
-        private static GameObject Place(GameObject prefab, Transform parent, Vector3 position, Vector3 size, float yaw,
-            bool preserveHeight = false)
+        private static GameObject Place(GameObject prefab, Transform parent, Vector3 position, Vector3 size, float yaw)
         {
             var result = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             var bounds = result.GetComponentInChildren<MeshRenderer>().bounds;
             result.transform.localScale = new Vector3(size.x / bounds.size.x, size.y / bounds.size.y, size.z / bounds.size.z);
             result.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             bounds = result.GetComponentInChildren<MeshRenderer>().bounds;
-            result.transform.position += position - new Vector3(bounds.center.x, preserveHeight ? result.transform.position.y : bounds.min.y, bounds.center.z);
+            result.transform.position += position - new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
             return result;
         }
 
