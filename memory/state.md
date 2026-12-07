@@ -15,6 +15,8 @@
   de 1 024 cellules par axe et le contour commun à la falaise et au support
   physique. Le rebord soutient les clôtures existantes. Le pont conserve
   son tablier texturé, avec un fond de platelage et des rives jointives.
+  Les décors du pont nord et de l’amorce du marais utilisent chacun une
+  échelle uniforme dérivée de leur longueur existante.
   Les fouilles excluent le tablier et le vide. Des pierres irrégulières
   habillent le rebord extérieur de la zone sûre, avec le matériau des
   rochers existants et sans collider. [Diagnostic et recette](../docs/CEMETERY_GROUND_HOTFIX.md)

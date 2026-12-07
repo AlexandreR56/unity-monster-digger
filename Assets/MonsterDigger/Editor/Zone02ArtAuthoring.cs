@@ -68,17 +68,70 @@ namespace MonsterDigger.Editor
             }
         }
 
+        [MenuItem("Tools/Monster Digger/Match footbridge proportions")]
+        public static void MatchFootbridgeProportions()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Set bridge proportions in Edit Mode.");
+
+            Scene main = SceneManager.GetSceneByPath(MainPath);
+            if (!main.isLoaded)
+                throw new InvalidOperationException("Open Main in Edit Mode.");
+            Scene zone = SceneManager.GetSceneByPath(ZonePath);
+            if (main.isDirty || (zone.isLoaded && zone.isDirty))
+                throw new InvalidOperationException("Save scene edits before adjusting the bridges.");
+
+            bool openForEdit = !zone.isLoaded;
+            if (openForEdit) zone = EditorSceneManager.OpenScene(ZonePath, OpenSceneMode.Additive);
+            try
+            {
+                Transform FindBridge(Scene scene, string name) => scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+                    .Single(item => item.name == name);
+
+                Transform crossing = FindBridge(main, "Gothic footbridge art");
+                Transform swamp = FindBridge(zone, "Swamp footbridge stub");
+                MatchExistingBridge(crossing);
+                MatchExistingBridge(swamp);
+                if (!EditorSceneManager.SaveScene(main) || !EditorSceneManager.SaveScene(zone))
+                    throw new InvalidOperationException("Could not save both bridge instances.");
+            }
+            finally
+            {
+                if (openForEdit && !zone.isDirty) EditorSceneManager.CloseScene(zone, true);
+            }
+        }
+
+        private static void MatchExistingBridge(Transform bridge)
+        {
+            MeshRenderer deck = FootbridgeDeck(bridge);
+            Bounds before = deck.bounds;
+            float scale = bridge.localScale.z;
+            SetFootbridgeScale(bridge, deck, scale, before.center.x, before.center.z);
+            Bounds after = deck.bounds;
+            Debug.Log($"[Footbridge] {bridge.name} at uniform {scale:0.#####}. " +
+                $"Deck width {before.size.x:0.00} → {after.size.x:0.00}, " +
+                $"length {before.size.z:0.00} → {after.size.z:0.00}.", bridge);
+        }
+
+        private static MeshRenderer FootbridgeDeck(Transform bridge) =>
+            bridge.GetComponentsInChildren<MeshRenderer>().Single(renderer => renderer.name.Contains("Deck"));
+
+        private static void SetFootbridgeScale(Transform bridge, MeshRenderer deck, float scale, float centerX, float centerZ)
+        {
+            bridge.localScale = Vector3.one * scale;
+            Vector3 center = deck.bounds.center;
+            bridge.position += new Vector3(centerX - center.x, 0f, centerZ - center.z);
+        }
+
         private static void InstallBridge(Transform parent, GameObject model)
         {
             var bridge = Place(model, parent, "Gothic footbridge art");
             bridge.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
-            Transform deck = bridge.GetComponentsInChildren<MeshRenderer>().Single(renderer => renderer.name.Contains("Deck")).transform;
-            Bounds deckBounds = deck.GetComponent<Renderer>().bounds;
-            // Keep the walkable plane and rails authored for the CharacterController and the NavMesh.
-            Vector3 scale = new(4.65f / deckBounds.size.x, 3.35f, 6.65f / deckBounds.size.z);
-            bridge.transform.localScale = scale;
-            deckBounds = deck.GetComponent<Renderer>().bounds;
-            bridge.transform.position += new Vector3(-deckBounds.center.x, -.04f, 19.95f - deckBounds.center.z);
+            MeshRenderer deck = FootbridgeDeck(bridge.transform);
+            // The deck is modeled around Y = 0. Keep that datum near the separate walkable plane.
+            bridge.transform.position += Vector3.down * .04f;
+            SetFootbridgeScale(bridge.transform, deck, 6.65f / deck.bounds.size.z, 0f, 19.95f);
             foreach (Transform item in parent)
             {
                 if (item.name is "Deck board" or "Bridge post")
@@ -141,14 +194,11 @@ namespace MonsterDigger.Editor
         private static void InstallSwampApproach(Transform parent, GameObject model)
         {
             var bridge = Place(model, parent, "Swamp footbridge stub");
-            var renderers = bridge.GetComponentsInChildren<MeshRenderer>();
-            var deck = renderers.Single(renderer => renderer.name.Contains("Deck"));
-            foreach (var renderer in renderers)
+            MeshRenderer deck = FootbridgeDeck(bridge.transform);
+            foreach (var renderer in bridge.GetComponentsInChildren<MeshRenderer>())
                 renderer.enabled = renderer == deck;
-            Bounds bounds = deck.bounds;
-            bridge.transform.localScale = new Vector3(3.55f / bounds.size.x, 3f, 3f / bounds.size.z);
-            bounds = deck.bounds;
-            bridge.transform.position += new Vector3(1f - bounds.center.x, -.04f, 74f - bounds.center.z);
+            bridge.transform.position += Vector3.down * .04f;
+            SetFootbridgeScale(bridge.transform, deck, 3f / deck.bounds.size.z, 1f, 74f);
         }
 
         private static void Cloud(Transform layer, Sprite sprite, Vector3 position, float width, float opacity, float angle)

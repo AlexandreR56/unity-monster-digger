@@ -40,6 +40,11 @@ système de combat, les découvertes et la sauvegarde Brototo. Le terrain peint
 de départ est repris dans une copie percée autour du plateau. Les groupes
 visuels des anciens secteurs extérieurs sont désactivés dans Main. La
 passerelle et ses colliders appartiennent à Main.
+Le décor de la passerelle utilise le même facteur de 11,47808 sur les trois
+axes. L’amorce du marais reprend son propre facteur de 5,17808. Le menu
+**Tools → Monster Digger → Match footbridge proportions** applique le facteur
+Z de chaque instance à ses deux autres axes, autour du centre du tablier.
+La navigation repose sur le maillage de marche séparé.
 Le portail nord est la seule sortie de la zone sûre. Les anciennes
 ouvertures à l’est, à l’ouest et au sud sont fermées par un muret surmonté
 d’une grille fixe. Leurs colliders ont été conservés comme limites permanentes.
