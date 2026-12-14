@@ -50,6 +50,7 @@ namespace MonsterDigger.Creatures
         internal bool CombatTerritoryResident => territoryStreaming == null || territoryStreaming.TerritorySurface != null;
         internal bool PlayerInAbandonedCemetery =>
             territoryStreaming != null ? territoryStreaming.PlayerOnDestination : !sector.IsSafe(player.transform.position);
+        internal Renderer LaboratoryRoof => canopy.Roof;
         internal ArmySector Sector => sector;
         internal PlayerMovement ExplorationMotor => player;
         internal PlayerCameraFollow ExplorationFollow => follow;

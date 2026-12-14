@@ -76,7 +76,8 @@
   d’armée active. L’échoppe reprend la palette du laboratoire et le gobelin
   utilise le rig Auto-Rig Pro et les trois prises Mixamo fournies. Le vendeur
   se tient devant l’échoppe à l’échelle 0,67, éclairé par un point chaud local.
-  Le panneau élargi porte SHOP en lettres dorées.
+  Les panneaux dorés SHOP et LABO font face à la caméra. LABO est placé juste au-dessus du toit.
+  Toucher SHOP a le même effet que toucher l’échoppe.
   La boutique s’ouvre à 1,15 m du gobelin. Après CLOSE, toucher le vendeur ou
   l’échoppe la rouvre. De loin, le toucher dirige le joueur au comptoir.
   Le cadrage couvre 3,06 m de hauteur pour montrer l’échoppe

@@ -55,6 +55,9 @@ namespace MonsterDigger.Exploration
         private bool open, oldHudEnabled, oldHudInput, buying;
         private Camera view;
         private Transform vendorHead;
+        private Transform shopSign, labSign;
+        private Renderer labRoof;
+        private Vector3 shopTop, labTop;
         private Vector3 previousPosition, targetPosition;
         private Quaternion previousRotation, targetRotation;
         private float previousFov;
@@ -83,7 +86,14 @@ namespace MonsterDigger.Exploration
         private void Start()
         {
             view = exploration.View;
-            BuildSign();
+            shopSign = stall.Find("Sign");
+            labSign = Instantiate(shopSign, stall);
+            labSign.name = "Lab sign";
+            labRoof = laboratory.LaboratoryRoof;
+            shopTop = RoofTop(stall.Find("Stall").GetComponentInChildren<MeshRenderer>());
+            labTop = RoofTop(labRoof);
+            BuildSign(shopSign, "SHOP");
+            BuildSign(labSign, "LABO");
             wallet = worldHud.GetComponent<ExplorationHud>().Wallet;
             walletParent = wallet.parent;
             foreach (var coin in purchaseCoins)
@@ -108,20 +118,24 @@ namespace MonsterDigger.Exploration
             Refresh();
         }
 
-        private void BuildSign()
+        private static Vector3 RoofTop(Renderer roof)
         {
-            var board = stall.Find("Sign");
-            var label = new GameObject("SHOP", typeof(RectTransform)).AddComponent<TextMeshPro>();
+            var bounds = roof.bounds;
+            return bounds.center + Vector3.up * bounds.extents.y;
+        }
+
+        private void BuildSign(Transform board, string title)
+        {
+            var label = new GameObject(title, typeof(RectTransform)).AddComponent<TextMeshPro>();
             var rect = label.rectTransform;
             rect.SetParent(board, false);
-            rect.localPosition = Vector3.forward * .6f;
-            rect.localRotation = Quaternion.Euler(0, 180, 0);
+            rect.localPosition = Vector3.back * .6f;
             // Keep the letters proportional on the stretched wooden board.
             var size = board.localScale;
             rect.localScale = new Vector3(1f / size.x, 1f / size.y, 1f / size.z);
             rect.sizeDelta = new Vector2(size.x - .1f, size.y - .04f);
             label.font = buyLabel.font;
-            label.text = "SHOP";
+            label.text = title;
             label.alignment = TextAlignmentOptions.Center;
             label.color = Gold;
             label.textWrappingMode = TextWrappingModes.NoWrap;
@@ -210,7 +224,9 @@ namespace MonsterDigger.Exploration
             var local = new Ray(stall.InverseTransformPoint(ray.origin), stall.InverseTransformDirection(ray.direction));
             var building = new Bounds(Vector3.up * 1.55f, new Vector3(3.9f, 3.1f, 2.7f));
             var goblin = new Bounds(vendor.transform.position + Vector3.up * .52f, new Vector3(.9f, 1.16f, .9f));
-            if (!building.IntersectRay(local) && !goblin.IntersectRay(ray)) return false;
+            var signRay = new Ray(shopSign.InverseTransformPoint(ray.origin), shopSign.InverseTransformDirection(ray.direction));
+            if (!building.IntersectRay(local) && !goblin.IntersectRay(ray) &&
+                !new Bounds(Vector3.zero, Vector3.one).IntersectRay(signRay)) return false;
 
             waitForExit = false;
             if (WithinReach(vendor.transform.position, reach + .25f)) Open();
@@ -353,11 +369,21 @@ namespace MonsterDigger.Exploration
 
         private void LateUpdate()
         {
-            if (!open) return;
-            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.realtimeSinceStartup - openedAt) / .32f));
-            view.transform.SetPositionAndRotation(Vector3.Lerp(previousPosition, targetPosition, t),
-                Quaternion.Slerp(previousRotation, targetRotation, t));
-            view.fieldOfView = Mathf.Lerp(previousFov, ShopFov, t);
+            if (open)
+            {
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.realtimeSinceStartup - openedAt) / .32f));
+                view.transform.SetPositionAndRotation(Vector3.Lerp(previousPosition, targetPosition, t),
+                    Quaternion.Slerp(previousRotation, targetRotation, t));
+                view.fieldOfView = Mathf.Lerp(previousFov, ShopFov, t);
+            }
+
+            // Offset in the camera plane so the clearance stays legible from above.
+            var cameraTransform = view.transform;
+            Vector3 clearance = cameraTransform.up * .5f;
+            shopSign.SetPositionAndRotation(shopTop + clearance, cameraTransform.rotation);
+            bool showLab = !open && labRoof.enabled && labRoof.gameObject.activeInHierarchy;
+            if (labSign.gameObject.activeSelf != showLab) labSign.gameObject.SetActive(showLab);
+            if (showLab) labSign.SetPositionAndRotation(labTop + cameraTransform.up * .26f, cameraTransform.rotation);
         }
 
         private void Close()

@@ -288,7 +288,7 @@ namespace MonsterDigger.Editor
 
                 var trim = MaterialAt("Stall trim", new Color(.22f, .12f, .13f));
                 var flame = MaterialAt("Stall amber", new Color(.99f, .68f, .27f), true);
-                Block(root.transform, "Sign", new Vector3(1.48f, 1.56f, 1.28f), new Vector3(1.15f, .46f, .11f), trim);
+                Block(root.transform, "Sign", Vector3.up * (facade.bounds.max.y + .5f), new Vector3(1.15f, .46f, .11f), trim);
                 var lanterns = Point(root.transform, "Open lanterns", Vector3.zero);
                 foreach (float x in new[] { -.84f, .84f })
                     Block(lanterns, "Counter lamp", new Vector3(x, .92f, .92f), new Vector3(.075f, .10f, .04f), flame);
