@@ -107,9 +107,19 @@ namespace MonsterDigger.Exploration
             exploration.InventoryChanged += RefreshInventory;
         }
 
+        internal RectTransform Wallet => (RectTransform)gold.transform.parent.parent;
+
         private void Start()
         {
             bag.fontSize = armyNumber.fontSize;
+            // The navigation cards and wallet have different parent scales.
+            float counterHeight = bag.fontSize * bag.transform.lossyScale.y;
+            foreach (var amount in new[] { gold, Wallet.Find("Status_Gem/Text_Value").GetComponent<TMP_Text>() })
+            {
+                amount.enableAutoSizing = false;
+                amount.fontSize = counterHeight / amount.transform.lossyScale.y;
+                amount.textWrappingMode = TextWrappingModes.NoWrap;
+            }
             bag.color = armyNumber.color;
             bag.enableVertexGradient = false;
             bag.outlineColor = armyNumber.outlineColor = new Color32(0, 0, 0, 255);

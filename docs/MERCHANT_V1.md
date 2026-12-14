@@ -1,21 +1,31 @@
 # Marchand et équipements
 
 Dans `Main`, l’échoppe fait face à l’aire de circulation à l’est du laboratoire,
-sur la route du retour depuis le pont. Le gobelin accueille le joueur au sol, légèrement sur le côté devant
+sur la route du retour depuis le pont. Le gobelin accueille le joueur au sol, au centre devant
 l’échoppe. Son instance utilise une échelle de 0,67, soit environ un mètre
 du sol au sommet du chapeau. Le côté du comptoir reprend la couleur du
 projecteur d’établi et le halo ambré du sol du laboratoire. Le projecteur
-local sans ombres s’active dans le voisinage du marchand. Le comptoir expose les équipements et l’aperçu du prochain niveau.
-Le bouton SHOP apparaît à 2,45 m du gobelin ou du point devant le comptoir.
-Avant le déblocage, le catalogue est consultable et indique le coffre gardé d’Ossia à ouvrir. La boutique prend la pause modale Brototo, cadre le comptoir avec
-la caméra principale et laisse le joueur revenir librement à l’exploration.
+local sans ombres s’active dans le voisinage du marchand.
+
+La boutique s’ouvre automatiquement à 1,15 m du gobelin. Après CLOSE ou un
+appui hors du panneau, il faut s’éloigner à plus de 1,40 m du vendeur
+pour réarmer cette ouverture. Un appui sur le
+gobelin ou l’échoppe permet de rouvrir immédiatement à proximité. De plus
+loin, le même geste dirige le joueur vers le comptoir via le NavMesh.
+Avant le déblocage, le catalogue indique le coffre gardé d’Ossia à ouvrir.
+
+Pendant la pause modale Brototo, la caméra principale cadre le gobelin en pied
+devant sa boutique. Le champ vertical entre la grille et le portefeuille
+couvre 3,06 m au niveau du vendeur. Le fossoyeur et
+son escorte sont masqués pendant ce plan. Les articles restent dans la grille.
+Le portefeuille d’exploration conserve ses deux compteurs au même emplacement.
 Le salut du gobelin et les lanternes signalent l’ouverture en jeu.
 [Demande d’origine](MERCHANT_V1_BRIEF.md)
 
 La boutique reprend les vignettes du sac sur deux rangées de trois. Chaque
 case indique le prix du prochain niveau en or, en rouge si le solde est
 insuffisant, ou MAX au dernier palier. Command affiche SOON. Toucher une
-case sélectionne l’aperçu. Seul BUY déclenche l’achat. Les nombres indiquent le
+case affiche le détail du palier. Seul BUY déclenche l’achat. Les nombres indiquent le
 niveau, la statistique, le prix et l’or manquant. Les pièces utilisent le
 symbole du portefeuille, et le cadenas, la coche et l’alerte signalent les
 états d’achat. Les paliers affichent Common en blanc, Rare en bleu et Epic
@@ -84,8 +94,8 @@ et le stockage existant reprend le dernier instantané complet.
 | Échoppe | Export web fourni, 5 759 triangles. Deux triangles parasites retirés devant le comptoir. Albédo ramené à 1K, toile, bois et pierre harmonisés à partir de la palette du pavillon. | `Merchant Stall.prefab`, 5 757 triangles, matériau URP, QuickOutline 1,5, collision rectangulaire et obstacle NavMesh. |
 | Gobelin | Export web fourni, 2 173 610 triangles. Réduction à environ 5 200 triangles, reprojection de l’albédo et rig Humanoid Auto-Rig Pro dans Blender. | `Merchant Goblin.prefab`, albédo 1K, matériau URP, QuickOutline 1,5. |
 | Animations du vendeur | Trois FBX Mixamo, un squelette de 65 os et une prise chacun. Neutral Idle ≈ 8,77 s, Waving ≈ 3,17 s, Dwarf Idle ≈ 2,00 s à 30 i/s. | Contrôleur dédié. Boucle idle, salut et idle alternatif ponctuels, root motion désactivé. |
-| Pelle et détecteur | Meshes, UV et attaches du fossoyeur. Variantes argent puis or ciblées sur le métal. | Matériaux partagés entre le joueur et les aperçus du comptoir. |
-| Sac et bottes | UV existants du joueur. Deux variantes 1K communes aux deux emplacements et aperçus découpés à partir du même maillage. | Deux emplacements de matériau supplémentaires sur le corps, avec conservation du skin et des autres matériaux. |
+| Pelle et détecteur | Meshes, UV et attaches du fossoyeur. Variantes argent puis or ciblées sur le métal. | Matériaux appliqués aux outils du joueur. |
+| Sac et bottes | UV existants du joueur. Deux variantes 1K communes aux deux emplacements. | Deux emplacements de matériau supplémentaires sur le corps, avec conservation du skin et des autres matériaux. |
 
 La pondération des épaules, des bras et des mains est limitée au volume
 des manches et des bras. Dans l’échantillon Blender du bas du manteau,
@@ -108,7 +118,7 @@ Ouvrir `Main` et lancer **Tools / Monster Digger / Validate Merchant V1**.
 La recette utilise une copie temporaire de la scène et un portefeuille isolé.
 Elle vérifie le coffre réel dans la scène additive après simulation des
 deux défaites, le salut à la première visite, les prix et les niveaux,
-le double clic, le solde insuffisant, la fermeture, le schéma 3 et le
+le double clic, le solde insuffisant, la fermeture, la réouverture tactile, le schéma 3 et le
 refus d’une transaction quand le fichier temporaire n’est pas accessible.
 Les injections servent à couvrir les paliers. Le rythme économique
 complet reste à mesurer sur une partie neuve sans aide.
@@ -126,7 +136,7 @@ téléphone physique attendent la validation du rythme économique.
 [Comparatif en boutique](../art-exports/meshy/merchant-stall/checks/comparatif-boutique.jpg) ·
 [Vue en jeu](../art-exports/meshy/merchant-stall/checks/en-jeu.jpg)
 
-Le comparatif des trois paliers est documenté en boutique. Les photos
+Les captures de la boutique ci-dessus précèdent le cadrage sur le vendeur. Les photos
 comparatives des trois paliers pendant une vraie fouille restent à compléter
 sur téléphone.
 
@@ -138,7 +148,7 @@ sur téléphone.
   et les variantes de matériaux.
 - `MerchantShop.cs`, `MerchantUpgrades.cs` et leurs raccordements dans
   `GravediggerExploration.cs`, `GravediggerToolPose.cs`, `ExcavationSite.cs`,
-  `ExplorationEffects.cs`, `GuardedCemeteryChest.cs` et `LaboratoryController.cs`.
+  `CemeteryTapMovement.cs`, `ExplorationHud.cs`, `ExplorationEffects.cs`, `GuardedCemeteryChest.cs` et `LaboratoryController.cs`.
 - `EconomyState.cs`, `PlayerMovement.cs` et `ArmySector.cs` pour le portefeuille,
   le moteur de déplacement, les victoires et les tables de fouille.
 - `MerchantAuthoring.cs`, `MerchantVendorAuthoring.cs`,

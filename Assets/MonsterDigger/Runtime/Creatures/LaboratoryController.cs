@@ -238,6 +238,24 @@ namespace MonsterDigger.Creatures
             return true;
         }
 
+        internal void HidePartyForMerchant(System.Collections.Generic.List<Renderer> hidden)
+        {
+            Hide(player.transform);
+            foreach (var member in army.Members)
+                Hide(member.Motion.creature);
+
+            void Hide(Transform root)
+            {
+                if (root == null) return;
+                foreach (var renderer in root.GetComponentsInChildren<Renderer>())
+                {
+                    if (renderer.forceRenderingOff) continue;
+                    renderer.forceRenderingOff = true;
+                    hidden.Add(renderer);
+                }
+            }
+        }
+
         internal bool HasCompanionBeyond(float north)
         {
             foreach (var member in army.Members)

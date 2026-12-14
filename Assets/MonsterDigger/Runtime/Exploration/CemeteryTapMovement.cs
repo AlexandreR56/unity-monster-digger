@@ -16,6 +16,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private PlayerMovement player;
         [SerializeField] private FloatingJoystick joystick;
         [SerializeField] private Terrain ground;
+        [SerializeField] private MerchantShop merchant;
         [SerializeField] private CemeteryTerritoryStreaming territoryStreaming;
         [SerializeField] private Collider[] gateBlockers;
         [SerializeField] private ExplorationEffects effects;
@@ -119,8 +120,17 @@ namespace MonsterDigger.Exploration
             ClearFeedback();
             // Project the release against the current camera so the marker matches the visible ground.
             Ray ray = effects.View.ScreenPointToRay(released);
-            if (!surface.Raycast(ray, out float distance)) return;
-            Vector3 target = ray.GetPoint(distance);
+            Vector3 target;
+            if (merchant != null && merchant.TryHandleTap(ray, out var approach))
+            {
+                if (!approach.HasValue) return;
+                target = approach.Value;
+            }
+            else
+            {
+                if (!surface.Raycast(ray, out float distance)) return;
+                target = ray.GetPoint(distance);
+            }
             if (PrepareNavigation())
                 MoveTo(target);
             else

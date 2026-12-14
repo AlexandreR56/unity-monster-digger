@@ -76,9 +76,14 @@
   d’armée active. L’échoppe reprend la palette du laboratoire et le gobelin
   utilise le rig Auto-Rig Pro et les trois prises Mixamo fournies. Le vendeur
   se tient devant l’échoppe à l’échelle 0,67, éclairé par un point chaud local.
-  SHOP apparaît près du comptoir ou du gobelin. Le catalogue consultable
-  avant déblocage reprend la grille du sac (3 × 2), avec prix par article
-  et achat via BUY. Cette révision reste à valider en jeu.
+  Le panneau élargi porte SHOP en lettres dorées.
+  La boutique s’ouvre à 1,15 m du gobelin. Après CLOSE, toucher le vendeur ou
+  l’échoppe la rouvre. De loin, le toucher dirige le joueur au comptoir.
+  Le cadrage couvre 3,06 m de hauteur pour montrer l’échoppe
+  et le gobelin en pied au-dessus de la grille du sac (3 × 2),
+  sans objets 3D ni croix. L’or et les diamants restent en place, avec des
+  chiffres de la taille du compteur du sac. Prix par article et achat via BUY
+  après déblocage. Cette révision reste à valider en jeu.
   Avant cette révision, la recette Play Mode et la compilation des scripts Android
   standard et EverMaker sont passées. La recette sur téléphone reste ouverte.
   Les 17 fichiers source du marchand ont été archivés et vérifiés par SHA-256.

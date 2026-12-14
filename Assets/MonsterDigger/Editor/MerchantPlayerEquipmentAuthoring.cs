@@ -14,8 +14,8 @@ namespace MonsterDigger.Editor
         private const string Player = "Assets/MonsterDigger/Art/Gravedigger/Gravedigger.fbx";
         private const string Selection = "Assets/MonsterDigger/Editor/Merchant/PlayerEquipmentUV.png";
 
-        internal static (Renderer Bag, Renderer Boots) Apply(GravediggerExploration exploration,
-            SerializedProperty bag, SerializedProperty boots, Transform showcase, string art)
+        internal static void Apply(GravediggerExploration exploration,
+            SerializedProperty bag, SerializedProperty boots, string art)
         {
             using var state = new SerializedObject(exploration);
             var player = (Component)state.FindProperty("player").objectReferenceValue;
@@ -48,11 +48,6 @@ namespace MonsterDigger.Editor
 
             MerchantAuthoring.BindMaterials(bag, baseMaterial, "PlayerEquipment");
             MerchantAuthoring.BindMaterials(boots, baseMaterial, "PlayerEquipment");
-
-            return (
-                Preview(showcase, original, faces[1], baseMaterial, art, "Bag", .58f, 180f),
-                Preview(showcase, original, faces[2], baseMaterial, art, "Boots", .43f, -23f)
-            );
         }
 
         private static int[][] SplitFaces(Mesh original, int bodyIndex)
@@ -87,56 +82,6 @@ namespace MonsterDigger.Editor
             {
                 Object.DestroyImmediate(mask);
             }
-        }
-
-        private static Renderer Preview(Transform parent, Mesh original, int[] faces, Material material,
-            string art, string name, float height, float angle)
-        {
-            var remapped = new Dictionary<int, int>();
-            var positions = new List<Vector3>();
-            var normals = new List<Vector3>();
-            var coordinates = new List<Vector2>();
-            Vector3[] source = original.vertices;
-            Vector3[] sourceNormals = original.normals;
-            Vector2[] uv = original.uv;
-            var indices = new int[faces.Length];
-            for (int i = 0; i < faces.Length; i++)
-            {
-                int index = faces[i];
-                if (!remapped.TryGetValue(index, out int replacement))
-                {
-                    replacement = positions.Count;
-                    remapped.Add(index, replacement);
-                    positions.Add(source[index]);
-                    normals.Add(sourceNormals[index]);
-                    coordinates.Add(uv[index]);
-                }
-                indices[i] = replacement;
-            }
-            var mesh = new Mesh { name = name + " preview" };
-            mesh.SetVertices(positions);
-            mesh.SetNormals(normals);
-            mesh.SetUVs(0, coordinates);
-            mesh.SetTriangles(indices, 0);
-            mesh.RecalculateBounds();
-
-            var holder = new GameObject(name + " preview").transform;
-            holder.SetParent(parent, false);
-            holder.localRotation = Quaternion.Euler(0, angle, 0);
-            var item = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
-            item.transform.SetParent(holder, false);
-            float scale = height / Mathf.Max(.01f, mesh.bounds.size.y);
-            item.transform.localScale = Vector3.one * scale;
-            item.transform.localPosition = -mesh.bounds.center * scale;
-            item.GetComponent<MeshFilter>().sharedMesh = SaveMesh(mesh, art + name + " Preview.asset");
-            var renderer = item.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            var outline = item.AddComponent<Outline>();
-            outline.OutlineWidth = 1.5f;
-            outline.OutlineMode = Outline.Mode.OutlineVisible;
-            outline.OutlineColor = new Color32(26, 16, 29, 255);
-            holder.gameObject.SetActive(false);
-            return renderer;
         }
 
         private static Mesh SaveMesh(Mesh source, string path)

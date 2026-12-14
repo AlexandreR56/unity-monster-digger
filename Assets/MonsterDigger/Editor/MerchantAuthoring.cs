@@ -28,7 +28,6 @@ namespace MonsterDigger.Editor
         private const string Tools = "Assets/MonsterDigger/Art/Gravedigger/Equipment/";
         private const string KitSprites = "Assets/Layer Lab/GUI-TheStone/ResourceData/Sprites/";
         private const string Item = "Components/Icon_ItemIcons_(original)/Icon_ItemIcon_";
-        private const string Demo = "Demo/Demo_Icon/Icon_";
         private static readonly Vector2 Centre = Vector2.one * .5f;
 
         [MenuItem("Tools/Monster Digger/Install Merchant V1")]
@@ -82,14 +81,6 @@ namespace MonsterDigger.Editor
             GameObject stall = (GameObject)PrefabUtility.InstantiatePrefab(BuildStall(workbenchLight), scenery);
             stall.name = "Merchant stall";
             stall.transform.SetPositionAndRotation(new Vector3(5.9f, .02f, 11.6f), Quaternion.Euler(0, 211f, 0));
-            Transform previewAnchor = stall.transform.Find("Showcase");
-            var detector = DisplayTool(previewAnchor, "gravedigger-detector", "Detector preview", .66f);
-            var shovel = DisplayTool(previewAnchor, "gravedigger-shovel", "Shovel preview", .78f);
-            previewAnchor.Find("Detector preview").localRotation = Quaternion.Euler(12, 180, -10);
-            previewAnchor.Find("Shovel preview").localRotation = Quaternion.Euler(-8, 24, 24);
-            previewAnchor.Find("Shovel preview").localPosition = Vector3.up * .09f;
-            foreach (Transform holder in previewAnchor) holder.gameObject.SetActive(false);
-
             var upgradeData = new SerializedObject(upgrade);
             upgradeData.FindProperty("wallet").objectReferenceValue = wallet;
             upgradeData.FindProperty("exploration").objectReferenceValue = exploration;
@@ -104,8 +95,8 @@ namespace MonsterDigger.Editor
                 offers.GetArrayElementAtIndex(i).FindPropertyRelative("icon").objectReferenceValue = icons[i];
             BindMaterials(offers.GetArrayElementAtIndex(0), "gravedigger-detector", "Detector");
             BindMaterials(offers.GetArrayElementAtIndex(1), "gravedigger-shovel", "Shovel");
-            var (bag, boots) = MerchantPlayerEquipmentAuthoring.Apply(exploration,
-                offers.GetArrayElementAtIndex(2), offers.GetArrayElementAtIndex(3), previewAnchor, Art);
+            MerchantPlayerEquipmentAuthoring.Apply(exploration,
+                offers.GetArrayElementAtIndex(2), offers.GetArrayElementAtIndex(3), Art);
             upgradeData.ApplyModifiedPropertiesWithoutUndo();
             ApplyVictoryGold(manager.GetComponent<ArmySector>());
 
@@ -123,14 +114,6 @@ namespace MonsterDigger.Editor
             safe.gameObject.AddComponent<FoundationSafeArea>();
 
             const string iconButton = "Prefabs_Component_Buttons/Button_IconType_Square01";
-            var accessRect = UI.Instantiate(iconButton, safe, "Merchant access");
-            UI.Anchor(accessRect, new Vector2(.5f, 0), Centre, new Vector2(0, 343), 1f);
-            accessRect.sizeDelta = new Vector2(142, 142);
-            var access = accessRect.GetComponent<Button>();
-            var accessIcon = accessRect.Find("Icon").GetComponent<Image>();
-            var accessLock = Icon(accessRect, "Guarded chest lock", Centre, new Vector2(40, -36),
-                Vector2.one * 52, UI.Picto("Lock"));
-
             var panel = UI.Stretch(UI.NewRect(safe, "Shop"));
             var panelCanvas = panel.gameObject.AddComponent<Canvas>();
             panel.gameObject.AddComponent<GraphicRaycaster>();
@@ -141,10 +124,6 @@ namespace MonsterDigger.Editor
             foreach (Transform child in card)
                 child.gameObject.SetActive(false);
 
-            var close = UI.Instantiate("Prefabs_Demo_UI/Button_Close", panel, "Close merchant").GetComponent<Button>();
-            var topRight = new Vector2(1f, 1f);
-            UI.Anchor((RectTransform)close.transform, topRight, topRight, new Vector2(-40, -36), 1f);
-
             var gold = Sprite("Demo/Demo_UI/Status_Icon_Coin.Png");
             var buy = TextButton(card, "Buy next level", Centre, new Vector2(0, -184), new Vector2(582, 108),
                 out TMP_Text buyLabel);
@@ -152,11 +131,6 @@ namespace MonsterDigger.Editor
             buyLabel.fontSize = 55;
             var buyIcon = Icon(buy.transform, "Purchase currency or state", Centre, new Vector2(-62, 0),
                 Vector2.one * 54, gold);
-            var balance = Label(panel, buyLabel, "Merchant gold", Vector2.up, new Vector2(193, -91),
-                new Vector2(155, 81), 55);
-            balance.alignment = TextAlignmentOptions.MidlineLeft;
-            balance.color = new Color(1, .84f, .45f);
-            Icon(panel, "Gold symbol", Vector2.up, new Vector2(78, -91), Vector2.one * 60, gold);
             var currentIcon = Icon(card, "Equipped category", Centre, new Vector2(-178, 52),
                 Vector2.one * 74, icons[0]);
             var currentLevel = Label(card, buyLabel, "Equipped level", Centre, new Vector2(-64, 52),
@@ -186,16 +160,13 @@ namespace MonsterDigger.Editor
 
             TMP_Text previewLabel = Label(panel, buyLabel, "Preview level", Centre, new Vector2(-226, 40),
                 new Vector2(470, 72), 36);
-            previewLabel.color = balance.color;
-            var detailIcon = Icon(panel, "Selected equipment icon", Centre, new Vector2(0, 190),
-                Vector2.one * 245, null);
             var toast = Icon(safe, "Merchant unlocked", new Vector2(.5f, 1f), new Vector2(0, -291),
                 Vector2.one * 105, UI.Picto("Unlock"));
-            toast.color = balance.color;
+            toast.color = new Color(1, .84f, .45f);
             var coins = new Image[4];
             for (int i = 0; i < coins.Length; i++)
             {
-                coins[i] = Icon(balance.transform, "Purchase coin " + i, Centre, Vector2.zero, Vector2.one * 55,
+                coins[i] = Icon(buy.transform, "Purchase coin " + i, Centre, Vector2.zero, Vector2.one * 55,
                     gold);
                 coins[i].enabled = false;
             }
@@ -212,20 +183,18 @@ namespace MonsterDigger.Editor
                 ("worldHud", world.GetComponent<Canvas>()), ("worldHudInput", world.GetComponent<GraphicRaycaster>()),
                 ("occlusion", occlusion), ("sideFill", stall.transform.Find("Side fill").GetComponent<Light>()),
                 ("stall", stall.transform), ("interaction", stall.transform.Find("Interaction")),
-                ("showcase", previewAnchor), ("unlockedLanterns", stall.transform.Find("Open lanterns").gameObject),
+                ("unlockedLanterns", stall.transform.Find("Open lanterns").gameObject),
                 ("vendor", stall.transform.Find("Vendor").GetComponentInChildren<Animator>(true)),
-                ("access", access), ("close", close), ("buy", buy), ("panel", panel.gameObject),
+                ("buy", buy), ("panel", panel.gameObject),
                 ("panelCanvas", panelCanvas),
-                ("accessIcon", accessIcon), ("accessLock", accessLock), ("balance", balance),
                 ("currentIcon", currentIcon), ("currentLevel", currentLevel), ("rarity", rarity),
                 ("comparison", comparison), ("status", status), ("statusIcon", statusIcon),
                 ("buyLabel", buyLabel), ("buyIcon", buyIcon), ("toast", toast),
                 ("inventoryCell", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/Creatures/PolishUI/InventoryCell.png")),
-                ("merchantIcon", UI.Picto("Shop")), ("chestIcon", Sprite(Demo + "MenuIcon_Chest.Png")), ("goldIcon", gold),
+                ("goldIcon", gold),
                 ("lockIcon", UI.Picto("Lock")), ("checkIcon", UI.Picto("Check")), ("warningIcon", UI.Picto("Warning")),
                 ("previewLabel", previewLabel),
-                ("detailIcon", detailIcon), ("detectorPreview", detector), ("shovelPreview", shovel),
-                ("bagPreview", bag), ("bootsPreview", boots), ("sound", source),
+                ("sound", source),
                 ("purchaseSound", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Brototo/Gameplay/Audio/StarChimeFinish.wav")),
                 ("unlockSound", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Brototo/Gameplay/Audio/Discovery.wav"))
             })
@@ -237,7 +206,9 @@ namespace MonsterDigger.Editor
             shopData.ApplyModifiedPropertiesWithoutUndo();
             toast.gameObject.SetActive(false);
             panel.gameObject.SetActive(false);
-            access.gameObject.SetActive(false);
+            using var navigation = new SerializedObject(manager.GetComponent<CemeteryTapMovement>());
+            navigation.FindProperty("merchant").objectReferenceValue = canvas.GetComponent<MerchantShop>();
+            navigation.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void SetChestReward()
@@ -317,11 +288,7 @@ namespace MonsterDigger.Editor
 
                 var trim = MaterialAt("Stall trim", new Color(.22f, .12f, .13f));
                 var flame = MaterialAt("Stall amber", new Color(.99f, .68f, .27f), true);
-                Block(root.transform, "Sign", new Vector3(1.48f, 1.56f, 1.28f), new Vector3(.43f, .39f, .11f), trim);
-                var sign = Point(root.transform, "Upgrade sign", new Vector3(1.48f, 1.56f, 1.35f)).gameObject.AddComponent<SpriteRenderer>();
-                sign.sprite = UI.Picto("Arrow_Up");
-                sign.color = new Color(1f, .80f, .42f);
-                sign.transform.localScale = Vector3.one * (.26f / sign.sprite.bounds.size.y);
+                Block(root.transform, "Sign", new Vector3(1.48f, 1.56f, 1.28f), new Vector3(1.15f, .46f, .11f), trim);
                 var lanterns = Point(root.transform, "Open lanterns", Vector3.zero);
                 foreach (float x in new[] { -.84f, .84f })
                     Block(lanterns, "Counter lamp", new Vector3(x, .92f, .92f), new Vector3(.075f, .10f, .04f), flame);
@@ -340,22 +307,13 @@ namespace MonsterDigger.Editor
                 obstacle.size = collider.size;
                 obstacle.carving = true;
                 Point(root.transform, "Interaction", new Vector3(0, 0, 2.38f));
-                Point(root.transform, "Showcase", new Vector3(.36f, 1.04f, .91f));
-                Transform vendor = Point(root.transform, "Vendor", new Vector3(-1.36f, 0, 1.74f));
+                Transform vendor = Point(root.transform, "Vendor", new Vector3(0, 0, 1.74f));
                 var leather = MaterialAt("Goblin finish", Color.white);
                 leather.SetTexture("_BaseMap", ImportColor("GoblinBaseColor"));
                 var merchant = (GameObject)PrefabUtility.InstantiatePrefab(MerchantVendorAuthoring.Build(Art, leather), vendor);
                 merchant.transform.localRotation = Quaternion.Euler(0, 10, 0);
                 merchant.transform.localScale = Vector3.one * .67f;
 
-                DisplayTool(root.transform, "gravedigger-shovel", "Decorative shovel", .54f);
-                Transform propHolder = root.transform.Find("Decorative shovel");
-                propHolder.localPosition = new Vector3(-.72f, 1.02f, .22f);
-                propHolder.localRotation = Quaternion.Euler(0, 0, -18f);
-                DisplayTool(root.transform, "gravedigger-detector", "Decorative detector", .43f);
-                Transform propDetector = root.transform.Find("Decorative detector");
-                propDetector.localPosition = new Vector3(.92f, .88f, .44f);
-                propDetector.localRotation = Quaternion.Euler(-24, 170, -10);
                 return PrefabUtility.SaveAsPrefabAsset(root, Art + "Merchant Stall.prefab");
             }
             finally
@@ -420,23 +378,6 @@ namespace MonsterDigger.Editor
             }
             EditorUtility.SetDirty(material);
             return material;
-        }
-
-        private static Renderer DisplayTool(Transform anchor, string id, string name, float height)
-        {
-            var holder = Point(anchor, name, Vector3.zero);
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Tools + id + "/" + id + ".prefab");
-            var tool = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder);
-            Normalize(tool, height);
-            return tool.GetComponentInChildren<MeshRenderer>();
-        }
-
-        private static void Normalize(GameObject model, float height)
-        {
-            var renderer = model.GetComponentInChildren<MeshRenderer>();
-            Vector3 size = renderer.bounds.size;
-            model.transform.localScale *= height / Mathf.Max(.01f, size.x, size.y, size.z);
-            model.transform.position += model.transform.parent.position - renderer.bounds.center;
         }
 
         private static void BindMaterials(SerializedProperty offer, string id, string tool) =>

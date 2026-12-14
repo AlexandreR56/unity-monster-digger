@@ -60046,7 +60046,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &791286616
 RectTransform:
   m_ObjectHideFlags: 0
@@ -81003,7 +81003,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1120310170
 RectTransform:
   m_ObjectHideFlags: 0
@@ -121333,6 +121333,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Close merchant
       objectReference: {fileID: 0}
+    - target: {fileID: 5837543428093402800, guid: 12a46f265019e426ab7af5e1962a6c12, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5837543428093402801, guid: 12a46f265019e426ab7af5e1962a6c12, type: 3}
       propertyPath: m_Pivot.x
       value: 1
@@ -135676,6 +135680,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78adf78b38c8406ca143892f2c3ad63e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.CemeteryTapMovement
+  merchant: {fileID: 1938062912}
   player: {fileID: 1956860670}
   joystick: {fileID: 432386756}
   ground: {fileID: 1423287562}
@@ -139022,17 +139027,14 @@ MonoBehaviour:
   worldHudInput: {fileID: 2132153224}
   stall: {fileID: 1646766619}
   interaction: {fileID: 1646766622}
-  showcase: {fileID: 1646766621}
   unlockedLanterns: {fileID: 1646766624}
   vendor: {fileID: 1646766620}
   sideFill: {fileID: 1646766623}
-  reach: 2.45
+  reach: 1.15
   greetRadius: 4.5
   greetChance: 0.3
   greetCooldown: 35
   alternateIdleInterval: {x: 12, y: 25}
-  access: {fileID: 1359365527}
-  close: {fileID: 1704551992}
   buy: {fileID: 1315348754}
   categories:
   - {fileID: 945974055}
@@ -139050,23 +139052,17 @@ MonoBehaviour:
   - {fileID: 572490038}
   panel: {fileID: 1509778960}
   panelCanvas: {fileID: 1509778963}
-  balance: {fileID: 791286617}
   currentLevel: {fileID: 418747780}
   rarity: {fileID: 1940931327}
   comparison: {fileID: 218056864}
   status: {fileID: 800926979}
   buyLabel: {fileID: 1315348753}
   previewLabel: {fileID: 153422349}
-  accessIcon: {fileID: 1359365526}
-  accessLock: {fileID: 1829806378}
   currentIcon: {fileID: 1583769274}
   statusIcon: {fileID: 1662060544}
   buyIcon: {fileID: 682323540}
   toast: {fileID: 1511326455}
-  detailIcon: {fileID: 1120310171}
   inventoryCell: {fileID: 21300000, guid: a2c6a7268e7a20747ae745cff7955c8c, type: 3}
-  merchantIcon: {fileID: 21300000, guid: 14a87d02edb014ced95a4e6fc45f61d5, type: 3}
-  chestIcon: {fileID: 21300000, guid: d5583070971864116a83a0f2577fa4da, type: 3}
   goldIcon: {fileID: 21300000, guid: aa04871d55ad4478a99ba540017e88c0, type: 3}
   lockIcon: {fileID: 21300000, guid: 576bfb595d83a4765ba67472b6bc891e, type: 3}
   checkIcon: {fileID: 21300000, guid: e3e7a58ae7a774890b6684173930d3d5, type: 3}
@@ -139076,10 +139072,6 @@ MonoBehaviour:
   - {fileID: 1485999693}
   - {fileID: 2034673212}
   - {fileID: 267040263}
-  detectorPreview: {fileID: 11241796}
-  shovelPreview: {fileID: 1213325837}
-  bagPreview: {fileID: 1515060682}
-  bootsPreview: {fileID: 2048278494}
   sound: {fileID: 1938062911}
   purchaseSound: {fileID: 8300000, guid: f41545f0d7ed4cd78940b911ba034a05, type: 3}
   unlockSound: {fileID: 8300000, guid: 4f2eb1a8268d52b429e3fef8c253f903, type: 3}
@@ -155906,7 +155898,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2098860538
 RectTransform:
   m_ObjectHideFlags: 0

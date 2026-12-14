@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Brototo.Gameplay;
 using Brototo.Movement;
 using MonsterDigger.Creatures;
@@ -26,26 +27,25 @@ namespace MonsterDigger.Exploration
         [SerializeField] private FloatingJoystick joystick;
         [SerializeField] private Canvas worldHud;
         [SerializeField] private GraphicRaycaster worldHudInput;
-        [SerializeField] private Transform stall, interaction, showcase;
+        [SerializeField] private Transform stall, interaction;
         [SerializeField] private GameObject unlockedLanterns;
         [SerializeField] private Animator vendor;
         [SerializeField] private Light sideFill;
-        [SerializeField, Min(.5f)] private float reach = 2.45f;
+        [SerializeField, Min(.5f)] private float reach = 1.15f;
         [SerializeField, Min(1f)] private float greetRadius = 4.5f;
         [SerializeField, Range(0, 1)] private float greetChance = .30f;
         [SerializeField, Min(0f)] private float greetCooldown = 35f;
         [SerializeField] private Vector2 alternateIdleInterval = new(12f, 25f);
-        [SerializeField] private Button access, close, buy;
+        [SerializeField] private Button buy;
         [SerializeField] private Button[] categories;
         [SerializeField] private Image[] categoryIcons;
         [SerializeField] private GameObject panel;
         [SerializeField] private Canvas panelCanvas;
-        [SerializeField] private TMP_Text balance, currentLevel, rarity, comparison, status, buyLabel, previewLabel;
-        [SerializeField] private Image accessIcon, accessLock, currentIcon, statusIcon, buyIcon, toast, detailIcon;
+        [SerializeField] private TMP_Text currentLevel, rarity, comparison, status, buyLabel, previewLabel;
+        [SerializeField] private Image currentIcon, statusIcon, buyIcon, toast;
         [SerializeField] private Sprite inventoryCell;
-        [SerializeField] private Sprite merchantIcon, chestIcon, goldIcon, lockIcon, checkIcon, warningIcon;
+        [SerializeField] private Sprite goldIcon, lockIcon, checkIcon, warningIcon;
         [SerializeField] private Image[] purchaseCoins;
-        [SerializeField] private Renderer detectorPreview, shovelPreview, bagPreview, bootsPreview;
         [SerializeField] private AudioSource sound;
         [SerializeField] private AudioClip purchaseSound, unlockSound;
 
@@ -61,11 +61,12 @@ namespace MonsterDigger.Exploration
         private float lastPurchaseAt = -10f;
         private int lastPurchasedCategory = -1;
         private int selected, displayedLevel;
-        private Renderer visiblePreview;
-        private Transform visibleHolder;
-        private Quaternion previewRotation;
-        private Material pendingPreviewMaterial;
-        private Color detailColor;
+        private const float ShopFov = 36f;
+        private bool waitForExit;
+        private RectTransform wallet;
+        private Transform walletParent;
+        private int walletIndex;
+        private readonly List<Renderer> hiddenParty = new();
         private (TMP_Text price, Image coin, Image padlock)[] cells;
         private TMP_Text buyCaption;
 
@@ -82,14 +83,11 @@ namespace MonsterDigger.Exploration
         private void Start()
         {
             view = exploration.View;
-            detailColor = detailIcon.color;
-            access.image.rectTransform.sizeDelta = new Vector2(280, 142);
-            access.image.type = Image.Type.Sliced;
-            accessIcon.rectTransform.anchoredPosition = new Vector2(-65, 5);
-            accessLock.rectTransform.anchoredPosition = new Vector2(-35, -28);
-            UI.Label(access.transform, buyLabel.font, "SHOP", 42, new Vector2(142, 70), new Vector2(44, 5));
-            access.onClick.AddListener(Open);
-            close.onClick.AddListener(Close);
+            BuildSign();
+            wallet = worldHud.GetComponent<ExplorationHud>().Wallet;
+            walletParent = wallet.parent;
+            foreach (var coin in purchaseCoins)
+                coin.rectTransform.SetParent(buy.transform, false);
             var catalogue = (RectTransform)buy.transform.parent;
             var backdrop = UI.Picture(panel.transform, "Outside shop", null, default);
             backdrop.color = Color.clear;
@@ -107,8 +105,29 @@ namespace MonsterDigger.Exploration
                 vendor.applyRootMotion = false;
                 vendor.enabled = false;
             }
-            HidePreviews();
             Refresh();
+        }
+
+        private void BuildSign()
+        {
+            var board = stall.Find("Sign");
+            var label = new GameObject("SHOP", typeof(RectTransform)).AddComponent<TextMeshPro>();
+            var rect = label.rectTransform;
+            rect.SetParent(board, false);
+            rect.localPosition = Vector3.forward * .6f;
+            rect.localRotation = Quaternion.Euler(0, 180, 0);
+            // Keep the letters proportional on the stretched wooden board.
+            var size = board.localScale;
+            rect.localScale = new Vector3(1f / size.x, 1f / size.y, 1f / size.z);
+            rect.sizeDelta = new Vector2(size.x - .1f, size.y - .04f);
+            label.font = buyLabel.font;
+            label.text = "SHOP";
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = Gold;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.fontSizeMin = 1f;
+            label.fontSizeMax = 4f;
+            label.enableAutoSizing = true;
         }
 
         private void BuildInventory(RectTransform catalogue)
@@ -146,8 +165,10 @@ namespace MonsterDigger.Exploration
             buy.image.rectTransform.anchoredPosition = new Vector2(0, -330);
             buyLabel.rectTransform.anchoredPosition = new Vector2(103, 0);
             buyCaption = UI.Label(buy.transform, buyLabel.font, "BUY", 46, new Vector2(140, 80), new Vector2(-93, 0));
-            previewLabel.rectTransform.anchoredPosition = new Vector2(-226, 103);
-            detailIcon.rectTransform.anchoredPosition = new Vector2(0, 284);
+            previewLabel.rectTransform.SetParent(catalogue, false);
+            previewLabel.rectTransform.anchorMin = previewLabel.rectTransform.anchorMax = new Vector2(.5f, 1);
+            previewLabel.rectTransform.anchoredPosition = new Vector2(-330, 49);
+            previewLabel.rectTransform.sizeDelta = new Vector2(290, 72);
         }
 
         private void OnDestroy()
@@ -178,6 +199,23 @@ namespace MonsterDigger.Exploration
             Vector3 offset = exploration.PlayerPosition - point;
             offset.y = 0;
             return offset.sqrMagnitude <= radius * radius;
+        }
+
+        internal bool TryHandleTap(Ray ray, out Vector3? destination)
+        {
+            destination = null;
+            if (!isActiveAndEnabled || open || !pause.CanOpenMenu || !laboratory.CanOpenMerchant) return false;
+
+            // Local picking volumes include the roof and hat without adding obstacles to the NavMesh.
+            var local = new Ray(stall.InverseTransformPoint(ray.origin), stall.InverseTransformDirection(ray.direction));
+            var building = new Bounds(Vector3.up * 1.55f, new Vector3(3.9f, 3.1f, 2.7f));
+            var goblin = new Bounds(vendor.transform.position + Vector3.up * .52f, new Vector3(.9f, 1.16f, .9f));
+            if (!building.IntersectRay(local) && !goblin.IntersectRay(ray)) return false;
+
+            waitForExit = false;
+            if (WithinReach(vendor.transform.position, reach + .25f)) Open();
+            else destination = interaction.position;
+            return true;
         }
 
         private bool VendorVisible()
@@ -217,13 +255,18 @@ namespace MonsterDigger.Exploration
             sampleAt = now + .12f;
             bool available = pause.CanOpenMenu && laboratory.CanOpenMerchant;
             sideFill.enabled = Near(greetRadius + 1f);
-            access.gameObject.SetActive(available && Near(reach));
             TickVendor(available, now);
+            if (waitForExit)
+            {
+                if (!WithinReach(vendor.transform.position, reach + .25f)) waitForExit = false;
+                return;
+            }
+            if (available && WithinReach(vendor.transform.position, reach)) Open();
         }
 
         private void TickVendor(bool available, float now)
         {
-            if (vendor == null || !upgrades.IsUnlocked) return;
+            if (vendor == null) return;
             if (!Near(greetRadius + .8f)) presence = Presence.Away;
             if (presence == Presence.Away && Near(greetRadius)) presence = Presence.Pending;
             bool visible = available && presence != Presence.Away && VendorVisible();
@@ -234,7 +277,7 @@ namespace MonsterDigger.Exploration
             {
                 presence = Presence.Nearby;
                 alternateIdle = Time.time + Random.Range(alternateIdleInterval.x, alternateIdleInterval.y);
-                if (!upgrades.Introduced || (now >= greetAfter && Random.value < greetChance))
+                if (upgrades.IsUnlocked && (!upgrades.Introduced || (now >= greetAfter && Random.value < greetChance)))
                 {
                     if (vendor.HasState(0, Greeting))
                     {
@@ -262,16 +305,17 @@ namespace MonsterDigger.Exploration
 
         private void Open()
         {
-            if (open || !Near(reach) || !laboratory.CanOpenMerchant || !pause.TryOpenMenu(this))
+            if (!pause.TryOpenMenu(this))
                 return;
             open = true;
             openedAt = Time.realtimeSinceStartup;
             previousPosition = view.transform.position;
             previousRotation = view.transform.rotation;
             previousFov = view.fieldOfView;
-            Vector3 aim = stall.TransformPoint(new Vector3(-.32f, .51f, 1.06f));
-            targetPosition = aim + stall.forward * 6.5f + Vector3.up * 2.34f;
-            targetRotation = Quaternion.LookRotation(aim - targetPosition);
+            walletIndex = wallet.GetSiblingIndex();
+            // Both overlay canvases use the same safe area and reference resolution.
+            wallet.SetParent(panel.transform.parent, false);
+            laboratory.HidePartyForMerchant(hiddenParty);
             oldHudEnabled = worldHud.enabled;
             oldHudInput = worldHudInput.enabled;
             worldHud.enabled = false;
@@ -279,17 +323,32 @@ namespace MonsterDigger.Exploration
             laboratory.ExplorationMotor.CancelRoute();
             exploration.DismissWorldOverlays();
             joystick.CancelInput();
-            access.gameObject.SetActive(false);
             toast.gameObject.SetActive(false);
             panel.SetActive(true);
             panelCanvas.enabled = true;
-            // Leave the upper half of the safe area clear for the equipment preview.
+            FrameVendor();
+            Select(0);
+        }
+
+        private void FrameVendor()
+        {
             var catalogue = (RectTransform)buy.transform.parent;
-            var safe = ((RectTransform)panel.transform).rect;
-            float scale = Mathf.Min(1f, Mathf.Min(safe.width / catalogue.rect.width, safe.height / 1920f));
+            var safe = (RectTransform)panel.transform;
+            float scale = Mathf.Min(1f, Mathf.Min(safe.rect.width / catalogue.rect.width, safe.rect.height / 1920f));
             catalogue.localScale = Vector3.one * scale;
             catalogue.anchoredPosition = new Vector2(0, 150 * scale);
-            Select(0);
+
+            // Frame the stall above the catalogue, with the vendor standing at its upper edge.
+            float lower = catalogue.TransformPoint(new Vector3(0, catalogue.rect.yMax, 0)).y / Screen.height;
+            float upper = wallet.TransformPoint(new Vector3(0, wallet.rect.yMin, 0)).y / Screen.height;
+            float tangent = Mathf.Tan(ShopFov * .5f * Mathf.Deg2Rad);
+            float bottomAngle = Mathf.Atan((2f * lower - 1f) * tangent);
+            float topAngle = Mathf.Atan((2f * Mathf.Max(upper, lower + .22f) - 1f) * tangent);
+            const float halfHeight = 1.53f;
+            float distance = halfHeight / Mathf.Tan((topAngle - bottomAngle) * .5f);
+            targetPosition = vendor.transform.position + Vector3.up * halfHeight + stall.forward * distance;
+            targetRotation = Quaternion.LookRotation(-stall.forward) *
+                Quaternion.Euler((topAngle + bottomAngle) * .5f * Mathf.Rad2Deg, 0f, 0f);
         }
 
         private void LateUpdate()
@@ -298,19 +357,24 @@ namespace MonsterDigger.Exploration
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.realtimeSinceStartup - openedAt) / .32f));
             view.transform.SetPositionAndRotation(Vector3.Lerp(previousPosition, targetPosition, t),
                 Quaternion.Slerp(previousRotation, targetRotation, t));
-            view.fieldOfView = Mathf.Lerp(previousFov, 47f, t);
-            if (visiblePreview != null)
-                visibleHolder.rotation = Quaternion.AngleAxis(Mathf.Sin(Time.unscaledTime * 1.35f) * 12f,
-                    Vector3.up) * previewRotation;
+            view.fieldOfView = Mathf.Lerp(previousFov, ShopFov, t);
         }
 
         private void Close()
         {
             if (!open) return;
             open = false;
+            waitForExit = true;
+            if (walletParent != null && wallet != null)
+            {
+                wallet.SetParent(walletParent, false);
+                wallet.SetSiblingIndex(walletIndex);
+            }
+            foreach (var renderer in hiddenParty)
+                if (renderer != null) renderer.forceRenderingOff = false;
+            hiddenParty.Clear();
             panelCanvas.enabled = false;
             panel.SetActive(false);
-            HidePreviews();
             view.transform.SetPositionAndRotation(previousPosition, previousRotation);
             view.fieldOfView = previousFov;
             worldHud.enabled = oldHudEnabled;
@@ -330,12 +394,8 @@ namespace MonsterDigger.Exploration
         private void Refresh()
         {
             bool unlocked = upgrades.IsUnlocked;
-            accessIcon.sprite = unlocked ? merchantIcon : chestIcon;
-            accessLock.enabled = !unlocked;
             unlockedLanterns.SetActive(unlocked);
             sideFill.intensity = unlocked ? .9f : .45f;
-            if (vendor != null && vendor.gameObject.activeSelf != unlocked)
-                vendor.gameObject.SetActive(unlocked);
             if (!open) return;
 
             for (int i = 0; i < cells.Length; i++)
@@ -366,7 +426,6 @@ namespace MonsterDigger.Exploration
             var equippedRarity = current.RarityAt(displayedLevel);
             rarity.text = available ? equippedRarity.ToString() : string.Empty;
             rarity.color = RarityColor(equippedRarity);
-            balance.text = upgrades.Coins.ToString();
             string stat = upgrades.Stat(offer, current);
             comparison.text = !unlocked ? "Open the guarded chest in Ossia" :
                 offer.equipment == MerchantUpgrades.Equipment.Command ? "Coming soon" :
@@ -387,7 +446,6 @@ namespace MonsterDigger.Exploration
             }
 
             SetPreviewLevel(available, next ?? current, next == null ? displayedLevel : displayedLevel + 1);
-            ShowPreview(offer, next ?? current);
         }
 
         private void SetPreviewLevel(bool visible, MerchantUpgrades.Level tier, int level)
@@ -411,7 +469,6 @@ namespace MonsterDigger.Exploration
                 return;
             buying = true;
             MerchantUpgrades.Offer offer = upgrades.Offers[selected];
-            Material former = upgrades.Tier(offer, displayedLevel).material;
             try
             {
                 var result = upgrades.TryPurchase(offer, displayedLevel);
@@ -421,10 +478,7 @@ namespace MonsterDigger.Exploration
                     lastPurchasedCategory = selected;
                     int equippedLevel = upgrades.Current(offer);
                     var equipped = upgrades.Tier(offer, equippedLevel);
-                    ShowPreview(offer, equipped);
                     SetPreviewLevel(true, equipped, equippedLevel);
-                    pendingPreviewMaterial = equipped.material;
-                    if (visiblePreview != null && former != null) visiblePreview.sharedMaterial = former;
                     SetStatus(checkIcon);
                     feedbackAt = Time.unscaledTime;
                     sound.PlayOneShot(purchaseSound);
@@ -445,20 +499,12 @@ namespace MonsterDigger.Exploration
         private void UpdateFeedback(float now)
         {
             float age = now - feedbackAt;
-            if (pendingPreviewMaterial != null && age >= .16f)
-            {
-                if (visiblePreview != null) visiblePreview.sharedMaterial = pendingPreviewMaterial;
-                pendingPreviewMaterial = null;
-            }
-
             if (feedbackAt >= 0f && age >= .62f)
             {
                 feedbackAt = -10f;
                 Refresh();
             }
             float t = Mathf.Clamp01(age / .62f);
-            detailIcon.color = Color.Lerp(Gold, detailColor, t);
-            balance.rectTransform.localScale = Vector3.one * (1f + Mathf.Sin(t * Mathf.PI) * .18f);
             for (int i = 0; i < purchaseCoins.Length; i++)
             {
                 var coin = purchaseCoins[i];
@@ -468,39 +514,6 @@ namespace MonsterDigger.Exploration
                 coin.color = new Color(1f, .91f, .62f, 1f - t);
                 coin.rectTransform.localScale = Vector3.one * Mathf.Lerp(.65f, 1.12f, t);
             }
-        }
-
-        private void ShowPreview(MerchantUpgrades.Offer offer, MerchantUpgrades.Level tier)
-        {
-            HidePreviews();
-            visiblePreview = offer.equipment switch
-            {
-                MerchantUpgrades.Equipment.Detector => detectorPreview,
-                MerchantUpgrades.Equipment.Shovel => shovelPreview,
-                MerchantUpgrades.Equipment.Bag => bagPreview,
-                MerchantUpgrades.Equipment.Boots => bootsPreview,
-                _ => null
-            };
-            detailIcon.sprite = offer.icon;
-            detailIcon.enabled = visiblePreview == null;
-            if (visiblePreview == null) return;
-            visibleHolder = visiblePreview.transform;
-            while (visibleHolder.parent != showcase) visibleHolder = visibleHolder.parent;
-            visibleHolder.gameObject.SetActive(true);
-            previewRotation = visibleHolder.rotation;
-            if (tier.material != null) visiblePreview.sharedMaterial = tier.material;
-        }
-
-        private void HidePreviews()
-        {
-            if (visibleHolder != null)
-            {
-                visibleHolder.rotation = previewRotation;
-                visibleHolder.gameObject.SetActive(false);
-                visibleHolder = null;
-            }
-            pendingPreviewMaterial = null;
-            visiblePreview = null;
         }
     }
 }

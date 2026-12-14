@@ -214,20 +214,15 @@ namespace MonsterDigger.Editor
             while (!unloading.isDone) yield return .1f;
             pause.enabled = true;
             KeepFocused();
-            var access = Field<Button>(shop, "access");
+            var panel = Field<GameObject>(shop, "panel");
             double accessDeadline = EditorApplication.timeSinceStartup + 2.8;
-            while (!access.gameObject.activeInHierarchy && EditorApplication.timeSinceStartup < accessDeadline)
+            while (!panel.activeSelf && EditorApplication.timeSinceStartup < accessDeadline)
             {
                 yield return .15f;
                 KeepFocused();
                 typeof(MerchantShop).GetField("sampleAt", Instance).SetValue(shop, 0f);
                 typeof(MerchantShop).GetMethod("Update", Instance).Invoke(shop, null);
             }
-            var laboratory = Field<LaboratoryController>(shop, "laboratory");
-            Require(access.gameObject.activeInHierarchy && access.interactable,
-                $"Merchant access near the counter. Pause ready {pause.CanOpenMenu}, laboratory ready " +
-                $"{Property<bool>(laboratory, "CanOpenMerchant")}.");
-            access.onClick.Invoke();
             Require(Field<GameObject>(shop, "panel").activeSelf && Mathf.Approximately(Time.timeScale, 0f), "One modal opens");
             var shopView = Field<Camera>(shop, "view");
             var target = Field<Vector3>(shop, "targetPosition");
@@ -275,25 +270,30 @@ namespace MonsterDigger.Editor
             Require(Mathf.Approximately(Field<float>(exploration, "radarMultiplier"), detector.levels[1].value),
                 "Detector updates the effective search radius");
             yield return .83f;
-            var showPreview = typeof(MerchantShop).GetMethod("ShowPreview", Instance);
-            var setPreviewLevel = typeof(MerchantShop).GetMethod("SetPreviewLevel", Instance);
             var categories = Field<Button[]>(shop, "categories");
             foreach (var item in new[] { detector, shovel, bag })
             {
                 categories[(int)item.equipment].onClick.Invoke();
-                for (int i = 0; i < item.levels.Length; i++)
-                {
-                    showPreview.Invoke(shop, new object[] { item, item.levels[i] });
-                    setPreviewLevel.Invoke(shop, new object[] { true, item.levels[i], i + 1 });
-                    yield return .12f;
-                    ScreenCapture.CaptureScreenshot(Path.Combine(captures, $"{item.id}-{i + 1}.png"));
-                    yield return .16f;
-                }
+                yield return .12f;
+                ScreenCapture.CaptureScreenshot(Path.Combine(captures, $"{item.id}-catalogue.png"));
             }
 
-            Field<Button>(shop, "close").onClick.Invoke();
+            var close = buy.transform.parent.Find("Close menu").GetComponent<Button>();
+            close.onClick.Invoke();
             Require(!Field<GameObject>(shop, "panel").activeSelf && !Field<Canvas>(shop, "panelCanvas").enabled &&
                 Field<Canvas>(shop, "worldHud").enabled && Time.timeScale > 0f, "Closing restores the world");
+
+            yield return .3f;
+            Require(!panel.activeSelf, "Staying at the counter does not reopen the shop");
+            var tap = typeof(CemeteryTapMovement).GetMethod("OnTap", Instance);
+            foreach (var point in new[] { vendor.transform.position + Vector3.up * .6f,
+                Field<Transform>(shop, "stall").position + Vector3.up })
+            {
+                Vector2 screen = shopView.WorldToScreenPoint(point);
+                tap.Invoke(exploration.GetComponent<CemeteryTapMovement>(), new object[] { screen, screen });
+                Require(panel.activeSelf, "Tapping the vendor or stall reopens the shop");
+                close.onClick.Invoke();
+            }
 
             // Seed enough isolated gold to exercise every tier in one test; encounter pacing is a separate playtest.
             Require(wallet.TryCreditCoins(1000), "Fund isolated coverage of higher tiers");
