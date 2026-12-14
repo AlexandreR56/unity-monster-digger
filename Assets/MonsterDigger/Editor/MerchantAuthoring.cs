@@ -96,7 +96,8 @@ namespace MonsterDigger.Editor
             var offers = upgradeData.FindProperty("offers");
             Sprite[] icons =
             {
-                UI.Picto("Search"), Sprite(Item + "Pickax.Png"), Sprite(Demo + "MenuIcon_Chest.Png"),
+                UI.Picto("Search"), Sprite(Item + "Pickax.Png"),
+                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/UI/Backpack.png"),
                 UI.Picto("Arrow_Up"), Sprite(Item + "Purplegem.Png"), UI.Picto("Helmet")
             };
             for (int i = 0; i < icons.Length; i++)
@@ -219,7 +220,7 @@ namespace MonsterDigger.Editor
                 ("currentIcon", currentIcon), ("currentLevel", currentLevel), ("rarity", rarity),
                 ("comparison", comparison), ("status", status), ("statusIcon", statusIcon),
                 ("buyLabel", buyLabel), ("buyIcon", buyIcon), ("toast", toast),
-                ("merchantIcon", UI.Picto("Shop")), ("chestIcon", icons[2]), ("goldIcon", gold),
+                ("merchantIcon", UI.Picto("Shop")), ("chestIcon", Sprite(Demo + "MenuIcon_Chest.Png")), ("goldIcon", gold),
                 ("lockIcon", UI.Picto("Lock")), ("checkIcon", UI.Picto("Check")), ("warningIcon", UI.Picto("Warning")),
                 ("previewLabel", previewLabel),
                 ("detailIcon", detailIcon), ("detectorPreview", detector), ("shovelPreview", shovel),

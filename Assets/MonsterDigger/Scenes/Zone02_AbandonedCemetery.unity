@@ -6335,8 +6335,8 @@ MonoBehaviour:
   approach: {fileID: 1703138687}
   gateCaption: {fileID: 0}
   powerRecommendation: {fileID: 867690447}
-  lockedCaption: Vaincre le Roi
-  futureCaption: "Marais d\xE9verrouill\xE9\n\xC0 venir"
+  lockedCaption: "Defeat the King"
+  futureCaption: "Swamp unlocked\nComing soon"
   triggerRadius: 2.65
   revealDuration: 2.45
 --- !u!1001 &751969184
@@ -7366,7 +7366,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Puissance conseill\xE9e \xB7 36"
+  m_text: "Recommended Force · 36"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}
   m_sharedMaterial: {fileID: 6447333859754382329, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}

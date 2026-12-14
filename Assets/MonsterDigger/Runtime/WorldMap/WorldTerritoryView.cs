@@ -13,7 +13,7 @@ namespace MonsterDigger.WorldMap
         private WorldMapCatalog.Territory territory;
         private WorldMapArt art;
         private WorldMapArt.TerritoryArt pictures;
-        private readonly List<Image> points = new();
+        private readonly List<(WorldMapCatalog.Landmark landmark, Image image)> points = new();
         private bool reveal, celebrate;
         private float revealTime, crownTime;
         private Color fogTint, islandTint;
@@ -33,7 +33,7 @@ namespace MonsterDigger.WorldMap
             view.lockSkull = WorldMapUi.Picture(view.lockFrame.transform, "Skull", null, new Vector2(33, 33), new Vector2(0, -9));
             view.crown = WorldMapUi.Picture(root, "Completion crown", null, new Vector2(66, 66));
             view.markers = WorldMapUi.Box(root, "Discovered landmarks");
-            view.progressText = WorldMapUi.Label(root, font, "Progress", 31f, new Vector2(120, 45), default);
+            view.progressText = WorldMapUi.Label(root, font, "Progress", 62f, new Vector2(240, 90), default);
             view.progressText.fontStyle = FontStyles.Bold;
             return view;
         }
@@ -49,7 +49,7 @@ namespace MonsterDigger.WorldMap
             SetSprite(island, pictures.illustration);
             SetSprite(selection, art.fog);
             SetSprite(fog, art.fog);
-            SetSprite(boss, pictures.silhouette);
+            SetSprite(boss, pictures.portrait);
             SetSprite(lockFrame, art.lockFrame);
             SetSprite(lockSkull, art.skull);
             SetSprite(crown, art.crown);
@@ -66,6 +66,7 @@ namespace MonsterDigger.WorldMap
             boss.rectTransform.anchoredPosition = new Vector2(territory.size.x * .22f, territory.size.y * .17f);
             lockFrame.rectTransform.anchoredPosition = Vector2.down * (territory.size.y * .17f);
             crown.rectTransform.anchoredPosition = new Vector2(-territory.size.x * .28f, -territory.size.y * .24f);
+            WorldMapUi.OutlineProgress(progressText);
             progressText.rectTransform.anchoredPosition = Vector2.down * (territory.size.y * .37f);
             foreach (var point in territory.landmarks)
             {
@@ -73,13 +74,14 @@ namespace MonsterDigger.WorldMap
                 {
                     WorldMapCatalog.LandmarkKind.Laboratory => art.laboratory,
                     WorldMapCatalog.LandmarkKind.Gate => art.gate,
-                    WorldMapCatalog.LandmarkKind.Tomb => art.tomb,
-                    WorldMapCatalog.LandmarkKind.Chest => art.chest,
+                    WorldMapCatalog.LandmarkKind.Tomb or WorldMapCatalog.LandmarkKind.Chest => null,
                     WorldMapCatalog.LandmarkKind.Waystone => art.waystone,
                     _ => art.crown
                 };
-                points.Add(WorldMapUi.Picture(markers, point.title, icon, new Vector2(52, 52),
-                    territory.Project(point.world) - territory.position));
+                if (icon == null) continue;
+                var image = WorldMapUi.Picture(markers, point.title, icon, new Vector2(52, 52),
+                    territory.Project(point.world) - territory.position);
+                points.Add((point, image));
             }
         }
 
@@ -103,8 +105,8 @@ namespace MonsterDigger.WorldMap
             islandTint = known ? new Color(.61f, .54f, .75f) : new Color(.39f, .33f, .61f);
             ApplyVeil(clear);
 
-            boss.enabled = !open && pictures.silhouette != null;
-            boss.color = known ? new Color(.96f, .73f, 1f, .87f) : new Color(.78f, .49f, .94f, .69f);
+            boss.enabled = !open && pictures.portrait != null;
+            boss.color = Color.white;
             int progress = state.Percent(territory);
             bool completed = open && progress >= 100;
             crown.enabled = completed;
@@ -115,8 +117,7 @@ namespace MonsterDigger.WorldMap
             progressText.enabled = open;
             if (open)
                 progressText.SetText("{0}%", progress);
-            for (int i = 0; i < points.Count; i++)
-                points[i].enabled = !reveal && state.IsDiscovered(territory, territory.landmarks[i]);
+            RefreshMarkers(state);
         }
 
         internal void Animate(WorldMapProgress state, float dt)
@@ -146,8 +147,13 @@ namespace MonsterDigger.WorldMap
             reveal = false;
             lockFrame.rectTransform.localRotation = Quaternion.identity;
             state.CompleteReveal(territory);
-            for (int i = 0; i < points.Count; i++)
-                points[i].enabled = state.IsDiscovered(territory, territory.landmarks[i]);
+            RefreshMarkers(state);
+        }
+
+        private void RefreshMarkers(WorldMapProgress state)
+        {
+            foreach (var (landmark, image) in points)
+                image.enabled = !reveal && state.IsDiscovered(territory, landmark);
         }
 
         private void ApplyVeil(float clear)

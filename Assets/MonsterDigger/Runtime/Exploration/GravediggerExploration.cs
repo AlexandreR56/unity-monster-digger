@@ -36,6 +36,10 @@ namespace MonsterDigger.Exploration
 
         private readonly List<ExcavationSite> pulseTargets = new();
         private readonly List<ExcavationSite> carried = new();
+        private readonly List<ExcavationSite> discarded = new();
+        private const float DiscardLifetime = 120f;
+        internal IReadOnlyList<ExcavationSite> Discarded => discarded;
+        internal IReadOnlyList<ExcavationSite> Carried => carried;
         private ExcavationSite nearby;
         private ExcavationSite digging, revealedReward;
         private float digTime;
@@ -57,7 +61,7 @@ namespace MonsterDigger.Exploration
         private string savePath;
         private static string DefaultSavePath =>
             Path.Combine(Application.persistentDataPath, "Brototo", "cemetery-finds.json");
-        private const int Schema = 6;
+        private const int Schema = 7;
         private readonly HashSet<string> mapDiscoveries = new(StringComparer.Ordinal);
         private readonly List<RevivedMonster> monsters = new();
         private bool suspended;
@@ -191,7 +195,9 @@ namespace MonsterDigger.Exploration
             public int stage;
             public string definition;
             public bool combatDrop;
-            public Vector3 dropPosition;
+            public Vector3 dropPosition, discardPosition;
+            public float secondsLeft;
+            public bool leftPickupRange;
         }
 
         [Serializable] private sealed class Snapshot : VersionedSnapshot
@@ -308,23 +314,15 @@ namespace MonsterDigger.Exploration
             return true;
         }
 
-        internal (int Bones, int Skulls, int RareSkulls, int Stored) Inventory()
+        internal int StoredCount
         {
-            int bones = 0, skulls = 0, rareSkulls = 0, stored = 0;
-            foreach (ExcavationSite site in activeSites)
+            get
             {
-                if (site.State == Stage.Stored)
-                    stored++;
-                if (site.State < Stage.Carried)
-                    continue;
-                if (!site.IsSkull)
-                    bones++;
-                else if (site.Rare)
-                    rareSkulls++;
-                else
-                    skulls++;
+                int count = 0;
+                foreach (var site in activeSites)
+                    if (site.State == Stage.Stored) count++;
+                return count;
             }
-            return (bones, skulls, rareSkulls, stored);
         }
 
         internal void InitializeSites()
@@ -369,6 +367,8 @@ namespace MonsterDigger.Exploration
             if (inventory.SetUnlimited(AllowUnlimitedAssembly))
                 InventoryChanged?.Invoke();
             float dt = Time.deltaTime;
+            if (dt > 0f && discarded.Count > 0)
+                TickDiscards(dt);
             if (dt <= 0f || suspended)
                 return;
             if (player.IsMoveRequested && revealedReward != null && revealedReward.HasAnatomyPresentation)
@@ -428,6 +428,18 @@ namespace MonsterDigger.Exploration
             foreach (ExcavationSite site in activeSites)
             {
                 site.RefreshVisibility();
+                if (site.State == Stage.Dropped)
+                {
+                    float distanceToDrop = DistanceSquared(position, site.DiscardPosition);
+                    if (distanceToDrop > PickupRangeSquared)
+                        site.LeftPickupRange = true;
+                    else if (site.LeftPickupRange && !BagFull)
+                    {
+                        discarded.Remove(site);
+                        Collect(site);
+                    }
+                    continue;
+                }
                 if (!site.Accessible)
                     continue;
                 float distance = DistanceSquared(position, site.Surface);
@@ -622,6 +634,50 @@ namespace MonsterDigger.Exploration
             revealedReward = null;
         }
 
+        internal bool Discard(ExcavationSite site)
+        {
+            int index = carried.IndexOf(site);
+            if (index < 0 || site.State != Stage.Carried) return false;
+
+            // Keep the original dig site and combat receipt. Only the find moves.
+            Vector3 position = player.transform.position;
+            int adjacent = 0;
+            foreach (var other in discarded)
+                if (DistanceSquared(other.DiscardPosition, position) < 1f) adjacent++;
+            float angle = adjacent * 2.4f;
+            position += new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * .48f;
+            site.PlaceDiscard(position, DiscardLifetime, false);
+            if (!SaveSnapshot(inventory.Draft))
+            {
+                site.SetStage(Stage.Carried, bag, index, false);
+                RefreshCarriedDisplay();
+                return false;
+            }
+            carried.RemoveAt(index);
+            discarded.Add(site);
+            RefreshCarriedDisplay();
+            RefreshSearchPresentation();
+            effects.Discard();
+            InventoryChanged?.Invoke();
+            return true;
+        }
+
+        private void TickDiscards(float dt)
+        {
+            dirty = true;
+            bool expired = false;
+            for (int i = discarded.Count - 1; i >= 0; i--)
+            {
+                var site = discarded[i];
+                site.SecondsLeft -= dt;
+                if (site.SecondsLeft > 0f) continue;
+                discarded.RemoveAt(i);
+                site.SetStage(Stage.Expired, null, 0, false);
+                expired = true;
+            }
+            if (expired) Commit();
+        }
+
         private void Collect(ExcavationSite site)
         {
             if (BagFull)
@@ -700,6 +756,12 @@ namespace MonsterDigger.Exploration
                 }
                 Stage stage = (Stage)find.stage;
                 site.PaintHole(holePalette);
+                if (stage == Stage.Dropped)
+                {
+                    site.PlaceDiscard(find.discardPosition, find.secondsLeft, find.leftPickupRange);
+                    discarded.Add(site);
+                    continue;
+                }
                 site.SetStage(stage, bag, carried.Count, false);
                 if (stage == Stage.Carried)
                     carried.Add(site);
@@ -734,7 +796,10 @@ namespace MonsterDigger.Exploration
             foreach (StoredFind find in snapshot.finds)
             {
                 if (find == null || string.IsNullOrEmpty(find.id) || !ids.Add(find.id) ||
-                    find.stage < (int)Stage.Unearthed || find.stage > (int)Stage.Stored)
+                    find.stage < (int)Stage.Unearthed || find.stage > (int)Stage.Expired ||
+                    (find.stage > (int)Stage.Stored && snapshot.schemaVersion < 7) ||
+                    (find.stage == (int)Stage.Dropped && (!(find.secondsLeft > 0f && find.secondsLeft <= DiscardLifetime) ||
+                        !float.IsFinite(find.discardPosition.sqrMagnitude))))
                     return false;
                 if (find.stage == (int)Stage.Stored)
                     stored.Add(find.id, find.definition);
@@ -802,6 +867,7 @@ namespace MonsterDigger.Exploration
             CancelDig();
             nearby = revealedReward = null;
             carried.Clear();
+            discarded.Clear();
             inventory.Reset();
             monsters.Clear();
             mapDiscoveries.Clear();
@@ -852,6 +918,9 @@ namespace MonsterDigger.Exploration
                 if (site.State >= Stage.Unearthed)
                     finds.Add(new StoredFind { id = site.SiteId, stage = (int)site.State,
                         combatDrop = site.IsCombatDrop,
+                        discardPosition = site.DiscardPosition,
+                        secondsLeft = site.State == Stage.Dropped ? site.SecondsLeft : 0f,
+                        leftPickupRange = site.LeftPickupRange,
                         dropPosition = site.IsCombatDrop ? site.Surface : default,
                         definition = site.State == Stage.Stored ? inventory.DefinitionAtSite(site.SiteId)?.DefinitionId :
                             site.Anatomy?.DefinitionId });

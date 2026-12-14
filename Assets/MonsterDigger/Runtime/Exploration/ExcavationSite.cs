@@ -5,7 +5,7 @@ namespace MonsterDigger.Exploration
 {
     public sealed class ExcavationSite : MonoBehaviour
     {
-        internal enum Stage { Buried, Revealed, Unearthed, Carried, Stored }
+        internal enum Stage { Buried, Revealed, Unearthed, Carried, Stored, Dropped, Expired }
 
         [SerializeField] private string siteId;
         [SerializeField] private GameObject sectorGates;
@@ -74,6 +74,20 @@ namespace MonsterDigger.Exploration
         internal bool IsSkull => find.name == "skull";
         internal BodyPartDefinition Anatomy => anatomy;
         internal Stage State => stage;
+        internal Vector3 DiscardPosition { get; private set; }
+        internal float SecondsLeft { get; set; }
+        internal bool LeftPickupRange { get; set; }
+
+        internal void PlaceDiscard(Vector3 position, float remaining, bool leftRange)
+        {
+            DiscardPosition = position;
+            SecondsLeft = remaining;
+            LeftPickupRange = leftRange;
+            SetStage(Stage.Dropped, null, 0, false);
+            find.position = position + Vector3.up * .65f;
+            find.localScale = findScale * 1.4f;
+        }
+
         internal bool ReadyToCollect => stage == Stage.Unearthed && flightTime >= RevealTime;
         private float RevealTime => ExtractionFlight + (presentingAnatomy ? AnatomyHoldDuration :
             revealDuration + (ShowcaseRare ? .12f : 0f));
@@ -309,7 +323,7 @@ namespace MonsterDigger.Exploration
                 SetActive(findGlow, marked || (open && stage == Stage.Unearthed));
             if (spoil != null)
                 spoil.enabled = !IsCombatDrop && open && (depth > 0 || stage == Stage.Unearthed);
-            SetActive(find.gameObject, (stage == Stage.Carried && carryVisible) || (open && (stage == Stage.Unearthed ||
+            SetActive(find.gameObject, stage == Stage.Dropped || (stage == Stage.Carried && carryVisible) || (open && (stage == Stage.Unearthed ||
                 (stage == Stage.Revealed && depth >= 3 && anatomyMesh != null))));
         }
 
@@ -421,6 +435,11 @@ namespace MonsterDigger.Exploration
                     scale *= 3f;
                 find.localScale = findScale * Mathf.Lerp(.72f, scale, emerge);
                 find.rotation = airRotation * Quaternion.Euler(0f, 22f * (1f - emerge) + 5f * Mathf.Sin(hold * 5f), 0f);
+            }
+            else if (stage == Stage.Dropped)
+            {
+                find.position = DiscardPosition + Vector3.up * (.65f + .06f * Mathf.Sin(Time.time * 4f));
+                find.rotation = Quaternion.Euler(0, Time.time * 50f, 0);
             }
             else if (stage == Stage.Carried && carryVisible)
             {

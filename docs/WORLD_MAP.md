@@ -1,7 +1,7 @@
 # Carte du monde et exploration
 
-Dans **Main**, le troisième raccourci ouvre la carte en portrait. Le bouton
-de visée recentre sur le fossoyeur. Glisser pour déplacer la carte, pincer
+Dans **Main**, le troisième raccourci ouvre la carte en portrait.
+Glisser pour déplacer la carte, pincer
 pour zoomer, toucher un territoire pour afficher sa fiche. La molette
 fonctionne aussi dans l’éditeur. La carte suspend le jeu avec la pause Brototo.
 
@@ -19,23 +19,43 @@ biomes et les marqueurs sont dessinés par couches. Les sprites de terrain et
 de boss ont leurs atlas. La présentation de la carte se charge à sa première
 ouverture. [Illustrations originales](../art-source/interface/world-map/)
 
+## Noms affichés
+
+Les noms propres restent identiques dans toutes les langues. Les identifiants
+des territoires et des rencontres restent ceux de la sauvegarde.
+
+| Territoire | Carte | Boss |
+| --- | --- | --- |
+| Cimetière sécurisé | Luma | — |
+| Cimetière abandonné | Ossia | Ossor |
+| Marais putride | Murka | Grumo |
+| Nécropole antique | Khepra | Setek |
+| Forêt maudite | Sylva | Varko |
+| Terres infernales | Ignis | Azrak |
+| Ruines des Titans | Titanor | Koro |
+| Royaume des morts | Noctis | Morven |
+
+Les coffres et le tombeau restent des objectifs sans marqueur sur la carte.
+Les étoiles du ciel sont décoratives.
+
 ## Accès et progression
 
 - Le cimetière sécurisé est accessible au départ. Le cimetière abandonné
   reprend l’état persistant du portail nord. Le raccourci réagit après
   l’ouverture du portail. Au premier affichage suivant, le brouillard
   se retire et le cadenas disparaît.
-- Les six autres territoires restent des aperçus. Les voisins accessibles
-  rendent leur silhouette plus lisible et permettent de consulter
-  l’aperçu du boss. Une sélection ne déplace jamais le joueur vers eux.
+- Les six autres territoires restent des aperçus. Les portraits des boss
+  gardent leurs couleurs sur la carte et dans la fiche de chaque zone.
+  Le brouillard et le cadenas indiquent les territoires verrouillés. Une sélection ne déplace jamais le joueur vers eux.
 - Les marqueurs du laboratoire, du portail nord, du Roi des squelettes,
-  du tombeau et du portail de voyage du vieux cimetière utilisent leurs
+  et du portail de voyage du vieux cimetière utilisent leurs
   positions dans Main. La projection est schématique et suit les
-  coordonnées du joueur dans son secteur. Les coffres, vendeurs et
+  coordonnées du joueur dans son secteur. Les vendeurs et
   portails futurs pourront être ajoutés au catalogue avec leurs positions.
 - Le cimetière sécurisé compte les six emplacements anatomiques découverts
-  et le portail nord. Le cimetière abandonné compte ses six emplacements
-  de fouille, son portail de voyage, son boss et son tombeau. À 100 %,
+  et le portail nord. Ossia compte six types de pièces anatomiques
+  découverts en fouille, son portail de voyage, son boss, son tombeau et
+  ses deux coffres. Le calcul arrondit à l’entier inférieur. À 100 %,
   la couronne apparaît et la récompense peut être réclamée une fois.
   Elle est déposée près du laboratoire. Les récompenses actuelles
   reprennent deux pièces du catalogue anatomique existant.

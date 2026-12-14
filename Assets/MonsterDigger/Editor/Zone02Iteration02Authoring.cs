@@ -198,7 +198,7 @@ namespace MonsterDigger.Editor
             if (zone.landmarks.All(item => item.id != RoyalChest))
                 zone.landmarks = zone.landmarks.Append(new WorldMapCatalog.Landmark
                 {
-                    id = RoyalChest, title = "Coffre royal", kind = WorldMapCatalog.LandmarkKind.Chest, world = RoyalReward,
+                    id = RoyalChest, title = "Royal Chest", kind = WorldMapCatalog.LandmarkKind.Chest, world = RoyalReward,
                     discoveryEncounter = "encounter/skeleton-king"
                 }).ToArray();
             if (zone.objectives.All(item => item.id != RoyalChest))
@@ -299,7 +299,7 @@ namespace MonsterDigger.Editor
             group.Find("Mausoleum camera focus").position = new Vector3(0f, 0f, 63.8f);
             using var data = new SerializedObject(group.GetComponent<CemeteryMausoleum>());
             var gate = (TMP_Text)data.FindProperty("gateCaption").objectReferenceValue;
-            data.FindProperty("futureCaption").stringValue = "Marais déverrouillé\nÀ venir";
+            data.FindProperty("futureCaption").stringValue = "Swamp unlocked\nComing soon";
             data.FindProperty("triggerRadius").floatValue = 2.65f;
             if (gate == null)
             {
@@ -311,7 +311,7 @@ namespace MonsterDigger.Editor
             if (previous != null) Object.DestroyImmediate(previous.gameObject);
             var caption = Object.Instantiate(gate, group);
             caption.name = "Royal arena power recommendation";
-            caption.text = "Puissance conseillée · 36";
+            caption.text = "Recommended Force · 36";
             caption.fontSize = 1.35f;
             caption.transform.position = new Vector3(0f, 1.6f, 57.8f);
             caption.gameObject.SetActive(false);

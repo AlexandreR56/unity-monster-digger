@@ -38,7 +38,7 @@ namespace MonsterDigger.Exploration
         private WorldMapView mapView;
         private bool mapGateKnown, mapGateState;
 
-        private int displayedActive = -1, displayedPower = -1, displayedWounded = -1, displayedDefeated = -1;
+        private int displayedActive = -1, displayedPower = -1;
         private float refreshArmyAfter;
         private bool preferencesChanged;
         private float footerHeight;
@@ -46,7 +46,10 @@ namespace MonsterDigger.Exploration
         private int lastCarried;
         private ButtonPressBounce bagPulse;
         private Vector3 bagScale;
-        private Color bagColor;
+        [SerializeField] private Sprite inventoryCell, trash;
+        private BagView bagView;
+        private CompanionList companions;
+        private readonly System.Collections.Generic.List<TMP_Text> countdowns = new();
         private float bagHighlight;
         private Vector2 footerCanvasSize;
 
@@ -66,12 +69,29 @@ namespace MonsterDigger.Exploration
                 rewardedRecovery.onClick.AddListener(() => sector.Laboratory?.ShowRecoveryAd());
             foreach (Button close in closers)
                 close.onClick.AddListener(Close);
+            for (int i = 0; i < pages.Length; i++)
+            {
+                if (shortcuts[i] == mapButton) continue;
+                var panel = (RectTransform)pages[i].transform;
+                float scale = panel.localScale.y;
+                WorldMapUi.CloseBar(panel, rewardedRecovery.image.sprite, gold.font, Close,
+                    -66f / scale, 0, 108f / scale);
+                panel.anchoredPosition += Vector2.up * 60f;
+            }
+            WorldMapUi.CloseOnBackdrop(modal.transform.Find("ScreenDim").GetComponent<Image>(), Close);
+            foreach (var counter in new[] { armyPower, armyReady, armyHurt, armyRecovering })
+            {
+                counter.transform.parent.Find(counter.name + " Icon").gameObject.SetActive(false);
+                counter.gameObject.SetActive(counter == armyPower);
+            }
             BindVolume(sound, GameAudioMix.Channel.SoundEffects);
             BindVolume(music, GameAudioMix.Channel.Music);
             footerHeight = footer.sizeDelta.y;
             bagPulse = shortcuts[0].GetComponent<ButtonPressBounce>();
             bagScale = bag.rectTransform.localScale;
-            bagColor = bag.color;
+            bones.transform.parent.parent.gameObject.SetActive(false);
+            skulls.transform.parent.parent.gameObject.SetActive(false);
+            rareSkulls.transform.parent.parent.gameObject.SetActive(false);
 
             // The laboratory disables this HUD. Keep the network check on the persistent gameplay root.
             if (Application.isMobilePlatform)
@@ -89,6 +109,11 @@ namespace MonsterDigger.Exploration
 
         private void Start()
         {
+            bag.fontSize = armyNumber.fontSize;
+            bag.color = armyNumber.color;
+            bag.enableVertexGradient = false;
+            bag.outlineColor = armyNumber.outlineColor = new Color32(0, 0, 0, 255);
+            bag.outlineWidth = armyNumber.outlineWidth = .42f;
             RefreshGold();
             RefreshInventory();
         }
@@ -115,13 +140,13 @@ namespace MonsterDigger.Exploration
 
         private void LateUpdate()
         {
+            UpdateCountdowns();
             if (coinFeedback != null) RefreshGold();
             if (bagHighlight > 0f)
             {
                 bagHighlight = Mathf.Max(0f, bagHighlight - Time.deltaTime);
                 float amount = Mathf.SmoothStep(0f, 1f, bagHighlight / .55f);
                 bag.rectTransform.localScale = bagScale * (1f + .27f * amount);
-                bag.color = Color.Lerp(bagColor, new Color(1f, .84f, .45f), amount);
             }
             if (laboratoryDirection == null)
                 return;
@@ -170,19 +195,76 @@ namespace MonsterDigger.Exploration
             footer.sizeDelta = new Vector2(0f, footerHeight + inset * canvasSize.y);
         }
 
+        private void UpdateCountdowns()
+        {
+            int shown = 0;
+            var drops = exploration.Discarded;
+            if (drops.Count == 0 && countdowns.Count == 0) return;
+            var parent = (RectTransform)modal.transform.parent;
+            for (int i = 0; i < drops.Count; i++)
+            {
+                var drop = drops[i];
+                if (drop.SecondsLeft > 30f || drop.VisibleReward is not Vector3 point) continue;
+                Vector3 screen = exploration.View.WorldToScreenPoint(point + Vector3.up * .55f);
+                if (screen.z <= 0 || !RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                    parent, screen, null, out Vector2 position) || !parent.rect.Contains(position)) continue;
+
+                if (shown == countdowns.Count)
+                {
+                    var badge = WorldMapUi.Picture(parent, "Time left", payRecovery.image.sprite, new Vector2(118, 63));
+                    badge.type = Image.Type.Sliced;
+                    badge.preserveAspect = false;
+                    badge.rectTransform.SetSiblingIndex(modal.transform.GetSiblingIndex());
+                    countdowns.Add(WorldMapUi.Label(badge.transform, gold.font, "Seconds", 36, new Vector2(108, 60), default));
+                }
+                var text = countdowns[shown];
+                var rect = (RectTransform)text.transform.parent;
+                if (!rect.gameObject.activeSelf) rect.gameObject.SetActive(true);
+                // Separate simultaneous drops without moving the objects on the ground.
+                for (int j = 0; j < shown; j++)
+                {
+                    var other = ((RectTransform)countdowns[j].transform.parent).anchoredPosition;
+                    if (Mathf.Abs(other.x - position.x) < 120 && Mathf.Abs(other.y - position.y) < 65)
+                    {
+                        position.y = other.y + 66;
+                        j = -1;
+                    }
+                }
+                rect.anchoredPosition = position;
+                int seconds = Mathf.CeilToInt(drop.SecondsLeft);
+                text.SetText("{0} s", seconds);
+                text.color = seconds <= 5 ? new Color(1f, .52f, .38f) : Color.white;
+                shown++;
+            }
+            for (int i = shown; i < countdowns.Count; i++)
+            {
+                var badge = countdowns[i].transform.parent.gameObject;
+                if (!badge.activeSelf) break;
+                badge.SetActive(false);
+            }
+        }
+
         private void OpenMap()
         {
-            if (!worldMap.CanOpen || !pause.TryOpenMenu(this))
+            if (!worldMap.CanOpen || !pause.CanOpenMenu)
+                return;
+            if (mapView == null)
+                mapView = WorldMapView.Create(transform, worldMap);
+            if (mapView == null || !pause.TryOpenMenu(this))
                 return;
             joystick.CancelInput();
-            mapView ??= WorldMapView.Create(transform, worldMap);
-            if (mapView == null)
+            try
             {
-                pause.CloseMenu(this);
-                Debug.LogError("[Monster Digger] World map art is missing.", this);
-                return;
+                mapView.Open(() => pause.CloseMenu(this));
             }
-            mapView.Open(() => pause.CloseMenu(this));
+            catch
+            {
+                mapView.gameObject.SetActive(false);
+                Destroy(mapView.gameObject);
+                mapView = null;
+                pause.CloseMenu(this);
+                throw;
+            }
         }
 
         private void Open(int page)
@@ -192,6 +274,19 @@ namespace MonsterDigger.Exploration
             joystick.CancelInput();
             for (int i = 0; i < pages.Length; i++)
                 pages[i].SetActive(i == page);
+            if (page == 0)
+            {
+                bagView ??= new BagView(exploration, pages[0].transform, inventoryCell,
+                    payRecovery.image.sprite, trash, gold.font);
+                bagView.Open();
+            }
+            else if (page == 1)
+            {
+                companions ??= new CompanionList((RectTransform)pages[1].transform, exploration, gold.font,
+                    inventoryCell, armyPower, payRecovery, rewardedRecovery);
+                RefreshArmy();
+                companions.Refresh(true);
+            }
             modal.SetActive(true);
         }
 
@@ -214,18 +309,12 @@ namespace MonsterDigger.Exploration
                 payRecovery.gameObject.SetActive(canPay);
             if (rewardedRecovery != null)
                 rewardedRecovery.gameObject.SetActive(canWatch);
-            int active = 0, power = 0, wounded = 0, defeated = 0;
+            int active = 0, power = 0;
             foreach (var creature in exploration.Monsters)
             {
-                if (creature.Defeated)
-                    defeated++;
-                else
-                {
-                    active++;
-                    power += creature.power;
-                    if (creature.damage > 0)
-                        wounded++;
-                }
+                if (creature.Defeated) continue;
+                active++;
+                power += creature.power;
             }
 
             if (nearbyDanger != null)
@@ -237,18 +326,14 @@ namespace MonsterDigger.Exploration
                     power >= 22 ? new Color(1f, .74f, .37f) : new Color(1f, .50f, .50f);
             }
 
-            if (active == displayedActive && power == displayedPower && wounded == displayedWounded &&
-                defeated == displayedDefeated)
+            if (active == displayedActive && power == displayedPower)
                 return;
+            if (modal.activeSelf && pages[1].activeSelf)
+                companions?.Refresh(false);
             displayedActive = active;
             displayedPower = power;
-            displayedWounded = wounded;
-            displayedDefeated = defeated;
             armyNumber.SetText("{0}", active);
-            armyPower.SetText("{0}", power);
-            armyReady.SetText("{0}", active - wounded);
-            armyHurt.SetText("{0}", wounded);
-            armyRecovering.SetText("{0}", defeated);
+            armyPower.SetText("Total Force {0}", power);
         }
 
         private void RefreshGold()
@@ -261,7 +346,6 @@ namespace MonsterDigger.Exploration
 
         private void RefreshInventory()
         {
-            var findings = exploration.Inventory();
             bag.text = $"{exploration.CarriedCount}/{exploration.BagCapacity}";
             if (exploration.CarriedCount > lastCarried)
             {
@@ -270,11 +354,8 @@ namespace MonsterDigger.Exploration
                     bagHighlight = .55f;
             }
             lastCarried = exploration.CarriedCount;
-            bones.text = findings.Bones.ToString();
-            skulls.text = findings.Skulls.ToString();
-            rareSkulls.text = findings.RareSkulls.ToString();
             questCarried.text = bag.text;
-            questStored.text = findings.Stored.ToString();
+            questStored.text = exploration.StoredCount.ToString();
         }
 
         private void BindVolume(Slider slider, GameAudioMix.Channel channel)
@@ -307,7 +388,6 @@ namespace MonsterDigger.Exploration
             Close();
             bagHighlight = 0f;
             bag.rectTransform.localScale = bagScale;
-            bag.color = bagColor;
             if (laboratoryDirection != null)
                 laboratoryDirection.enabled = false;
             economy.Changed -= RefreshGold;

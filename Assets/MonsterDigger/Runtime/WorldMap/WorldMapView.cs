@@ -40,16 +40,29 @@ namespace MonsterDigger.WorldMap
         internal static WorldMapView Create(Transform parent, WorldMapProgress progress)
         {
             var art = Resources.Load<WorldMapArt>("MonsterDigger/WorldMap");
-            if (art == null)
+            if (art == null || art.territoryPrefab == null || art.closeButton == null || art.actionButton == null)
+            {
+                Debug.LogError("[Monster Digger] Check WorldMap artwork and its territory, close and action prefabs.", art);
                 return null;
+            }
             var shell = WorldMapUi.Box(parent, "World Map");
-            WorldMapUi.Stretch(shell);
-            var view = shell.gameObject.AddComponent<WorldMapView>();
-            view.art = art;
-            view.progress = progress;
-            view.Build(shell);
-            shell.gameObject.SetActive(false);
-            return view;
+            try
+            {
+                WorldMapUi.Stretch(shell);
+                var view = shell.gameObject.AddComponent<WorldMapView>();
+                view.art = art;
+                view.progress = progress;
+                // TMP initializes its CanvasRenderer in Awake before we set the progress outlines.
+                view.Build(shell);
+                shell.gameObject.SetActive(false);
+                return view;
+            }
+            catch
+            {
+                shell.gameObject.SetActive(false);
+                Destroy(shell.gameObject);
+                throw;
+            }
         }
 
         private void Build(RectTransform shell)
@@ -64,7 +77,7 @@ namespace MonsterDigger.WorldMap
 
             viewport = WorldMapUi.Box(safe, "Map Viewport");
             viewport.gameObject.AddComponent<RectMask2D>();
-            WorldMapUi.Stretch(viewport, new Vector2(18, 296), new Vector2(-18, -134));
+            WorldMapUi.Stretch(viewport, new Vector2(18, 412), new Vector2(-18, -134));
             var hit = viewport.gameObject.AddComponent<Image>();
             hit.color = Color.clear;
             hit.raycastTarget = true;
@@ -72,6 +85,7 @@ namespace MonsterDigger.WorldMap
             BuildLandscape();
             BuildHeader(safe);
             BuildDetails(safe);
+            WorldMapUi.CloseBar(safe, art.actionButton.GetComponent<Image>().sprite, art.font, Close, 66, 34);
             transition = WorldMapUi.Picture(shell, "Travel veil", null, default);
             WorldMapUi.Stretch(transition.rectTransform);
             transition.color = new Color(.033f, .019f, .068f, 0f);
@@ -125,7 +139,7 @@ namespace MonsterDigger.WorldMap
             header.anchorMax = Vector2.one;
             header.pivot = new Vector2(.5f, 1);
             header.sizeDelta = new Vector2(0, 132f);
-            var heading = WorldMapUi.Label(header, art.font, "CARTE DU MONDE", 51f, new Vector2(650, 90), new Vector2(0, 4));
+            var heading = WorldMapUi.Label(header, art.font, "WORLD MAP", 51f, new Vector2(650, 90), new Vector2(0, 4));
             heading.color = WorldMapUi.Gold;
 
             var close = WorldMapUi.StoneButton(header, art.closeButton, "Close map",
@@ -134,12 +148,6 @@ namespace MonsterDigger.WorldMap
             closeRect.anchorMin = closeRect.anchorMax = new Vector2(1f, .5f);
             closeRect.anchoredPosition = new Vector2(-72f, 0f);
             close.onClick.AddListener(Close);
-            var center = WorldMapUi.StoneButton(header, art.iconButton, "Center on player",
-                new Vector2(90, 90), Vector2.zero, art.target);
-            var centerRect = (RectTransform)center.transform;
-            centerRect.anchorMin = centerRect.anchorMax = new Vector2(0f, .5f);
-            centerRect.anchoredPosition = new Vector2(72f, 0f);
-            center.onClick.AddListener(CenterOnPlayer);
         }
 
         private void BuildDetails(RectTransform safe)
@@ -148,7 +156,7 @@ namespace MonsterDigger.WorldMap
             details.anchorMin = Vector2.zero;
             details.anchorMax = Vector2.right;
             details.pivot = new Vector2(.5f, 0f);
-            details.anchoredPosition = new Vector2(0f, 14f);
+            details.anchoredPosition = new Vector2(0f, 130f);
             details.sizeDelta = new Vector2(-68f, 264f);
 
             var shade = WorldMapUi.Picture(details, "Territory panel", null, default);
@@ -159,27 +167,30 @@ namespace MonsterDigger.WorldMap
             rule.color = new Color(.64f, .40f, .24f);
 
             portrait = WorldMapUi.Picture(details, "Territory portrait", null, new Vector2(198, 198), new Vector2(-361, 9));
-            title = WorldMapUi.Label(details, art.font, "Territory", 43f, new Vector2(660, 58), new Vector2(104, 87));
+            const float columnWidth = 480f;
+            const float columnX = 19f;
+            title = WorldMapUi.Label(details, art.font, "Territory", 86f, new Vector2(columnWidth, 106), new Vector2(columnX, 70));
             title.color = WorldMapUi.Gold;
             title.alignment = TextAlignmentOptions.Left;
-            description = WorldMapUi.Label(details, art.font, "State", 29f, new Vector2(675, 44), new Vector2(106, 34));
+            description = WorldMapUi.Label(details, art.font, "State", 29f, new Vector2(columnWidth, 36), new Vector2(columnX, -1));
             description.alignment = TextAlignmentOptions.Left;
             description.enableAutoSizing = true;
             description.fontSizeMin = 21f;
             description.fontSizeMax = 29f;
-            meter = WorldMapUi.Label(details, art.font, "Progress", 28f, new Vector2(97, 40), new Vector2(390, -10));
-            var track = WorldMapUi.Picture(details, "Progress track", null, new Vector2(535, 11), new Vector2(46, -11));
+            meter = WorldMapUi.Label(details, art.font, "Progress", 56f, new Vector2(194, 80), new Vector2(365, -5));
+            WorldMapUi.OutlineProgress(meter);
+            var track = WorldMapUi.Picture(details, "Progress track", null, new Vector2(columnWidth, 11), new Vector2(columnX, -27));
             track.color = new Color(.24f, .15f, .37f);
             fill = WorldMapUi.Picture(track.transform, "Progress fill", null, default);
             WorldMapUi.Stretch(fill.rectTransform);
             fill.color = new Color(.86f, .57f, .31f);
-            travelButton = ActionButton(details, "VOYAGER", 37, Travel);
-            claimButton = ActionButton(details, "RÉCOMPENSE", 303, Claim);
+            travelButton = ActionButton(details, "TRAVEL", 37, Travel);
+            claimButton = ActionButton(details, "REWARD", 303, Claim);
         }
 
         private Button ActionButton(Transform parent, string label, float x, UnityEngine.Events.UnityAction action)
         {
-            var button = WorldMapUi.StoneButton(parent, art.actionButton, label, new Vector2(245, 76), new Vector2(x, -77));
+            var button = WorldMapUi.StoneButton(parent, art.actionButton, label, new Vector2(245, 76), new Vector2(x, -82));
             var text = button.GetComponentInChildren<TMP_Text>(true);
             text.text = label;
             text.fontSize = 23f;
@@ -225,18 +236,19 @@ namespace MonsterDigger.WorldMap
             int percent = progress.Percent(selected);
             bool claimed = progress.RewardClaimed(selected);
             title.text = selected.title;
-            portrait.sprite = open || known ? art.For(selected.id).portrait : art.For(selected.id).silhouette;
+            portrait.sprite = art.For(selected.id).portrait;
             if (portrait.sprite == null)
                 portrait.sprite = art.For(selected.id).illustration;
             portrait.preserveAspect = true;
-            portrait.color = open || known ? Color.white : new Color(.72f, .46f, .98f);
+            portrait.color = Color.white;
             description.text = open
-                ? (claimed ? "Récompense près du laboratoire" :
-                    percent == 100 ? "Territoire complété" :
-                    string.IsNullOrEmpty(selected.boss) ? "Zone sûre" : selected.boss)
-                : known ? progress.UnlockHint(selected) : "Territoire inconnu";
-            if (!open && known && !string.IsNullOrEmpty(selected.boss) && selected.access == WorldMapCatalog.Access.Planned)
-                description.text = selected.boss + "  ·  " + progress.UnlockHint(selected);
+                ? (claimed ? "Reward near the lab" :
+                    percent == 100 ? "Territory complete" :
+                    selected.access == WorldMapCatalog.Access.StartingTerritory ? "Safe Zone" : string.Empty)
+                : known ? progress.UnlockHint(selected) : "Unknown territory";
+            description.enabled = !string.IsNullOrEmpty(description.text);
+            title.rectTransform.anchoredPosition = new Vector2(title.rectTransform.anchoredPosition.x,
+                description.enabled ? 70f : 49f);
             fill.rectTransform.parent.gameObject.SetActive(open);
             fill.rectTransform.anchorMax = new Vector2(percent / 100f, 1f);
             meter.enabled = open;
@@ -245,7 +257,7 @@ namespace MonsterDigger.WorldMap
             travelButton.gameObject.SetActive(destination);
             travelButton.interactable = destination && progress.CanTravel;
             if (destination)
-                travelButton.GetComponentInChildren<TMP_Text>().text = progress.CanTravel ? "VOYAGER" : "INDISPONIBLE";
+                travelButton.GetComponentInChildren<TMP_Text>().text = progress.CanTravel ? "TRAVEL" : "UNAVAILABLE";
             claimButton.gameObject.SetActive(open && percent == 100 && !claimed && selected.reward != null);
         }
 
@@ -344,14 +356,6 @@ namespace MonsterDigger.WorldMap
             fit = Mathf.Min(viewport.rect.width / boundsSize.x, viewport.rect.height / boundsSize.y);
             fit = Mathf.Max(.12f, fit);
             SetCanvas(fit, -boundsCenter * fit);
-        }
-
-        private void CenterOnPlayer()
-        {
-            var current = progress.Current;
-            Select(current);
-            float scale = fit * 1.65f;
-            SetCanvas(scale, -current.Project(progress.PlayerPosition) * scale);
         }
 
         private void SetCanvas(float scale, Vector2 position)

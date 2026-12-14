@@ -142,9 +142,9 @@ namespace MonsterDigger.Exploration
             return wallet.TryPurchaseCoinUpgrade(offer.id, current, next.price) ? Purchase.Success : Purchase.SaveFailed;
         }
 
-        internal string Stat(Offer offer, Level level, bool french)
+        internal string Stat(Offer offer, Level level)
         {
-            var culture = System.Globalization.CultureInfo.GetCultureInfo(french ? "fr-FR" : "en-US");
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
             return offer.equipment switch
             {
                 Equipment.Detector => (exploration.BaseRadarRange * level.value).ToString("0.00", culture) + " m",

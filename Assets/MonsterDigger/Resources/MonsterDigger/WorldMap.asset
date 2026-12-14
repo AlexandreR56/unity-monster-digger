@@ -50,14 +50,10 @@ MonoBehaviour:
   laboratory: {fileID: 21300000, guid: b01cdf4e9ac007345a4f6e1813c58154, type: 3}
   waystone: {fileID: 21300000, guid: c591a5e243d23f544bdb63b4f77df6be, type: 3}
   gate: {fileID: 21300000, guid: 869f8c7e95bbe4ea4b47c28684c397e1, type: 3}
-  tomb: {fileID: 21300000, guid: 2bcab38c8f7784a58ad93177de75cdc6, type: 3}
-  chest: {fileID: 21300000, guid: d92d44476f83e4df38779f3767434fff, type: 3}
   skull: {fileID: 21300000, guid: 406e22841bf02a3499f9f7837f81657a, type: 3}
   lockFrame: {fileID: 21300000, guid: e9acbfc78e59847b4b400e1e7ef7b35d, type: 3}
   crown: {fileID: 21300000, guid: d102a6d421544904cbd900f82d252dcf, type: 3}
-  target: {fileID: 21300000, guid: b21089ef157af4f0399336078175b151, type: 3}
   fog: {fileID: 21300000, guid: b2148e30c279c5643beaed4c14ce2501, type: 3}
   font: {fileID: 11400000, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}
   closeButton: {fileID: 5837543428093402800, guid: 12a46f265019e426ab7af5e1962a6c12, type: 3}
-  iconButton: {fileID: 1322762402665239407, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
   actionButton: {fileID: 8513460832762561123, guid: 60de93d485773488faaa8da3c88d1634, type: 3}

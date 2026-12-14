@@ -244,7 +244,7 @@ namespace MonsterDigger.Editor
             if (zone.landmarks.All(item => item.id != ChestReward))
                 zone.landmarks = zone.landmarks.Append(new WorldMapCatalog.Landmark
                 {
-                    id = ChestReward, title = "Coffre gardé", kind = WorldMapCatalog.LandmarkKind.Chest, world = ChestPosition
+                    id = ChestReward, title = "Guarded Chest", kind = WorldMapCatalog.LandmarkKind.Chest, world = ChestPosition
                 }).ToArray();
             if (zone.objectives.All(item => item.id != ChestReward))
                 zone.objectives = zone.objectives.Append(new WorldMapCatalog.Objective
@@ -307,7 +307,7 @@ namespace MonsterDigger.Editor
             gate.name = "Closed swamp gate";
             var padlock = props.Place(SectorGateAuthoring.Padlock, group, new Vector2(1f, 70.48f), 0f, .52f);
             padlock.transform.localPosition += Vector3.up * 1.12f;
-            var message = Caption(group, font, "Vaincre le Roi", new Vector3(1f, 2.55f, 70.09f), 2f, .79f);
+            var message = Caption(group, font, "Defeat the King", new Vector3(1f, 2.55f, 70.09f), 2f, .79f);
             var sign = Caption(group, font, "ZONE 2", new Vector3(-2.65f, 1.76f, 24.34f), 1.25f, .56f);
             sign.name = "Zone 02 sign";
             var portrait = AssetDatabase.LoadAssetAtPath<Sprite>(

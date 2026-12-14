@@ -1,5 +1,46 @@
 # État courant
 
+- Interface du jeu exclusivement en anglais, quelle que soit la langue du
+  téléphone. Utiliser CLOSE pour fermer et No creature pour la liste vide.
+
+- La [carte](../docs/WORLD_MAP.md) affiche des noms propres communs aux langues,
+  le bouton TRAVEL et les pourcentages en 62 et 56 avec contour noir.
+  La fiche aligne le titre en taille 86 sur la barre de progression, indique
+  « Safe Zone » pour Luma et masque les noms des boss.
+  Les portraits restent en couleur sur les îles et dans les fiches des zones verrouillées.
+  Le bouton de recentrage en haut à gauche est retiré.
+  Les étoiles des coffres et du tombeau sont retirées sans modifier les objectifs.
+  Construire la carte active pour initialiser les CanvasRenderer TMP avant
+  les contours des pourcentages, puis la masquer.
+  Les prefabs sont vérifiés avant la mise en pause et une ouverture
+  interrompue libère la pause. Recette Unity à faire.
+
+- Main enregistre directement les icônes du sac, du filtre Tête
+  (CategoryHead.png) et de la carte (Art/UI/WorldMap/ui/map.png).
+  Les outils éditeur conservent les tailles de 115 et 108 pour les
+  compagnons et la carte. Play conserve les sprites de la scène.
+- Les compteurs du sac et des compagnons sont alignés en bas à droite,
+  en blanc taille 36 avec un contour noir de 0,42, sans fond orange.
+  La liste vide indique « No creature » dans toutes les langues.
+  Les créatures actives sont listées avec leur portrait, leurs PV restants
+  et maximum, Force et Speed. Les portraits sont agrandis de 30 % et les
+  statistiques ont été réduites de 30 % après leur agrandissement. La fenêtre
+  occupe 90 % de la hauteur sûre, fermeture comprise. La liste défile
+  selon la place disponible. Total Force additionne la force des
+  compagnons actifs, blessés compris. Un appui hors des fenêtres du HUD
+  ou du catalogue ferme le menu. La carte reste en plein écran.
+  Les fenêtres du HUD, la carte et la boutique conservent leur croix et
+  ajoutent un bouton de fermeture en bas. Recette sur mobile à faire.
+- Sac dans Main. L’icône Backpack est commune au HUD, aux quêtes et au
+  marchand. BagView montre les pièces transportées
+  dans les cadres du laboratoire, avec une corbeille TheStone par pièce.
+  Le schéma 7 de cemetery-finds conserve la position et le temps de jeu
+  restant sur 120 s. Seules les 30 dernières secondes sont affichées
+  au-dessus des pièces jetées. Sortir du rayon de ramassage puis revenir avec une
+  place libre. Une pièce expirée ne régénère pas sa fouille ou sa récompense.
+  Recette Unity à faire sur les capacités 6, 8 et 10, les doublons, la pause,
+  la reprise et l’expiration.
+
 - Dans Main sur mobile, ConnectionPopup vérifie la connexion à brototo.fr
   au lancement, à la reprise, au changement de réseau et toutes les 30 s.
   Deux échecs déclenchent la pause et la fenêtre GUI-TheStone. Réessayer

@@ -13,8 +13,8 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Transform approach;
         [SerializeField] private TMP_Text gateCaption;
         [SerializeField] private TMP_Text powerRecommendation;
-        [SerializeField] private string lockedCaption = "Vaincre le Roi";
-        [SerializeField] private string futureCaption = "Marais à venir";
+        [SerializeField] private string lockedCaption = "Defeat the King";
+        [SerializeField] private string futureCaption = "Swamp coming soon";
         [SerializeField, Min(.5f)] private float triggerRadius = 4f;
         [SerializeField, Min(.4f)] private float revealDuration = 2.45f;
         private LaboratoryController laboratory;

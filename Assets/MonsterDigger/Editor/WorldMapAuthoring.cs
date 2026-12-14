@@ -63,9 +63,7 @@ namespace MonsterDigger.Editor
             var map = (Button)shortcuts.GetArrayElementAtIndex(2).objectReferenceValue;
             map.name = "Map";
             map.interactable = true;
-            var image = map.transform.Find("ItemIcon").GetComponent<Image>();
-            image.sprite = SpriteAt(Art + "ui/map.png");
-            image.rectTransform.localRotation = Quaternion.identity;
+            ExplorationHudAuthoring.ConfigureNavigationIcon(map.transform, Load<Sprite>(Art + "ui/map.png"), 108f);
             if (map.GetComponent<ButtonPressBounce>() == null)
                 Undo.AddComponent<ButtonPressBounce>(map.gameObject);
             Set(hudData, "mapButton", map);
@@ -109,15 +107,15 @@ namespace MonsterDigger.Editor
             var result = ScriptableObject.CreateInstance<WorldMapCatalog>();
             result.territories = new[]
             {
-                Make("safe-cemetery", "Cimetière sécurisé", "Cimetière", "", "", Access.StartingTerritory, -241, -588),
-                Make("abandoned-cemetery", "Cimetière abandonné", "Cimetière", "Roi des squelettes",
-                    "Réanimer la première créature", Access.NorthGate, 235, -558),
-                Make("putrid-swamp", "Marais putride", "Marais", "Abomination", "Accès à venir", Access.Planned, -238, -224),
-                Make("ancient-necropolis", "Nécropole antique", "Désert", "Pharaon maudit", "Accès à venir", Access.Planned, 242, -212),
-                Make("haunted-forest", "Forêt maudite", "Forêt", "Loup-garou Alpha", "Accès à venir", Access.Planned, -249, 126),
-                Make("infernal-lands", "Terres infernales", "Volcan", "Seigneur démoniaque", "Accès à venir", Access.Planned, 252, 143),
-                Make("titan-ruins", "Ruines des Titans", "Montagne", "Titan de pierre", "Accès à venir", Access.Planned, 247, 480),
-                Make("kingdom-of-the-dead", "Royaume des morts", "Royaume nocturne", "Nécromancien", "Accès à venir", Access.Planned, -233, 511)
+                Make("safe-cemetery", "Luma", "Cemetery", "", "", Access.StartingTerritory, -241, -588),
+                Make("abandoned-cemetery", "Ossia", "Cemetery", "Ossor",
+                    "Revive your first creature", Access.NorthGate, 235, -558),
+                Make("putrid-swamp", "Murka", "Swamp", "Grumo", "Coming soon", Access.Planned, -238, -224),
+                Make("ancient-necropolis", "Khepra", "Desert", "Setek", "Coming soon", Access.Planned, 242, -212),
+                Make("haunted-forest", "Sylva", "Forest", "Varko", "Coming soon", Access.Planned, -249, 126),
+                Make("infernal-lands", "Ignis", "Volcano", "Azrak", "Coming soon", Access.Planned, 252, 143),
+                Make("titan-ruins", "Titanor", "Mountain", "Koro", "Coming soon", Access.Planned, 247, 480),
+                Make("kingdom-of-the-dead", "Noctis", "Night Realm", "Morven", "Coming soon", Access.Planned, -233, 511)
             };
 
             var safe = result.territories[0];
@@ -125,8 +123,8 @@ namespace MonsterDigger.Editor
             safe.pathAnchor = new Vector2(133, -73);
             safe.landmarks = new[]
             {
-                Point("laboratory", "Laboratoire", LandmarkKind.Laboratory, labArrival, 3f),
-                Point("north-gate", "Portail nord", LandmarkKind.Gate, gatePoint, 3.2f)
+                Point("laboratory", "Laboratory", LandmarkKind.Laboratory, labArrival, 3f),
+                Point("north-gate", "North Gate", LandmarkKind.Gate, gatePoint, 3.2f)
             };
             safe.destinationId = "laboratory";
             safe.objectives = new[]
@@ -143,9 +141,9 @@ namespace MonsterDigger.Editor
             northTerritory.pathAnchor = new Vector2(-133, -65);
             northTerritory.landmarks = new[]
             {
-                Point("old-cemetery-waystone", "Portail du vieux cimetière", LandmarkKind.Waystone, waystone, 3.3f),
-                Point("skeleton-king", "Roi des squelettes", LandmarkKind.Boss, bossPoint, 8f, bossId),
-                Point("monumental-tomb", "Tombeau monumental", LandmarkKind.Tomb, lid.position, 6f, "sector2/monumental-tomb")
+                Point("old-cemetery-waystone", "Old Cemetery Gate", LandmarkKind.Waystone, waystone, 3.3f),
+                Point("skeleton-king", "Ossor", LandmarkKind.Boss, bossPoint, 8f, bossId),
+                Point("monumental-tomb", "Monumental Tomb", LandmarkKind.Tomb, lid.position, 6f, "sector2/monumental-tomb")
             };
             northTerritory.destinationId = "old-cemetery-waystone";
             northTerritory.objectives = new[]
@@ -203,16 +201,12 @@ namespace MonsterDigger.Editor
             artwork.laboratory = SpriteAt(Art + "ui/laboratory.png");
             artwork.waystone = SpriteAt(Art + "ui/teleport.png");
             artwork.gate = Load<Sprite>(Picto + "Unlock.png");
-            artwork.tomb = Load<Sprite>(Picto + "StarCircle.png");
-            artwork.chest = Load<Sprite>(Picto + "Star.png");
             artwork.lockFrame = Load<Sprite>(Picto + "Lock.png");
-            artwork.target = Load<Sprite>(Picto + "Target.png");
             artwork.skull = Load<Sprite>("Assets/MonsterDigger/Art/UI/Army/danger.png");
             artwork.crown = Load<Sprite>("Assets/MonsterDigger/Art/UI/Army/boss.png");
             artwork.font = font;
             artwork.actionButton = Load<GameObject>(Stone + "Prefabs/Prefabs_Component_Buttons/Button_TextType-MainButton_Purple.prefab");
             artwork.closeButton = Load<GameObject>(Stone + "Prefabs/Prefabs_Demo_UI/Button_Close.prefab");
-            artwork.iconButton = Load<GameObject>(Stone + "Prefabs/Prefabs_Component_Buttons/Button_IconType_Square01.prefab");
 
             var tile = WorldTerritoryView.CreateTemplate(font);
             try

@@ -23,7 +23,6 @@ namespace MonsterDigger.Exploration
         private NetworkReachability network;
         private float nextPoll, nextCheck;
         private int failures;
-        private bool french;
         private bool Visible => overlay != null && overlay.activeSelf;
 
         internal void Configure(BackgroundPause owner, FloatingJoystick input, Sprite panel, Sprite icon,
@@ -35,7 +34,6 @@ namespace MonsterDigger.Exploration
             warning = icon;
             action = button;
             font = typeface;
-            french = Application.systemLanguage == SystemLanguage.French;
         }
 
         private void Update()
@@ -73,7 +71,7 @@ namespace MonsterDigger.Exploration
             if (Visible)
             {
                 retry.interactable = false;
-                caption.text = french ? "Vérification…" : "Checking…";
+                caption.text = "Checking…";
             }
         }
 
@@ -95,14 +93,14 @@ namespace MonsterDigger.Exploration
             nextCheck = float.PositiveInfinity;
             if (Visible)
             {
-                message.text = french ? "Toujours hors ligne. Réessaie." : "Still offline. Try again.";
+                message.text = "Still offline. Try again.";
                 return;
             }
             pause.SetConnectionPaused(true);
             joystick.CancelInput();
             EventSystem.current?.SetSelectedGameObject(null);
             if (overlay == null) Build();
-            message.text = french ? "Reconnecte-toi pour continuer." : "Reconnect to continue.";
+            message.text = "Reconnect to continue.";
             overlay.SetActive(true);
         }
 
@@ -120,7 +118,7 @@ namespace MonsterDigger.Exploration
             request = null;
             if (retry == null) return;
             retry.interactable = true;
-            caption.text = french ? "Réessayer" : "Try again";
+            caption.text = "Try again";
         }
 
         private void Suspend()
@@ -161,7 +159,7 @@ namespace MonsterDigger.Exploration
             var icon = Rect("Warning", card, 128, 128, 158).gameObject.AddComponent<Image>();
             icon.sprite = warning;
             icon.preserveAspect = true;
-            var title = Label(card, french ? "Connexion perdue" : "Connection lost", 48, 57);
+            var title = Label(card, "Connection lost", 48, 57);
             title.color = new Color32(255, 209, 110, 255);
             message = Label(card, "", -38, 39);
 
@@ -173,7 +171,7 @@ namespace MonsterDigger.Exploration
             retry.navigation = new Navigation { mode = Navigation.Mode.None };
             retry.onClick.AddListener(() => nextCheck = Time.unscaledTime);
             face.gameObject.AddComponent<ButtonPressBounce>();
-            caption = Label(face.transform, french ? "Réessayer" : "Try again", 3, 43);
+            caption = Label(face.transform, "Try again", 3, 43);
             caption.rectTransform.sizeDelta = new Vector2(390, 82);
         }
 

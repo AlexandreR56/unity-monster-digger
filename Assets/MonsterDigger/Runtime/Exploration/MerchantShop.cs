@@ -50,7 +50,7 @@ namespace MonsterDigger.Exploration
         private enum Presence { Away, Pending, Nearby }
         private Presence presence;
         private float greetAfter, alternateIdle, sampleAt, toastUntil, openedAt, feedbackAt = -10f;
-        private bool localizedFrench, open, oldHudEnabled, oldHudInput, buying;
+        private bool open, oldHudEnabled, oldHudInput, buying;
         private Camera view;
         private Transform vendorHead;
         private Vector3 previousPosition, targetPosition;
@@ -65,7 +65,7 @@ namespace MonsterDigger.Exploration
         private Material pendingPreviewMaterial;
         private Color detailColor;
 
-        private string LevelLabel(int level) => (localizedFrench ? "Niv. " : "Lv. ") + level;
+        private string LevelLabel(int level) => "Lv. " + level;
 
         private static Color RarityColor(MerchantUpgrades.EquipmentRarity tier) => tier switch
         {
@@ -77,7 +77,6 @@ namespace MonsterDigger.Exploration
 
         private void Start()
         {
-            localizedFrench = Application.systemLanguage == SystemLanguage.French;
             view = exploration.View;
             detailColor = detailIcon.color;
             for (int i = 0; i < categories.Length; i++)
@@ -88,6 +87,14 @@ namespace MonsterDigger.Exploration
             }
             access.onClick.AddListener(Open);
             close.onClick.AddListener(Close);
+            var catalogue = (RectTransform)buy.transform.parent;
+            var backdrop = MonsterDigger.WorldMap.WorldMapUi.Picture(panel.transform, "Outside shop", null, default);
+            backdrop.color = Color.clear;
+            backdrop.transform.SetAsFirstSibling();
+            MonsterDigger.WorldMap.WorldMapUi.Stretch(backdrop.rectTransform);
+            MonsterDigger.WorldMap.WorldMapUi.CloseOnBackdrop(backdrop, Close);
+            catalogue.anchoredPosition += Vector2.up * 116f;
+            MonsterDigger.WorldMap.WorldMapUi.CloseBar(catalogue, buy.image.sprite, buyLabel.font, Close, -62);
             buy.onClick.AddListener(Buy);
             upgrades.Changed += Refresh;
             upgrades.Unlocked += ShowUnlock;
@@ -298,9 +305,9 @@ namespace MonsterDigger.Exploration
             rarity.text = available ? equippedRarity.ToString() : string.Empty;
             rarity.color = RarityColor(equippedRarity);
             balance.text = upgrades.Coins.ToString();
-            string stat = upgrades.Stat(offer, current, localizedFrench);
+            string stat = upgrades.Stat(offer, current);
             comparison.text = !available ? string.Empty :
-                next == null ? stat : stat + "   →   " + upgrades.Stat(offer, next, localizedFrench);
+                next == null ? stat : stat + "   →   " + upgrades.Stat(offer, next);
             bool purchasable = available && next != null;
             buyLabel.text = purchasable ? next.price.ToString() : string.Empty;
             buyIcon.sprite = !available ? lockIcon : next == null ? checkIcon : goldIcon;

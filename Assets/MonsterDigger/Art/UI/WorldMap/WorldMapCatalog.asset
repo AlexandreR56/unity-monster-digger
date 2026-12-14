@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.WorldMap.WorldMapCatalog
   territories:
   - id: safe-cemetery
-    title: "Cimeti\xE8re s\xE9curis\xE9"
-    biome: "Cimeti\xE8re"
+    title: Luma
+    biome: "Cemetery"
     boss: 
     unlockHint: 
     neighbours:
@@ -39,13 +39,13 @@ MonoBehaviour:
       height: 34
     landmarks:
     - id: laboratory
-      title: Laboratoire
+      title: "Laboratory"
       discoveryEncounter: 
       kind: 0
       world: {x: -3.8266919, y: 0, z: 6.896618}
       radius: 3
     - id: north-gate
-      title: Portail nord
+      title: "North Gate"
       discoveryEncounter: 
       kind: 1
       world: {x: -0.0009816885, y: 0, z: 16.882954}
@@ -62,10 +62,10 @@ MonoBehaviour:
     reward: {fileID: 11400000, guid: f5c57c599b31c324a9178af58fd8ad9c, type: 2}
     destinationId: laboratory
   - id: abandoned-cemetery
-    title: "Cimeti\xE8re abandonn\xE9"
-    biome: "Cimeti\xE8re"
-    boss: Roi des squelettes
-    unlockHint: "R\xE9animer la premi\xE8re cr\xE9ature"
+    title: Ossia
+    biome: "Cemetery"
+    boss: Ossor
+    unlockHint: "Revive your first creature"
     neighbours:
     - safe-cemetery
     - putrid-swamp
@@ -90,31 +90,31 @@ MonoBehaviour:
       height: 51
     landmarks:
     - id: old-cemetery-waystone
-      title: "Portail du vieux cimeti\xE8re"
+      title: "Old Cemetery Gate"
       discoveryEncounter: 
       kind: 6
       world: {x: 2.6, y: 0, z: 26.1}
       radius: 3.3
     - id: skeleton-king
-      title: Roi des squelettes
+      title: Ossor
       discoveryEncounter: encounter/skeleton-king
       kind: 2
       world: {x: 0, y: 0, z: 68.3}
       radius: 8
     - id: monumental-tomb
-      title: Tombeau monumental
+      title: "Monumental Tomb"
       discoveryEncounter: sector2/monumental-tomb
       kind: 3
       world: {x: 10.7, y: 0, z: 53.8}
       radius: 6
     - id: zone02/guarded-chest
-      title: "Coffre gard\xE9"
+      title: "Guarded Chest"
       discoveryEncounter:
       kind: 4
       world: {x: 13.2, y: 0, z: 40.1}
       radius: 3
     - id: zone02/royal-chest
-      title: Coffre royal
+      title: "Royal Chest"
       discoveryEncounter: encounter/skeleton-king
       kind: 4
       world: {x: 2.4, y: 0, z: 70}
@@ -147,10 +147,10 @@ MonoBehaviour:
     reward: {fileID: 11400000, guid: 31a0d2bebbb18144e8dc9357dc1e57ad, type: 2}
     destinationId: old-cemetery-waystone
   - id: putrid-swamp
-    title: Marais putride
-    biome: Marais
-    boss: Abomination
-    unlockHint: "Acc\xE8s \xE0 venir"
+    title: Murka
+    biome: "Swamp"
+    boss: Grumo
+    unlockHint: "Coming soon"
     neighbours:
     - abandoned-cemetery
     - ancient-necropolis
@@ -170,10 +170,10 @@ MonoBehaviour:
     reward: {fileID: 0}
     destinationId: 
   - id: ancient-necropolis
-    title: "N\xE9cropole antique"
-    biome: "D\xE9sert"
-    boss: Pharaon maudit
-    unlockHint: "Acc\xE8s \xE0 venir"
+    title: Khepra
+    biome: "Desert"
+    boss: Setek
+    unlockHint: "Coming soon"
     neighbours:
     - putrid-swamp
     - haunted-forest
@@ -193,10 +193,10 @@ MonoBehaviour:
     reward: {fileID: 0}
     destinationId: 
   - id: haunted-forest
-    title: "For\xEAt maudite"
-    biome: "For\xEAt"
-    boss: Loup-garou Alpha
-    unlockHint: "Acc\xE8s \xE0 venir"
+    title: Sylva
+    biome: "Forest"
+    boss: Varko
+    unlockHint: "Coming soon"
     neighbours:
     - ancient-necropolis
     - infernal-lands
@@ -216,10 +216,10 @@ MonoBehaviour:
     reward: {fileID: 0}
     destinationId: 
   - id: infernal-lands
-    title: Terres infernales
-    biome: Volcan
-    boss: "Seigneur d\xE9moniaque"
-    unlockHint: "Acc\xE8s \xE0 venir"
+    title: Ignis
+    biome: "Volcano"
+    boss: Azrak
+    unlockHint: "Coming soon"
     neighbours:
     - haunted-forest
     - titan-ruins
@@ -239,10 +239,10 @@ MonoBehaviour:
     reward: {fileID: 0}
     destinationId: 
   - id: titan-ruins
-    title: Ruines des Titans
-    biome: Montagne
-    boss: Titan de pierre
-    unlockHint: "Acc\xE8s \xE0 venir"
+    title: Titanor
+    biome: "Mountain"
+    boss: Koro
+    unlockHint: "Coming soon"
     neighbours:
     - infernal-lands
     - kingdom-of-the-dead
@@ -262,10 +262,10 @@ MonoBehaviour:
     reward: {fileID: 0}
     destinationId: 
   - id: kingdom-of-the-dead
-    title: Royaume des morts
-    biome: Royaume nocturne
-    boss: "N\xE9cromancien"
-    unlockHint: "Acc\xE8s \xE0 venir"
+    title: Noctis
+    biome: "Night Realm"
+    boss: Morven
+    unlockHint: "Coming soon"
     neighbours:
     - titan-ruins
     anatomyFamilies: []

@@ -25,6 +25,66 @@ namespace MonsterDigger.Editor
         private static readonly Vector2 Middle = Vector2.one * .5f;
         private static readonly Vector2 TopLeft = Vector2.up;
 
+        internal static Sprite CompanionIcon => AssetDatabase.LoadAssetAtPath<Sprite>(
+            "Assets/MonsterDigger/Art/Creatures/PolishUI/CategoryHead.png");
+
+        // A scene already open when scripts reload can still contain the old prefab overrides.
+        [InitializeOnLoadMethod]
+        private static void RefreshOpenHud()
+        {
+            EditorApplication.delayCall += () =>
+            {
+                if (EditorApplication.isPlayingOrWillChangePlaymode || Application.isBatchMode) return;
+                var scene = SceneManager.GetSceneByPath(CemeteryGroundAuthoring.ScenePath);
+                if (!scene.IsValid() || !scene.isLoaded) return;
+                var manager = scene.GetRootGameObjects().FirstOrDefault(root => root.name == "GameManager");
+                var hud = manager != null ? manager.GetComponentInChildren<ExplorationHud>(true) : null;
+                if (hud == null) return;
+                using var data = new SerializedObject(hud);
+                var buttons = data.FindProperty("shortcuts");
+                if (buttons.arraySize < 3) return;
+                var sprites = new[] { AssetDatabase.LoadAssetAtPath<Sprite>(Art + "Backpack.png"),
+                    CompanionIcon, AssetDatabase.LoadAssetAtPath<Sprite>(Art + "WorldMap/ui/map.png") };
+                for (int i = 0; i < sprites.Length; i++)
+                {
+                    var button = buttons.GetArrayElementAtIndex(i).objectReferenceValue as Button;
+                    if (button == null || sprites[i] == null) continue;
+                    var icon = button.transform.Find("ItemIcon")?.GetComponent<Image>();
+                    if (icon == null) continue;
+                    string path = AssetDatabase.GetAssetPath(icon.sprite) ?? string.Empty;
+                    bool legacy = i switch
+                    {
+                        0 => path.EndsWith("MenuIcon_Chest.Png"),
+                        1 => path.EndsWith("Icon_ItemIcon_Skull.Png") || path.EndsWith("Frankenstein_Head.png"),
+                        _ => path.EndsWith("Icon_ItemIcon_Sword_A.Png")
+                    };
+                    if (!legacy && icon.sprite != sprites[i]) continue;
+                    bool oldSize = i == 1 && icon.rectTransform.sizeDelta == new Vector2(88, 82);
+                    bool oldSword = i == 2 && button.transform.Find("Mirrored Sword")?.gameObject.activeSelf == true;
+                    if (legacy || oldSize || oldSword)
+                        ConfigureNavigationIcon(button.transform, sprites[i], i == 1 ? 115f : i == 2 ? 108f : 0f);
+                }
+            };
+        }
+
+        internal static void ConfigureNavigationIcon(Transform button, Sprite sprite, float size)
+        {
+            var image = button.Find("ItemIcon").GetComponent<Image>();
+            var rect = image.rectTransform;
+            Undo.RecordObjects(new Object[] { image, rect }, "Update navigation icon");
+            SwapIcon(image, sprite);
+            rect.anchoredPosition = Vector2.zero;
+            if (size > 0) rect.sizeDelta = Vector2.one * size;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(image);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+            var sword = button.Find("Mirrored Sword");
+            if (sword != null && sword.gameObject.activeSelf)
+            {
+                Undo.RecordObject(sword.gameObject, "Hide mirrored sword");
+                sword.gameObject.SetActive(false);
+            }
+        }
+
         [MenuItem("Tools/Monster Digger/Install Stone exploration HUD")]
         public static void Install()
         {
@@ -82,7 +142,8 @@ namespace MonsterDigger.Editor
         internal static void Build(Scene scene, GravediggerExploration exploration)
         {
             Sprite bone = Custom("Bone");
-            Sprite inventory = Stone(DemoIcons + "MenuIcon_Chest.Png");
+            Sprite inventory = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/UI/Backpack.png");
+            Sprite companion = CompanionIcon;
             Sprite skull = Stone(Items + "Skull.Png");
             Sprite sword = Stone(Items + "Sword_A.Png");
             Sprite energy = Stone(Items + "Energy.Png");
@@ -121,7 +182,7 @@ namespace MonsterDigger.Editor
 
                 TMP_Text gold = BuildWallet(safe);
                 var (settings, quest) = BuildQuickActions(safe, gear, questIcon);
-                var (navigation, bag, footer) = BuildNavigation(safe, inventory, skull, sword, energy);
+                var (navigation, bag, footer) = BuildNavigation(safe, inventory, companion, energy);
                 Button[] shortcuts = navigation.Concat(new[] { quest, settings }).ToArray();
                 var pages = new GameObject[shortcuts.Length];
                 var closers = new Button[shortcuts.Length];
@@ -135,7 +196,7 @@ namespace MonsterDigger.Editor
                 ConfigureSettings(settingsPanel, gear, out Slider sound, out Slider music, out closers[5]);
                 pages[5] = settingsPanel.gameObject;
 
-                Sprite[] topics = { inventory, skull, sword, energy, questIcon };
+                Sprite[] topics = { inventory, companion, sword, energy, questIcon };
                 for (int i = 0; i < topics.Length; i++)
                 {
                     RectTransform window = Instantiate("Prefabs_Component_Popups/Popup02", modal, shortcuts[i].name + " Page");
@@ -162,6 +223,8 @@ namespace MonsterDigger.Editor
                 foreach (var (key, value) in new (string, Object)[]
                 {
                     ("exploration", exploration), ("economy", economy), ("pause", pause), ("joystick", joystick),
+                    ("trash", Picto("Bin")),
+                    ("inventoryCell", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/Creatures/PolishUI/InventoryCell.png")),
                     ("modal", modal.gameObject), ("gold", gold), ("bag", bag), ("bones", bones), ("skulls", skulls),
                     ("rareSkulls", rareSkulls), ("questCarried", questCarried), ("questStored", questStored),
                     ("sound", sound), ("music", music), ("footer", footer)
@@ -221,7 +284,7 @@ namespace MonsterDigger.Editor
         }
 
         private static (Button[] Buttons, TMP_Text Bag, RectTransform Footer) BuildNavigation(Transform safe, Sprite inventory,
-            Sprite monster, Sprite sword, Sprite energy)
+            Sprite monster, Sprite energy)
         {
             var frame = Instantiate(Frames + "Frame_TopBar_Demo", safe.parent, "Navigation Stone Frame");
             frame.SetAsFirstSibling();
@@ -243,8 +306,8 @@ namespace MonsterDigger.Editor
             menu.sizeDelta = new Vector2(-24f, 216f);
 
             string[] variants = { "Green", "Brown", "Sliver", "Brown" };
-            string[] names = { "Inventory", "Monsters", "Fight", "Skills" };
-            Sprite[] icons = { inventory, monster, sword, energy };
+            string[] names = { "Inventory", "Monsters", "Map", "Skills" };
+            Sprite[] icons = { inventory, monster, AssetDatabase.LoadAssetAtPath<Sprite>(Art + "WorldMap/ui/map.png"), energy };
             var result = new Button[names.Length];
             for (int i = 0; i < names.Length; i++)
             {
@@ -254,13 +317,17 @@ namespace MonsterDigger.Editor
                 button.targetGraphic = card.GetComponent<Image>();
                 button.targetGraphic.raycastTarget = true;
                 button.navigation = new Navigation { mode = Navigation.Mode.None };
-                var picture = card.Find("ItemIcon").GetComponent<Image>();
-                SwapIcon(picture, icons[i]);
-                if (i == 2)
-                    MirrorSword(picture);
+                ConfigureNavigationIcon(card, icons[i], i == 1 ? 115f : i == 2 ? 108f : 0f);
                 result[i] = button;
             }
-            TMP_Text count = Badge(result[0].transform, new Vector2(67, -60), "0/6", .67f);
+            TMP_Text count = Badge(result[0].transform, Vector2.zero, "0/6", 1f);
+            var badge = (RectTransform)count.transform.parent;
+            badge.anchorMin = badge.anchorMax = new Vector2(.75f, .14f);
+            badge.anchoredPosition = Vector2.zero;
+            var background = badge.GetComponent<Image>();
+            background.enabled = false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(background);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(badge);
             return (result, count, frame);
         }
 

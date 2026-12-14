@@ -285,6 +285,8 @@ namespace MonsterDigger.Exploration
 
         internal void ConfirmDestination() => Play(pickupSound, 1.22f, .24f);
 
+        internal void Discard() => Play(pickupSound, .76f, .65f);
+
         internal void Pickup(bool full)
         {
             Play(full && bagFullSound != null ? bagFullSound : pickupSound, 1.1f, .9f);

@@ -41,7 +41,7 @@ namespace MonsterDigger.WorldMap
 
         internal string UnlockHint(Territory territory) =>
             territory.id == CemeteryRoyalCrossing.DestinationId && CemeteryRoyalCrossing.Unlocked(exploration)
-                ? "Passage débloqué · territoire à venir"
+                ? "Path unlocked · Coming soon"
                 : territory.unlockHint;
 
         internal bool IsKnown(Territory territory)

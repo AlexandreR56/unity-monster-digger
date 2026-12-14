@@ -15,9 +15,9 @@ namespace MonsterDigger.WorldMap
 
         public WorldTerritoryView territoryPrefab;
         public TerritoryArt[] territories;
-        public Sprite player, laboratory, waystone, gate, tomb, chest, skull, lockFrame, crown, target, fog;
+        public Sprite player, laboratory, waystone, gate, skull, lockFrame, crown, fog;
         public TMP_FontAsset font;
-        public GameObject closeButton, iconButton, actionButton;
+        public GameObject closeButton, actionButton;
 
         internal TerritoryArt For(string id) => Array.Find(territories, territory => territory.id == id);
     }

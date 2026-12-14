@@ -50,8 +50,43 @@ namespace MonsterDigger.WorldMap
             return text;
         }
 
+        internal static void CloseOnBackdrop(Image backdrop, UnityEngine.Events.UnityAction close)
+        {
+            backdrop.raycastTarget = true;
+            var button = backdrop.GetComponent<Button>() ?? backdrop.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(close);
+        }
+
+        internal static void OutlineProgress(TMP_Text label)
+        {
+            label.outlineColor = new Color32(0, 0, 0, 255);
+            label.outlineWidth = .42f;
+        }
+
+        internal static void CloseBar(Transform parent, Sprite sprite, TMP_FontAsset font,
+            UnityEngine.Events.UnityAction close, float y, float margin = 0f, float height = 108f)
+        {
+            var face = Picture(parent, "Close menu", sprite, new Vector2(-margin * 2f, height));
+            face.type = Image.Type.Sliced;
+            face.preserveAspect = false;
+            face.raycastTarget = true;
+            var rect = face.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.right;
+            rect.anchoredPosition = new Vector2(0, y);
+            var button = face.gameObject.AddComponent<Button>();
+            button.targetGraphic = face;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(close);
+            face.gameObject.AddComponent<Brototo.Gameplay.ButtonPressBounce>();
+            var label = Label(rect, font, "CLOSE", height * .42f, default, default);
+            Stretch(label.rectTransform);
+        }
+
         internal static Button StoneButton(Transform parent, GameObject prefab, string name,
-            Vector2 size, Vector2 position, Sprite icon = null)
+            Vector2 size, Vector2 position)
         {
             var control = Object.Instantiate(prefab, parent);
             control.name = name;
@@ -60,16 +95,7 @@ namespace MonsterDigger.WorldMap
             rect.localScale = Vector3.one;
             rect.sizeDelta = size;
             rect.anchoredPosition = position;
-            var button = control.GetComponent<Button>();
-            var graphic = control.transform.Find("Icon")?.GetComponent<Image>();
-            if (graphic != null && icon != null)
-            {
-                graphic.sprite = icon;
-                graphic.rectTransform.sizeDelta = size * .63f;
-                graphic.preserveAspect = true;
-                graphic.color = Gold;
-            }
-            return button;
+            return control.GetComponent<Button>();
         }
     }
 }

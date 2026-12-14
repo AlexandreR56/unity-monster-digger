@@ -146,7 +146,7 @@ namespace MonsterDigger.Editor
             var hudData = new SerializedObject(hud);
             var shortcuts = hudData.FindProperty("shortcuts");
             var army = (UnityEngine.UI.Button)shortcuts.GetArrayElementAtIndex(1).objectReferenceValue;
-            army.transform.Find("ItemIcon").GetComponent<UnityEngine.UI.Image>().sprite = icons[0];
+            ExplorationHudAuthoring.ConfigureNavigationIcon(army.transform, ExplorationHudAuthoring.CompanionIcon, 115f);
             var bagCounter = (TMPro.TMP_Text)hudData.FindProperty("bag").objectReferenceValue;
             Reference(hudData, "armyNumber", NavigationCounter(army.transform, bagCounter, "Army Count"));
             if (hudData.FindProperty("mapButton").objectReferenceValue == null)
