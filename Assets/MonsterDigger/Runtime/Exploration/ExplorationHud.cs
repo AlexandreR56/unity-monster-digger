@@ -72,6 +72,13 @@ namespace MonsterDigger.Exploration
             bagPulse = shortcuts[0].GetComponent<ButtonPressBounce>();
             bagScale = bag.rectTransform.localScale;
             bagColor = bag.color;
+
+            // The laboratory disables this HUD. Keep the network check on the persistent gameplay root.
+            if (Application.isMobilePlatform)
+            {
+                pause.gameObject.AddComponent<ConnectionPopup>().Configure(pause, joystick,
+                    pages[0].GetComponent<Image>().sprite, nearbyDanger.sprite, rewardedRecovery.image.sprite, gold.font);
+            }
         }
 
         private void OnEnable()

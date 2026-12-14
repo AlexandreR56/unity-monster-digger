@@ -8,7 +8,7 @@ namespace Brototo.Gameplay
     {
         private bool applicationPaused, focused = true, ownsPause;
         private MonoBehaviour menuOwner;
-        private bool fullscreenAdPaused;
+        private bool fullscreenAdPaused, connectionPaused;
         public bool IsApplicationActive => !applicationPaused && focused;
         public bool CanOpenMenu => isActiveAndEnabled && IsApplicationActive && !ownsPause && Time.timeScale > 0f;
 
@@ -28,6 +28,7 @@ namespace Brototo.Gameplay
         }
 
         public void SetFullscreenAdPaused(bool paused) { fullscreenAdPaused = paused; Refresh(); }
+        public void SetConnectionPaused(bool paused) { connectionPaused = paused; Refresh(); }
         private float previousScale;
 
         private void OnEnable()
@@ -40,7 +41,7 @@ namespace Brototo.Gameplay
         private void Refresh()
         {
             if (!Application.isPlaying) return;
-            bool shouldPause = !IsApplicationActive || menuOwner != null || fullscreenAdPaused;
+            bool shouldPause = !IsApplicationActive || menuOwner != null || fullscreenAdPaused || connectionPaused;
             if (shouldPause == ownsPause) return;
             if (shouldPause)
             {
@@ -59,7 +60,7 @@ namespace Brototo.Gameplay
         private void OnDisable()
         {
             menuOwner = null;
-            fullscreenAdPaused = false;
+            fullscreenAdPaused = connectionPaused = false;
             Release();
         }
     }

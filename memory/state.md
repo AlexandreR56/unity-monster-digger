@@ -1,5 +1,10 @@
 # État courant
 
+- Dans Main sur mobile, ConnectionPopup vérifie la connexion à brototo.fr
+  au lancement, à la reprise, au changement de réseau et toutes les 30 s.
+  Deux échecs déclenchent la pause et la fenêtre GUI-TheStone. Réessayer
+  ou revenir dans l’application relance le contrôle. Recette mobile à faire,
+  y compris en laboratoire et avec une boutique ouverte.
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
 - La zone 2 utilise le nouveau mausolée Meshy et une composition naturelle.
   La mort validée du Roi ouvre durablement le portail à deux battants via
