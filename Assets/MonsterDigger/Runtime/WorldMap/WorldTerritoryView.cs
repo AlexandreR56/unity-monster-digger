@@ -13,6 +13,7 @@ namespace MonsterDigger.WorldMap
         private WorldMapCatalog.Territory territory;
         private WorldMapArt art;
         private WorldMapArt.TerritoryArt pictures;
+        private PortraitBackdrop bossPortrait;
         private readonly List<(WorldMapCatalog.Landmark landmark, Image image)> points = new();
         private bool reveal, celebrate;
         private float revealTime, crownTime;
@@ -49,7 +50,6 @@ namespace MonsterDigger.WorldMap
             SetSprite(island, pictures.illustration);
             SetSprite(selection, art.fog);
             SetSprite(fog, art.fog);
-            SetSprite(boss, pictures.portrait);
             SetSprite(lockFrame, art.lockFrame);
             SetSprite(lockSkull, art.skull);
             SetSprite(crown, art.crown);
@@ -62,8 +62,9 @@ namespace MonsterDigger.WorldMap
             island.rectTransform.sizeDelta = territory.size;
             fog.rectTransform.sizeDelta = territory.size * 1.16f;
             fog.rectTransform.anchoredPosition = Vector2.down * 18f;
-            boss.rectTransform.sizeDelta = territory.size * .55f;
             boss.rectTransform.anchoredPosition = new Vector2(territory.size.x * .22f, territory.size.y * .17f);
+            bossPortrait = PortraitBackdrop.Create(boss, art.portraitFrame, territory.size.y * .39f);
+            bossPortrait.Show(pictures, true);
             lockFrame.rectTransform.anchoredPosition = Vector2.down * (territory.size.y * .17f);
             crown.rectTransform.anchoredPosition = new Vector2(-territory.size.x * .28f, -territory.size.y * .24f);
             WorldMapUi.OutlineProgress(progressText);
@@ -105,8 +106,7 @@ namespace MonsterDigger.WorldMap
             islandTint = known ? new Color(.61f, .54f, .75f) : new Color(.39f, .33f, .61f);
             ApplyVeil(clear);
 
-            boss.enabled = !open && pictures.portrait != null;
-            boss.color = Color.white;
+            bossPortrait.gameObject.SetActive(!open && pictures.portrait != null);
             int progress = state.Percent(territory);
             bool completed = open && progress >= 100;
             crown.enabled = completed;

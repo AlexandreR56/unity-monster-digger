@@ -135622,7 +135622,6 @@ MonoBehaviour:
   defeatClip: {fileID: 8300000, guid: 4f2eb1a8268d52b429e3fef8c253f903, type: 3}
   shotClip: {fileID: 8300000, guid: 9348e0332cb67f34cb819a82d071ba59, type: 3}
   crown: {fileID: 2688742269767975128, guid: 1e2cc569a4e31f14183527ae2081b944, type: 3}
-  worm: {fileID: 7464624404029309433, guid: 7b72f5df71500a541920e69039713a2e, type: 3}
   ghost: {fileID: 4435748803730583747, guid: 25677188e2026cf48852e299e9ff4df8, type: 3}
   tombLid: {fileID: 690146423}
   tombReward: {fileID: 11400000, guid: e3be9d8702d445e459e76ee6567af139, type: 2}
@@ -135640,7 +135639,6 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4aba7a8dd2fbc434587280f3c4530107, type: 2}
   rigTemplate: {fileID: 9103761375542188547, guid: 5d1bdb13e41f26843b76922a57331291, type: 3}
   economy: {fileID: 1899811114}
-  wormChance: 0.14
   dangerIcon: {fileID: 21300000, guid: 406e22841bf02a3499f9f7837f81657a, type: 3}
   bossIcon: {fileID: 21300000, guid: d102a6d421544904cbd900f82d252dcf, type: 3}
   freeRecoverySeconds: 12
@@ -139066,6 +139064,7 @@ MonoBehaviour:
   buyIcon: {fileID: 682323540}
   toast: {fileID: 1511326455}
   detailIcon: {fileID: 1120310171}
+  inventoryCell: {fileID: 21300000, guid: a2c6a7268e7a20747ae745cff7955c8c, type: 3}
   merchantIcon: {fileID: 21300000, guid: 14a87d02edb014ced95a4e6fc45f61d5, type: 3}
   chestIcon: {fileID: 21300000, guid: d5583070971864116a83a0f2577fa4da, type: 3}
   goldIcon: {fileID: 21300000, guid: aa04871d55ad4478a99ba540017e88c0, type: 3}

@@ -37,10 +37,9 @@ namespace MonsterDigger.Editor
             if (scene.isDirty && (sector == null || new SerializedObject(sector).FindProperty("firstGate").objectReferenceValue != null))
                 throw new InvalidOperationException("Save Main before rerunning Army V1 authoring.");
 
-            var requiredProps = new[] { "skeleton-king-crown", "giant-grave-worm" };
-            var props = new CemeteryPropLibrary(requiredProps);
-            GameObject crown = ScaledProp(props, requiredProps[0], .24f);
-            GameObject worm = ScaledProp(props, requiredProps[1], 1.12f);
+            const string crownId = "skeleton-king-crown";
+            var props = new CemeteryPropLibrary(new[] { crownId });
+            GameObject crown = ScaledProp(props, crownId, .24f);
             var effects = new[]
             {
                 Effect("Electric/Variants/CFXR Electric Explosion (Purple).prefab"),
@@ -59,7 +58,6 @@ namespace MonsterDigger.Editor
             Reference(data, "rigTemplate", AssetDatabase.LoadAssetAtPath<GameObject>(Art + "Creatures/MonsterDiggerRig.prefab")
                 .GetComponent<MonsterRigBinder>());
             Reference(data, "crown", crown);
-            Reference(data, "worm", worm);
             Reference(data, "ghost", AssetDatabase.LoadAssetAtPath<GameObject>(Art +
                 "Cemetery/Props/cemetery-ghost/cemetery-ghost.prefab"));
             Reference(data, "gateBurst", effects[0]);

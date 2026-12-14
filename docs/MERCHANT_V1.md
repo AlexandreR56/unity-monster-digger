@@ -6,12 +6,16 @@ l’échoppe. Son instance utilise une échelle de 0,67, soit environ un mètre
 du sol au sommet du chapeau. Le côté du comptoir reprend la couleur du
 projecteur d’établi et le halo ambré du sol du laboratoire. Le projecteur
 local sans ombres s’active dans le voisinage du marchand. Le comptoir expose les équipements et l’aperçu du prochain niveau.
-Approcher affiche l’action Marchand. La boutique prend la pause modale Brototo, cadre le comptoir avec
+Le bouton SHOP apparaît à 2,45 m du gobelin ou du point devant le comptoir.
+Avant le déblocage, le catalogue est consultable et indique le coffre gardé d’Ossia à ouvrir. La boutique prend la pause modale Brototo, cadre le comptoir avec
 la caméra principale et laisse le joueur revenir librement à l’exploration.
 Le salut du gobelin et les lanternes signalent l’ouverture en jeu.
 [Demande d’origine](MERCHANT_V1_BRIEF.md)
 
-La boutique donne la priorité aux pictogrammes. Les nombres indiquent le
+La boutique reprend les vignettes du sac sur deux rangées de trois. Chaque
+case indique le prix du prochain niveau en or, en rouge si le solde est
+insuffisant, ou MAX au dernier palier. Command affiche SOON. Toucher une
+case sélectionne l’aperçu. Seul BUY déclenche l’achat. Les nombres indiquent le
 niveau, la statistique, le prix et l’or manquant. Les pièces utilisent le
 symbole du portefeuille, et le cadenas, la coche et l’alerte signalent les
 états d’achat. Les paliers affichent Common en blanc, Rare en bleu et Epic
@@ -61,7 +65,7 @@ est réclamable une fois.
 | Commandement | Verrouillé | — | — | — |
 
 Détecteur, pelle et sac sont disponibles à l’ouverture. Le premier achat
-révèle les bottes et la détection rare. Le commandement reste verrouillé
+déverrouille les bottes et la détection rare. Le commandement reste verrouillé
 tant que la collection et l’escorte ne disposent pas d’une sélection
 d’unités actives. Les fouilles éligibles pondèrent leurs deux choix uniquement
 à l’extraction. Par exemple, une alternative rare à 45 % atteint environ

@@ -1,5 +1,8 @@
 # État courant
 
+- Les fouilles ne font plus surgir de ver, en zone sûre comme en combat.
+  Les ressources 3D sont conservées. [Army V1](../docs/ARMY_V1.md)
+
 - Interface du jeu exclusivement en anglais, quelle que soit la langue du
   téléphone. Utiliser CLOSE pour fermer et No creature pour la liste vide.
 
@@ -7,7 +10,10 @@
   le bouton TRAVEL et les pourcentages en 62 et 56 avec contour noir.
   La fiche aligne le titre en taille 86 sur la barre de progression, indique
   « Safe Zone » pour Luma et masque les noms des boss.
-  Les portraits restent en couleur sur les îles et dans les fiches des zones verrouillées.
+  Les portraits de créatures restent en couleur dans le cadre AnatomyFrame
+  du laboratoire, sur les îles et dans la fiche. Chaque boss a son dégradé
+  réglable via Portrait Glow dans Resources/MonsterDigger/WorldMap.asset.
+  Luma conserve son paysage sans cadre.
   Le bouton de recentrage en haut à gauche est retiré.
   Les étoiles des coffres et du tombeau sont retirées sans modifier les objectifs.
   Construire la carte active pour initialiser les CanvasRenderer TMP avant
@@ -70,8 +76,10 @@
   d’armée active. L’échoppe reprend la palette du laboratoire et le gobelin
   utilise le rig Auto-Rig Pro et les trois prises Mixamo fournies. Le vendeur
   se tient devant l’échoppe à l’échelle 0,67, éclairé par un point chaud local.
-  La boutique utilise des pictogrammes, le symbole d’or et trois libellés de
-  rareté. La recette Play Mode et la compilation des scripts Android
+  SHOP apparaît près du comptoir ou du gobelin. Le catalogue consultable
+  avant déblocage reprend la grille du sac (3 × 2), avec prix par article
+  et achat via BUY. Cette révision reste à valider en jeu.
+  Avant cette révision, la recette Play Mode et la compilation des scripts Android
   standard et EverMaker sont passées. La recette sur téléphone reste ouverte.
   Les 17 fichiers source du marchand ont été archivés et vérifiés par SHA-256.
   Les exports Meshy d’origine sont classés avec les manifestes de

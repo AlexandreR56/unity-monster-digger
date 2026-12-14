@@ -46,10 +46,8 @@ L’accès au troisième secteur reste fermé.
 ## Réglages de départ
 
 Les valeurs se modifient dans **Army Sector** sur **GameManager**.
-Le premier secteur dangereux comporte six nouvelles fouilles. Le ver apparaît
-avec une probabilité de 14 % par excavation. Le signal précède son apparition
-de 0,54 s. Hors de la zone sûre avec un compagnon actif, le ver combat et
-peut donner 4 pièces. Dans les autres cas, il s’enfuit.
+Le premier secteur dangereux comporte six nouvelles fouilles. Aucune
+excavation ne déclenche de rencontre avec le ver ni de gain associé.
 
 | Rencontre | Santé | Dégâts | Vitesse | Intervalle d’attaque | Pièce |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -58,7 +56,7 @@ peut donner 4 pièces. Dans les autres cas, il s’enfuit.
 | Frankenstein corrompu | 58 | 12 | 1,38 | 1,70 s | Torse de Frankenstein |
 | Hybride | 69 | 13 | 1,83 | 1,25 s | Bras gauche de Démon |
 | Roi des squelettes | 178 | 21 | 1,43 | 1,72 s | Torse de Golem |
-| Ver agressif | 22 | 4 | 1,75 | 1,30 s | 4 pièces |
+
 
 ## Assets
 
@@ -68,8 +66,7 @@ peut donner 4 pièces. Dans les autres cas, il s’enfuit.
 - [Couronne](../art-exports/meshy/skeleton-king-crown/) et
   [ver](../art-exports/meshy/giant-grave-worm/) générés par Meshy pour 30 crédits.
   Blender produit respectivement 1 196 et 4 996 triangles. L’import limite
-  l’albédo à 1K et applique QuickOutline à 1,5. Le ver utilise des mouvements
-  d’émergence, de fuite et de frappe sur sa racine.
+  l’albédo à 1K et applique QuickOutline à 1,5. Le modèle du ver est conservé hors jeu.
 - L’explosion électrique, l’impact étoilé et l’âme reprennent JMO. Les sons
   MagicCombine, CollectPop et Discovery passent par le mixer Brototo.
 - Le [lot Meshy](../tools/meshy/army-v1.json) contient aussi le coffre, le
@@ -126,7 +123,7 @@ de dessin proviennent de UnityStats.
 Les sept points ont été atteints pour chaque taille de groupe. À vingt,
 trois compagnons avaient encore du retard au demi-tour. Le passage en grand
 groupe, la lisibilité des combats nombreux et la cible des 60 i/s restent
-à mesurer sur appareil. Les deux comportements du ver, le tombeau à trois
+à mesurer sur appareil. Le tombeau à trois
 et les options de récupération payante restent à éprouver dans une partie.
 Le retour du fossoyeur rétablit directement le cadrage au laboratoire.
 La transition de caméra reste à finir.

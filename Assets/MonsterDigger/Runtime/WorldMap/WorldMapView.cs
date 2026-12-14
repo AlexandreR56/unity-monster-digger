@@ -24,7 +24,8 @@ namespace MonsterDigger.WorldMap
         private readonly List<(WorldMapRouteGraphic Graphic, Territory From, Territory To)> routes = new();
         private RectTransform viewport, content;
         private CanvasGroup panel;
-        private Image playerPin, portrait, transition, fill;
+        private Image playerPin, transition, fill;
+        private PortraitBackdrop portrait;
         private TextMeshProUGUI title, description, meter;
         private Button travelButton, claimButton;
         private WorldMapProgress progress;
@@ -166,7 +167,8 @@ namespace MonsterDigger.WorldMap
             WorldMapUi.Stretch(rule.rectTransform, new Vector2(0, 0), new Vector2(0, -258));
             rule.color = new Color(.64f, .40f, .24f);
 
-            portrait = WorldMapUi.Picture(details, "Territory portrait", null, new Vector2(198, 198), new Vector2(-361, 9));
+            var image = WorldMapUi.Picture(details, "Territory portrait", null, default, new Vector2(-361, -11));
+            portrait = PortraitBackdrop.Create(image, art.portraitFrame, 158f);
             const float columnWidth = 480f;
             const float columnX = 19f;
             title = WorldMapUi.Label(details, art.font, "Territory", 86f, new Vector2(columnWidth, 106), new Vector2(columnX, 70));
@@ -236,11 +238,10 @@ namespace MonsterDigger.WorldMap
             int percent = progress.Percent(selected);
             bool claimed = progress.RewardClaimed(selected);
             title.text = selected.title;
-            portrait.sprite = art.For(selected.id).portrait;
-            if (portrait.sprite == null)
-                portrait.sprite = art.For(selected.id).illustration;
-            portrait.preserveAspect = true;
-            portrait.color = Color.white;
+            var pictures = art.For(selected.id);
+            bool hasBoss = !string.IsNullOrEmpty(selected.boss) && pictures.portrait != null;
+            portrait.Show(pictures, hasBoss);
+            portrait.rectTransform.anchoredPosition = new Vector2(-361, hasBoss ? -11 : 9);
             description.text = open
                 ? (claimed ? "Reward near the lab" :
                     percent == 100 ? "Territory complete" :

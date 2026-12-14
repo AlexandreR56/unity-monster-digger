@@ -46,18 +46,6 @@ namespace MonsterDigger.Creatures
             }
         }
 
-        internal int ActiveCount
-        {
-            get
-            {
-                int count = 0;
-                foreach (var member in members)
-                    if (!member.Record.Defeated)
-                        count++;
-                return count;
-            }
-        }
-
         internal void Add(RevivedMonster record, CreatureLocomotion motion)
         {
             motion.creature.name = "Companion " + record.id;

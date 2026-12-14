@@ -5,6 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UI = MonsterDigger.WorldMap.WorldMapUi;
 
 namespace MonsterDigger.Exploration
 {
@@ -41,6 +42,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Canvas panelCanvas;
         [SerializeField] private TMP_Text balance, currentLevel, rarity, comparison, status, buyLabel, previewLabel;
         [SerializeField] private Image accessIcon, accessLock, currentIcon, statusIcon, buyIcon, toast, detailIcon;
+        [SerializeField] private Sprite inventoryCell;
         [SerializeField] private Sprite merchantIcon, chestIcon, goldIcon, lockIcon, checkIcon, warningIcon;
         [SerializeField] private Image[] purchaseCoins;
         [SerializeField] private Renderer detectorPreview, shovelPreview, bagPreview, bootsPreview;
@@ -64,6 +66,8 @@ namespace MonsterDigger.Exploration
         private Quaternion previewRotation;
         private Material pendingPreviewMaterial;
         private Color detailColor;
+        private (TMP_Text price, Image coin, Image padlock)[] cells;
+        private TMP_Text buyCaption;
 
         private string LevelLabel(int level) => "Lv. " + level;
 
@@ -79,22 +83,21 @@ namespace MonsterDigger.Exploration
         {
             view = exploration.View;
             detailColor = detailIcon.color;
-            for (int i = 0; i < categories.Length; i++)
-            {
-                int index = i;
-                categoryIcons[i].sprite = upgrades.Offers[i].icon;
-                categories[i].onClick.AddListener(() => Select(index));
-            }
+            access.image.rectTransform.sizeDelta = new Vector2(280, 142);
+            access.image.type = Image.Type.Sliced;
+            accessIcon.rectTransform.anchoredPosition = new Vector2(-65, 5);
+            accessLock.rectTransform.anchoredPosition = new Vector2(-35, -28);
+            UI.Label(access.transform, buyLabel.font, "SHOP", 42, new Vector2(142, 70), new Vector2(44, 5));
             access.onClick.AddListener(Open);
             close.onClick.AddListener(Close);
             var catalogue = (RectTransform)buy.transform.parent;
-            var backdrop = MonsterDigger.WorldMap.WorldMapUi.Picture(panel.transform, "Outside shop", null, default);
+            var backdrop = UI.Picture(panel.transform, "Outside shop", null, default);
             backdrop.color = Color.clear;
             backdrop.transform.SetAsFirstSibling();
-            MonsterDigger.WorldMap.WorldMapUi.Stretch(backdrop.rectTransform);
-            MonsterDigger.WorldMap.WorldMapUi.CloseOnBackdrop(backdrop, Close);
-            catalogue.anchoredPosition += Vector2.up * 116f;
-            MonsterDigger.WorldMap.WorldMapUi.CloseBar(catalogue, buy.image.sprite, buyLabel.font, Close, -62);
+            UI.Stretch(backdrop.rectTransform);
+            UI.CloseOnBackdrop(backdrop, Close);
+            BuildInventory(catalogue);
+            UI.CloseBar(catalogue, buy.image.sprite, buyLabel.font, Close, -62);
             buy.onClick.AddListener(Buy);
             upgrades.Changed += Refresh;
             upgrades.Unlocked += ShowUnlock;
@@ -106,6 +109,45 @@ namespace MonsterDigger.Exploration
             }
             HidePreviews();
             Refresh();
+        }
+
+        private void BuildInventory(RectTransform catalogue)
+        {
+            catalogue.sizeDelta = new Vector2(962, 840);
+            cells = new (TMP_Text, Image, Image)[categories.Length];
+            for (int i = 0; i < categories.Length; i++)
+            {
+                int index = i;
+                var button = categories[i];
+                var rect = (RectTransform)button.transform;
+                rect.sizeDelta = Vector2.one * 212;
+                rect.anchoredPosition = new Vector2((i % 3 - 1) * 239, 265 - i / 3 * 228);
+                button.image.sprite = inventoryCell;
+                button.image.type = Image.Type.Sliced;
+                button.image.preserveAspect = false;
+                button.onClick.AddListener(() => Select(index));
+
+                var offer = upgrades.Offers[i];
+                var icon = categoryIcons[i];
+                icon.sprite = offer.icon;
+                icon.rectTransform.sizeDelta = Vector2.one * 103;
+                icon.rectTransform.anchoredPosition = new Vector2(0, 4);
+                UI.Label(rect, buyLabel.font, offer.english, 30, new Vector2(190, 42), new Vector2(0, 72));
+                cells[i].coin = UI.Picture(rect, "Gold", goldIcon, Vector2.one * 39, new Vector2(-41, -64));
+                cells[i].price = UI.Label(rect, buyLabel.font, "Price", 39, new Vector2(120, 50), new Vector2(22, -64));
+                cells[i].padlock = UI.Picture(rect, "Locked", lockIcon, Vector2.one * 46, new Vector2(72, -12));
+            }
+
+            currentIcon.rectTransform.anchoredPosition = new Vector2(-178, -119);
+            rarity.rectTransform.anchoredPosition = new Vector2(147, -119);
+            comparison.rectTransform.anchoredPosition = new Vector2(0, -184);
+            comparison.fontSize = 41;
+            status.rectTransform.anchoredPosition = new Vector2(35, -243);
+            buy.image.rectTransform.anchoredPosition = new Vector2(0, -330);
+            buyLabel.rectTransform.anchoredPosition = new Vector2(103, 0);
+            buyCaption = UI.Label(buy.transform, buyLabel.font, "BUY", 46, new Vector2(140, 80), new Vector2(-93, 0));
+            previewLabel.rectTransform.anchoredPosition = new Vector2(-226, 103);
+            detailIcon.rectTransform.anchoredPosition = new Vector2(0, 284);
         }
 
         private void OnDestroy()
@@ -127,7 +169,13 @@ namespace MonsterDigger.Exploration
 
         private bool Near(float radius)
         {
-            Vector3 offset = exploration.PlayerPosition - interaction.position;
+            return WithinReach(interaction.position, radius) ||
+                (vendor != null && WithinReach(vendor.transform.position, radius));
+        }
+
+        private bool WithinReach(Vector3 point, float radius)
+        {
+            Vector3 offset = exploration.PlayerPosition - point;
             offset.y = 0;
             return offset.sqrMagnitude <= radius * radius;
         }
@@ -214,7 +262,7 @@ namespace MonsterDigger.Exploration
 
         private void Open()
         {
-            if (open || !upgrades.IsUnlocked || !Near(reach) || !laboratory.CanOpenMerchant || !pause.TryOpenMenu(this))
+            if (open || !Near(reach) || !laboratory.CanOpenMerchant || !pause.TryOpenMenu(this))
                 return;
             open = true;
             openedAt = Time.realtimeSinceStartup;
@@ -235,6 +283,12 @@ namespace MonsterDigger.Exploration
             toast.gameObject.SetActive(false);
             panel.SetActive(true);
             panelCanvas.enabled = true;
+            // Leave the upper half of the safe area clear for the equipment preview.
+            var catalogue = (RectTransform)buy.transform.parent;
+            var safe = ((RectTransform)panel.transform).rect;
+            float scale = Mathf.Min(1f, Mathf.Min(safe.width / catalogue.rect.width, safe.height / 1920f));
+            catalogue.localScale = Vector3.one * scale;
+            catalogue.anchoredPosition = new Vector2(0, 150 * scale);
             Select(0);
         }
 
@@ -276,7 +330,6 @@ namespace MonsterDigger.Exploration
         private void Refresh()
         {
             bool unlocked = upgrades.IsUnlocked;
-            access.interactable = unlocked;
             accessIcon.sprite = unlocked ? merchantIcon : chestIcon;
             accessLock.enabled = !unlocked;
             unlockedLanterns.SetActive(unlocked);
@@ -285,13 +338,20 @@ namespace MonsterDigger.Exploration
                 vendor.gameObject.SetActive(unlocked);
             if (!open) return;
 
-            int shown = upgrades.HasFirstPurchase ? categories.Length : 3;
-            for (int i = 0; i < categories.Length; i++)
+            for (int i = 0; i < cells.Length; i++)
             {
-                categories[i].gameObject.SetActive(i < shown);
+                var item = upgrades.Offers[i];
+                var tier = upgrades.Next(item);
+                bool reserved = item.equipment == MerchantUpgrades.Equipment.Command;
+                bool priced = tier != null && !reserved;
+                var cell = cells[i];
+                categories[i].image.color = i == selected ? Color.white : new Color(.78f, .69f, .86f);
                 categoryIcons[i].color = i == selected ? Gold : Parchment;
-                var rect = (RectTransform)categories[i].transform;
-                rect.anchoredPosition = new Vector2((i - (shown - 1) * .5f) * 144f, rect.anchoredPosition.y);
+                cell.padlock.enabled = !upgrades.IsAvailable(item);
+                cell.coin.enabled = priced;
+                cell.price.text = reserved ? "SOON" : priced ? tier.price.ToString() : "MAX";
+                cell.price.rectTransform.anchoredPosition = new Vector2(priced ? 22 : 0, -64);
+                cell.price.color = priced && upgrades.Coins < tier.price ? new Color(1f, .53f, .48f) : Gold;
             }
 
             MerchantUpgrades.Offer offer = upgrades.Offers[selected];
@@ -300,18 +360,23 @@ namespace MonsterDigger.Exploration
             MerchantUpgrades.Level next = upgrades.Next(offer);
             bool available = upgrades.IsAvailable(offer);
             currentIcon.sprite = offer.icon;
-            currentLevel.text = LevelLabel(displayedLevel);
+            currentLevel.text = available ? LevelLabel(displayedLevel) : offer.english;
+            currentLevel.rectTransform.sizeDelta = new Vector2(available ? 148 : 300, 72);
+            currentLevel.rectTransform.anchoredPosition = new Vector2(available ? -64 : 30, -119);
             var equippedRarity = current.RarityAt(displayedLevel);
             rarity.text = available ? equippedRarity.ToString() : string.Empty;
             rarity.color = RarityColor(equippedRarity);
             balance.text = upgrades.Coins.ToString();
             string stat = upgrades.Stat(offer, current);
-            comparison.text = !available ? string.Empty :
+            comparison.text = !unlocked ? "Open the guarded chest in Ossia" :
+                offer.equipment == MerchantUpgrades.Equipment.Command ? "Coming soon" :
+                !available ? "Buy your first upgrade to unlock" :
                 next == null ? stat : stat + "   →   " + upgrades.Stat(offer, next);
             bool purchasable = available && next != null;
+            buyCaption.enabled = purchasable;
             buyLabel.text = purchasable ? next.price.ToString() : string.Empty;
             buyIcon.sprite = !available ? lockIcon : next == null ? checkIcon : goldIcon;
-            buyIcon.rectTransform.anchoredPosition = new Vector2(purchasable ? -62f : 0f, 0f);
+            buyIcon.rectTransform.anchoredPosition = new Vector2(purchasable ? 13f : 0f, 0f);
             buy.interactable = purchasable && upgrades.Coins >= next.price;
             if (!buying)
             {
@@ -337,7 +402,7 @@ namespace MonsterDigger.Exploration
             status.text = quantity ?? string.Empty;
             statusIcon.sprite = icon;
             statusIcon.enabled = icon != null;
-            statusIcon.rectTransform.anchoredPosition = new Vector2(quantity == null ? 0f : -50f, -101f);
+            statusIcon.rectTransform.anchoredPosition = new Vector2(quantity == null ? 0f : -50f, -243f);
         }
 
         private void Buy()

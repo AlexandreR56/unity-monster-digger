@@ -108,7 +108,6 @@ namespace MonsterDigger.Creatures
                     if (sector.massiveTomb?.lid != null && sector.massiveTomb.rewards?.Length > 0)
                         massiveTomb = new MonumentalTomb(sector, exploration, combat, sector.massiveTomb);
                     exploration.ProgressReset += ResetArmy;
-                    exploration.ExcavationCompleted += OnExcavationCompleted;
                 }
             }
 
@@ -275,7 +274,6 @@ namespace MonsterDigger.Creatures
             combat.Spawn();
         }
 
-        private void OnExcavationCompleted(Vector3 position) => combat.OnExcavation(position);
 
         private void BeginApproach()
         {
@@ -386,10 +384,7 @@ namespace MonsterDigger.Creatures
         private void OnDestroy()
         {
             if (exploration != null)
-            {
                 exploration.ProgressReset -= ResetArmy;
-                exploration.ExcavationCompleted -= OnExcavationCompleted;
-            }
             recoveryAds?.Dispose();
             combat?.Dispose();
             army.Dispose();

@@ -69,7 +69,6 @@ namespace MonsterDigger.Exploration
         private bool gateOpened, firstRecoveryUsed, abandonedCemetery;
         private readonly List<ExcavationSite> activeSites = new();
         private ExcavationSite encounterTemplate;
-        internal event Action<Vector3> ExcavationCompleted;
         internal event Action ProgressReset;
         internal event Action<string> CombatDropSaved;
         internal bool GateOpened => gateOpened;
@@ -582,7 +581,6 @@ namespace MonsterDigger.Exploration
                 revealedReward = completed;
                 Commit();
                 effects.Unearth(completed);
-                ExcavationCompleted?.Invoke(completed.Surface);
             }
         }
 

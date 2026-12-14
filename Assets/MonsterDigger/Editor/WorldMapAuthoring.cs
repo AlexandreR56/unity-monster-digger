@@ -176,12 +176,26 @@ namespace MonsterDigger.Editor
             return result;
         }
 
+        private static Color32 PortraitGlow(string territoryId) => territoryId switch
+        {
+            "abandoned-cemetery" => new Color32(58, 100, 202, 255),
+            "putrid-swamp" => new Color32(165, 88, 228, 255),
+            "ancient-necropolis" => new Color32(17, 158, 181, 255),
+            "haunted-forest" => new Color32(87, 239, 213, 255),
+            "infernal-lands" => new Color32(255, 182, 56, 255),
+            "titan-ruins" => new Color32(38, 100, 180, 255),
+            "kingdom-of-the-dead" => new Color32(71, 241, 172, 255),
+            _ => new Color32(81, 132, 216, 255)
+        };
+
         private static WorldMapArt CreateArt(WorldMapCatalog catalog, TMP_FontAsset font)
         {
             string path = ResourcesFolder + "/WorldMap.asset";
+            var portraitFrame = Load<Sprite>("Assets/MonsterDigger/Art/Creatures/PolishUI/AnatomyFrame.png");
             var palette = AssetDatabase.LoadAssetAtPath<WorldMapArt>(path);
             if (palette != null)
             {
+                palette.portraitFrame = portraitFrame;
                 palette.gate = Load<Sprite>(Picto + "Unlock.png");
                 EditorUtility.SetDirty(palette);
                 return palette;
@@ -194,8 +208,10 @@ namespace MonsterDigger.Editor
             artwork.territories = catalog.territories.Select((territory, i) => new WorldMapArt.TerritoryArt
             {
                 id = territory.id, illustration = biomes[i], silhouette = i > 0 ? silhouettes[i - 1] : null,
-                portrait = i > 0 ? portraits[i - 1] : biomes[i]
+                portrait = i > 0 ? portraits[i - 1] : biomes[i],
+                portraitGlow = PortraitGlow(territory.id)
             }).ToArray();
+            artwork.portraitFrame = portraitFrame;
             artwork.fog = SpriteAt(Art + "effects/purple_fog.png");
             artwork.player = SpriteAt(Art + "ui/player_marker.png");
             artwork.laboratory = SpriteAt(Art + "ui/laboratory.png");

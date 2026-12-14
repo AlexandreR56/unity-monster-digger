@@ -220,6 +220,7 @@ namespace MonsterDigger.Editor
                 ("currentIcon", currentIcon), ("currentLevel", currentLevel), ("rarity", rarity),
                 ("comparison", comparison), ("status", status), ("statusIcon", statusIcon),
                 ("buyLabel", buyLabel), ("buyIcon", buyIcon), ("toast", toast),
+                ("inventoryCell", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/Creatures/PolishUI/InventoryCell.png")),
                 ("merchantIcon", UI.Picto("Shop")), ("chestIcon", Sprite(Demo + "MenuIcon_Chest.Png")), ("goldIcon", gold),
                 ("lockIcon", UI.Picto("Lock")), ("checkIcon", UI.Picto("Check")), ("warningIcon", UI.Picto("Warning")),
                 ("previewLabel", previewLabel),

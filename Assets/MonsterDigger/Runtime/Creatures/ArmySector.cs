@@ -74,7 +74,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal AudioSource sound;
         [SerializeField] internal AudioClip gateClip, hitClip, defeatClip;
         [SerializeField] internal AudioClip shotClip;
-        [SerializeField] internal GameObject crown, worm, ghost;
+        [SerializeField] internal GameObject crown, ghost;
         [SerializeField] internal Transform tombLid;
         [SerializeField] internal BodyPartDefinition tombReward;
         [SerializeField, Range(1, 5)] internal int requiredWorkers = 3;
@@ -83,7 +83,6 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal CollectiveTomb massiveTomb;
         [SerializeField] internal MonsterRigBinder rigTemplate;
         [SerializeField] internal EconomyState economy;
-        [SerializeField, Range(0, 1)] internal float wormChance = .14f;
         [SerializeField] internal Sprite dangerIcon, bossIcon;
         [SerializeField, Min(0f)] internal float freeRecoverySeconds = 12f;
         [SerializeField, Min(1)] internal int playerHealth = 30;

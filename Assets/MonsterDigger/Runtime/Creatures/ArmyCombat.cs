@@ -23,7 +23,7 @@ namespace MonsterDigger.Creatures
             internal Quaternion SpawnOrientation;
             internal bool Awakened;
             internal bool Shooting;
-            internal bool ThreatensPlayer, Returning, Defeated, Dormant, IsWorm;
+            internal bool ThreatensPlayer, Returning, Defeated, Dormant;
             internal Vector3 Position => Root.position;
             internal string DropId => "encounter/" + Setup.id;
         }
@@ -43,12 +43,8 @@ namespace MonsterDigger.Creatures
         private int currentHealth;
         private float scanTime;
         private float defeatTime;
-        private Vector3 wormPosition;
-        private float wormDelay, harmlessTime;
-        private Transform harmlessWorm, rescueGhost;
+        private Transform rescueGhost;
         private Quaternion defeatRotation;
-        private bool aggressiveWorm;
-        private Enemy activeWorm;
         private readonly Action respawn;
         private static readonly Vector3 Raised = Vector3.up * .8f;
 
@@ -240,7 +236,6 @@ namespace MonsterDigger.Creatures
         {
             if (!allowed || PlayerFalling)
                 return;
-            TickWorm(dt);
             Vector3 position = player.transform.position;
             bool playerSafe = !sector.CanFightAt(position);
             if (playerSafe)
@@ -256,10 +251,7 @@ namespace MonsterDigger.Creatures
                     if (enemy.FallTime <= 0f)
                         continue;
                     enemy.FallTime = Mathf.Max(0f, enemy.FallTime - dt);
-                    if (enemy.Motion != null)
-                        enemy.Motion.Collapse(1f - enemy.FallTime / .48f);
-                    else
-                        enemy.Root.localScale = Vector3.one * Mathf.Max(.01f, enemy.FallTime / .48f);
+                    enemy.Motion.Collapse(1f - enemy.FallTime / .48f);
                     if (enemy.FallTime <= 0f)
                     {
                         enemy.Root.gameObject.SetActive(false);
@@ -281,7 +273,7 @@ namespace MonsterDigger.Creatures
                 }
                 if (enemy.Dormant)
                     continue;
-                if (!enemy.IsWorm && !enemy.Awakened && !TickArrival(enemy, playerDistance, playerSafe, dt))
+                if (!enemy.Awakened && !TickArrival(enemy, playerDistance, playerSafe, dt))
                     continue;
 
                 bool exceedsLeash = Distance(enemy.Position, enemy.Setup.position) > enemy.Setup.leash ||
@@ -312,7 +304,7 @@ namespace MonsterDigger.Creatures
                 Vector3 goal = engaged ? (allyValid ? target.Position : position) : enemy.Setup.position;
                 Vector3 delta = CreatureArmy.Horizontal(goal - enemy.Position);
                 float melee = Reach * enemy.Setup.scale;
-                float ranged = enemy.Motion?.ShotRange ?? 0f;
+                float ranged = enemy.Motion.ShotRange;
                 if (enemy.AttackTime <= 0f)
                     enemy.Shooting = ranged > melee && delta.sqrMagnitude > melee * melee;
                 float stop = engaged ? (enemy.Shooting ? ranged : melee) : .32f;
@@ -323,7 +315,7 @@ namespace MonsterDigger.Creatures
                 {
                     enemy.AttackTime = .001f;
                     enemy.Cooldown = enemy.Setup.attackInterval *
-                        (enemy.Shooting ? 1.24f : (enemy.Motion?.StrikeDelay ?? 1f));
+                        (enemy.Shooting ? 1.24f : enemy.Motion.StrikeDelay);
                 }
                 if (enemy.AttackTime > 0f && engaged)
                 {
@@ -332,12 +324,8 @@ namespace MonsterDigger.Creatures
                     float windup = enemy.Setup.attackWindup;
                     float impactAt = ImpactAt + windup;
                     float duration = StrikeDuration + windup;
-                    if (enemy.Motion != null)
-                        enemy.Motion.Attack(goal, Mathf.Clamp01((enemy.AttackTime - windup) / StrikeDuration), dt,
-                            enemy.Shooting, royalPose: enemy.Setup.boss);
-                    else
-                        MoveWorm(enemy.Root, goal, Vector3.zero, .83f + .38f *
-                            Mathf.Sin(Mathf.PI * enemy.AttackTime / StrikeDuration));
+                    enemy.Motion.Attack(goal, Mathf.Clamp01((enemy.AttackTime - windup) / StrikeDuration), dt,
+                        enemy.Shooting, royalPose: enemy.Setup.boss);
                     if (inRange && previous < impactAt && enemy.AttackTime >= impactAt)
                     {
                         if (enemy.Shooting) PlayShot(enemy.Position);
@@ -355,12 +343,10 @@ namespace MonsterDigger.Creatures
                     CreatureArmy.Step(enemy.Position, delta, Mathf.Min(delta.magnitude, enemy.Setup.speed * dt)) : Vector3.zero;
                 if (!sector.CanFightAt(enemy.Position + step) || !enemy.Setup.InArena(enemy.Position + step))
                     step = Vector3.zero;
-                if (enemy.Setup.boss && step.sqrMagnitude < .000001f && enemy.Motion != null)
+                if (enemy.Setup.boss && step.sqrMagnitude < .000001f)
                     enemy.Motion.StandGuard(dt);
-                else if (enemy.Motion != null)
-                    enemy.Motion.UpdateEscort(step, 1.2f, 2.45f, dt);
                 else
-                    MoveWorm(enemy.Root, goal, step, 1f + .055f * Mathf.Sin(Time.time * 14f));
+                    enemy.Motion.UpdateEscort(step, 1.2f, 2.45f, dt);
             }
         }
 
@@ -382,86 +368,6 @@ namespace MonsterDigger.Creatures
             enemy.Motion.SetFill(Color.Lerp(new Color(.53f, .20f, .91f), new Color(.19f, .16f, .13f), progress));
             enemy.Awakened = progress >= 1f;
             return enemy.Awakened;
-        }
-
-        internal void OnExcavation(Vector3 position)
-        {
-            if (sector.worm == null || wormDelay > 0f || harmlessTime > 0f ||
-                (activeWorm != null && !activeWorm.Defeated) || UnityEngine.Random.value >= sector.wormChance)
-                return;
-            wormPosition = position;
-            wormDelay = .54f;
-            aggressiveWorm = sector.CanFightAt(position) && army.ActiveCount > 0;
-            Play(sector.hitBurst, position, null);
-        }
-
-        private void TickWorm(float dt)
-        {
-            if (wormDelay > 0f)
-            {
-                wormDelay -= dt;
-                if (wormDelay <= 0f)
-                    EmergeWorm();
-            }
-            if (harmlessTime <= 0f)
-                return;
-            harmlessTime -= dt;
-            if (harmlessTime <= 0f)
-            {
-                harmlessWorm.gameObject.SetActive(false);
-                return;
-            }
-
-            Vector3 away = CreatureArmy.Horizontal(harmlessWorm.position - player.transform.position);
-            if (away.sqrMagnitude < .01f)
-                away = player.transform.forward;
-            Vector3 step = CreatureArmy.Step(harmlessWorm.position, away, dt * 2.6f);
-            float emerge = Mathf.Min(Mathf.Clamp01((1.2f - harmlessTime) * 5f), Mathf.Clamp01(harmlessTime * 6f));
-            MoveWorm(harmlessWorm, harmlessWorm.position + away, step, emerge);
-        }
-
-        private void EmergeWorm()
-        {
-            if (!aggressiveWorm || army.ActiveCount == 0 || !sector.CanFightAt(player.transform.position))
-            {
-                if (harmlessWorm == null)
-                    harmlessWorm = Object.Instantiate(sector.worm, sector.transform).transform;
-                harmlessWorm.position = wormPosition;
-                harmlessWorm.localScale = Vector3.one * .05f;
-                harmlessWorm.gameObject.SetActive(true);
-                harmlessTime = 1.2f;
-                return;
-            }
-
-            if (activeWorm == null)
-            {
-                Transform root = Object.Instantiate(sector.worm, sector.transform).transform;
-                activeWorm = new Enemy { Root = root, IsWorm = true };
-                activeWorm.Warning = Billboard(sector.dangerIcon, root, "Danger", .38f);
-                activeWorm.Health = HealthBar(root, false);
-                enemies.Add(activeWorm);
-            }
-            activeWorm.Setup = new ArmySector.Encounter
-            {
-                id = "worm", position = wormPosition, health = 22, damage = 4,
-                speed = 1.75f, awareness = 5f, leash = 7f
-            };
-            activeWorm.Root.position = wormPosition;
-            activeWorm.Root.gameObject.SetActive(true);
-            activeWorm.HealthPoints = activeWorm.Setup.health;
-            activeWorm.Defeated = activeWorm.Returning = activeWorm.Dormant = false;
-            activeWorm.ThreatensPlayer = true;
-            activeWorm.Cooldown = .65f;
-            activeWorm.FallTime = activeWorm.ForgetTime = 0f;
-        }
-
-        private static void MoveWorm(Transform root, Vector3 goal, Vector3 step, float stretch)
-        {
-            Vector3 direction = CreatureArmy.Horizontal(goal - root.position);
-            if (direction.sqrMagnitude > .01f)
-                root.rotation = Quaternion.LookRotation(direction);
-            root.position += step;
-            root.localScale = new Vector3(1f, Mathf.Max(.02f, stretch), 1f);
         }
 
         internal bool PlanMember(CreatureArmy.Member member, float dt, ref Vector3 goal)
@@ -544,7 +450,7 @@ namespace MonsterDigger.Creatures
         }
 
         private static bool CanEngage(Enemy enemy, Vector3 leader) =>
-            !enemy.Defeated && !enemy.Returning && !enemy.Dormant && (enemy.Awakened || enemy.IsWorm) &&
+            !enemy.Defeated && !enemy.Returning && !enemy.Dormant && enemy.Awakened &&
             enemy.Setup.InArena(leader) && Distance(enemy.Position, leader) <= EngageRange;
 
         private void ChooseTarget(Enemy enemy, Vector3 playerPosition, float distance)
@@ -583,22 +489,17 @@ namespace MonsterDigger.Creatures
         {
             if (enemy.Defeated)
                 return;
-            float shield = enemy.Motion?.ShieldReduction ?? 0f;
+            float shield = enemy.Motion.ShieldReduction;
             enemy.HealthPoints = Mathf.Max(0, enemy.HealthPoints - Mathf.Max(1, Mathf.RoundToInt(damage * (1f - shield))));
             enemy.HitTime = .17f;
             Play(sector.hitBurst, enemy.Position + Raised, sector.hitClip);
             if (enemy.HealthPoints > 0)
                 return;
-            if (enemy.IsWorm)
-                sector.economy?.TryCreditCoins(4);
-            else
+            var reward = enemy.Setup.parts[(int)enemy.Setup.reward];
+            if (!exploration.CreateCombatDrop(enemy.DropId, reward, enemy.Position))
             {
-                var reward = enemy.Setup.parts[(int)enemy.Setup.reward];
-                if (!exploration.CreateCombatDrop(enemy.DropId, reward, enemy.Position))
-                {
-                    enemy.HealthPoints = 1;
-                    return;
-                }
+                enemy.HealthPoints = 1;
+                return;
             }
             enemy.Defeated = true;
             enemy.FallTime = .48f;
@@ -671,7 +572,7 @@ namespace MonsterDigger.Creatures
             enemy.Health.enabled = engaged;
             bool preparing = enemy.Setup.attackWindup > 0f && enemy.AttackTime > 0f &&
                 enemy.AttackTime < ImpactAt + enemy.Setup.attackWindup;
-            enemy.Motion?.SetFill(enemy.HitTime > 0f ? new Color(.92f, .29f, .27f) :
+            enemy.Motion.SetFill(enemy.HitTime > 0f ? new Color(.92f, .29f, .27f) :
                 preparing ? new Color(.83f, .26f, .91f) : new Color(.20f, .12f, .15f));
             var rotation = Quaternion.LookRotation(exploration.View.transform.forward, exploration.View.transform.up);
             enemy.Warning.transform.rotation = rotation;
@@ -754,18 +655,15 @@ namespace MonsterDigger.Creatures
         {
             foreach (var enemy in enemies)
             {
-                enemy.Motion?.DestroyWalk();
+                enemy.Motion.DestroyWalk();
                 if (enemy.Root != null)
                     Object.Destroy(enemy.Root.gameObject);
             }
             enemies.Clear();
-            activeWorm = null;
-            wormDelay = harmlessTime = defeatTime = 0f;
-            if (harmlessWorm != null)
-                Object.Destroy(harmlessWorm.gameObject);
+            defeatTime = 0f;
             if (rescueGhost != null)
                 Object.Destroy(rescueGhost.gameObject);
-            harmlessWorm = rescueGhost = null;
+            rescueGhost = null;
             foreach (var particle in effects)
                 if (particle != null)
                     Object.Destroy(particle.gameObject);
