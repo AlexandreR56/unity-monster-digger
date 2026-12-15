@@ -58,7 +58,7 @@ namespace MonsterDigger.Editor
             }
         }
 
-        private static void Buildings(Transform tall,Vector3 anchor,Material glow,Material dark)
+        private static void Buildings(Transform tall,Vector3 anchor,Material glow,Material dark,Woodland wood)
         {
             var kit=Tint("Highland joinery",Color.white);
             var paint=Texture("woodland-kit",false,Art);
@@ -119,13 +119,10 @@ namespace MonsterDigger.Editor
                 new(){0,1,2},null,null,Art),dark);
             boards.Box(new(1.93f,.36f,-.5f),new(.82f,.72f,.81f));
             boards.Box(new(1.93f,.36f,-.94f),new(.99f,.13f,.09f),0,40);
-            for(int i=0;i<9;i++){
-                float a=i*2*Mathf.PI/9;
-                boards.Box(new(-1.85f+.56f*Mathf.Cos(a),.11f,-2.14f+.56f*Mathf.Sin(a)),new(.36f,.23f,.36f),2,Mathf.Sin(a)*18);
-            }
-            boards.Box(new(-1.85f,.19f,-2.14f),new(.85f,.15f,.21f),0,8);
-            boards.Box(new(-1.85f,.23f,-2.14f),new(.15f,.15f,.78f),0,-9);
-            Block(camp,"Coals",new(-1.85f,.12f,-2.14f),new(.58f,.14f,.58f),glow);
+            var hearth=CemeteryMapAuthoring.Group(camp,"Last watch");
+            hearth.localPosition=new(-1.85f,0,-2.14f);
+            wood.Hearth(hearth);
+            Block(hearth,"Embers",new(0,.045f,0),new(.39f,.045f,.32f),glow);
             boards.Finish(camp,"Ranger shelter",kit);
             OutlineProp(camp);
             Solid(camp,new(0,.8f,0),new(2.65f,1.6f,3.1f));

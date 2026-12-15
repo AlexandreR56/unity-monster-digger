@@ -83,6 +83,56 @@ namespace MonsterDigger.Editor
                 log=Save("Fallen limb");
             }
 
+            // The ring, ash bed and split kindling share the same opaque draw.
+            public void Hearth(Transform hearth)
+            {
+                for(int i=0;i<10;i++)
+                {
+                    float a=i*Mathf.PI/5;
+                    Rings(new(.55f*Mathf.Cos(a),0,.55f*Mathf.Sin(a)),Quaternion.identity,
+                        new(.19f,.15f+.04f*Mathf.Sin(3*a),.18f),3,i,8,
+                        new(.83f,-.08f),new(1,.48f),new(.69f,.95f),new(.16f,1));
+                }
+                Rings(Vector3.zero,Quaternion.identity,new(.5f,.06f,.5f),3,2,14,
+                    new(1,0),new(.9f,.71f),new(.1f,.86f));
+                for(int i=-1;i<=1;i++)
+                    Limb(new(-.39f,.11f,.19f*i),new(.38f,.135f,.16f*i+.05f),.084f,.067f);
+                Limb(new(-.15f,.23f,-.38f),new(.11f,.25f,.37f),.08f,.095f);
+                Put(hearth,Save("Watch fire"));
+            }
+
+            Mesh seal;
+            public void Seal(Transform symbol)
+            {
+                if(seal==null)
+                {
+                    // Bevel a chipped rim around a planar face so the inset never clips.
+                    const int sides=18;
+                    foreach(var row in new Vector2[]{new(.27f,-.18f),new(.34f,-.085f),new(.32f,-.036f),new(.284f,-.012f)})
+                    {
+                        int start=v.Count;
+                        for(int j=0;j<sides;j++)
+                        {
+                            float a=j*Mathf.PI*2/sides;
+                            float radius=row.x*(1+.045f*Mathf.Sin(5*a)+.026f*Mathf.Cos(7*a));
+                            var pos=new Vector3(radius*Mathf.Cos(a),row.y,radius*Mathf.Sin(a));
+                            v.Add(pos);
+                            uv.Add(new(.75f+.62f*pos.x,.25f+.62f*pos.z));
+                            if(start==0)continue;
+                            int k=start+j,n=start+(j+1)%sides;
+                            Triangle(faces,k-sides,k,n);
+                            Triangle(faces,k-sides,n,n-sides);
+                        }
+                    }
+                    int center=v.Count;
+                    v.Add(new(0,-.012f,0));uv.Add(new(.75f,.25f));
+                    for(int i=0;i<sides;i++)
+                        Triangle(faces,center,center-sides+(i+1)%sides,center-sides+i);
+                    seal=Save("Carved moonstone");
+                }
+                Put(CemeteryMapAuthoring.Group(symbol,"Stone inlay"),seal);
+            }
+
             public void Cut(Transform parent,Vector3 center,Vector3 normal,float radius)
             {
                 var node=CemeteryMapAuthoring.Group(parent,"Growth rings");

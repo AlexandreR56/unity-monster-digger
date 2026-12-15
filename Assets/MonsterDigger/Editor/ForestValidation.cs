@@ -42,12 +42,21 @@ namespace MonsterDigger.Editor
                 var gate=((Transform)props.FindProperty("royalGate").objectReferenceValue).Find("Gate Collision").gameObject;
                 var stop=(GameObject)props.FindProperty("provisionalStop").objectReferenceValue;
                 var area=Find<WolfForest>(forest);
+                foreach (var filter in area.GetComponentsInChildren<MeshFilter>(true))
+                    if (filter.sharedMesh == null)
+                        throw new InvalidOperationException($"Missing forest mesh on {filter.name}");
+                foreach (var renderer in area.GetComponentsInChildren<MeshRenderer>(true))
+                    if (renderer.sharedMaterials.Any(material => material == null))
+                        throw new InvalidOperationException($"Missing forest material on {renderer.name}");
+                foreach (var (material, atlas) in new[] { ("Forest volumes", "woodland-volume"), ("Highland joinery", "woodland-kit") })
+                    if (SwampAuthoring.Asset<Material>(Art + material + ".mat").GetTexture("_BaseMap") != SwampAuthoring.Asset<Texture2D>(Art + atlas + ".png"))
+                        throw new InvalidOperationException($"Missing atlas {atlas} on {material}");
                 var footing=area.GetComponent<MeshCollider>();
                 var desertFloor=Find<Necropolis>(desert).GetComponent<MeshCollider>();
                 var mesh=area.transform.Find("Walkable forest").GetComponent<MeshFilter>().sharedMesh;
                 double surface=Zone02CompositionReview.Area(mesh);
                 if (surface<7500 || surface>9000) throw new InvalidOperationException($"Unexpected forest area: {surface:F2} m²");
-                if(props.FindProperty("destinationScene").stringValue!=Path || !EditorBuildSettings.scenes.Any(s=>s.enabled&&s.path==Path))
+                if(props.FindProperty("destinationScene").stringValue!=Path || !EditorBuildSettings.scenes.Any(s=>s.enabled && s.path==Path && s.guid.ToString()==AssetDatabase.AssetPathToGUID(Path)))
                     throw new InvalidOperationException("Missing forest scene or destination.");
                 if(props.FindProperty("requirement").enumValueIndex!=(int)CemeteryRoyalCrossing.Lock.Pharaoh)
                     throw new InvalidOperationException("Setek no longer guards the entrance.");
@@ -169,10 +178,17 @@ namespace MonsterDigger.Editor
                         }
                         Debug.Log($"[Sylva QA] Alpha return {Length(At(new(2,91),arrival),landing):F1} m");
                         var signs=area.tallScenery.Cast<Transform>().Where(n=>n.name.StartsWith("Trail to ")).ToArray();
-                        if(signs.Length!=12 || signs.Any(n=>n.Find("Bearing")==null ||
-                           n.Find("Inlay").GetComponent<MeshFilter>().sharedMesh.name!="Trail emblem "+n.name.Substring(9) ||
-                           n.Find("Bearing").localToWorldMatrix.determinant<=0))
-                            throw new InvalidOperationException("Missing, ambiguous or mirrored forest sign.");
+                        if(signs.Length!=Directions.Length) throw new InvalidOperationException("Unexpected sign count.");
+                        foreach(var (x,z,mark,trail,step,delta) in Directions)
+                        {
+                            var sign=signs.Single(n=>Vector3.Distance(n.position,At(new(x,z),arrival))<.01f);
+                            var bearing=sign.Find("Bearing");
+                            var expected=At(Tracks[trail][step+delta],arrival)-At(Tracks[trail][step],arrival);
+                            if(sign.name!="Trail to "+mark || !bearing || bearing.localToWorldMatrix.determinant<=0 ||
+                               Vector3.Angle(bearing.right,expected)>1 ||
+                               sign.Find("Inlay")?.GetComponent<MeshFilter>()?.sharedMesh?.name!="Trail emblem "+mark)
+                                throw new InvalidOperationException($"Incorrect sign for {mark} at {sign.position}");
+                        }
                         foreach(var d in digs) Check(landing,d.position,true);
                         foreach(var p in new[]{new Vector2(1,24),new Vector2(-30,43),new Vector2(26,36),new Vector2(2,90),new Vector2(-32,40.5f),new Vector2(31,63),new Vector2(-39,65),new Vector2(35,66)})
                             Check(landing,At(p,arrival),true);

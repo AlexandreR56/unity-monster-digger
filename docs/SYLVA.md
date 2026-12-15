@@ -1,6 +1,6 @@
 # Sylva · Forêt des loups
 
-[Brief initial](ZONE_05_BRIEF.md) · [Sources](../art-source/environments/forest/) · [Recette](../Temp-agent/SylvaQA/)
+[Brief initial](ZONE_05_BRIEF.md) · [Sources](../art-source/environments/forest/) · [Recette](../Temp-agent/Sylva/)
 
 ## Accès et génération
 
@@ -40,7 +40,21 @@ Dans Unity 6000.5.3f1, enregistrer les scènes en cours avant d’utiliser **Too
 
 Après implantation, Khepra compte **1 898,81 m² accessibles** et Sylva **7 578,31 m²**, soit **3,991×** pour 8 617,1 m² de plateau brut. Le chemin principal mesuré par les points de passage du NavMesh atteint 118,1 m jusqu’à l’avant-porte. Les deux itinéraires latéraux font 108,0 et 104,1 m, les quatre traverses 36,9 / 28,4 / 25,4 / 34,3 m et la branche de la cache 11,6 m. Le trajet direct du boss à la lisière fait 88,2 m, soit environ 29 s à vitesse constante de 3 m/s, hors formations et combats. Ce calcul ne mesure pas une session de jeu.
 
-## Validation du 15 décembre 2026
+## Reprise du clone eb203023
+
+Le commit contenait le générateur revu et une scène plus ancienne. Le chalet, les sapins, les panneaux et la position de Varko ne correspondaient pas au rapport. Les deux atlas de volumes et de menuiserie manquaient. Les nouvelles peintures reprennent les quatre cadrans UV de chaque modèle. Les six sources de sol et de composition viennent du répertoire versionné. Le lecteur E et le dossier temporaire d’origine étaient absents de cette machine.
+
+Le générateur vérifie les six textures avant de remplacer la forêt. Le validateur contrôle les maillages, les matériaux, les liaisons des atlas et les douze panneaux après réouverture de la scène. Pour chaque panneau, il retrouve le poteau par sa position, contrôle le pictogramme et compare l’axe de la flèche au départ du sentier avec une tolérance de 1°. Les huit itinéraires sont testés par le NavMesh. Une observation sans carte par un nouveau joueur reste nécessaire.
+
+### Résultats de la reprise sur C
+
+Unity 6000.5.3f1 sous Windows, cible éditeur Windows, rendu activé. La reconstruction a produit un plateau de 8 617,1 m². Le calcul du NavMesh retrouve 1 898,81 et 7 578,31 m², ratio 3,991. Les seuils de navigation, 12 panneaux, 8 parcours, 6 fouilles, 10 rencontres et deux états de chaque porte passent le contrôle. Le GUID de la scène, initialement nul dans les paramètres de build, est maintenant vérifié. Les 64 ressources du dossier Forest sont reliées à la scène, directement ou via ses dépendances. Les 29 anciennes ressources sans référence ont été retirées. Les pierres de la tanière et de la lune ont une face biseautée, le camp un foyer de pierres et de bûches. Le sapin devant le panneau du chalet a été décalé.
+
+La [vidéo de Play Mode](../Temp-agent/Sylva/Sylva.mp4) contient 785 images en 540 × 960 à 24 images/s, sans son. La fréquence est imposée pour l’enregistrement. La copie de Main utilise un portefeuille isolé et désactive la persistance des fouilles. Les reçus du roi et du pharaon et trois compagnons VioletSkeletonWarrior de puissance 15 ont été préparés en mémoire. La reprise atteint (0, 0,02, 189,64). L’éclaireur est vaincu et la première fouille révèle une tête de garou avec le sourire étoilé. Après la bifurcation, deux coupes repositionnent le groupe sur la traverse ouest puis à l’approche de Varko. Les déplacements filmés utilisent le moteur du jeu. Le premier essai s’est arrêté sur la pause de perte de focus. La prise réussie simule le focus dans la copie de test. L’exception d’indexation UnityEditor.Search observée précédemment se reproduit en entrant en lecture.
+
+Les [onze vues de contrôle](../Temp-agent/Sylva/) sont des rendus de scènes en éditeur. Les images take-* proviennent du jeu en lecture. Ces médias sont locaux et exclus de Git. Les tests de portefeuille, de reprise sur disque, de victoire finale et de compilation Android décrits ci-dessous appartiennent à la session précédente. Ils n’ont pas été rejoués dans cette reprise. Aucun engagement sur les performances mobiles.
+
+## Recette antérieure consignée dans eb203023
 
 Windows 11, Unity 6000.5.3f1 en batch avec rendu. Scène de départ Main. Les essais Play Mode ont utilisé une copie de travail, des sauvegardes de recette et des emplacements d’économie isolés. Les parcours utilisent le déplacement du jeu sur les ponts. Entre les différents tests, le banc repositionne le groupe et la caméra. Le montage vidéo assemble des séquences discontinues.
 
@@ -58,7 +72,7 @@ Windows 11, Unity 6000.5.3f1 en batch avec rendu. Scène de départ Main. Les es
 
 Les premiers essais ont exposé un ratio de départ trop élevé, un test de trajet qui demandait de traverser le portail encore fermé, une transition de test contournant la zone de préchargement du marécage et un portefeuille de recette initialisé trop tard. Le test de reprise a été refait en chargeant les deux fichiers avant l’initialisation. Une équipe déjà presque vaincue en Égypte a échoué au seuil de 40 après le premier affrontement. Les essais réussis du reliquaire et du boss utilisaient les mêmes compositions rétablies.
 
-## Profilage et limites
+## Profilage antérieur et limites
 
 Sur la passe de jeu à trois compagnons, 0,11 s entre le placement en approche et la disponibilité de la surface. La mémoire allouée signalée par Unity est passée de 735 à 751 Mio au maximum échantillonné pendant cette transition. Cette durée exclut la fin de la reconstruction du NavMesh. Pendant la recette de reprise, 755 puis 757 Mio aux deux demandes de déchargement, 761 Mio aux deux rechargements. Ces observations ponctuelles ne permettent pas d’exclure une fuite lente.
 
@@ -75,4 +89,4 @@ Le surcoût maximal mesuré en appels est de 9 en clairière. Avec ces données 
 
 **Vérifications restantes**. Aucun appareil connecté. FPS, temps CPU/GPU, allocations GC par image, surdessin, taille installée et stabilité sur une session longue restent à mesurer. La navigation sans carte par un nouveau joueur, la lisibilité sur écran physique, l’intégralité des combinaisons hybrides, la campagne continue depuis une partie neuve, la boutique et l’équilibrage ne sont pas validés. Les contrôles automatisés ne remplacent pas ces essais.
 
-[Vue globale](../Temp-agent/SylvaQA/review/00-overview.jpg) · [Captures](../Temp-agent/SylvaQA/review/) · [Séquences de jeu](../Temp-agent/SylvaQA/review/Sylva.mp4)
+[Vue globale](../Temp-agent/Sylva/00-overview.jpg) · [Captures](../Temp-agent/Sylva/) · [Séquences de jeu](../Temp-agent/Sylva/Sylva.mp4)

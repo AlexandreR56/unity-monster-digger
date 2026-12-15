@@ -10,6 +10,22 @@ namespace MonsterDigger.Editor
     {
         private enum Mark { Lodge, Fire, Pack, Oak, Return, Moon }
 
+        private static readonly (float x,float z,Mark mark,int trail,int step,int delta)[] Directions =
+        {
+            (-1.3f,4,Mark.Oak,0,0,1),
+            (-.68f,24.95f,Mark.Lodge,1,0,1),
+            (1.95f,21.6f,Mark.Return,0,4,-1),
+            (7.7f,33.75f,Mark.Fire,2,0,1),
+            (-29.5f,41.6f,Mark.Oak,1,5,-1),
+            (-5.3f,44.6f,Mark.Lodge,5,3,-1),
+            (1.65f,55,Mark.Pack,3,0,1),
+            (33.6f,48.65f,Mark.Pack,2,7,1),
+            (32.7f,63.4f,Mark.Moon,2,9,1),
+            (-2.2f,69,Mark.Moon,0,11,1),
+            (3.55f,79.7f,Mark.Moon,0,13,1),
+            (-26.8f,63,Mark.Lodge,1,9,-1),
+        };
+
         private static Mesh Emblem(Mark mark)
         {
             var v=new List<Vector3>();var faces=new List<int>();
@@ -103,7 +119,7 @@ namespace MonsterDigger.Editor
             source.Find("Inlay").localScale=Vector3.one*1.22f;
             var prefab=PrefabUtility.SaveAsPrefabAsset(source.gameObject,Art+"Wayfinder.prefab");
             Object.DestroyImmediate(source.gameObject);
-            void Sign(float x,float z,Mark mark,int trail,int step,int delta=1)
+            void Sign(float x,float z,Mark mark,int trail,int step,int delta)
             {
                 var sign=((GameObject)PrefabUtility.InstantiatePrefab(prefab,tall)).transform;
                 sign.name="Trail to "+mark;sign.position=At(new(x,z),anchor);
@@ -115,18 +131,8 @@ namespace MonsterDigger.Editor
                 foreach(var target in new Object[]{sign,sign.Find("Bearing"),symbol,symbol.GetComponent<MeshFilter>()})
                     PrefabUtility.RecordPrefabInstancePropertyModifications(target);
             }
-            Sign(-1.3f,4,Mark.Oak,0,0);
-            Sign(-.68f,24.95f,Mark.Lodge,1,0);
-            Sign(1.95f,21.6f,Mark.Return,0,4,-1);
-            Sign(7.7f,33.75f,Mark.Fire,2,0);
-            Sign(-29.5f,41.6f,Mark.Oak,1,5,-1);
-            Sign(-5.3f,44.6f,Mark.Lodge,5,3,-1);
-            Sign(1.65f,55,Mark.Pack,3,0);
-            Sign(33.6f,48.65f,Mark.Pack,2,7);
-            Sign(32.7f,63.4f,Mark.Moon,2,9);
-            Sign(-2.2f,69,Mark.Moon,0,11);
-            Sign(3.55f,79.7f,Mark.Moon,0,13);
-            Sign(-26.8f,63,Mark.Lodge,1,9,-1);
+            foreach(var (x,z,mark,trail,step,delta) in Directions)
+                Sign(x,z,mark,trail,step,delta);
         }
     }
 }

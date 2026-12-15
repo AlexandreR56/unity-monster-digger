@@ -18,7 +18,7 @@ namespace MonsterDigger.Editor
             amber.SetColor("_BaseColor",new Color(1.5f,.91f,.40f));
             EditorUtility.SetDirty(amber);
             var dark=Tint("Deep shadow",new(.055f,.042f,.08f));
-            Buildings(tall,anchor,amber,dark);
+            Buildings(tall,anchor,amber,dark,wood);
             var rng=new System.Random(53491);
             float Range(float a,float b)=>Mathf.Lerp(a,b,(float)rng.NextDouble());
             var stems=new List<Vector2>();
@@ -54,7 +54,7 @@ namespace MonsterDigger.Editor
             Tree(new(-2,6),0,.87f); Tree(new(2.94f,7.3f),1,1.06f);
             Tree(new(-5.3f,13.4f),1,.86f);Tree(new(1.28f,15.92f),2,.93f);
             Tree(new(-4.3f,20.8f),0,.82f);
-            Tree(new(-34.67f,45.2f),1,1.07f);Tree(new(-28.5f,41.8f),2,.74f);
+            Tree(new(-34.67f,45.2f),1,1.07f);Tree(new(-27.9f,41.8f),2,.74f);
             Tree(new(30.33f,31),1,.98f);Tree(new(24.4f,33.2f),0,.81f);
             Tree(new(33.8f,46.6f),2,.87f);Tree(new(30.2f,48.2f),0,1.03f);
             Tree(new(-5.9f,92),4,.87f);Tree(new(9.4f,95.3f),3,.94f);
@@ -126,8 +126,8 @@ namespace MonsterDigger.Editor
             sigil.position=At(new(35,66.97f),anchor)+Vector3.up*2.45f;
             sigil.localScale=Vector3.one*2.25f;sigil.rotation=Quaternion.Euler(-64,0,0);
             Render(sigil,Emblem(Mark.Pack),amber);
-            var slate=Tint("Carved basalt",new Color(.30f,.29f,.42f));
-            Medallion(sigil,slate);
+
+            wood.Seal(sigil);
 
             for(int i=0;i<15;i++)
             {
@@ -146,7 +146,7 @@ namespace MonsterDigger.Editor
             moon.position=At(new(2,93.51f),anchor)+Vector3.up*2.11f;
             moon.localScale=Vector3.one*3.4f;moon.rotation=Quaternion.Euler(-53,0,0);
             Render(moon,Emblem(Mark.Moon),amber);
-            Medallion(moon,slate);
+            wood.Seal(moon);
             for(int i=0;i<groups.Length;i++)
             {
                 Vector2 p=groups[i];
@@ -155,19 +155,6 @@ namespace MonsterDigger.Editor
             Lamps(tall,anchor,amber,dark);
             Shadows(root,tall,rim);
             ComposeGround(root,anchor,rim,cover,rng);
-        }
-
-        private static void Medallion(Transform symbol,Material backing)
-        {
-            var plaque=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            plaque.name="Basalt seal";
-            Object.DestroyImmediate(plaque.GetComponent<Collider>());
-            plaque.transform.SetParent(symbol,false);
-            plaque.transform.localPosition=Vector3.down*.102f;
-            plaque.transform.localScale=new(.604f,.088f,.604f);
-            var renderer=plaque.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial=backing;
-            renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         private static Transform Block(Transform root,string label,Vector3 local,Vector3 size,Material mat,bool collider=false)

@@ -1,5 +1,7 @@
 # État courant
 
+- Reprise de Sylva depuis eb203023. Scène et carte régénérées avec les deux atlas recréés. GUID de build corrigé. Contrôle Unity des panneaux, des références et du NavMesh, ratio 3,991×. Vidéo Play Mode avec trois compagnons dans Temp-agent/Sylva. Détail et distinction des essais antérieurs dans [SYLVA](../docs/SYLVA.md).
+
 - [Sylva](../docs/SYLVA.md), cinquième territoire après Setek. NavMesh accessible de 7 578,31 m² contre 1 898,81 m² en Égypte (3,991×). Arbres et accessoires reconstruits, six fouilles Werewolf, dix rencontres, reliquaire, deux coffres et sortie de Varko vers le pont sécurisé. Traversées Play Mode avec 1, 3 et 6 compagnons, reprise après victoire et compilation des scripts Android vérifiées. Profilage appareil et validation humaine en attente.
 
 - [Khepra](../docs/KHEPRA.md), quatrième territoire de 2 288 m², se rejoint depuis la porte en ruine de Murka. Six fouilles, huit rencontres, coffre, tombeau, oasis et Setek. Le couvercle seul utilise la texture Pharaoh Lid, dédiée à Khepra. Testé en Play Mode avec sauvegardes isolées. Mesures appareil et durée de jeu humaine en attente.

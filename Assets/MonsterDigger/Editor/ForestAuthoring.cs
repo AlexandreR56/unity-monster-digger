@@ -61,6 +61,9 @@ namespace MonsterDigger.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode ||
                 Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))
                 throw new InvalidOperationException("Save edits before installing Sylva.");
+            // Check source art before replacing the current scene or writing any meshes.
+            foreach (var name in new[] { "woodland-volume", "woodland-kit", "decorations", "meadow", "trail", "understory" })
+                Asset<Texture2D>(Art + name + ".png");
             var main = RequireScene(Main,OpenSceneMode.Single);
             var cemetery = RequireScene(Cemetery,OpenSceneMode.Additive);
             var egypt = RequireScene(NecropolisAuthoring.Path,OpenSceneMode.Additive);
@@ -108,11 +111,12 @@ namespace MonsterDigger.Editor
 
             connector.FindProperty("destinationScene").stringValue=Path;
             connector.ApplyModifiedPropertiesWithoutUndo();
-            if (!EditorBuildSettings.scenes.Any(s=>s.path==Path && s.enabled))
-                EditorBuildSettings.scenes=EditorBuildSettings.scenes.Where(s=>s.path!=Path)
-                    .Append(new EditorBuildSettingsScene(Path,true)).ToArray();
             if (!EditorSceneManager.SaveScene(scene,Path) || (egypt.isDirty && !EditorSceneManager.SaveScene(egypt)) || (main.isDirty && !EditorSceneManager.SaveScene(main)))
                 throw new InvalidOperationException("Could not save Sylva and its connections.");
+            // A new scene has no GUID until its first save.
+            var entry = new EditorBuildSettingsScene(Path, true);
+            if (!EditorBuildSettings.scenes.Any(s=>s.path==Path && s.enabled && s.guid==entry.guid))
+                EditorBuildSettings.scenes=EditorBuildSettings.scenes.Where(s=>s.path!=Path).Append(entry).ToArray();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Sylva] Installed: {Zone02CompositionReview.Area(ground):F1} m², {ground.triangles.Length/3} triangles, {area.encounters.Length} encounters.");
             SceneManager.SetActiveScene(main);
