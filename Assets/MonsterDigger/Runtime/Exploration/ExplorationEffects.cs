@@ -182,6 +182,10 @@ namespace MonsterDigger.Exploration
             if (shovelHaptics) DigHaptic();
         }
 
+        internal void SandStep(Vector3 position, bool leader) =>
+            Emit(dust, position + Vector3.up * .05f, leader ? 3 : 1,
+                new Color(.92f, .71f, .45f, .72f), Vector3.zero, .82f);
+
         internal void DisturbGrave(Vector3 point, bool erupting)
         {
             if (erupting && impactPuff != null)

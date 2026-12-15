@@ -25,7 +25,8 @@ namespace MonsterDigger.WorldMap
         {
             get
             {
-                var wanted = laboratory.PlayerInSwamp ? WorldMapCatalog.Access.RoyalGate :
+                var wanted = laboratory.PlayerInNecropolis ? WorldMapCatalog.Access.RuinedGate :
+                    laboratory.PlayerInSwamp ? WorldMapCatalog.Access.RoyalGate :
                     !laboratory.PlayerInAbandonedCemetery || !GateOpened
                     ? WorldMapCatalog.Access.StartingTerritory : WorldMapCatalog.Access.NorthGate;
                 return Array.Find(catalog.territories, territory => territory.access == wanted);
@@ -34,7 +35,9 @@ namespace MonsterDigger.WorldMap
 
         internal bool IsAccessible(Territory territory) => territory.access == WorldMapCatalog.Access.StartingTerritory ||
             (territory.access == WorldMapCatalog.Access.NorthGate && GateOpened) ||
-            (territory.access == WorldMapCatalog.Access.RoyalGate && GateOpened && CemeteryRoyalCrossing.Unlocked(exploration));
+            (GateOpened && (territory.access == WorldMapCatalog.Access.RoyalGate ||
+                territory.access == WorldMapCatalog.Access.RuinedGate && exploration.KnowsMapPoint(Necropolis.Ruins)) &&
+                CemeteryRoyalCrossing.Unlocked(exploration));
 
         internal bool RouteUnlocked(Territory from, Territory to) =>
             (IsAccessible(from) && IsAccessible(to)) ||
@@ -43,7 +46,7 @@ namespace MonsterDigger.WorldMap
 
         internal string UnlockHint(Territory territory) =>
             territory.access == WorldMapCatalog.Access.Planned &&
-                territory.id == CemeteryRoyalCrossing.DestinationId && CemeteryRoyalCrossing.Unlocked(exploration)
+                territory.id == "haunted-forest" && exploration.HasCombatDrop(Necropolis.Victory)
                 ? "Path unlocked · Coming soon"
                 : territory.unlockHint;
 
@@ -66,6 +69,10 @@ namespace MonsterDigger.WorldMap
             point.kind == WorldMapCatalog.LandmarkKind.Laboratory ||
             (point.kind == WorldMapCatalog.LandmarkKind.Gate && GateOpened) ||
             (!string.IsNullOrEmpty(point.discoveryEncounter) && exploration.HasCombatDrop(point.discoveryEncounter)));
+
+        internal bool Resolved(Landmark point) => point.kind == WorldMapCatalog.LandmarkKind.Chest
+            ? sector.economy.HasClaimedCoinReward(point.id)
+            : !string.IsNullOrEmpty(point.discoveryEncounter) && exploration.HasCombatDrop(point.discoveryEncounter);
 
         private void Update()
         {
@@ -111,7 +118,7 @@ namespace MonsterDigger.WorldMap
         }
 
         internal bool RevealPending(Territory territory) =>
-            (territory.access is WorldMapCatalog.Access.NorthGate or WorldMapCatalog.Access.RoyalGate) &&
+            (territory.access is WorldMapCatalog.Access.NorthGate or WorldMapCatalog.Access.RoyalGate or WorldMapCatalog.Access.RuinedGate) &&
             IsAccessible(territory) && !exploration.KnowsMapPoint("reveal/" + territory.id);
 
         internal void CompleteReveal(Territory territory)

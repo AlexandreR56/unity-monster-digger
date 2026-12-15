@@ -135087,6 +135087,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2f4e318b96c26444ea623e0ebf646b65, type: 2}
   - {fileID: 11400000, guid: c0c6050f2a978fa49a6295813a468b3a, type: 2}
   - {fileID: 11400000, guid: af300adaf0d8907499e0d18f5aed09f4, type: 2}
+  - {fileID: 11400000, guid: 2da08ebb37431c64f8baafc4407ca944, type: 2}
   holePalette:
     terrain: {fileID: 1423287562}
     layers:
@@ -135643,6 +135644,31 @@ MonoBehaviour:
     part: {fileID: 11400000, guid: 4aba7a8dd2fbc434587280f3c4530107, type: 2}
     alternative: {fileID: 11400000, guid: 4fbbdf0ec0f131f44b944e952974a9a6, type: 2}
     alternativeChance: 0.5
+  desertDigs:
+  - position: {x: -7.2, y: 0, z: 139}
+    part: {fileID: 11400000, guid: f5c57c599b31c324a9178af58fd8ad9c, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -14.4, y: 0, z: 143}
+    part: {fileID: 11400000, guid: aa881a8535f609c469d3c8bdde847ad8, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -20.4, y: 0, z: 149}
+    part: {fileID: 11400000, guid: 690120a3448db704d9ee0b8adb0467fd, type: 2}
+    alternative: {fileID: 11400000, guid: 4366f7aae4b195547b3d2292cdad4a26, type: 2}
+    alternativeChance: 0.18
+  - position: {x: 7.2, y: 0, z: 147}
+    part: {fileID: 11400000, guid: 72caf4b75d14ebb4b8b90862483f6f63, type: 2}
+    alternative: {fileID: 11400000, guid: 4fbbdf0ec0f131f44b944e952974a9a6, type: 2}
+    alternativeChance: 0.18
+  - position: {x: 12, y: 0, z: 154}
+    part: {fileID: 11400000, guid: 3c6d76956e8e43f408f0bfcc46ef4621, type: 2}
+    alternative: {fileID: 11400000, guid: ffc50810f131ed24598a80736025e1f8, type: 2}
+    alternativeChance: 0.18
+  - position: {x: -8.4, y: 0, z: 165}
+    part: {fileID: 11400000, guid: 9865a0c124746f548951cbef47932ecf, type: 2}
+    alternative: {fileID: 11400000, guid: 2f4e318b96c26444ea623e0ebf646b65, type: 2}
+    alternativeChance: 0.18
   swampDigs:
   - position: {x: 2, y: 0, z: 86.9}
     part: {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}

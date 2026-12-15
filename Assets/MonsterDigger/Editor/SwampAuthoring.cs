@@ -25,14 +25,14 @@ namespace MonsterDigger.Editor
         private const string MapPath = "Assets/MonsterDigger/Art/UI/WorldMap/WorldMapCatalog.asset";
         private static readonly Vector2 Center = new(0f, 103f);
 
-        // Start at the only opening. The walk surface and the cliff share these vertices.
+        // Start at the southern opening. The walk surface and the cliff share these vertices.
         private static readonly Vector2[] Shore =
         {
             new(-2.01f,77.84f), new(2.01f,77.84f), new(4.3f,79.7f), new(8.7f,81.1f), new(12.1f,81.5f),
             new(15.7f,83.8f), new(20.3f,84.8f), new(21.3f,88.6f), new(23.8f,92.9f), new(22.4f,96.2f),
             new(24.8f,100.8f), new(24.1f,105.5f), new(22.4f,107.8f), new(22.8f,112.3f), new(19.2f,114.3f),
-            new(17.5f,118.5f), new(14.3f,120.8f), new(10.2f,121.2f), new(7.5f,124.1f), new(2.3f,125.0f),
-            new(-1.9f,123.8f), new(-6.3f,125.9f), new(-11.4f,124.1f), new(-14.6f,120.7f), new(-17.9f,119.7f),
+            new(17.5f,118.5f), new(14.3f,120.8f), new(10.2f,121.2f), new(7.5f,124.1f), new(2.3f,124.35f),
+            new(-2.3f,124.35f), new(-6.3f,125.9f), new(-11.4f,124.1f), new(-14.6f,120.7f), new(-17.9f,119.7f),
             new(-21.7f,115.9f), new(-21.4f,111.7f), new(-24.4f,107.5f), new(-23.1f,103.3f), new(-24.5f,99.9f),
             new(-22.7f,96.5f), new(-24.0f,91.8f), new(-20.9f,88.7f), new(-19.1f,85.0f), new(-14f,84.3f),
             new(-10.2f,82f), new(-6.1f,81.8f), new(-3.8f,79.8f)
@@ -90,11 +90,11 @@ namespace MonsterDigger.Editor
             if (old != null) Object.DestroyImmediate(old.gameObject);
 
             var root = new GameObject("Murka").transform;
-            var ground = MakeGround();
+            var ground = MakeGround(Shore, Center, GroundBlend, "Murka ground");
             Render(root, ground, GroundMaterial());
-            root.gameObject.AddComponent<MeshCollider>().sharedMesh = MakeFooting();
-            MakeWater(root);
-            BuildShore(root);
+            root.gameObject.AddComponent<MeshCollider>().sharedMesh = MakeFooting(Shore, Center, "Murka footing");
+            MakeWater(root, Pools, LanternGlow, "Murka");
+            BuildShore(root, Shore, Center, "Murka banks", 19);
             Transform tall = DressLandmarks(root);
             DressAtlas(root);
             var effects = root.gameObject.AddComponent<SwampWater>();
@@ -102,6 +102,7 @@ namespace MonsterDigger.Editor
                 Asset<ParticleSystem>(Jmo + "CFXR Water Ripples.prefab"),
                 Asset<ParticleSystem>(Jmo + "Variants/CFXR Water Splash (Smaller, No foam).prefab"));
 
+            NecropolisAuthoring.Crossing(cemetery, root, false);
             ConfigureFinds(main);
             ConfigureCrossing(cemetery);
             ConfigureMap();
@@ -117,7 +118,7 @@ namespace MonsterDigger.Editor
             Debug.Log($"[Murka] {Zone02CompositionReview.Area(ground):F0} m², {ground.triangles.Length / 3} floor triangles, {Pools.Length} wading pools.");
         }
 
-        private static Scene RequireScene(string path, OpenSceneMode mode)
+        internal static Scene RequireScene(string path, OpenSceneMode mode)
         {
             Scene scene = SceneManager.GetSceneByPath(path);
             if (!scene.isLoaded) return EditorSceneManager.OpenScene(path, mode);
@@ -128,21 +129,21 @@ namespace MonsterDigger.Editor
         private static SwampWater.Pool Pond(float x, float z, float width, float length, float angle, float phase) =>
             new() { center = new Vector2(x, z), radii = new Vector2(width, length), orientation = angle, phase = phase };
 
-        private static Mesh MakeGround()
+        internal static Mesh MakeGround(Vector2[] rimPoints, Vector2 center, Func<Vector2, Color> blend, string label, string folder = Art)
         {
             const int radialBands = 26;
-            Vector2[] rim = Enumerable.Range(0, Shore.Length * 3).Select(i =>
-                Vector2.Lerp(Shore[i / 3], Shore[(i / 3 + 1) % Shore.Length], (i % 3) / 3f)).ToArray();
-            var vertices = new List<Vector3> { ToWorld(Center) };
-            var colors = new List<Color> { GroundBlend(Center) };
+            Vector2[] rim = Enumerable.Range(0, rimPoints.Length * 3).Select(i =>
+                Vector2.Lerp(rimPoints[i / 3], rimPoints[(i / 3 + 1) % rimPoints.Length], (i % 3) / 3f)).ToArray();
+            var vertices = new List<Vector3> { ToWorld(center) };
+            var colors = new List<Color> { blend(center) };
             var indices = new List<int>();
             for (int band = 1; band <= radialBands; band++)
             {
                 for (int i = 0; i < rim.Length; i++)
                 {
-                    Vector2 point = Vector2.Lerp(Center, rim[i], band / (float)radialBands);
+                    Vector2 point = Vector2.Lerp(center, rim[i], band / (float)radialBands);
                     vertices.Add(ToWorld(point));
-                    colors.Add(GroundBlend(point));
+                    colors.Add(blend(point));
                     int start = 1 + (band - 1) * rim.Length;
                     int first = start + i, next = start + (i + 1) % rim.Length;
                     if (band == 1) Triangle(indices, 0, next, first);
@@ -154,17 +155,17 @@ namespace MonsterDigger.Editor
                 }
             }
 
-            return SaveMesh("Murka ground", vertices, indices, null, colors);
+            return SaveMesh(label, vertices, indices, null, colors, folder);
         }
 
-        private static Mesh MakeFooting()
+        internal static Mesh MakeFooting(Vector2[] rimPoints, Vector2 center, string label, string folder = Art)
         {
-            var vertices = Shore.Select(point => ToWorld(point)).ToList();
-            vertices.Add(ToWorld(Center));
+            var vertices = rimPoints.Select(point => ToWorld(point)).ToList();
+            vertices.Add(ToWorld(center));
             var triangles = new List<int>();
-            for (int i = 0; i < Shore.Length; i++)
-                Triangle(triangles, Shore.Length, (i + 1) % Shore.Length, i);
-            return SaveMesh("Murka footing", vertices, triangles, null, null);
+            for (int i = 0; i < rimPoints.Length; i++)
+                Triangle(triangles, rimPoints.Length, (i + 1) % rimPoints.Length, i);
+            return SaveMesh(label, vertices, triangles, null, null, folder);
         }
 
         private static Color GroundBlend(Vector2 point)
@@ -184,10 +185,10 @@ namespace MonsterDigger.Editor
             return new Color(low * .8f, plants * (.65f + .35f * mottling), stone, LanternGlow(point));
         }
 
-        private static float DistanceToRoutes(Vector2 point)
+        internal static float DistanceToRoutes(Vector2 point, Vector2[][] routes = null)
         {
             float distance = float.PositiveInfinity;
-            foreach (var route in Routes)
+            foreach (var route in routes ?? Routes)
                 for (int i = 1; i < route.Length; i++)
                 {
                     Vector2 edge = route[i] - route[i - 1];
@@ -216,24 +217,24 @@ namespace MonsterDigger.Editor
             return material;
         }
 
-        private static void MakeWater(Transform root)
+        internal static void MakeWater(Transform root, SwampWater.Pool[] pools, Func<Vector2, float> glow, string prefix, string folder = Art)
         {
             const int segments = 48;
             float[] rings = { .62f, .83f, .94f, 1f };
             float[] opacity = { 1f, .91f, .64f, 0f };
             var material = MaterialAt("Murka water", "Monster Digger/Swamp Surface");
-            for (int pond = 0; pond < Pools.Length; pond++)
+            for (int pond = 0; pond < pools.Length; pond++)
             {
-                SwampWater.Pool pool = Pools[pond];
+                SwampWater.Pool pool = pools[pond];
                 var vertices = new List<Vector3> { ToWorld(pool.center, SwampWater.SurfaceHeight) };
-                var colors = new List<Color> { new(LanternGlow(pool.center), 0f, 0f, 1f) };
+                var colors = new List<Color> { new(glow(pool.center), 0f, 0f, 1f) };
                 var indices = new List<int>();
                 for (int ring = 0; ring < rings.Length; ring++)
                     for (int i = 0; i < segments; i++)
                     {
                         Vector2 point = pool.Point(i * Mathf.PI * 2f / segments, rings[ring]);
                         vertices.Add(ToWorld(point, SwampWater.SurfaceHeight + pond * .00035f));
-                        colors.Add(new Color(LanternGlow(point), 0f, 0f, opacity[ring]));
+                        colors.Add(new Color(glow(point), 0f, 0f, opacity[ring]));
                         int start = 1 + ring * segments;
                         int first = start + i, next = start + (i + 1) % segments;
                         if (ring == 0) Triangle(indices, 0, next, first);
@@ -243,14 +244,14 @@ namespace MonsterDigger.Editor
                             Triangle(indices, first - segments, next - segments, next);
                         }
                     }
-                string label = $"Murka wading pool {pond + 1}";
-                Render(Group(root, label), SaveMesh(label, vertices, indices, null, colors), material);
+                string label = $"{prefix} wading pool {pond + 1}";
+                Render(Group(root, label), SaveMesh(label, vertices, indices, null, colors, folder), material);
             }
         }
 
-        private static void BuildShore(Transform root)
+        internal static void BuildShore(Transform root, Vector2[] rimPoints, Vector2 center, string label, int northExit, Material rock = null, string folder = Art)
         {
-            var cliff = Group(root, "Eroded peat banks");
+            var cliff = Group(root, rock == null ? "Eroded peat banks" : "Sandstone cliffs");
             float[] levels = { 0f, -.62f, -1.85f, -4.4f };
             var vertices = new List<Vector3>();
             var uv = new List<Vector2>();
@@ -258,29 +259,30 @@ namespace MonsterDigger.Editor
             for (int band = 0; band < levels.Length; band++)
             {
                 float distance = 0f;
-                for (int i = 0; i < Shore.Length; i++)
+                for (int i = 0; i < rimPoints.Length; i++)
                 {
-                    Vector2 point = Shore[i];
-                    Vector2 outward = (point - Center).normalized;
+                    Vector2 point = rimPoints[i];
+                    Vector2 outward = (point - center).normalized;
                     float turn = Mathf.Sin(i * 2.41f) * .28f;
                     vertices.Add(ToWorld(point + outward * band * (.32f + turn),
                         levels[band] + turn * band));
                     uv.Add(new Vector2(distance * .25f, levels[band] * .33f));
-                    if (i < Shore.Length - 1) distance += Vector2.Distance(point, Shore[i + 1]);
+                    if (i < rimPoints.Length - 1) distance += Vector2.Distance(point, rimPoints[i + 1]);
                     if (band == 0 || i == 0) continue;
-                    int next = band * Shore.Length + (i + 1) % Shore.Length;
-                    int here = band * Shore.Length + i;
-                    Triangle(faces, here - Shore.Length, next - Shore.Length, here);
-                    Triangle(faces, next - Shore.Length, next, here);
+                    int next = band * rimPoints.Length + (i + 1) % rimPoints.Length;
+                    int here = band * rimPoints.Length + i;
+                    Triangle(faces, here - rimPoints.Length, next - rimPoints.Length, here);
+                    Triangle(faces, next - rimPoints.Length, next, here);
                 }
             }
-            var material = Asset<Material>("Assets/MonsterDigger/Art/Cemetery/Zone02Blockout/Zone 02 cliff.mat");
-            Render(cliff, SaveMesh("Murka banks", vertices, faces, uv, null), material);
+            var material = rock ?? Asset<Material>("Assets/MonsterDigger/Art/Cemetery/Zone02Blockout/Zone 02 cliff.mat");
+            Render(cliff, SaveMesh(label, vertices, faces, uv, null, folder), material);
 
             var limits = Group(root, "Bank collision");
-            for (int i = 1; i < Shore.Length; i++)
+            for (int i = 1; i < rimPoints.Length; i++)
             {
-                Vector2 a = Shore[i], b = Shore[(i + 1) % Shore.Length];
+                if (i == northExit) continue;
+                Vector2 a = rimPoints[i], b = rimPoints[(i + 1) % rimPoints.Length];
                 Vector2 edge = b - a;
                 Vector2 mid = (a + b) * .5f;
                 Vector2 inward = new Vector2(-edge.y, edge.x).normalized;
@@ -307,7 +309,7 @@ namespace MonsterDigger.Editor
             props.Place("stone-gate-arch", tall, new Vector2(-2.4f,121.4f), 180f, 3.85f);
             props.Fit("stone-wall", stone, new Vector2(-6.1f,121f), -12f, new Vector3(3.3f,1.04f,.49f));
             props.Fit("stone-wall", stone, new Vector2(.9f,121.0f), 15f, new Vector3(2.7f,.80f,.58f));
-            props.Fit("stone-wall", stone, new Vector2(-2.4f,122.04f), 0f, new Vector3(2.85f,1.04f,.62f));
+
             props.Place("stone-post", stone, new Vector2(-5.7f,119.4f), 13f, 1.15f);
             props.Place("stone-post", stone, new Vector2(1.1f,119.5f), -10f, 1.32f);
             foreach (var (point, height, angle) in new[]
@@ -324,6 +326,7 @@ namespace MonsterDigger.Editor
             for (int i = 2; i < Shore.Length; i++)
             {
                 if (i % 5 == 0) continue;
+                if (i == 19) continue;
                 Vector2 point = Vector2.MoveTowards(Shore[i], Center, .75f);
                 props.Place(i % 3 == 0 ? "rock-large" : "rock-medium", stone, point,
                     (i * 127f) % 360f, i % 3 == 0 ? 1.48f : .91f);
@@ -495,15 +498,16 @@ namespace MonsterDigger.Editor
             EditorUtility.SetDirty(catalog);
         }
 
-        private static WorldMapCatalog.Landmark Landmark(string id, string label, WorldMapCatalog.LandmarkKind kind, Vector3 world) =>
+        internal static WorldMapCatalog.Landmark Landmark(string id, string label, WorldMapCatalog.LandmarkKind kind, Vector3 world) =>
             new() { id = id, title = label, kind = kind, world = world, radius = 3.6f };
 
-        private static bool Inside(Vector2 point)
+        internal static bool Inside(Vector2 point, Vector2[] rim = null)
         {
+            rim ??= Shore;
             bool inside = false;
-            for (int i = 0, j = Shore.Length - 1; i < Shore.Length; j = i++)
+            for (int i = 0, j = rim.Length - 1; i < rim.Length; j = i++)
             {
-                Vector2 a = Shore[i], b = Shore[j];
+                Vector2 a = rim[i], b = rim[j];
                 if ((a.y > point.y) != (b.y > point.y) && point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x)
                     inside = !inside;
             }
@@ -515,17 +519,17 @@ namespace MonsterDigger.Editor
         private static Vector3 ToWorld(Vector2 point, float y = 0f) => new(point.x, y, point.y);
         private static Transform Group(Transform parent, string title) => CemeteryMapAuthoring.Group(parent, title);
 
-        private static void Triangle(List<int> indices, int a, int b, int c)
+        internal static void Triangle(List<int> indices, int a, int b, int c)
         {
             indices.Add(a);
             indices.Add(b);
             indices.Add(c);
         }
 
-        private static Mesh SaveMesh(string label, List<Vector3> vertices, List<int> indices,
-            List<Vector2> uv, List<Color> colors)
+        internal static Mesh SaveMesh(string label, List<Vector3> vertices, List<int> indices,
+            List<Vector2> uv, List<Color> colors, string folder = Art)
         {
-            string path = Art + label + ".asset";
+            string path = folder + label + ".asset";
             Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (mesh == null)
             {
@@ -543,7 +547,7 @@ namespace MonsterDigger.Editor
             return mesh;
         }
 
-        private static void Render(Transform node, Mesh mesh, Material material)
+        internal static void Render(Transform node, Mesh mesh, Material material)
         {
             node.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = node.gameObject.AddComponent<MeshRenderer>();
@@ -552,9 +556,9 @@ namespace MonsterDigger.Editor
             renderer.receiveShadows = false;
         }
 
-        private static Material MaterialAt(string label, string shader)
+        internal static Material MaterialAt(string label, string shader, string folder = Art)
         {
-            string path = Art + label + ".mat";
+            string path = folder + label + ".mat";
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             Shader source = Shader.Find(shader);
             if (source == null) throw new InvalidOperationException($"Missing shader {shader}.");
@@ -566,9 +570,9 @@ namespace MonsterDigger.Editor
             return material;
         }
 
-        private static Texture2D Texture(string name, bool atlas)
+        internal static Texture2D Texture(string name, bool atlas, string folder = Art)
         {
-            string path = Art + name + ".png";
+            string path = folder + name + ".png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             var wrap = atlas ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
             int aniso = atlas ? 1 : 4;
@@ -585,7 +589,7 @@ namespace MonsterDigger.Editor
             return Asset<Texture2D>(path);
         }
 
-        private static T Asset<T>(string path) where T : Object
+        internal static T Asset<T>(string path) where T : Object
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
             if (asset == null && typeof(T) == typeof(ParticleSystem))

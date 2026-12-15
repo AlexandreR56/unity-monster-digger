@@ -203,7 +203,7 @@ namespace MonsterDigger.Editor
             SetFootbridgeScale(bridge.transform, deck, 3f / deck.bounds.size.z, 1f, 74f);
         }
 
-        private static void Cloud(Transform layer, Sprite sprite, Vector3 position, float width, float opacity, float angle)
+        internal static void Cloud(Transform layer, Sprite sprite, Vector3 position, float width, float opacity, float angle)
         {
             if (sprite == null) return;
             Transform cloud = CemeteryMapAuthoring.Group(layer, "Violet cloud");

@@ -12,6 +12,8 @@ namespace MonsterDigger.Exploration
         public const string DestinationId = "putrid-swamp";
         private const string BossDrop = "encounter/skeleton-king";
 
+        public enum Lock { SkeletonKing, Ruins, Pharaoh }
+        [SerializeField] private Lock requirement;
         [SerializeField] private Transform royalGate;
         [SerializeField] private MeshCollider bridgeSurface;
         [SerializeField] private GameObject provisionalStop;
@@ -31,7 +33,13 @@ namespace MonsterDigger.Exploration
         internal MeshCollider BridgeSurface => bridgeSurface;
         internal string DestinationScene => destinationScene;
         internal float Shore => arrivalAnchor.position.z;
-        internal bool CanLoadDestination => destinationInBuild && Unlocked(exploration);
+        internal bool CanLoadDestination => destinationInBuild && HasKey;
+        private bool HasKey => requirement switch
+        {
+            Lock.Ruins => exploration.KnowsMapPoint(Necropolis.Ruins) && Unlocked(exploration),
+            Lock.Pharaoh => exploration.HasCombatDrop(Necropolis.Victory),
+            _ => Unlocked(exploration)
+        };
         internal bool CanUnloadDestination(Vector3 player) => player.z < preloadAnchor.position.z - preloadDistance - 4f;
         internal static bool Unlocked(GravediggerExploration progress) => progress.HasCombatDrop(BossDrop);
 
@@ -69,7 +77,7 @@ namespace MonsterDigger.Exploration
 
         internal bool ShouldPreload(Vector3 position)
         {
-            if (!CanLoadDestination || gate.Blocker.activeSelf)
+            if (gate.Blocker.activeSelf || !CanLoadDestination)
                 return false;
             return (position - preloadAnchor.position).sqrMagnitude <= preloadDistance * preloadDistance;
         }
@@ -93,19 +101,21 @@ namespace MonsterDigger.Exploration
         private void RestoreProgress()
         {
             openingDelay = -1f;
-            gate.Restore(Unlocked(exploration));
+            gate.Restore(HasKey);
             streaming.InvalidateNavigation();
         }
 
         private void OnCombatDropSaved(string id)
         {
-            if (id == BossDrop)
+            if (id == (requirement == Lock.Pharaoh ? Necropolis.Victory : BossDrop) && HasKey)
                 openingDelay = .55f;
         }
 
         private void Update()
         {
             if (gate == null || Time.deltaTime <= 0f) return;
+            if (requirement == Lock.Ruins && gate.Blocker.activeSelf && !gate.Playing && HasKey)
+                gate.Begin();
             if (openingDelay >= 0f)
             {
                 openingDelay -= Time.deltaTime;

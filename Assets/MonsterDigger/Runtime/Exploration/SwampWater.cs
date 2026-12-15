@@ -51,6 +51,7 @@ namespace MonsterDigger.Exploration
         private const int EffectLimit = 12;
         private readonly ParticleSystem[] ripplePool = new ParticleSystem[EffectLimit];
         private readonly ParticleSystem[] splashPool = new ParticleSystem[EffectLimit];
+        internal GravediggerExploration Sand { get; set; }
         private int companionSteps, nextRipple, nextSplash;
         private float nextSample;
 
@@ -85,7 +86,21 @@ namespace MonsterDigger.Exploration
             Vector3 position = actor.position;
             if (!Contains(position))
             {
-                footsteps.Remove(actor);
+                if (Sand == null)
+                {
+                    footsteps.Remove(actor);
+                    return;
+                }
+                if (!footsteps.TryGetValue(actor, out Vector3 last))
+                {
+                    footsteps[actor] = position;
+                    return;
+                }
+                float moved = (position - last).sqrMagnitude;
+                if (moved < (player ? .24f : .65f)) return;
+                footsteps[actor] = position;
+                if (moved < 4f && Sand.PlayerPosition.z >= 129f && position.z < 181.5f)
+                    Sand.SandStep(position, player);
                 return;
             }
 

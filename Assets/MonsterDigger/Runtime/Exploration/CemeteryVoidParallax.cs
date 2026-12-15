@@ -16,6 +16,8 @@ namespace MonsterDigger.Exploration
         private Vector3 cloudOrigin;
         private Vector3 mistOrigin;
 
+        internal void Bind(Transform cameraTransform) => view = cameraTransform;
+
         private void Awake()
         {
             cloudOrigin = clouds.localPosition;

@@ -1,5 +1,6 @@
 Shader "Monster Digger/Cemetery Flame"
 {
+    Properties { _Amber ("Amber", Range(0,1)) = 0 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent" }
@@ -15,6 +16,7 @@ Shader "Monster Digger/Cemetery Flame"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+            half _Amber;
             struct Attributes
             {
                 float3 position : POSITION;
@@ -105,6 +107,8 @@ Shader "Monster Digger/Cemetery Flame"
                 flame = lerp(flame, half3(1.0, 0.82, 0.86), smoothstep(0.41, 0.95, heat));
                 float sparks = max(Ember(p, t * 1.52, -1), Ember(p, t * 1.79 + 0.37, 1) * 0.82);
                 half3 ember = half3(0.85, 0.46, 1);
+                flame = lerp(flame, half3(1,.20,.025) + heat * half3(.15,.83,.31), _Amber);
+                ember = lerp(ember, half3(1,.62,.12), _Amber);
                 return half4(flame * body + ember * sparks * (1 - body), saturate(body + sparks * (1 - body)));
             }
             ENDHLSL

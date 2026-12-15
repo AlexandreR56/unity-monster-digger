@@ -208,27 +208,87 @@ MonoBehaviour:
     destinationId: swamp-landing
   - id: ancient-necropolis
     title: Khepra
-    biome: "Desert"
+    biome: Desert
     boss: Setek
-    unlockHint: "Coming soon"
+    unlockHint: Reach the Ruined Gate in Murka
     neighbours:
     - putrid-swamp
     - haunted-forest
-    anatomyFamilies: []
-    access: 2
+    anatomyFamilies:
+    - Mummy
+    access: 4
     position: {x: 242, y: -212}
     size: {x: 500, y: 458}
     pathAnchor: {x: 0, y: -72}
     worldBounds:
       serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    landmarks: []
-    objectives: []
-    reward: {fileID: 0}
-    destinationId: 
+      x: -30
+      y: 129
+      width: 60
+      height: 53
+    landmarks:
+    - id: khepra-landing
+      title: Sun Gate
+      discoveryEncounter:
+      kind: 6
+      icon: {fileID: 0}
+      world: {x: 0, y: 0.02, z: 132}
+      radius: 3.6
+    - id: khepra-setek
+      title: Setek
+      discoveryEncounter: encounter/khepra-setek
+      kind: 2
+      icon: {fileID: 0}
+      world: {x: 0, y: 0, z: 175}
+      radius: 3.6
+    - id: khepra-vault
+      title: Embalmers' Vault
+      discoveryEncounter: sector4/vault
+      kind: 3
+      icon: {fileID: 21300000, guid: 1897ecea99cf84580bc3a541451ec66f, type: 3}
+      world: {x: -18, y: 0, z: 160}
+      radius: 3.6
+    - id: zone04/tribute
+      title: Tribute
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 21300000, guid: d5583070971864116a83a0f2577fa4da, type: 3}
+      world: {x: 18, y: 0, z: 162}
+      radius: 3.6
+    - id: khepra-oasis
+      title: Oasis
+      discoveryEncounter:
+      kind: 6
+      icon: {fileID: 0}
+      world: {x: 16.8, y: 0, z: 145}
+      radius: 3.6
+    objectives:
+    - kind: 1
+      id: khepra-landing
+      excludePrefix: 0
+      count: 1
+    - kind: 0
+      id: sector4/dig-
+      excludePrefix: 0
+      count: 6
+    - kind: 2
+      id: encounter/khepra-setek
+      excludePrefix: 0
+      count: 1
+    - kind: 2
+      id: sector4/vault
+      excludePrefix: 0
+      count: 1
+    - kind: 3
+      id: zone04/tribute
+      excludePrefix: 0
+      count: 1
+    - kind: 1
+      id: khepra-oasis
+      excludePrefix: 0
+      count: 1
+    reward: {fileID: 11400000, guid: c0c6050f2a978fa49a6295813a468b3a, type: 2}
+    destinationId: khepra-landing
   - id: haunted-forest
     title: Sylva
     biome: "Forest"

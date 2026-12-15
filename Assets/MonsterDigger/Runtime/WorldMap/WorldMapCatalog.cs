@@ -6,7 +6,7 @@ namespace MonsterDigger.WorldMap
 {
     public sealed class WorldMapCatalog : ScriptableObject
     {
-        public enum Access { StartingTerritory, NorthGate, Planned, RoyalGate }
+        public enum Access { StartingTerritory, NorthGate, Planned, RoyalGate, RuinedGate }
         public enum LandmarkKind { Laboratory, Gate, Boss, Tomb, Chest, Merchant, Waystone }
         public enum ObjectiveKind { AnatomicalSlots, Landmark, Encounter, CoinReward }
 
@@ -15,6 +15,7 @@ namespace MonsterDigger.WorldMap
         {
             public string id, title, discoveryEncounter;
             public LandmarkKind kind;
+            public Sprite icon;
             public Vector3 world;
             public float radius = 3f;
         }

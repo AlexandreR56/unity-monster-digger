@@ -22,7 +22,16 @@ namespace MonsterDigger.Exploration
 
         private Scene territory;
         private MeshCollider territorySurface;
-        private Scene swamp;
+        private Scene swamp, desert;
+        private CemeteryRoyalCrossing ruins, temple;
+        private Necropolis necropolis;
+        private SwampWater oasis;
+        internal MeshCollider DesertSurface { get; private set; }
+        internal MeshCollider RuinsBridge => ruins != null ? ruins.BridgeSurface : null;
+        internal MeshCollider TempleBridge => temple != null ? temple.BridgeSurface : null;
+        internal NavMeshLinkInstance LinkRuins(int type) => ruins != null ? ruins.LinkWhenOpen(type) : default;
+        internal NavMeshLinkInstance LinkTemple(int type) => temple != null ? temple.LinkWhenOpen(type) : default;
+        internal bool PlayerInNecropolis => DesertSurface != null && exploration.PlayerPosition.z >= ruins.Shore;
         private MeshCollider swampSurface;
         private SwampWater swampWater;
         private CemeteryRoyalCrossing royalCrossing;
@@ -40,8 +49,8 @@ namespace MonsterDigger.Exploration
         internal NavMeshLinkInstance LinkRoyalGate(int agentTypeId) =>
             royalCrossing != null ? royalCrossing.LinkWhenOpen(agentTypeId) : default;
         internal MeshCollider SwampSurface => swampSurface;
-        internal SwampWater Water => swampWater;
-        internal bool Includes(Scene scene) => scene == gameObject.scene || scene == territory || scene == swamp;
+        internal SwampWater Water => PlayerInNecropolis ? oasis : swampWater;
+        internal bool Includes(Scene scene) => scene == gameObject.scene || scene == territory || scene == swamp || scene == desert;
         internal void InvalidateNavigation() => NavigationRevision++;
         internal bool PlayerOnDestination => territorySurface != null && exploration.PlayerPosition.z >= farShore;
         internal bool PlayerInSwamp => swampSurface != null && exploration.PlayerPosition.z >= royalCrossing.Shore;
@@ -49,6 +58,8 @@ namespace MonsterDigger.Exploration
         internal bool CanExcavateAt(Vector3 position)
         {
             // The authored deck has its own walk surface between the two earthen territories.
+            if (Supports(RuinsBridge, position) || Supports(TempleBridge, position)) return false;
+            if (Supports(DesertSurface, position)) return necropolis.CanDig(position) && !oasis.Contains(position);
             if (Supports(permanentSurfaces[1], position) || Supports(RoyalBridgeSurface, position)) return false;
             return Supports(permanentSurfaces[0], position) || Supports(territorySurface, position) ||
                 (Supports(swampSurface, position) && (swampWater == null || !swampWater.Contains(position)));
@@ -62,7 +73,7 @@ namespace MonsterDigger.Exploration
             TryGetComponent(out occlusion);
             progressReady = true;
             if (exploration.ResumeAbandonedCemetery)
-                resumeUntil = Time.time + (exploration.ResumeSwamp ? 6f : 3f);
+                resumeUntil = Time.time + (exploration.ResumeNecropolis ? 10f : exploration.ResumeSwamp ? 6f : 3f);
         }
 
         internal bool ReadyForTravel(Vector3 destination)
@@ -78,7 +89,12 @@ namespace MonsterDigger.Exploration
             if (royalCrossing == null || destination.z < royalCrossing.Shore)
                 return true;
             if (swampSurface != null)
-                return true;
+            {
+                if (ruins != null && destination.z < ruins.Shore) return true;
+                if (DesertSurface != null) return true;
+                RequestDesert();
+                return false;
+            }
             RequestSwamp();
             return false;
         }
@@ -93,7 +109,8 @@ namespace MonsterDigger.Exploration
                     resumeUntil = 0f;
                 else
                 {
-                    Vector3 destination = exploration.ResumeSwamp ? SwampWater.Arrival : resumeCheckpoint;
+                    Vector3 destination = exploration.ResumeNecropolis ? Necropolis.Arrival :
+                        exploration.ResumeSwamp ? SwampWater.Arrival : resumeCheckpoint;
                     if (laboratory.TryWorldMapTravel(destination))
                         resumeUntil = 0f;
                     return;
@@ -101,19 +118,27 @@ namespace MonsterDigger.Exploration
             }
             if (operation != null)
                 return;
-            exploration.RememberTerritory(PlayerOnDestination, PlayerInSwamp);
+            exploration.RememberTerritory(PlayerOnDestination, PlayerInSwamp, PlayerInNecropolis);
+            if (desert.isLoaded && ruins.CanUnloadDestination(exploration.PlayerPosition) &&
+                Time.unscaledTime >= retainForTravelUntil && !laboratory.HasCompanionBeyond(ruins.Shore - 1f))
+            {
+                UnloadDesert();
+                return;
+            }
+            if (!desert.isLoaded && ruins != null && ruins.ShouldPreload(exploration.PlayerPosition))
+                RequestDesert();
             float position = exploration.PlayerPosition.z;
-            if (swamp.isLoaded && royalCrossing.CanUnloadDestination(exploration.PlayerPosition) &&
+            if (!desert.isLoaded && swamp.isLoaded && royalCrossing.CanUnloadDestination(exploration.PlayerPosition) &&
                 Time.unscaledTime >= retainForTravelUntil && !laboratory.HasCompanionBeyond(royalCrossing.Shore - 1f))
             {
                 UnloadSwamp();
                 return;
             }
-            if (royalCrossing != null && royalCrossing.ShouldPreload(exploration.PlayerPosition))
+            if (!swamp.isLoaded && royalCrossing != null && royalCrossing.ShouldPreload(exploration.PlayerPosition))
                 RequestSwamp();
             if (position >= farShore - preloadDistance)
                 RequestTerritory();
-            else if (territory.isLoaded && position < farShore - unloadDistance
+            else if (!desert.isLoaded && territory.isLoaded && position < farShore - unloadDistance
                 && Time.unscaledTime >= retainForTravelUntil && !laboratory.HasCompanionBeyond(bridgeBarrier.transform.position.z))
                 UnloadTerritory();
         }
@@ -235,6 +260,8 @@ namespace MonsterDigger.Exploration
                     {
                         swampSurface = surface;
                         swampWater = water;
+                        ruins = root.GetComponentInChildren<CemeteryRoyalCrossing>();
+                        if (ruins != null) ruins.Bind(this, exploration, laboratory);
                         if (occlusion != null)
                             occlusion.AddScenery(root.transform, water.CanFade);
                         InvalidateNavigation();
@@ -253,6 +280,7 @@ namespace MonsterDigger.Exploration
                 occlusion.RemoveScenery(swampSurface.transform);
             swampSurface = null;
             swampWater = null;
+            ruins = null;
             InvalidateNavigation();
             operation = SceneManager.UnloadSceneAsync(swamp);
             if (operation != null)
@@ -265,9 +293,79 @@ namespace MonsterDigger.Exploration
             swamp = default;
         }
 
+        private void RequestDesert()
+        {
+            if (operation != null || desert.isLoaded || Time.unscaledTime < retryAfter ||
+                ruins == null || !ruins.CanLoadDestination) return;
+            try
+            {
+                operation = SceneManager.LoadSceneAsync(ruins.DestinationScene, LoadSceneMode.Additive);
+                if (operation == null) throw new InvalidOperationException("No Khepra load operation.");
+                operation.completed += FinishDesertLoading;
+            }
+            catch (Exception exception)
+            {
+                retryAfter = Time.unscaledTime + 2f;
+                Debug.LogError($"[Monster Digger] Could not load Khepra. {exception.Message}", this);
+            }
+        }
+
+        private void FinishDesertLoading(AsyncOperation load)
+        {
+            operation = null;
+            desert = SceneManager.GetSceneByPath(ruins.DestinationScene);
+            if (desert.isLoaded)
+            {
+                foreach (var root in desert.GetRootGameObjects())
+                {
+                    if (!root.TryGetComponent(out Necropolis area) || !root.TryGetComponent(out SwampWater water) ||
+                        !root.TryGetComponent(out MeshCollider surface) || !ruins.ConnectDestination(surface)) continue;
+                    DesertSurface = surface;
+                    necropolis = area;
+                    oasis = water;
+                    oasis.Sand = exploration;
+                    root.GetComponentInChildren<CemeteryVoidParallax>().Bind(exploration.View.transform);
+                    temple = root.GetComponentInChildren<CemeteryRoyalCrossing>();
+                    temple.Bind(this, exploration, laboratory);
+                    var wallet = laboratory.Sector.economy;
+                    root.GetComponentInChildren<GuardedCemeteryChest>().Bind(exploration, wallet, wallet.GetComponent<CoinRewardFeedback>());
+                    root.GetComponentInChildren<CemeteryMausoleum>().Bind(laboratory, exploration);
+                    laboratory.BindNecropolis(area);
+                    if (occlusion != null) occlusion.AddScenery(root.transform, water.CanFade);
+                    InvalidateNavigation();
+                    return;
+                }
+                UnloadDesert();
+            }
+            retryAfter = Time.unscaledTime + 10f;
+            Debug.LogError("[Monster Digger] Khepra has no connected landing.", this);
+        }
+
+        private void UnloadDesert()
+        {
+            ruins.CloseDestination();
+            if (occlusion != null && DesertSurface != null) occlusion.RemoveScenery(DesertSurface.transform);
+            laboratory.BindNecropolis(null);
+            DesertSurface = null;
+            temple = null;
+            necropolis = null;
+            oasis = null;
+            InvalidateNavigation();
+            operation = SceneManager.UnloadSceneAsync(desert);
+            if (operation != null) operation.completed += FinishDesertUnloading;
+        }
+
+        private void FinishDesertUnloading(AsyncOperation unload)
+        {
+            operation = null;
+            desert = default;
+        }
+
         private void OnDestroy()
         {
             if (operation == null) return;
+            operation.completed -= FinishDesertLoading;
+            operation.completed -= FinishDesertUnloading;
             operation.completed -= FinishLoading;
             operation.completed -= FinishUnloading;
             operation.completed -= FinishSwampLoading;

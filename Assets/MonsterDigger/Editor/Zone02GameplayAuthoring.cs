@@ -139,7 +139,7 @@ namespace MonsterDigger.Editor
             data.FindProperty("accessoryScale").floatValue = scale;
         }
 
-        private static void ConfigureCatalog(GravediggerExploration exploration, BodyPartDefinition[] newParts)
+        internal static void ConfigureCatalog(GravediggerExploration exploration, BodyPartDefinition[] newParts)
         {
             using var data = new SerializedObject(exploration);
             var catalog = data.FindProperty("anatomyCatalog");
@@ -152,7 +152,7 @@ namespace MonsterDigger.Editor
             data.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static BodyPartDefinition[] Parts(string family) => Enum.GetValues(typeof(AnatomicalSlot)).Cast<AnatomicalSlot>()
+        internal static BodyPartDefinition[] Parts(string family) => Enum.GetValues(typeof(AnatomicalSlot)).Cast<AnatomicalSlot>()
             .Select(slot => AssetDatabase.LoadAssetAtPath<BodyPartDefinition>($"{CreatureArt}/{family}_{slot}.asset")).ToArray();
 
         private static void ConfigureEncounters(ArmySector sector)

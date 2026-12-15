@@ -29,7 +29,7 @@ namespace MonsterDigger.Exploration
         private NavMeshBuildSettings settings;
         private NavMeshData navigation;
         private NavMeshDataInstance instance;
-        private NavMeshLinkInstance royalGateLink;
+        private NavMeshLinkInstance royalGateLink, ruinsLink, templeLink;
         private AsyncOperation bake;
         private int bakedGates = -1;
         private int bakedTerritories = -1;
@@ -77,7 +77,9 @@ namespace MonsterDigger.Exploration
             player.CancelRoute();
             ClearFeedback();
             if (instance.valid) instance.Remove();
-            if (royalGateLink.valid) royalGateLink.Remove();
+            if (NavMesh.IsLinkValid(royalGateLink)) NavMesh.RemoveLink(royalGateLink);
+            if (NavMesh.IsLinkValid(ruinsLink)) NavMesh.RemoveLink(ruinsLink);
+            if (NavMesh.IsLinkValid(templeLink)) NavMesh.RemoveLink(templeLink);
         }
 
         private void OnDestroy()
@@ -170,17 +172,24 @@ namespace MonsterDigger.Exploration
                 {
                     instance = NavMesh.AddNavMeshData(navigation);
                     if (territoryStreaming != null)
+                    {
                         royalGateLink = territoryStreaming.LinkRoyalGate(settings.agentTypeID);
+                        ruinsLink = territoryStreaming.LinkRuins(settings.agentTypeID);
+                        templeLink = territoryStreaming.LinkTemple(settings.agentTypeID);
+                    }
                 }
                 return true;
             }
 
             if (instance.valid) instance.Remove();
-            if (royalGateLink.valid) royalGateLink.Remove();
+            if (NavMesh.IsLinkValid(royalGateLink)) NavMesh.RemoveLink(royalGateLink);
+            if (NavMesh.IsLinkValid(ruinsLink)) NavMesh.RemoveLink(ruinsLink);
+            if (NavMesh.IsLinkValid(templeLink)) NavMesh.RemoveLink(templeLink);
             Bounds bakeBounds = bounds;
             if (territoryStreaming != null)
                 foreach (MeshCollider floor in new[] { territoryStreaming.TerritorySurface,
-                    territoryStreaming.RoyalBridgeSurface, territoryStreaming.SwampSurface })
+                    territoryStreaming.RoyalBridgeSurface, territoryStreaming.SwampSurface,
+                    territoryStreaming.RuinsBridge, territoryStreaming.DesertSurface, territoryStreaming.TempleBridge })
                     if (floor != null) bakeBounds.Encapsulate(floor.bounds);
             NavMeshBuilder.CollectSources(bakeBounds, Physics.DefaultRaycastLayers, NavMeshCollectGeometry.PhysicsColliders,
                 NotWalkable, markups, sources);
@@ -199,6 +208,9 @@ namespace MonsterDigger.Exploration
                     AddSurface(territoryStreaming.RoyalBridgeSurface);
                 if (territoryStreaming.SwampSurface != null)
                     AddSurface(territoryStreaming.SwampSurface);
+                if (territoryStreaming.RuinsBridge != null) AddSurface(territoryStreaming.RuinsBridge);
+                if (territoryStreaming.DesertSurface != null) AddSurface(territoryStreaming.DesertSurface);
+                if (territoryStreaming.TempleBridge != null) AddSurface(territoryStreaming.TempleBridge);
             }
             else
             {

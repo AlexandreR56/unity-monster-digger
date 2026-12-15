@@ -71,7 +71,7 @@ namespace MonsterDigger.WorldMap
             progressText.rectTransform.anchoredPosition = Vector2.down * (territory.size.y * .37f);
             foreach (var point in territory.landmarks)
             {
-                Sprite icon = point.kind switch
+                Sprite icon = point.icon != null ? point.icon : point.kind switch
                 {
                     WorldMapCatalog.LandmarkKind.Laboratory => art.laboratory,
                     WorldMapCatalog.LandmarkKind.Gate => art.gate,
@@ -153,7 +153,11 @@ namespace MonsterDigger.WorldMap
         private void RefreshMarkers(WorldMapProgress state)
         {
             foreach (var (landmark, image) in points)
+            {
                 image.enabled = !reveal && state.IsDiscovered(territory, landmark);
+                if (territory.access == WorldMapCatalog.Access.RuinedGate && image.enabled)
+                    image.color = state.Resolved(landmark) ? new Color(.67f, .74f, .71f, .6f) : Color.white;
+            }
         }
 
         private void ApplyVeil(float clear)

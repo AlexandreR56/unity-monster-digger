@@ -88,9 +88,23 @@ namespace MonsterDigger.Creatures
             }
         }
 
-        internal void Spawn()
+        internal void RemoveDesertParty()
         {
-            foreach (var setup in sector.encounters)
+            for (int i = enemies.Count - 1; i >= 0; i--)
+            {
+                var enemy = enemies[i];
+                if (!enemy.Setup.id.StartsWith("khepra-", System.StringComparison.Ordinal)) continue;
+                foreach (var member in army.Members)
+                    if (member.Target == enemy) member.Target = null;
+                enemy.Motion.DestroyWalk();
+                Object.Destroy(enemy.Root.gameObject);
+                enemies.RemoveAt(i);
+            }
+        }
+
+        internal void Spawn(ArmySector.Encounter[] encounters = null)
+        {
+            foreach (var setup in encounters ?? sector.encounters)
             {
                 if (exploration.HasCombatDrop("encounter/" + setup.id))
                 {
@@ -104,7 +118,7 @@ namespace MonsterDigger.Creatures
                 rig.transform.localScale *= setup.scale;
                 var motion = revival.CreateActor(rig);
                 motion.BeginEscort(false);
-                if (setup.boss && sector.crown != null && motion.head.Bone != null)
+                if (setup.boss && setup.parts[(int)AnatomicalSlot.Head].RigidAccessory == null && sector.crown != null && motion.head.Bone != null)
                 {
                     var accessory = Object.Instantiate(sector.crown, motion.head.Bone);
                     accessory.transform.SetLocalPositionAndRotation(new Vector3(0f, .20f, 0f), Quaternion.identity);

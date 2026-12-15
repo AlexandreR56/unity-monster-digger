@@ -329,7 +329,7 @@ namespace MonsterDigger.Editor
             glow.gameObject.AddComponent<FakeLightSource>().Configure(lighting, new Color(.65f, .18f, .96f), 1.15f, .32f);
         }
 
-        private static GameObject Place(GameObject prefab, Transform parent, Vector3 position, Vector3 size, float yaw)
+        internal static GameObject Place(GameObject prefab, Transform parent, Vector3 position, Vector3 size, float yaw)
         {
             var result = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             var bounds = result.GetComponentInChildren<MeshRenderer>().bounds;

@@ -135,7 +135,13 @@ namespace MonsterDigger.Exploration
                         Sample(piece + up);
                         Sample(piece - up);
                     }
-                    if (escort is Vector3 companion)
+                    if (laboratory != null && laboratory.PlayerInNecropolis)
+                    {
+                        var party = laboratory.Companions;
+                        for (int i = 0; i < party.Count; i++)
+                            if (!party[i].Record.Defeated) Sample(party[i].Position + Vector3.up * .57f);
+                    }
+                    else if (escort is Vector3 companion)
                         Sample(companion + Vector3.up * .57f);
                 }
                 foreach (Obstacle obstacle in blocked)
@@ -170,6 +176,12 @@ namespace MonsterDigger.Exploration
             if (surface.HasValue) volume.Encapsulate(surface.Value);
             if (reward.HasValue) volume.Encapsulate(reward.Value);
             if (escort.HasValue) volume.Encapsulate(escort.Value + Vector3.up);
+            if (laboratory != null && laboratory.PlayerInNecropolis)
+            {
+                var party = laboratory.Companions;
+                for (int i = 0; i < party.Count; i++)
+                    if (!party[i].Record.Defeated) volume.Encapsulate(party[i].Position + Vector3.up);
+            }
             volume.Expand(1.2f);
             nearby.Clear();
             foreach (Obstacle obstacle in obstacles)
