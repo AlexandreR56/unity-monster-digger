@@ -1,7 +1,9 @@
 # État courant
 
+- [Khepra](../docs/KHEPRA.md), quatrième territoire de 2 288 m², se rejoint depuis la porte en ruine de Murka. Six fouilles, huit rencontres, coffre, tombeau, oasis et Setek. Testé en Play Mode avec sauvegardes isolées. Mesures appareil et durée de jeu humaine en attente.
+
 - Murka, le monde 3, prolonge le pont royal par une scène additive de
-  1 791 m². Le reçu du Roi squelette ouvre le passage et la carte.
+  1 790 m². Le reçu du Roi squelette ouvre le passage et la carte.
   Six nappes d’eau basse sont praticables par le joueur et les compagnons,
   avec ondulations et éclaboussures JMO. Six fouilles sèches et trois
   lieux de carte réutilisent les systèmes existants. La sauvegarde reprend

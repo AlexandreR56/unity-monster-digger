@@ -2353,7 +2353,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d7f7c6fb0def8642b9af77c07de2a11, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.GuardedCemeteryChest
   rewardId: zone02/guarded-chest
   coins: 75
@@ -2409,7 +2409,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c35e0405f98e17443bee6c594fec8963, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Brototo.Lighting.FakeLightSource
   settings: {fileID: 11400000, guid: 86685bc7d0bcc9d4ba20ba1b578fea97, type: 2}
   tint: {r: 0.65, g: 0.18, b: 0.96, a: 1}
@@ -3134,7 +3134,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 578392986800836816, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: b332a64c4f1a12c47b0cff9412e03bb8, type: 2}
     - target: {fileID: 3965917881285983592, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: m_LocalScale.x
@@ -3364,7 +3364,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c35e0405f98e17443bee6c594fec8963, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Brototo.Lighting.FakeLightSource
   settings: {fileID: 11400000, guid: 86685bc7d0bcc9d4ba20ba1b578fea97, type: 2}
   tint: {r: 0.65, g: 0.26, b: 0.98, a: 1}
@@ -3762,7 +3762,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 578392986800836816, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: b332a64c4f1a12c47b0cff9412e03bb8, type: 2}
     - target: {fileID: 3965917881285983592, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: m_LocalScale.x
@@ -5091,7 +5091,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 578392986800836816, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: b332a64c4f1a12c47b0cff9412e03bb8, type: 2}
     - target: {fileID: 3965917881285983592, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: m_LocalScale.x
@@ -5691,7 +5691,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Outline
   outlineMode: 1
   outlineColor: {r: 0.075, g: 0.04, b: 0.105, a: 1}
@@ -6507,14 +6507,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2e9d33333fa9a574e80675f3236569bf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.CemeteryMausoleum
+  pharaoh: 0
   focus: {fileID: 2082693673}
   approach: {fileID: 1703138687}
   gateCaption: {fileID: 0}
   powerRecommendation: {fileID: 867690447}
-  lockedCaption: "Defeat the King"
-  futureCaption: "Swamp unlocked\nComing soon"
+  lockedCaption: Defeat the King
+  futureCaption: 'Swamp unlocked
+
+    Coming soon'
   triggerRadius: 2.65
   revealDuration: 2.45
 --- !u!1001 &751969184
@@ -6785,7 +6788,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 578392986800836816, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: b332a64c4f1a12c47b0cff9412e03bb8, type: 2}
     - target: {fileID: 3965917881285983592, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: m_LocalScale.x
@@ -7066,7 +7069,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9541d86e2fd84c1d9990edf0852d74ab, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshPro
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7393,7 +7396,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Outline
   outlineMode: 1
   outlineColor: {r: 0.075, g: 0.04, b: 0.105, a: 1}
@@ -7587,7 +7590,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9541d86e2fd84c1d9990edf0852d74ab, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshPro
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -7597,7 +7600,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Recommended Force · 36"
+  m_text: "Recommended Force \xB7 36"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}
   m_sharedMaterial: {fileID: 6447333859754382329, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}
@@ -7783,8 +7786,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 75b27c9d7509a32409bdc0dac7e8fbfb, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.CemeteryRoyalCrossing
+  requirement: 0
   royalGate: {fileID: 352409323}
   bridgeSurface: {fileID: 508498976}
   provisionalStop: {fileID: 1862365082}
@@ -9462,7 +9466,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Outline
   outlineMode: 1
   outlineColor: {r: 0.101960786, g: 0.0627451, b: 0.11372549, a: 1}
@@ -10003,7 +10007,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 578392986800836816, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: b332a64c4f1a12c47b0cff9412e03bb8, type: 2}
     - target: {fileID: 3965917881285983592, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: m_LocalScale.x
@@ -14407,7 +14411,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5442084114219920900, guid: 0abdf92d24ec1b148b1619eda9768c86, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 0a0f8f1a310928348a2945706e7b9775, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -14939,7 +14943,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 578392986800836816, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: b332a64c4f1a12c47b0cff9412e03bb8, type: 2}
     - target: {fileID: 3965917881285983592, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: m_LocalScale.x
@@ -15083,7 +15087,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Outline
   outlineMode: 1
   outlineColor: {r: 0.075, g: 0.04, b: 0.105, a: 1}
@@ -15563,7 +15567,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c35e0405f98e17443bee6c594fec8963, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Brototo.Lighting.FakeLightSource
   settings: {fileID: 11400000, guid: 86685bc7d0bcc9d4ba20ba1b578fea97, type: 2}
   tint: {r: 0.65, g: 0.26, b: 0.98, a: 1}
@@ -17181,7 +17185,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5442084114219920900, guid: 0abdf92d24ec1b148b1619eda9768c86, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 0a0f8f1a310928348a2945706e7b9775, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -17256,7 +17260,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 578392986800836816, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: b332a64c4f1a12c47b0cff9412e03bb8, type: 2}
     - target: {fileID: 3965917881285983592, guid: 5c71cb52137a30d4ab379dc75be49207, type: 3}
       propertyPath: m_LocalScale.x
@@ -17454,8 +17458,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1989892939}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.4, y: 0, z: 70}
+  m_LocalRotation: {x: -0, y: 0.8212624, z: -0, w: 0.57055074}
+  m_LocalPosition: {x: 2.4, y: 0.46, z: 70}
   m_LocalScale: {x: 0.55, y: 0.55, z: 0.55}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -17463,7 +17467,7 @@ Transform:
   - {fileID: 1025309943}
   - {fileID: 1035176963}
   m_Father: {fileID: 2070325636}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 110.423, z: 0}
 --- !u!114 &1989892941
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17474,7 +17478,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d7f7c6fb0def8642b9af77c07de2a11, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.GuardedCemeteryChest
   rewardId: zone02/royal-chest
   coins: 38
@@ -17672,7 +17676,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c35e0405f98e17443bee6c594fec8963, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Brototo.Lighting.FakeLightSource
   settings: {fileID: 11400000, guid: 86685bc7d0bcc9d4ba20ba1b578fea97, type: 2}
   tint: {r: 0.65, g: 0.18, b: 0.96, a: 1}

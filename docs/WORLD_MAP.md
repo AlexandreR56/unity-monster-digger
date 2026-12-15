@@ -47,7 +47,8 @@ Les étoiles du ciel sont décoratives.
 - Murka s’ouvre avec le reçu du Roi squelette. Découvrir l’arrivée du pont
   dans le marais active sa destination de voyage. Murka comptabilise trois
   lieux et six types de pièces déterrées. [Murka](MURKA.md)
-- Les cinq autres territoires restent des aperçus. Les portraits des boss
+- [Khepra](KHEPRA.md) se déverrouille à la porte en ruine de Murka. La carte compte six emplacements anatomiques, l’arrivée, l’oasis, le tombeau, le coffre et Setek.
+- Les quatre autres territoires restent des aperçus. Les portraits des boss
   gardent leurs couleurs sur la carte et dans la fiche de chaque zone.
   Le brouillard et le cadenas indiquent les territoires verrouillés. Une sélection ne déplace jamais le joueur vers eux.
 - Les marqueurs du laboratoire, du portail nord, du Roi des squelettes,
@@ -61,7 +62,7 @@ Les étoiles du ciel sont décoratives.
   ses deux coffres. Le calcul arrondit à l’entier inférieur. À 100 %,
   la couronne apparaît et la récompense peut être réclamée une fois.
   Elle est déposée près du laboratoire. Les récompenses actuelles
-  reprennent deux pièces du catalogue anatomique existant.
+  reprennent des pièces du catalogue anatomique existant.
 - Le laboratoire devient une destination permanente après l’ouverture
   du portail nord. Dans le vieux cimetière, s’approcher du marqueur
   de voyage active la destination. Le voyage est gratuit, indisponible
