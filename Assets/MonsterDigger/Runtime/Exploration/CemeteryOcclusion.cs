@@ -37,6 +37,7 @@ namespace MonsterDigger.Exploration
             public Mesh Mesh;
             public Outline Outline;
             public Bounds Bounds;
+            public bool FixedScenery;
             public Material[] Solid;
             public MaterialPropertyBlock[] OriginalBlocks;
             public float Opacity = 1f;
@@ -56,6 +57,7 @@ namespace MonsterDigger.Exploration
         internal void AddScenery(Transform root, Predicate<Transform> eligible = null)
         {
             if (root == null || fadeTemplate == null) return;
+            bool fixedScenery = root.TryGetComponent<WolfForest>(out _);
             var roof = root.GetComponentInChildren<LaboratoryCanopy>(true)?.Roof;
             foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -64,12 +66,13 @@ namespace MonsterDigger.Exploration
                     !filter.sharedMesh.isReadable)
                     continue;
                 Material surface = renderer.sharedMaterial;
-                if (surface == null || surface.shader != fadeTemplate.shader ||
+                if (surface == null || (surface.shader != fadeTemplate.shader && !UsesDither(surface)) ||
                     surface.renderQueue >= (int)RenderQueue.Transparent || renderer.bounds.size.y < .24f)
                     continue;
                 obstacles.Add(new Obstacle
                 {
                     Renderer = renderer,
+                    FixedScenery = fixedScenery, Bounds = renderer.bounds,
                     Mesh = filter.sharedMesh,
                     Outline = renderer.GetComponentInParent<Outline>()
                 });
@@ -135,7 +138,7 @@ namespace MonsterDigger.Exploration
                         Sample(piece + up);
                         Sample(piece - up);
                     }
-                    if (laboratory != null && laboratory.PlayerInNecropolis)
+                    if (laboratory != null && (laboratory.PlayerInNecropolis || laboratory.PlayerInForest))
                     {
                         var party = laboratory.Companions;
                         for (int i = 0; i < party.Count; i++)
@@ -176,7 +179,7 @@ namespace MonsterDigger.Exploration
             if (surface.HasValue) volume.Encapsulate(surface.Value);
             if (reward.HasValue) volume.Encapsulate(reward.Value);
             if (escort.HasValue) volume.Encapsulate(escort.Value + Vector3.up);
-            if (laboratory != null && laboratory.PlayerInNecropolis)
+            if (laboratory != null && (laboratory.PlayerInNecropolis || laboratory.PlayerInForest))
             {
                 var party = laboratory.Companions;
                 for (int i = 0; i < party.Count; i++)
@@ -186,6 +189,7 @@ namespace MonsterDigger.Exploration
             nearby.Clear();
             foreach (Obstacle obstacle in obstacles)
             {
+                if (obstacle.FixedScenery && !volume.Intersects(obstacle.Bounds)) continue;
                 MeshRenderer renderer = obstacle.Renderer;
                 if (!renderer || !renderer.enabled || !renderer.gameObject.activeInHierarchy)
                     continue;
@@ -281,6 +285,8 @@ namespace MonsterDigger.Exploration
             fading.Add(obstacle);
         }
 
+        private static bool UsesDither(Material material) => material.GetTag("MonsterDiggerOcclusion", false) == "Dither";
+
         private Material GetFadeMaterial(Material source)
         {
             if (source == null || source.shader != fadeTemplate.shader ||
@@ -315,7 +321,7 @@ namespace MonsterDigger.Exploration
             for (int i = 0; i < obstacle.Solid.Length; i++)
             {
                 Material source = obstacle.Solid[i];
-                if (source == null || !fadeMaterials.ContainsKey(source))
+                if (source == null || (!fadeMaterials.ContainsKey(source) && !UsesDither(source)))
                     continue;
                 MaterialPropertyBlock original = obstacle.OriginalBlocks[i];
                 obstacle.Renderer.GetPropertyBlock(tint);

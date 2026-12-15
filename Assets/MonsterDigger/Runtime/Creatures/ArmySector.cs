@@ -75,6 +75,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal Encounter[] encounters;
         [SerializeField] internal Dig[] digs;
         [SerializeField] internal Dig[] desertDigs = Array.Empty<Dig>();
+        [SerializeField] internal Dig[] forestDigs = Array.Empty<Dig>();
         [SerializeField] internal Dig[] swampDigs = Array.Empty<Dig>();
         [SerializeField] internal GameObject gateBurst, hitBurst, soulBurst;
         [SerializeField] internal AudioSource sound;
@@ -110,6 +111,7 @@ namespace MonsterDigger.Creatures
             RegisterDigs(digs, "sector2", blocker);
             RegisterDigs(swampDigs, "sector3", blocker);
             RegisterDigs(desertDigs, "sector4", blocker);
+            RegisterDigs(forestDigs, "sector5", blocker);
         }
 
         private void RegisterDigs(Dig[] sites, string territory, GameObject blocker)

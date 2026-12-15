@@ -12,7 +12,7 @@ namespace MonsterDigger.Exploration
         public const string DestinationId = "putrid-swamp";
         private const string BossDrop = "encounter/skeleton-king";
 
-        public enum Lock { SkeletonKing, Ruins, Pharaoh }
+        public enum Lock { SkeletonKing, Ruins, Pharaoh, Alpha }
         [SerializeField] private Lock requirement;
         [SerializeField] private Transform royalGate;
         [SerializeField] private MeshCollider bridgeSurface;
@@ -33,12 +33,18 @@ namespace MonsterDigger.Exploration
         internal MeshCollider BridgeSurface => bridgeSurface;
         internal string DestinationScene => destinationScene;
         internal float Shore => arrivalAnchor.position.z;
+        internal Vector3 ArrivalPosition => arrivalAnchor.position;
         internal bool CanLoadDestination => destinationInBuild && HasKey;
         private bool HasKey => requirement switch
         {
             Lock.Ruins => exploration.KnowsMapPoint(Necropolis.Ruins) && Unlocked(exploration),
-            Lock.Pharaoh => exploration.HasCombatDrop(Necropolis.Victory),
-            _ => Unlocked(exploration)
+            _ => exploration.HasCombatDrop(RequiredDrop)
+        };
+        private string RequiredDrop => requirement switch
+        {
+            Lock.Alpha => WolfForest.Victory,
+            Lock.Pharaoh => Necropolis.Victory,
+            _ => BossDrop
         };
         internal bool CanUnloadDestination(Vector3 player) => player.z < preloadAnchor.position.z - preloadDistance - 4f;
         internal static bool Unlocked(GravediggerExploration progress) => progress.HasCombatDrop(BossDrop);
@@ -107,7 +113,7 @@ namespace MonsterDigger.Exploration
 
         private void OnCombatDropSaved(string id)
         {
-            if (id == (requirement == Lock.Pharaoh ? Necropolis.Victory : BossDrop) && HasKey)
+            if (id == RequiredDrop && HasKey)
                 openingDelay = .55f;
         }
 

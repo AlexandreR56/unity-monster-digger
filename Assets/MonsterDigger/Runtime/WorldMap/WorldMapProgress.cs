@@ -25,7 +25,8 @@ namespace MonsterDigger.WorldMap
         {
             get
             {
-                var wanted = laboratory.PlayerInNecropolis ? WorldMapCatalog.Access.RuinedGate :
+                var wanted = laboratory.PlayerInForest ? WorldMapCatalog.Access.PharaohGate :
+                    laboratory.PlayerInNecropolis ? WorldMapCatalog.Access.RuinedGate :
                     laboratory.PlayerInSwamp ? WorldMapCatalog.Access.RoyalGate :
                     !laboratory.PlayerInAbandonedCemetery || !GateOpened
                     ? WorldMapCatalog.Access.StartingTerritory : WorldMapCatalog.Access.NorthGate;
@@ -35,6 +36,8 @@ namespace MonsterDigger.WorldMap
 
         internal bool IsAccessible(Territory territory) => territory.access == WorldMapCatalog.Access.StartingTerritory ||
             (territory.access == WorldMapCatalog.Access.NorthGate && GateOpened) ||
+            (territory.access == WorldMapCatalog.Access.PharaohGate && GateOpened && exploration.KnowsMapPoint(Necropolis.Ruins) &&
+                exploration.HasCombatDrop(Necropolis.Victory)) ||
             (GateOpened && (territory.access == WorldMapCatalog.Access.RoyalGate ||
                 territory.access == WorldMapCatalog.Access.RuinedGate && exploration.KnowsMapPoint(Necropolis.Ruins)) &&
                 CemeteryRoyalCrossing.Unlocked(exploration));
@@ -46,7 +49,7 @@ namespace MonsterDigger.WorldMap
 
         internal string UnlockHint(Territory territory) =>
             territory.access == WorldMapCatalog.Access.Planned &&
-                territory.id == "haunted-forest" && exploration.HasCombatDrop(Necropolis.Victory)
+                territory.id == "infernal-lands" && exploration.HasCombatDrop(WolfForest.Victory)
                 ? "Path unlocked · Coming soon"
                 : territory.unlockHint;
 
@@ -118,7 +121,7 @@ namespace MonsterDigger.WorldMap
         }
 
         internal bool RevealPending(Territory territory) =>
-            (territory.access is WorldMapCatalog.Access.NorthGate or WorldMapCatalog.Access.RoyalGate or WorldMapCatalog.Access.RuinedGate) &&
+            (territory.access is WorldMapCatalog.Access.NorthGate or WorldMapCatalog.Access.RoyalGate or WorldMapCatalog.Access.RuinedGate or WorldMapCatalog.Access.PharaohGate) &&
             IsAccessible(territory) && !exploration.KnowsMapPoint("reveal/" + territory.id);
 
         internal void CompleteReveal(Territory territory)

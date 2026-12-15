@@ -122,7 +122,7 @@ namespace MonsterDigger.Editor
             crossing.transform.position += Vector3.forward * (exit ? 108f : 50.8f);
             using var data = new SerializedObject(crossing);
             data.FindProperty("requirement").enumValueIndex = (int)(exit ? CemeteryRoyalCrossing.Lock.Pharaoh : CemeteryRoyalCrossing.Lock.Ruins);
-            data.FindProperty("destinationScene").stringValue = exit ? "" : Path;
+            data.FindProperty("destinationScene").stringValue = exit ? ForestAuthoring.Path : Path;
             data.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -198,6 +198,8 @@ namespace MonsterDigger.Editor
             var tomb=Object.Instantiate(source.parent,root);
             tomb.name="Embalmers' vault";
             tomb.position=new(-18,0,160);
+            tomb.GetChild(source.GetSiblingIndex()).GetComponent<MeshRenderer>().sharedMaterial =
+                Asset<Material>(Art + "Pharaoh Lid.mat");
             using var content=new SerializedObject(area);
             var vault=content.FindProperty("tomb");
             vault.FindPropertyRelative("id").stringValue="sector4/vault";

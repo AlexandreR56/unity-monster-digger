@@ -792,11 +792,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3528102085261073160, guid: 9c945a8d228fb504dbc791f5cf5d0786, type: 3}
   m_PrefabInstance: {fileID: 11241794}
   m_PrefabAsset: {fileID: 0}
---- !u!23 &11241796 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 7794015193378826631, guid: 9c945a8d228fb504dbc791f5cf5d0786, type: 3}
-  m_PrefabInstance: {fileID: 11241794}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &11264870
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -88534,11 +88529,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 12422769381036634, guid: f19fb81b55f01384ba5c4fc257842c49, type: 3}
   m_PrefabInstance: {fileID: 1213325835}
   m_PrefabAsset: {fileID: 0}
---- !u!23 &1213325837 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 1042805675122220040, guid: f19fb81b55f01384ba5c4fc257842c49, type: 3}
-  m_PrefabInstance: {fileID: 1213325835}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1213537742
 GameObject:
   m_ObjectHideFlags: 0
@@ -96853,28 +96843,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1322762402665239406, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
   m_PrefabInstance: {fileID: 1359365524}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1359365526 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
-  m_PrefabInstance: {fileID: 1359365524}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &1359365527 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1322762402665239392, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
-  m_PrefabInstance: {fileID: 1359365524}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &1360724966
 GameObject:
   m_ObjectHideFlags: 0
@@ -121427,17 +121395,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5837543428093402801, guid: 12a46f265019e426ab7af5e1962a6c12, type: 3}
   m_PrefabInstance: {fileID: 1704551990}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1704551992 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5837543428093402802, guid: 12a46f265019e426ab7af5e1962a6c12, type: 3}
-  m_PrefabInstance: {fileID: 1704551990}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &1704587401
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -135669,6 +135626,31 @@ MonoBehaviour:
     part: {fileID: 11400000, guid: 9865a0c124746f548951cbef47932ecf, type: 2}
     alternative: {fileID: 11400000, guid: 2f4e318b96c26444ea623e0ebf646b65, type: 2}
     alternativeChance: 0.18
+  forestDigs:
+  - position: {x: -8, y: 0, z: 205.64}
+    part: {fileID: 11400000, guid: 39d81f70bb7211240afeb1d622673aa8, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -23, y: 0, z: 219.64}
+    part: {fileID: 11400000, guid: d6dda4cc05d03b748a0ce27fc5778135, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -34, y: 0, z: 241.64}
+    part: {fileID: 11400000, guid: 85ba3f2fd6f43a84990a3b3dc621790f, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 12, y: 0, z: 242.64}
+    part: {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 25, y: 0, z: 222.64}
+    part: {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 22, y: 0, z: 263.64}
+    part: {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
   swampDigs:
   - position: {x: 2, y: 0, z: 86.9}
     part: {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
@@ -135758,10 +135740,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78adf78b38c8406ca143892f2c3ad63e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.CemeteryTapMovement
-  merchant: {fileID: 1938062912}
   player: {fileID: 1956860670}
   joystick: {fileID: 432386756}
   ground: {fileID: 1423287562}
+  merchant: {fileID: 1938062912}
   territoryStreaming: {fileID: 1899811121}
   gateBlockers:
   - {fileID: 336137803}
@@ -158522,9 +158504,6 @@ MonoBehaviour:
   footer: {fileID: 1006989416}
   gold: {fileID: 1592235766}
   bag: {fileID: 770305332}
-  inventoryCell: {fileID: 21300000, guid: a2c6a7268e7a20747ae745cff7955c8c, type: 3}
-  trash: {fileID: 21300000, guid: 34ab6fa2d1bc240fdbcfe3372453ad9b, type: 3}
-  bagCell: {fileID: 21300000, guid: 49084f5d97e6347428504c9bbd216abf, type: 3}
   bones: {fileID: 1106734680}
   skulls: {fileID: 2003241275}
   rareSkulls: {fileID: 1450794833}
@@ -158545,6 +158524,9 @@ MonoBehaviour:
   nearbyDanger: {fileID: 1322145969}
   worldMap: {fileID: 1899811119}
   mapButton: {fileID: 1269096111}
+  inventoryCell: {fileID: 21300000, guid: a2c6a7268e7a20747ae745cff7955c8c, type: 3}
+  trash: {fileID: 21300000, guid: 34ab6fa2d1bc240fdbcfe3372453ad9b, type: 3}
+  bagCell: {fileID: 21300000, guid: 49084f5d97e6347428504c9bbd216abf, type: 3}
 --- !u!114 &2132153224
 MonoBehaviour:
   m_ObjectHideFlags: 0

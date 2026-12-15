@@ -52,12 +52,19 @@ namespace MonsterDigger.Creatures
             territoryStreaming != null ? territoryStreaming.PlayerOnDestination : !sector.IsSafe(player.transform.position);
         internal System.Collections.Generic.IReadOnlyList<CreatureArmy.Member> Companions => army.Members;
         internal bool PlayerInNecropolis => territoryStreaming != null && territoryStreaming.PlayerInNecropolis;
-        private MonumentalTomb desertTomb;
+        private MonumentalTomb desertTomb, forestTomb;
         internal void BindNecropolis(Necropolis area)
         {
             desertTomb = area == null ? null : new MonumentalTomb(sector, exploration, combat, area.tomb);
             if (area != null) combat.Spawn(area.encounters);
-            else combat.RemoveDesertParty();
+            else combat.RemoveTerritoryParty("khepra-");
+        }
+        internal bool PlayerInForest => territoryStreaming != null && territoryStreaming.PlayerInForest;
+        internal void BindForest(WolfForest area)
+        {
+            forestTomb = area == null ? null : new MonumentalTomb(sector, exploration, combat, area.tomb);
+            if (area != null) combat.Spawn(area.encounters);
+            else combat.RemoveTerritoryParty("sylva-");
         }
         internal bool PlayerInSwamp => territoryStreaming != null && territoryStreaming.PlayerInSwamp;
         internal Renderer LaboratoryRoof => canopy.Roof;
@@ -144,8 +151,9 @@ namespace MonsterDigger.Creatures
                     return;
                 tomb?.Tick(army, player.transform.position, dt);
                 massiveTomb?.Tick(army, player.transform.position, dt);
+                forestTomb?.Tick(army, player.transform.position, dt);
                 desertTomb?.Tick(army, player.transform.position, dt);
-                army.Tick(player, exploration.IsDigging, dt, combat, tomb, PlayerInNecropolis ? desertTomb : massiveTomb);
+                army.Tick(player, exploration.IsDigging, dt, combat, tomb, PlayerInForest ? forestTomb : PlayerInNecropolis ? desertTomb : massiveTomb);
                 SwampWater water = territoryStreaming != null ? territoryStreaming.Water : null;
                 if (water != null && water.SampleParty())
                 {
@@ -254,6 +262,7 @@ namespace MonsterDigger.Creatures
                 return false;
             territoryStreaming?.Water?.ForgetParty();
             player.RestorePose(destination, player.transform.rotation);
+            territoryStreaming?.RememberTravelDestination();
             army.Regroup(destination, player.transform.rotation);
             follow.SnapToTarget();
             return true;
@@ -312,6 +321,7 @@ namespace MonsterDigger.Creatures
             tomb?.Reset();
             massiveTomb?.Reset();
             desertTomb?.Reset();
+            forestTomb?.Reset();
             combat.Spawn();
         }
 

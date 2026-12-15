@@ -66,7 +66,7 @@ namespace MonsterDigger.Exploration
         private readonly List<RevivedMonster> monsters = new();
         private bool suspended;
         private CemeteryTerritoryStreaming territoryStreaming;
-        private bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis;
+        private bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
         private readonly List<ExcavationSite> activeSites = new();
         private ExcavationSite encounterTemplate;
         internal event Action ProgressReset;
@@ -76,12 +76,14 @@ namespace MonsterDigger.Exploration
         internal bool ResumeSwamp => inSwamp && CemeteryRoyalCrossing.Unlocked(this);
 
         internal bool ResumeNecropolis => inNecropolis && ResumeSwamp && KnowsMapPoint(Necropolis.Ruins);
-        internal void RememberTerritory(bool abandoned, bool swamp, bool necropolis)
+        internal bool ResumeForest => inForest && ResumeNecropolis && HasCombatDrop(Necropolis.Victory);
+        internal void RememberTerritory(bool abandoned, bool swamp, bool necropolis, bool forest)
         {
-            if (abandonedCemetery == abandoned && inSwamp == swamp && inNecropolis == necropolis) return;
+            if (abandonedCemetery == abandoned && inSwamp == swamp && inNecropolis == necropolis && inForest == forest) return;
             abandonedCemetery = abandoned;
             inSwamp = swamp;
             inNecropolis = necropolis;
+            inForest = forest;
             MarkArmyDirty();
         }
         internal void PlayMapReveal() => effects.MapReveal();
@@ -101,7 +103,8 @@ namespace MonsterDigger.Exploration
                 bool matches = site.SiteId.StartsWith(sectorPrefix ?? string.Empty, StringComparison.Ordinal);
                 if (site.IsCombatDrop || site.State < Stage.Unearthed || site.Anatomy == null ||
                     (excludePrefix && (site.SiteId.StartsWith("sector3/dig-", StringComparison.Ordinal) ||
-                        site.SiteId.StartsWith("sector4/dig-", StringComparison.Ordinal))) ||
+                        site.SiteId.StartsWith("sector4/dig-", StringComparison.Ordinal) ||
+                        site.SiteId.StartsWith("sector5/dig-", StringComparison.Ordinal))) ||
                     matches == excludePrefix)
                     continue;
                 mask |= 1 << (int)site.Anatomy.Slot;
@@ -217,7 +220,7 @@ namespace MonsterDigger.Exploration
             public StoredFind[] finds;
             public string[] draft;
             public RevivedMonster[] monsters;
-            public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis;
+            public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
             public string[] mapDiscoveries;
         }
 
@@ -746,6 +749,7 @@ namespace MonsterDigger.Exploration
             abandonedCemetery = gateOpened && load.Data.abandonedCemetery;
             inSwamp = abandonedCemetery && load.Data.inSwamp;
             inNecropolis = inSwamp && load.Data.inNecropolis;
+            inForest = inNecropolis && load.Data.inForest;
             firstRecoveryUsed = load.Data.firstRecoveryUsed;
             if (load.Data.mapDiscoveries != null)
                 mapDiscoveries.UnionWith(load.Data.mapDiscoveries);
@@ -890,7 +894,7 @@ namespace MonsterDigger.Exploration
             inventory.Reset();
             monsters.Clear();
             mapDiscoveries.Clear();
-            gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = false;
+            gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = false;
             GateGuide = null;
             for (int i = activeSites.Count - 1; i >= 0; i--)
             {
@@ -958,7 +962,7 @@ namespace MonsterDigger.Exploration
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
                     draft = draft, monsters = collection, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
-                    abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis,
+                    abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest,
                     mapDiscoveries = discoveries
                 };
                 SessionFileStore<Snapshot>.Write(savePath, snapshot, preservePrimary);

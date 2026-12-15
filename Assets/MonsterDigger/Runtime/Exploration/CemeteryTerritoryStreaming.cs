@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace MonsterDigger.Exploration
 {
     [DisallowMultipleComponent]
-    public sealed class CemeteryTerritoryStreaming : MonoBehaviour
+    public sealed partial class CemeteryTerritoryStreaming : MonoBehaviour
     {
         [SerializeField] private GravediggerExploration exploration;
         [SerializeField] private LaboratoryController laboratory;
@@ -49,8 +49,8 @@ namespace MonsterDigger.Exploration
         internal NavMeshLinkInstance LinkRoyalGate(int agentTypeId) =>
             royalCrossing != null ? royalCrossing.LinkWhenOpen(agentTypeId) : default;
         internal MeshCollider SwampSurface => swampSurface;
-        internal SwampWater Water => PlayerInNecropolis ? oasis : swampWater;
-        internal bool Includes(Scene scene) => scene == gameObject.scene || scene == territory || scene == swamp || scene == desert;
+        internal SwampWater Water => PlayerInForest ? forestWater : PlayerInNecropolis ? oasis : swampWater;
+        internal bool Includes(Scene scene) => scene == gameObject.scene || scene == territory || scene == swamp || scene == desert || scene == forest;
         internal void InvalidateNavigation() => NavigationRevision++;
         internal bool PlayerOnDestination => territorySurface != null && exploration.PlayerPosition.z >= farShore;
         internal bool PlayerInSwamp => swampSurface != null && exploration.PlayerPosition.z >= royalCrossing.Shore;
@@ -58,7 +58,8 @@ namespace MonsterDigger.Exploration
         internal bool CanExcavateAt(Vector3 position)
         {
             // The authored deck has its own walk surface between the two earthen territories.
-            if (Supports(RuinsBridge, position) || Supports(TempleBridge, position)) return false;
+            if (Supports(RuinsBridge, position) || Supports(TempleBridge, position) || Supports(MoonBridge, position)) return false;
+            if (Supports(ForestSurface, position)) return forestArea.CanDig(position) && !forestWater.Contains(position);
             if (Supports(DesertSurface, position)) return necropolis.CanDig(position) && !oasis.Contains(position);
             if (Supports(permanentSurfaces[1], position) || Supports(RoyalBridgeSurface, position)) return false;
             return Supports(permanentSurfaces[0], position) || Supports(territorySurface, position) ||
@@ -73,7 +74,7 @@ namespace MonsterDigger.Exploration
             TryGetComponent(out occlusion);
             progressReady = true;
             if (exploration.ResumeAbandonedCemetery)
-                resumeUntil = Time.time + (exploration.ResumeNecropolis ? 10f : exploration.ResumeSwamp ? 6f : 3f);
+                resumeUntil = Time.time + (exploration.ResumeForest ? 15f : exploration.ResumeNecropolis ? 10f : exploration.ResumeSwamp ? 6f : 3f);
         }
 
         internal bool ReadyForTravel(Vector3 destination)
@@ -91,7 +92,13 @@ namespace MonsterDigger.Exploration
             if (swampSurface != null)
             {
                 if (ruins != null && destination.z < ruins.Shore) return true;
-                if (DesertSurface != null) return true;
+                if (DesertSurface != null)
+                {
+                    if (temple == null || destination.z < temple.Shore) return true;
+                    if (ForestSurface != null) return true;
+                    RequestForest();
+                    return false;
+                }
                 RequestDesert();
                 return false;
             }
@@ -109,6 +116,12 @@ namespace MonsterDigger.Exploration
                     resumeUntil = 0f;
                 else
                 {
+                    if (exploration.ResumeForest)
+                    {
+                        if (ReadyForTravel(new Vector3(0f, 0f, float.MaxValue)) && laboratory.TryWorldMapTravel(ForestArrival))
+                            resumeUntil = 0f;
+                        return;
+                    }
                     Vector3 destination = exploration.ResumeNecropolis ? Necropolis.Arrival :
                         exploration.ResumeSwamp ? SwampWater.Arrival : resumeCheckpoint;
                     if (laboratory.TryWorldMapTravel(destination))
@@ -118,8 +131,9 @@ namespace MonsterDigger.Exploration
             }
             if (operation != null)
                 return;
-            exploration.RememberTerritory(PlayerOnDestination, PlayerInSwamp, PlayerInNecropolis);
-            if (desert.isLoaded && ruins.CanUnloadDestination(exploration.PlayerPosition) &&
+            exploration.RememberTerritory(PlayerOnDestination, PlayerInSwamp, PlayerInNecropolis, PlayerInForest);
+            if (TickForest()) return;
+            if (!forest.isLoaded && desert.isLoaded && ruins.CanUnloadDestination(exploration.PlayerPosition) &&
                 Time.unscaledTime >= retainForTravelUntil && !laboratory.HasCompanionBeyond(ruins.Shore - 1f))
             {
                 UnloadDesert();
@@ -366,6 +380,8 @@ namespace MonsterDigger.Exploration
             if (operation == null) return;
             operation.completed -= FinishDesertLoading;
             operation.completed -= FinishDesertUnloading;
+            operation.completed -= FinishForestLoading;
+            operation.completed -= FinishForestUnloading;
             operation.completed -= FinishLoading;
             operation.completed -= FinishUnloading;
             operation.completed -= FinishSwampLoading;

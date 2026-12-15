@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/MonsterDigger/Scenes/Zone04_AncientNecropolis.unity
     guid: 11b9a9058c6d0e74e9c2fd49671f7b84
+  - enabled: 1
+    path: Assets/MonsterDigger/Scenes/Zone05_WolfForest.unity
+    guid: 00000000000000000000000000000000
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

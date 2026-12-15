@@ -9,6 +9,9 @@ namespace MonsterDigger.Exploration
     public sealed class CemeteryMausoleum : MonoBehaviour
     {
         [SerializeField] private bool pharaoh;
+        [SerializeField] private string encounterOverride;
+        private bool HasVictory => !string.IsNullOrEmpty(encounterOverride) ? exploration.HasCombatDrop(encounterOverride) :
+            pharaoh ? exploration.HasCombatDrop(Necropolis.Victory) : CemeteryRoyalCrossing.Unlocked(exploration);
         private string RevealId => pharaoh ? "reveal/zone04/temple" : "reveal/zone02/mausoleum";
         [SerializeField] private Transform focus;
         [SerializeField] private Transform approach;
@@ -34,14 +37,14 @@ namespace MonsterDigger.Exploration
             player = lab.ExplorationMotor;
             follow = lab.ExplorationFollow;
             view = follow.GetComponent<Camera>();
-            bossDefeated = pharaoh ? exploration.HasCombatDrop(Necropolis.Victory) : CemeteryRoyalCrossing.Unlocked(exploration);
+            bossDefeated = HasVictory;
             RefreshGateCaption();
         }
 
         private void LateUpdate()
         {
             if (exploration == null || Time.deltaTime <= 0f) return;
-            bool defeated = pharaoh ? exploration.HasCombatDrop(Necropolis.Victory) : CemeteryRoyalCrossing.Unlocked(exploration);
+            bool defeated = HasVictory;
             if (defeated != bossDefeated)
             {
                 bossDefeated = defeated;
@@ -72,7 +75,7 @@ namespace MonsterDigger.Exploration
             if (powerRecommendation != null)
                 powerRecommendation.gameObject.SetActive(!bossDefeated && delta.sqrMagnitude < 49f &&
                     laboratory.CanTravelFromMap);
-            if (busy || Time.time < retry || !follow.enabled || delta.sqrMagnitude > triggerRadius * triggerRadius ||
+            if (focus == null || busy || Time.time < retry || !follow.enabled || delta.sqrMagnitude > triggerRadius * triggerRadius ||
                 exploration.KnowsMapPoint(RevealId)) return;
             rest = follow.transform.position;
             offset = Vector3.ProjectOnPlane(focus.position - exploration.PlayerPosition, Vector3.up);

@@ -88,12 +88,12 @@ namespace MonsterDigger.Creatures
             }
         }
 
-        internal void RemoveDesertParty()
+        internal void RemoveTerritoryParty(string prefix)
         {
             for (int i = enemies.Count - 1; i >= 0; i--)
             {
                 var enemy = enemies[i];
-                if (!enemy.Setup.id.StartsWith("khepra-", System.StringComparison.Ordinal)) continue;
+                if (!enemy.Setup.id.StartsWith(prefix, System.StringComparison.Ordinal)) continue;
                 foreach (var member in army.Members)
                     if (member.Target == enemy) member.Target = null;
                 enemy.Motion.DestroyWalk();

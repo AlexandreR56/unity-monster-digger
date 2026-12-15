@@ -1,6 +1,8 @@
 # État courant
 
-- [Khepra](../docs/KHEPRA.md), quatrième territoire de 2 288 m², se rejoint depuis la porte en ruine de Murka. Six fouilles, huit rencontres, coffre, tombeau, oasis et Setek. Testé en Play Mode avec sauvegardes isolées. Mesures appareil et durée de jeu humaine en attente.
+- [Sylva](../docs/SYLVA.md), cinquième territoire après Setek. NavMesh accessible de 7 578,31 m² contre 1 898,81 m² en Égypte (3,991×). Arbres et accessoires reconstruits, six fouilles Werewolf, dix rencontres, reliquaire, deux coffres et sortie de Varko vers le pont sécurisé. Traversées Play Mode avec 1, 3 et 6 compagnons, reprise après victoire et compilation des scripts Android vérifiées. Profilage appareil et validation humaine en attente.
+
+- [Khepra](../docs/KHEPRA.md), quatrième territoire de 2 288 m², se rejoint depuis la porte en ruine de Murka. Six fouilles, huit rencontres, coffre, tombeau, oasis et Setek. Le couvercle seul utilise la texture Pharaoh Lid, dédiée à Khepra. Testé en Play Mode avec sauvegardes isolées. Mesures appareil et durée de jeu humaine en attente.
 
 - Murka, le monde 3, prolonge le pont royal par une scène additive de
   1 790 m². Le reçu du Roi squelette ouvre le passage et la carte.
