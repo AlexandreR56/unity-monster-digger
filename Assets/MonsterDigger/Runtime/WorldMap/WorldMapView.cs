@@ -327,6 +327,9 @@ namespace MonsterDigger.WorldMap
                     travelSucceeded = progress.Travel(selected);
                     if (!travelSucceeded)
                     {
+                        // From Luma, the existing loader must bring in Ossia before it can request Murka.
+                        if (selected.access == WorldMapCatalog.Access.RoyalGate && progress.CanTravel && travelTime < 5f)
+                            return;
                         transition.enabled = false;
                         travelTime = -1f;
                         panel.interactable = true;

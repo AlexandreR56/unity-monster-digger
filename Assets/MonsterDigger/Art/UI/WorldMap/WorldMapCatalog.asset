@@ -148,27 +148,64 @@ MonoBehaviour:
     destinationId: old-cemetery-waystone
   - id: putrid-swamp
     title: Murka
-    biome: "Swamp"
+    biome: Swamp
     boss: Grumo
-    unlockHint: "Coming soon"
+    unlockHint: Defeat the Skeleton King
     neighbours:
     - abandoned-cemetery
     - ancient-necropolis
-    anatomyFamilies: []
-    access: 2
+    anatomyFamilies:
+    - Werewolf
+    - Mummy
+    - Golem
+    access: 3
     position: {x: -238, y: -224}
     size: {x: 500, y: 458}
     pathAnchor: {x: 0, y: -72}
     worldBounds:
       serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    landmarks: []
-    objectives: []
+      x: -25
+      y: 78
+      width: 50
+      height: 48
+    landmarks:
+    - id: swamp-landing
+      title: Swamp Landing
+      discoveryEncounter:
+      kind: 6
+      world: {x: 0, y: 0.02, z: 83.2}
+      radius: 3.6
+    - id: swamp-fungal-bank
+      title: Fungal Bank
+      discoveryEncounter:
+      kind: 6
+      world: {x: -14, y: 0, z: 102.7}
+      radius: 3.6
+    - id: swamp-ruined-gate
+      title: Ruined Gate
+      discoveryEncounter:
+      kind: 6
+      world: {x: -2.4, y: 0, z: 118.9}
+      radius: 3.6
+    objectives:
+    - kind: 1
+      id: swamp-landing
+      excludePrefix: 0
+      count: 1
+    - kind: 1
+      id: swamp-fungal-bank
+      excludePrefix: 0
+      count: 1
+    - kind: 1
+      id: swamp-ruined-gate
+      excludePrefix: 0
+      count: 1
+    - kind: 0
+      id: sector3/dig-
+      excludePrefix: 0
+      count: 6
     reward: {fileID: 0}
-    destinationId: 
+    destinationId: swamp-landing
   - id: ancient-necropolis
     title: Khepra
     biome: "Desert"

@@ -11,5 +11,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/MonsterDigger/Scenes/Zone02_AbandonedCemetery.unity
     guid: ec93fdda0417b0b4faac4c75d105c9da
+  - enabled: 1
+    path: Assets/MonsterDigger/Scenes/Zone03_PutridSwamp.unity
+    guid: d00eb5296d3986545b48fdf9fa676a17
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -7791,7 +7791,7 @@ MonoBehaviour:
   preloadAnchor: {fileID: 1484405743}
   arrivalAnchor: {fileID: 123725998}
   returnAnchor: {fileID: 694234005}
-  destinationScene:
+  destinationScene: Assets/MonsterDigger/Scenes/Zone03_PutridSwamp.unity
   preloadDistance: 11
 --- !u!1001 &886845952
 PrefabInstance:

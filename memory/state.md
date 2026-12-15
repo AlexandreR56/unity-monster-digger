@@ -1,5 +1,13 @@
 # État courant
 
+- Murka, le monde 3, prolonge le pont royal par une scène additive de
+  1 791 m². Le reçu du Roi squelette ouvre le passage et la carte.
+  Six nappes d’eau basse sont praticables par le joueur et les compagnons,
+  avec ondulations et éclaboussures JMO. Six fouilles sèches et trois
+  lieux de carte réutilisent les systèmes existants. La sauvegarde reprend
+  à l’arrivée du marais. Les textures du sol ont un motif carré de 3,4 m.
+  [Intégration et recette](../docs/MURKA.md)
+
 - La finalisation du monde 2 utilise quatre comportements pour les rencontres
   ordinaires, un réveil depuis la terre et des positions de mêlée réparties
   autour des ennemis. Le crâne d’un ennemi est placé à gauche de sa barre de
@@ -70,8 +78,8 @@
 - Projet Monster Digger sous Unity 6000.5.3f1, URP et portrait.
 - La zone 2 utilise le nouveau mausolée Meshy et une composition naturelle.
   La mort validée du Roi ouvre durablement le portail à deux battants via
-  le reçu de combat existant. Le pont vers le marais se termine sur une
-  barrière provisoire et la carte indique le passage débloqué après victoire.
+  le reçu de combat existant. La barrière au bout du pont vers Murka reste
+  en place pendant le chargement du marais et disparaît quand le sol est prêt.
   La recomposition du cimetière dessine une allée principale, quatre branches
   vers des lieux précis et une falaise irrégulière sur un plateau de 1 988,14 u².
   Les deux raccords de pont et les emplacements de gameplay sont conservés.

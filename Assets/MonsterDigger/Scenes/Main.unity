@@ -135643,6 +135643,31 @@ MonoBehaviour:
     part: {fileID: 11400000, guid: 4aba7a8dd2fbc434587280f3c4530107, type: 2}
     alternative: {fileID: 11400000, guid: 4fbbdf0ec0f131f44b944e952974a9a6, type: 2}
     alternativeChance: 0.5
+  swampDigs:
+  - position: {x: 2, y: 0, z: 86.9}
+    part: {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -4.9, y: 0, z: 93.5}
+    part: {fileID: 11400000, guid: 72caf4b75d14ebb4b8b90862483f6f63, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 7, y: 0, z: 101.3}
+    part: {fileID: 11400000, guid: 1a14cb84f3170094981d8dfc88e9bffc, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -13.8, y: 0, z: 102.8}
+    part: {fileID: 11400000, guid: d6dda4cc05d03b748a0ce27fc5778135, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 3, y: 0, z: 112.8}
+    part: {fileID: 11400000, guid: f5c57c599b31c324a9178af58fd8ad9c, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -4.9, y: 0, z: 113.1}
+    part: {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
   gateBurst: {fileID: 5127031180925820529, guid: fe5916df2f09bb54e8d2d5cadca8b810, type: 3}
   hitBurst: {fileID: 8836493651441161586, guid: 8f66b3d5748a3264dbe2c4dd816664a4, type: 3}
   soulBurst: {fileID: 8144950014598688733, guid: 2adcf6e77dcca124eb9a0ee1cc0239f9, type: 3}

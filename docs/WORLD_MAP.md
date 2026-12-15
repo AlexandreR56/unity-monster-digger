@@ -44,7 +44,10 @@ Les étoiles du ciel sont décoratives.
   reprend l’état persistant du portail nord. Le raccourci réagit après
   l’ouverture du portail. Au premier affichage suivant, le brouillard
   se retire et le cadenas disparaît.
-- Les six autres territoires restent des aperçus. Les portraits des boss
+- Murka s’ouvre avec le reçu du Roi squelette. Découvrir l’arrivée du pont
+  dans le marais active sa destination de voyage. Murka comptabilise trois
+  lieux et six types de pièces déterrées. [Murka](MURKA.md)
+- Les cinq autres territoires restent des aperçus. Les portraits des boss
   gardent leurs couleurs sur la carte et dans la fiche de chaque zone.
   Le brouillard et le cadenas indiquent les territoires verrouillés. Une sélection ne déplace jamais le joueur vers eux.
 - Les marqueurs du laboratoire, du portail nord, du Roi des squelettes,
@@ -71,8 +74,7 @@ Les étoiles du ciel sont décoratives.
 
 **Tools → Monster Digger → Install World Map** raccorde les assets et le
 HUD dans Main. Les textes, positions et objectifs se règlent ensuite
-dans le catalogue. Le troisième secteur physique historique reste fermé
-et les six secteurs futurs sont uniquement représentés sur la carte.
+dans le catalogue. Le troisième secteur physique historique reste fermé.
 
 ## Vérifications
 

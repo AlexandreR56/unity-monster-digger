@@ -27,6 +27,6 @@ La recette, les réglages et le profilage figurent dans
 [le bilan Army V1](ARMY_V1.md). Le tableau ci-dessus conserve les jalons
 historiques de la première spécification.
 
-La [carte du monde](WORLD_MAP.md) affiche les huit territoires et relie
-la progression des deux premiers à Main. Les six régions suivantes restent
+La [carte du monde](WORLD_MAP.md) affiche huit territoires. Luma, Ossia et
+[Murka](MURKA.md) sont reliés à Main. Les cinq régions suivantes restent
 des aperçus verrouillés.

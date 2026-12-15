@@ -24,6 +24,7 @@ namespace MonsterDigger.Exploration
         private MeshCollider territorySurface;
         private Scene swamp;
         private MeshCollider swampSurface;
+        private SwampWater swampWater;
         private CemeteryRoyalCrossing royalCrossing;
         private CemeteryOcclusion occlusion;
         private AsyncOperation operation;
@@ -39,15 +40,18 @@ namespace MonsterDigger.Exploration
         internal NavMeshLinkInstance LinkRoyalGate(int agentTypeId) =>
             royalCrossing != null ? royalCrossing.LinkWhenOpen(agentTypeId) : default;
         internal MeshCollider SwampSurface => swampSurface;
+        internal SwampWater Water => swampWater;
         internal bool Includes(Scene scene) => scene == gameObject.scene || scene == territory || scene == swamp;
         internal void InvalidateNavigation() => NavigationRevision++;
         internal bool PlayerOnDestination => territorySurface != null && exploration.PlayerPosition.z >= farShore;
+        internal bool PlayerInSwamp => swampSurface != null && exploration.PlayerPosition.z >= royalCrossing.Shore;
 
         internal bool CanExcavateAt(Vector3 position)
         {
             // The authored deck has its own walk surface between the two earthen territories.
             if (Supports(permanentSurfaces[1], position) || Supports(RoyalBridgeSurface, position)) return false;
-            return Supports(permanentSurfaces[0], position) || Supports(territorySurface, position);
+            return Supports(permanentSurfaces[0], position) || Supports(territorySurface, position) ||
+                (Supports(swampSurface, position) && (swampWater == null || !swampWater.Contains(position)));
         }
 
         private static bool Supports(MeshCollider surface, Vector3 position) =>
@@ -58,7 +62,7 @@ namespace MonsterDigger.Exploration
             TryGetComponent(out occlusion);
             progressReady = true;
             if (exploration.ResumeAbandonedCemetery)
-                resumeUntil = Time.time + 3f;
+                resumeUntil = Time.time + (exploration.ResumeSwamp ? 6f : 3f);
         }
 
         internal bool ReadyForTravel(Vector3 destination)
@@ -66,8 +70,16 @@ namespace MonsterDigger.Exploration
             if (destination.z < farShore) return true;
             if (!exploration.GateOpened) return false;
             retainForTravelUntil = Time.unscaledTime + 10f;
-            if (territorySurface != null) return true;
-            RequestTerritory();
+            if (territorySurface == null)
+            {
+                RequestTerritory();
+                return false;
+            }
+            if (royalCrossing == null || destination.z < royalCrossing.Shore)
+                return true;
+            if (swampSurface != null)
+                return true;
+            RequestSwamp();
             return false;
         }
 
@@ -81,27 +93,24 @@ namespace MonsterDigger.Exploration
                     resumeUntil = 0f;
                 else
                 {
-                    if (territorySurface == null)
-                        RequestTerritory();
-                    else if (laboratory.TryWorldMapTravel(resumeCheckpoint))
+                    Vector3 destination = exploration.ResumeSwamp ? SwampWater.Arrival : resumeCheckpoint;
+                    if (laboratory.TryWorldMapTravel(destination))
                         resumeUntil = 0f;
                     return;
                 }
             }
             if (operation != null)
                 return;
-            exploration.RememberTerritory(PlayerOnDestination);
+            exploration.RememberTerritory(PlayerOnDestination, PlayerInSwamp);
             float position = exploration.PlayerPosition.z;
-            if (royalCrossing != null && !swamp.isLoaded && Time.unscaledTime >= retryAfter &&
-                royalCrossing.ShouldPreload(exploration.PlayerPosition))
+            if (swamp.isLoaded && royalCrossing.CanUnloadDestination(exploration.PlayerPosition) &&
+                Time.unscaledTime >= retainForTravelUntil && !laboratory.HasCompanionBeyond(royalCrossing.Shore - 1f))
             {
-                operation = SceneManager.LoadSceneAsync(royalCrossing.DestinationScene, LoadSceneMode.Additive);
-                if (operation != null)
-                    operation.completed += FinishSwampLoading;
-                else
-                    retryAfter = Time.unscaledTime + 2f;
+                UnloadSwamp();
                 return;
             }
+            if (royalCrossing != null && royalCrossing.ShouldPreload(exploration.PlayerPosition))
+                RequestSwamp();
             if (position >= farShore - preloadDistance)
                 RequestTerritory();
             else if (territory.isLoaded && position < farShore - unloadDistance
@@ -195,6 +204,25 @@ namespace MonsterDigger.Exploration
             territory = default;
         }
 
+        private void RequestSwamp()
+        {
+            if (operation != null || swamp.isLoaded || Time.unscaledTime < retryAfter ||
+                royalCrossing == null || !royalCrossing.CanLoadDestination)
+                return;
+            try
+            {
+                operation = SceneManager.LoadSceneAsync(royalCrossing.DestinationScene, LoadSceneMode.Additive);
+                if (operation == null)
+                    throw new InvalidOperationException("No swamp load operation.");
+                operation.completed += FinishSwampLoading;
+            }
+            catch (Exception exception)
+            {
+                retryAfter = Time.unscaledTime + 2f;
+                Debug.LogError($"[Monster Digger] Could not load the swamp. {exception.Message}", this);
+            }
+        }
+
         private void FinishSwampLoading(AsyncOperation load)
         {
             operation = null;
@@ -202,9 +230,13 @@ namespace MonsterDigger.Exploration
             if (swamp.isLoaded)
             {
                 foreach (GameObject root in swamp.GetRootGameObjects())
-                    if (root.TryGetComponent(out MeshCollider surface) && royalCrossing.ConnectDestination(surface))
+                    if (root.TryGetComponent(out SwampWater water) &&
+                        root.TryGetComponent(out MeshCollider surface) && royalCrossing.ConnectDestination(surface))
                     {
                         swampSurface = surface;
+                        swampWater = water;
+                        if (occlusion != null)
+                            occlusion.AddScenery(root.transform, water.CanFade);
                         InvalidateNavigation();
                         return;
                     }
@@ -217,7 +249,10 @@ namespace MonsterDigger.Exploration
         private void UnloadSwamp()
         {
             royalCrossing.CloseDestination();
+            if (occlusion != null && swampSurface != null)
+                occlusion.RemoveScenery(swampSurface.transform);
             swampSurface = null;
+            swampWater = null;
             InvalidateNavigation();
             operation = SceneManager.UnloadSceneAsync(swamp);
             if (operation != null)

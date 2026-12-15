@@ -66,18 +66,20 @@ namespace MonsterDigger.Exploration
         private readonly List<RevivedMonster> monsters = new();
         private bool suspended;
         private CemeteryTerritoryStreaming territoryStreaming;
-        private bool gateOpened, firstRecoveryUsed, abandonedCemetery;
+        private bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp;
         private readonly List<ExcavationSite> activeSites = new();
         private ExcavationSite encounterTemplate;
         internal event Action ProgressReset;
         internal event Action<string> CombatDropSaved;
         internal bool GateOpened => gateOpened;
         internal bool ResumeAbandonedCemetery => abandonedCemetery;
+        internal bool ResumeSwamp => inSwamp && CemeteryRoyalCrossing.Unlocked(this);
 
-        internal void RememberTerritory(bool abandoned)
+        internal void RememberTerritory(bool abandoned, bool swamp)
         {
-            if (abandonedCemetery == abandoned) return;
+            if (abandonedCemetery == abandoned && inSwamp == swamp) return;
             abandonedCemetery = abandoned;
+            inSwamp = swamp;
             MarkArmyDirty();
         }
         internal void PlayMapReveal() => effects.MapReveal();
@@ -96,6 +98,7 @@ namespace MonsterDigger.Exploration
             {
                 bool matches = site.SiteId.StartsWith(sectorPrefix ?? string.Empty, StringComparison.Ordinal);
                 if (site.IsCombatDrop || site.State < Stage.Unearthed || site.Anatomy == null ||
+                    (excludePrefix && site.SiteId.StartsWith("sector3/dig-", StringComparison.Ordinal)) ||
                     matches == excludePrefix)
                     continue;
                 mask |= 1 << (int)site.Anatomy.Slot;
@@ -205,7 +208,7 @@ namespace MonsterDigger.Exploration
             public StoredFind[] finds;
             public string[] draft;
             public RevivedMonster[] monsters;
-            public bool gateOpened, firstRecoveryUsed, abandonedCemetery;
+            public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp;
             public string[] mapDiscoveries;
         }
 
@@ -732,6 +735,7 @@ namespace MonsterDigger.Exploration
             sequence = load.Data.sequence;
             gateOpened = load.Data.gateOpened;
             abandonedCemetery = gateOpened && load.Data.abandonedCemetery;
+            inSwamp = abandonedCemetery && load.Data.inSwamp;
             firstRecoveryUsed = load.Data.firstRecoveryUsed;
             if (load.Data.mapDiscoveries != null)
                 mapDiscoveries.UnionWith(load.Data.mapDiscoveries);
@@ -876,7 +880,7 @@ namespace MonsterDigger.Exploration
             inventory.Reset();
             monsters.Clear();
             mapDiscoveries.Clear();
-            gateOpened = firstRecoveryUsed = abandonedCemetery = false;
+            gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = false;
             GateGuide = null;
             for (int i = activeSites.Count - 1; i >= 0; i--)
             {
@@ -944,7 +948,7 @@ namespace MonsterDigger.Exploration
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
                     draft = draft, monsters = collection, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
-                    abandonedCemetery = abandonedCemetery,
+                    abandonedCemetery = abandonedCemetery, inSwamp = inSwamp,
                     mapDiscoveries = discoveries
                 };
                 SessionFileStore<Snapshot>.Write(savePath, snapshot, preservePrimary);

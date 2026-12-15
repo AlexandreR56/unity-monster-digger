@@ -50,6 +50,7 @@ namespace MonsterDigger.Creatures
         internal bool CombatTerritoryResident => territoryStreaming == null || territoryStreaming.TerritorySurface != null;
         internal bool PlayerInAbandonedCemetery =>
             territoryStreaming != null ? territoryStreaming.PlayerOnDestination : !sector.IsSafe(player.transform.position);
+        internal bool PlayerInSwamp => territoryStreaming != null && territoryStreaming.PlayerInSwamp;
         internal Renderer LaboratoryRoof => canopy.Roof;
         internal ArmySector Sector => sector;
         internal PlayerMovement ExplorationMotor => player;
@@ -135,6 +136,14 @@ namespace MonsterDigger.Creatures
                 tomb?.Tick(army, player.transform.position, dt);
                 massiveTomb?.Tick(army, player.transform.position, dt);
                 army.Tick(player, exploration.IsDigging, dt, combat, tomb, massiveTomb);
+                SwampWater water = territoryStreaming != null ? territoryStreaming.Water : null;
+                if (water != null && water.SampleParty())
+                {
+                    water.Step(player.transform, true);
+                    foreach (var member in army.Members)
+                        if (!member.Record.Defeated)
+                            water.Step(member.Motion.creature, false);
+                }
                 if (gate != null && TickGateDelay(dt))
                     return;
                 if (exploration.GateGuide.HasValue && !sector.IsSafe(player.transform.position))
@@ -233,6 +242,7 @@ namespace MonsterDigger.Creatures
         {
             if (!CanTravelFromMap || (territoryStreaming != null && !territoryStreaming.ReadyForTravel(destination)))
                 return false;
+            territoryStreaming?.Water?.ForgetParty();
             player.RestorePose(destination, player.transform.rotation);
             army.Regroup(destination, player.transform.rotation);
             follow.SnapToTarget();
@@ -278,6 +288,7 @@ namespace MonsterDigger.Creatures
 
         private void ResetArmy()
         {
+            territoryStreaming?.Water?.ForgetParty();
             army.Dispose();
             combat.Dispose();
             gateDelay = -1f;

@@ -9,7 +9,7 @@ namespace MonsterDigger.Exploration
     public sealed class CemeteryRoyalCrossing : MonoBehaviour
     {
         public const string ConnectionId = "zone02-to-zone03";
-        internal const string DestinationId = "putrid-swamp";
+        public const string DestinationId = "putrid-swamp";
         private const string BossDrop = "encounter/skeleton-king";
 
         [SerializeField] private Transform royalGate;
@@ -30,6 +30,9 @@ namespace MonsterDigger.Exploration
 
         internal MeshCollider BridgeSurface => bridgeSurface;
         internal string DestinationScene => destinationScene;
+        internal float Shore => arrivalAnchor.position.z;
+        internal bool CanLoadDestination => destinationInBuild && Unlocked(exploration);
+        internal bool CanUnloadDestination(Vector3 player) => player.z < preloadAnchor.position.z - preloadDistance - 4f;
         internal static bool Unlocked(GravediggerExploration progress) => progress.HasCombatDrop(BossDrop);
 
         internal NavMeshLinkInstance LinkWhenOpen(int agentTypeId) =>
@@ -66,7 +69,7 @@ namespace MonsterDigger.Exploration
 
         internal bool ShouldPreload(Vector3 position)
         {
-            if (!destinationInBuild || gate.Blocker.activeSelf)
+            if (!CanLoadDestination || gate.Blocker.activeSelf)
                 return false;
             return (position - preloadAnchor.position).sqrMagnitude <= preloadDistance * preloadDistance;
         }

@@ -74,6 +74,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal Vector2[] safeBoundary;
         [SerializeField] internal Encounter[] encounters;
         [SerializeField] internal Dig[] digs;
+        [SerializeField] internal Dig[] swampDigs = Array.Empty<Dig>();
         [SerializeField] internal GameObject gateBurst, hitBurst, soulBurst;
         [SerializeField] internal AudioSource sound;
         [SerializeField] internal AudioClip gateClip, hitClip, defeatClip;
@@ -105,10 +106,16 @@ namespace MonsterDigger.Creatures
             exploration.InitializeSites();
             GameObject blocker = firstGate.Find("Gate Collision").gameObject;
             GatePosition = blocker.transform.position;
-            for (int i = 0; i < digs.Length; i++)
+            RegisterDigs(digs, "sector2", blocker);
+            RegisterDigs(swampDigs, "sector3", blocker);
+        }
+
+        private void RegisterDigs(Dig[] sites, string territory, GameObject blocker)
+        {
+            for (int i = 0; i < sites.Length; i++)
             {
-                Dig dig = digs[i];
-                var site = exploration.CreateEncounterFind($"sector2/dig-{i + 1}", dig.part, dig.position, false, blocker);
+                Dig dig = sites[i];
+                var site = exploration.CreateEncounterFind($"{territory}/dig-{i + 1}", dig.part, dig.position, false, blocker);
                 if (dig.alternative != null)
                     site.SetLootTable(dig);
             }

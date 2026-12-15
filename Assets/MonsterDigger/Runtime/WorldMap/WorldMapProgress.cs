@@ -25,14 +25,16 @@ namespace MonsterDigger.WorldMap
         {
             get
             {
-                var wanted = !laboratory.PlayerInAbandonedCemetery || !GateOpened
+                var wanted = laboratory.PlayerInSwamp ? WorldMapCatalog.Access.RoyalGate :
+                    !laboratory.PlayerInAbandonedCemetery || !GateOpened
                     ? WorldMapCatalog.Access.StartingTerritory : WorldMapCatalog.Access.NorthGate;
                 return Array.Find(catalog.territories, territory => territory.access == wanted);
             }
         }
 
         internal bool IsAccessible(Territory territory) => territory.access == WorldMapCatalog.Access.StartingTerritory ||
-            (territory.access == WorldMapCatalog.Access.NorthGate && GateOpened);
+            (territory.access == WorldMapCatalog.Access.NorthGate && GateOpened) ||
+            (territory.access == WorldMapCatalog.Access.RoyalGate && GateOpened && CemeteryRoyalCrossing.Unlocked(exploration));
 
         internal bool RouteUnlocked(Territory from, Territory to) =>
             (IsAccessible(from) && IsAccessible(to)) ||
@@ -40,13 +42,15 @@ namespace MonsterDigger.WorldMap
                 CemeteryRoyalCrossing.Unlocked(exploration));
 
         internal string UnlockHint(Territory territory) =>
-            territory.id == CemeteryRoyalCrossing.DestinationId && CemeteryRoyalCrossing.Unlocked(exploration)
+            territory.access == WorldMapCatalog.Access.Planned &&
+                territory.id == CemeteryRoyalCrossing.DestinationId && CemeteryRoyalCrossing.Unlocked(exploration)
                 ? "Path unlocked · Coming soon"
                 : territory.unlockHint;
 
         internal bool IsKnown(Territory territory)
         {
-            if (territory.access != WorldMapCatalog.Access.Planned)
+            if (territory.access is WorldMapCatalog.Access.StartingTerritory or WorldMapCatalog.Access.NorthGate ||
+                IsAccessible(territory))
                 return true;
             foreach (string adjacent in territory.neighbours)
             {
@@ -106,7 +110,8 @@ namespace MonsterDigger.WorldMap
             return point != null && IsDiscovered(territory, point);
         }
 
-        internal bool RevealPending(Territory territory) => territory.access == WorldMapCatalog.Access.NorthGate &&
+        internal bool RevealPending(Territory territory) =>
+            (territory.access is WorldMapCatalog.Access.NorthGate or WorldMapCatalog.Access.RoyalGate) &&
             IsAccessible(territory) && !exploration.KnowsMapPoint("reveal/" + territory.id);
 
         internal void CompleteReveal(Territory territory)
