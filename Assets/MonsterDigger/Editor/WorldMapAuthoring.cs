@@ -110,7 +110,7 @@ namespace MonsterDigger.Editor
                 Make("safe-cemetery", "Luma", "Cemetery", "", "", Access.StartingTerritory, -241, -588),
                 Make("abandoned-cemetery", "Ossia", "Cemetery", "Ossor",
                     "Revive your first creature", Access.NorthGate, 235, -558),
-                Make("putrid-swamp", "Murka", "Swamp", "Grumo", "Coming soon", Access.Planned, -238, -224),
+                Make("putrid-swamp", "Murka", "Swamp", "Frankenstein", "Coming soon", Access.Planned, -238, -224),
                 Make("ancient-necropolis", "Khepra", "Desert", "Setek", "Coming soon", Access.Planned, 242, -212),
                 Make("haunted-forest", "Sylva", "Forest", "Varko", "Coming soon", Access.Planned, -249, 126),
                 Make("infernal-lands", "Ignis", "Volcano", "Azrak", "Coming soon", Access.Planned, 252, 143),
@@ -195,6 +195,7 @@ namespace MonsterDigger.Editor
             var palette = AssetDatabase.LoadAssetAtPath<WorldMapArt>(path);
             if (palette != null)
             {
+                palette.territories.Single(t => t.id == "putrid-swamp").portrait = SwampAuthoring.FrankensteinPortrait;
                 palette.portraitFrame = portraitFrame;
                 palette.gate = Load<Sprite>(Picto + "Unlock.png");
                 EditorUtility.SetDirty(palette);
@@ -208,7 +209,7 @@ namespace MonsterDigger.Editor
             artwork.territories = catalog.territories.Select((territory, i) => new WorldMapArt.TerritoryArt
             {
                 id = territory.id, illustration = biomes[i], silhouette = i > 0 ? silhouettes[i - 1] : null,
-                portrait = i > 0 ? portraits[i - 1] : biomes[i],
+                portrait = territory.id == "putrid-swamp" ? SwampAuthoring.FrankensteinPortrait : i > 0 ? portraits[i - 1] : biomes[i],
                 portraitGlow = PortraitGlow(territory.id)
             }).ToArray();
             artwork.portraitFrame = portraitFrame;

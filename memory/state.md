@@ -1,15 +1,19 @@
 # État courant
 
+- HUD de Main avec quatre raccourcis en bas et paramètres TheStone en haut. Les zones 3 à 5 reprennent le panneau et le portrait de la zone 2 avec leur propre boss. Le reliquaire de Sylva utilise un matériau chêne sur le socle et le couvercle. Khepra reçoit 30 jarres 3D et 151 éléments de grès en bordure.
+
+- `ArmyCombat.Spawn` applique un contour rouge QuickOutline de 1,5 aux ennemis et aux boss visibles, accessoires compris. Les compagnons gardent leur apparence.
+
 - Reprise de Sylva depuis eb203023. Scène et carte régénérées avec les deux atlas recréés. GUID de build corrigé. Contrôle Unity des panneaux, des références et du NavMesh, ratio 3,991×. Vidéo Play Mode avec trois compagnons dans Temp-agent/Sylva. Détail et distinction des essais antérieurs dans [SYLVA](../docs/SYLVA.md).
 
-- [Sylva](../docs/SYLVA.md), cinquième territoire après Setek. NavMesh accessible de 7 578,31 m² contre 1 898,81 m² en Égypte (3,991×). Arbres et accessoires reconstruits, six fouilles Werewolf, dix rencontres, reliquaire, deux coffres et sortie de Varko vers le pont sécurisé. Traversées Play Mode avec 1, 3 et 6 compagnons, reprise après victoire et compilation des scripts Android vérifiées. Profilage appareil et validation humaine en attente.
+- [Sylva](../docs/SYLVA.md), cinquième territoire après Setek. NavMesh accessible de 7 578,31 m² contre 1 841,43 m² en Égypte (4,115× après ajout des rochers). Arbres et accessoires reconstruits, six fouilles Werewolf, dix rencontres, reliquaire, deux coffres et sortie de Varko vers le pont sécurisé. Traversées Play Mode avec 1, 3 et 6 compagnons, reprise après victoire et compilation des scripts Android vérifiées. Profilage appareil et validation humaine en attente.
 
 - [Khepra](../docs/KHEPRA.md), quatrième territoire de 2 288 m², se rejoint depuis la porte en ruine de Murka. Six fouilles, huit rencontres, coffre, tombeau, oasis et Setek. Le couvercle seul utilise la texture Pharaoh Lid, dédiée à Khepra. Testé en Play Mode avec sauvegardes isolées. Mesures appareil et durée de jeu humaine en attente.
 
 - Murka, le monde 3, prolonge le pont royal par une scène additive de
   1 790 m². Le reçu du Roi squelette ouvre le passage et la carte.
   Six nappes d’eau basse sont praticables par le joueur et les compagnons,
-  avec ondulations et éclaboussures JMO. Six fouilles sèches et trois
+  avec ondulations, bulles et éclaboussures réduites. Frankenstein garde la ruine du nord sans changer le déverrouillage de Khepra. Six fouilles sèches, le boss et trois
   lieux de carte réutilisent les systèmes existants. La sauvegarde reprend
   à l’arrivée du marais. Les textures du sol ont un motif carré de 3,4 m.
   [Intégration et recette](../docs/MURKA.md)

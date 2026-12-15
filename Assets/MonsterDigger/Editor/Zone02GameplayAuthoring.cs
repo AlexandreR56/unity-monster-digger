@@ -28,7 +28,6 @@ namespace MonsterDigger.Editor
         private static readonly Vector3 TombPosition = new Vector3(10.7f, 0f, 53.8f);
         private static readonly Vector3 ChestPosition = new Vector3(13.2f, 0f, 40.1f);
         private static readonly Vector3 WaystonePosition = new Vector3(2.6f, 0f, 26.1f);
-        private static readonly Vector3 BridgeSignPosition = new Vector3(0f, 5.94f, 25.32f);
 
         [MenuItem("Tools/Monster Digger/Apply Zone 02 encounter staging")]
         public static void ApplyEncounterStaging()
@@ -313,7 +312,6 @@ namespace MonsterDigger.Editor
                 caption.name = "Tomb power";
                 var icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/UI/Army/power.png");
                 Emblem(caption.transform, icon, caption.transform.position + new Vector3(-.72f, 0f, 0f), .38f);
-                if (caption.transform.childCount > 0) caption.transform.GetChild(0).name = "Power icon";
                 caption.gameObject.SetActive(false);
                 power.objectReferenceValue = caption;
             }
@@ -356,11 +354,7 @@ namespace MonsterDigger.Editor
             var padlock = props.Place(SectorGateAuthoring.Padlock, group, new Vector2(1f, 70.48f), 0f, .52f);
             padlock.transform.localPosition += Vector3.up * 1.12f;
             var message = Caption(group, font, "Defeat the King", new Vector3(1f, 2.55f, 70.09f), 2f, .79f);
-            var sign = Caption(group, font, "ZONE 2", BridgeSignPosition, 1.25f, .56f);
-            sign.name = "Zone 02 sign";
-            var portrait = AssetDatabase.LoadAssetAtPath<Sprite>(
-                "Assets/MonsterDigger/Art/UI/WorldMap/boss_portraits/01_skeleton_king.png");
-            Emblem(group, portrait, BridgeSignPosition + new Vector3(0f, .55f, .11f), .55f);
+            EntranceSign(group, 2, 23f, font);
 
             var focus = CemeteryMapAuthoring.Group(group, "Mausoleum camera focus");
             focus.position = new Vector3(-3.3f, 0f, 64.3f);
@@ -399,10 +393,30 @@ namespace MonsterDigger.Editor
             return text;
         }
 
-        private static void Emblem(Transform root, Sprite portrait, Vector3 position, float width)
+        internal static void EntranceSign(Transform root, int zone, float shore, TMP_FontAsset font = null)
+        {
+            string boss = zone switch
+            {
+                2 => "01_skeleton_king",
+                3 => null,
+                4 => "03_cursed_pharaoh",
+                5 => "04_alpha_werewolf",
+                _ => throw new ArgumentOutOfRangeException(nameof(zone))
+            };
+            font ??= SwampAuthoring.Asset<TMP_FontAsset>(
+                "Assets/Layer Lab/GUI-TheStone/ResourceData/Fonts/Changa-Bold_Underlay SDF.asset");
+            var portrait = zone == 3 ? SwampAuthoring.FrankensteinPortrait : SwampAuthoring.Asset<Sprite>(
+                $"Assets/MonsterDigger/Art/UI/WorldMap/boss_portraits/{boss}.png");
+            var caption = new Vector3(0f, 5.94f, shore + 2.32f);
+            Caption(root, font, $"ZONE {zone}", caption, 1.25f, .56f).name = $"Zone {zone:00} sign";
+            Emblem(root, portrait, caption + new Vector3(0f, .55f, .11f), .55f,
+                zone == 2 ? "Skeleton King emblem" : $"Zone {zone:00} emblem");
+        }
+
+        private static void Emblem(Transform root, Sprite portrait, Vector3 position, float width, string name = "Power icon")
         {
             if (portrait == null) return;
-            var node = CemeteryMapAuthoring.Group(root, "Skeleton King emblem");
+            var node = CemeteryMapAuthoring.Group(root, name);
             node.SetPositionAndRotation(position, Quaternion.Euler(55f, 0f, 0f));
             node.localScale = Vector3.one * (width / portrait.bounds.size.x);
             node.gameObject.AddComponent<SpriteRenderer>().sprite = portrait;

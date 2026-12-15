@@ -123,6 +123,12 @@ namespace MonsterDigger.Creatures
                     var accessory = Object.Instantiate(sector.crown, motion.head.Bone);
                     accessory.transform.SetLocalPositionAndRotation(new Vector3(0f, .20f, 0f), Quaternion.identity);
                 }
+                // QuickOutline caches renderers in Awake. Include equipment, but exclude the status bar.
+                var outline = rig.gameObject.AddComponent<Outline>();
+                outline.OutlineMode = Outline.Mode.OutlineVisible;
+                outline.OutlineColor = Color.red;
+                outline.OutlineWidth = 1.5f;
+
                 var enemy = new Enemy
                 {
                     Setup = setup, Motion = motion, Root = rig.transform, HealthPoints = setup.health,

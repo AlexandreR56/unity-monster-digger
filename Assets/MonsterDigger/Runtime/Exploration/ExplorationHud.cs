@@ -21,7 +21,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Button[] shortcuts;
         [SerializeField] private Button[] closers;
         [SerializeField] private RectTransform footer;
-        [SerializeField] private TMP_Text gold, bag, bones, skulls, rareSkulls, questCarried, questStored;
+        [SerializeField] private TMP_Text gold, bag, bones, skulls, rareSkulls;
         [SerializeField] private CoinRewardFeedback coinFeedback;
         private int displayedGold = -1;
         [SerializeField] private Slider sound, music;
@@ -365,8 +365,6 @@ namespace MonsterDigger.Exploration
                     bagHighlight = .55f;
             }
             lastCarried = exploration.CarriedCount;
-            questCarried.text = bag.text;
-            questStored.text = exploration.StoredCount.ToString();
         }
 
         private void BindVolume(Slider slider, GameAudioMix.Channel channel)

@@ -53,6 +53,12 @@ namespace MonsterDigger.Creatures
         internal System.Collections.Generic.IReadOnlyList<CreatureArmy.Member> Companions => army.Members;
         internal bool PlayerInNecropolis => territoryStreaming != null && territoryStreaming.PlayerInNecropolis;
         private MonumentalTomb desertTomb, forestTomb;
+        internal void BindSwamp(bool loaded)
+        {
+            if (loaded) combat.Spawn(sector.swampEncounters);
+            else combat.RemoveTerritoryParty("murka-");
+        }
+
         internal void BindNecropolis(Necropolis area)
         {
             desertTomb = area == null ? null : new MonumentalTomb(sector, exploration, combat, area.tomb);
@@ -323,6 +329,7 @@ namespace MonsterDigger.Creatures
             desertTomb?.Reset();
             forestTomb?.Reset();
             combat.Spawn();
+            if (territoryStreaming?.SwampSurface != null) BindSwamp(true);
         }
 
 

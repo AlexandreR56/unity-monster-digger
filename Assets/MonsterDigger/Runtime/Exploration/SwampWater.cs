@@ -47,6 +47,8 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Pool[] pools;
         [SerializeField] private Transform tallScenery;
         [SerializeField] private ParticleSystem ripples, splashes;
+        [SerializeField, Range(.1f, 1f)] private float splashHeight = 1f;
+        public void SetSplashHeight(float height) => splashHeight = Mathf.Clamp(height, .1f, 1f);
         private readonly Dictionary<Transform, Vector3> footsteps = new();
         private const int EffectLimit = 12;
         private readonly ParticleSystem[] ripplePool = new ParticleSystem[EffectLimit];
@@ -143,7 +145,9 @@ namespace MonsterDigger.Exploration
                 }
                 effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
                 effect.transform.position = position;
-                effect.transform.localScale = prefab.transform.localScale * scale;
+                var size = prefab.transform.localScale * scale;
+                if (prefab == splashes) size.y *= splashHeight;
+                effect.transform.localScale = size;
                 effect.Play(true);
                 cursor = (slot + 1) % effects.Length;
                 return;

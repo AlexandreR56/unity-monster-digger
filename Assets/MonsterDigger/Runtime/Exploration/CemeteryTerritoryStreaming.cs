@@ -274,6 +274,7 @@ namespace MonsterDigger.Exploration
                     {
                         swampSurface = surface;
                         swampWater = water;
+                        laboratory.BindSwamp(true);
                         ruins = root.GetComponentInChildren<CemeteryRoyalCrossing>();
                         if (ruins != null) ruins.Bind(this, exploration, laboratory);
                         if (occlusion != null)
@@ -292,6 +293,7 @@ namespace MonsterDigger.Exploration
             royalCrossing.CloseDestination();
             if (occlusion != null && swampSurface != null)
                 occlusion.RemoveScenery(swampSurface.transform);
+            if (swampSurface != null) laboratory.BindSwamp(false);
             swampSurface = null;
             swampWater = null;
             ruins = null;

@@ -84,6 +84,7 @@ namespace MonsterDigger.Editor
             SceneManager.SetActiveScene(scene);
             foreach (var old in scene.GetRootGameObjects().Where(o=>o.name=="Khepra")) Object.DestroyImmediate(old);
             var root = new GameObject("Khepra").transform;
+            Zone02GameplayAuthoring.EntranceSign(root, 4, Rim[0].y);
             var ground = MakeGround(Rim,Center,Blend,"Khepra dunes",Art);
             var sand = MaterialAt("Sand","Monster Digger/Desert Ground",Art);
             sand.SetTexture("_Sand",Texture("01_sand",false,Art));
