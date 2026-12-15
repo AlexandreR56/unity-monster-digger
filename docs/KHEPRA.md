@@ -6,13 +6,15 @@ Les captures sont locales dans Temp-agent. La vue globale est orthographique. Le
 
 ## Accès et production
 
-Démarrer dans Main. La défaite du Roi squelette ouvre Murka. Le marais n’avait ni rencontre ni pont sortant. La découverte de la porte en ruine existante déclenche maintenant l’ouverture du passage nord. Le groupe rejoint Khepra par le pont, puis peut revenir à son entrée par la carte. La fin du pont nord de Khepra reste barrée après la victoire.
+Démarrer dans Main. La défaite du Roi squelette ouvre Murka. Frankenstein garde la ruine et peut être contourné. La découverte de la porte en ruine existante déclenche maintenant l’ouverture du passage nord. Le groupe rejoint Khepra par le pont, puis peut revenir à son entrée par la carte. La victoire contre Setek ouvre le passage vers Sylva.
 
 - Le territoire conserve l’identifiant ancient-necropolis. La scène additive Zone04_AncientNecropolis est inscrite dans EditorBuildSettings. Les options de la carte sont ajoutées en fin d’énumération. Le schéma 7 accepte l’absence du champ inNecropolis.
 - Main reçoit les six fouilles sector4 et la tête équipée de Setek dans le catalogue. Le raccord de Murka modifie la rive nord, les collisions et la fermeture du passage. La scène d’Ossia reste inchangée. Les portails reprennent le prefab de pont, la serrure, les chaînes et les battants du Roi.
 - Les menus Tools / Monster Digger / Install Murka swamp et Install Khepra necropolis reconstruisent respectivement la rive de départ et la destination. NecropolisAuthoring et NecropolisDecor utilisent les fonctions de SwampAuthoring et des générateurs d’Ossia. En cas de reconstruction complète, faire Murka en premier. Sauvegarder les travaux avant tout lancement.
 - CemeteryTerritoryStreaming, CemeteryTapMovement, CemeteryRoyalCrossing, CemeteryMausoleum et CemeteryOcclusion gèrent le passage, la navigation et la caméra. Necropolis porte les rencontres et le tombeau. LaboratoryController et ArmyCombat activent le contenu avec la scène. GravediggerExploration, ArmySector, SwampWater, ExplorationEffects, CemeteryVoidParallax et WorldMap réutilisent les systèmes du projet.
 - L’agrandissement porte le terrain de 1 908 à 2 288 m² (+19,9 %), pour 5 661 triangles de surface. Les branches desservent le tombeau à l’ouest et le coffre à l’est. L’oasis ramène à la porte sud. Les UV du sable restent carrés, avec une répétition de 3,4 m.
+
+Les bordures regroupent 151 éléments supplémentaires en grès, dont des rochers et des pans de murs. Les 30 jarres partagent quatre maillages à dix côtés et le matériau Glazed stone. Les fragments restent au sol. Le NavMesh accessible mesure 1 841,43 m² après cet habillage.
 
 ## Manifeste
 

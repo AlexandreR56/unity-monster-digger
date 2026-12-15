@@ -90,6 +90,7 @@ namespace MonsterDigger.Editor
             if (old != null) Object.DestroyImmediate(old.gameObject);
 
             var root = new GameObject("Murka").transform;
+            Zone02GameplayAuthoring.EntranceSign(root, 3, Shore[0].y);
             var ground = MakeGround(Shore, Center, GroundBlend, "Murka ground");
             Render(root, ground, GroundMaterial());
             root.gameObject.AddComponent<MeshCollider>().sharedMesh = MakeFooting(Shore, Center, "Murka footing");
@@ -102,8 +103,10 @@ namespace MonsterDigger.Editor
                 Asset<ParticleSystem>(Jmo + "CFXR Water Ripples.prefab"),
                 Asset<ParticleSystem>(Jmo + "Variants/CFXR Water Splash (Smaller, No foam).prefab"));
 
+            effects.SetSplashHeight(.32f);
             NecropolisAuthoring.Crossing(cemetery, root, false);
             ConfigureFinds(main);
+            ConfigureBoss(main);
             ConfigureCrossing(cemetery);
             ConfigureMap();
             EditorSceneManager.SetActiveScene(main);
@@ -178,9 +181,9 @@ namespace MonsterDigger.Editor
             {
                 Vector2 delta = point - pool.center;
                 float r = delta.magnitude / Mathf.Max(pool.radii.x, pool.radii.y);
-                low = Mathf.Max(low, 1f - Mathf.SmoothStep(.58f, 1.38f, r));
+                low = Mathf.Max(low, Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(.58f, 1.38f, r)));
             }
-            float stone = (1f - Mathf.SmoothStep(.15f, 2.2f, route)) *
+            float stone = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(.15f, 2.2f, route)) *
                 Mathf.SmoothStep(.15f, .85f, Mathf.PerlinNoise(point.x * .47f, point.y * .31f)) * (1f - low * .72f);
             return new Color(low * .8f, plants * (.65f + .35f * mottling), stone, LanternGlow(point));
         }
@@ -217,12 +220,21 @@ namespace MonsterDigger.Editor
             return material;
         }
 
+        internal static Material MarshWaterMaterial()
+        {
+            // Khepra and Sylva still use the original shared water.
+            var material = MaterialAt("Murka bubbling pools", "Monster Digger/Swamp Surface");
+            material.EnableKeyword("_MARSH");
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         internal static void MakeWater(Transform root, SwampWater.Pool[] pools, Func<Vector2, float> glow, string prefix, string folder = Art)
         {
             const int segments = 48;
             float[] rings = { .62f, .83f, .94f, 1f };
             float[] opacity = { 1f, .91f, .64f, 0f };
-            var material = MaterialAt("Murka water", "Monster Digger/Swamp Surface");
+            var material = folder == Art ? MarshWaterMaterial() : MaterialAt("Murka water", "Monster Digger/Swamp Surface");
             for (int pond = 0; pond < pools.Length; pond++)
             {
                 SwampWater.Pool pool = pools[pond];
@@ -337,7 +349,8 @@ namespace MonsterDigger.Editor
             for (int i = 0; i < Lamps.Length; i++)
             {
                 var post = props.Place("gothic-lamppost", lighting, Lamps[i], 20f + i * 41f, 1.97f);
-                Transform glow = Group(post.transform, "Swamp lantern halo");
+                // QuickOutline walks the post hierarchy. Keep the transparent halo mesh outside it.
+                Transform glow = Group(lighting, "Swamp lantern halo");
                 glow.position = post.transform.position + Vector3.up * 1.32f;
                 glow.gameObject.AddComponent<FakeLightSource>().Configure(lightingProfile,
                     new Color(1f, .66f, .21f), 1.4f, .38f);
@@ -473,10 +486,38 @@ namespace MonsterDigger.Editor
             configured.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void ConfigureMap()
+        private const string BossId = "murka-frankenstein";
+        private static readonly Vector3 BossPosition = new(-.8f, 0f, 113.8f);
+        internal static Sprite FrankensteinPortrait =>
+            Asset<BodyPartDefinition>("Assets/MonsterDigger/Art/Creatures/Frankenstein_Head.asset").Icon;
+
+        internal static void ConfigureBoss(Scene main)
+        {
+            var sector = main.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ArmySector>()).Single();
+            sector.swampEncounters = new[]
+            {
+                new ArmySector.Encounter
+                {
+                    id = BossId, position = BossPosition, parts = Zone02GameplayAuthoring.Parts("Frankenstein"),
+                    health = 145, damage = 10, speed = 1.77f, awareness = 6.2f, leash = 7f,
+                    attackInterval = 1.92f, attackWindup = .74f, scale = 1.56f,
+                    boss = true, arrival = ArmySector.Arrival.Standing, arena = new Rect(-6.5f, 107f, 12f, 13f),
+                    reward = AnatomicalSlot.Head, victoryGold = 58
+                }
+            };
+            EditorSceneManager.MarkSceneDirty(main);
+        }
+
+        internal static void ConfigureMap()
         {
             var catalog = Asset<WorldMapCatalog>(MapPath);
             var swamp = catalog.territories.Single(area => area.id == CemeteryRoyalCrossing.DestinationId);
+            var art = Asset<WorldMapArt>("Assets/MonsterDigger/Resources/MonsterDigger/WorldMap.asset");
+            art.territories.Single(t => t.id == swamp.id).portrait = FrankensteinPortrait;
+            EditorUtility.SetDirty(art);
+            swamp.boss = "Frankenstein";
+            var boss = Landmark(BossId, swamp.boss, WorldMapCatalog.LandmarkKind.Boss, BossPosition);
+            boss.discoveryEncounter = "encounter/" + BossId;
             swamp.access = WorldMapCatalog.Access.RoyalGate;
             swamp.unlockHint = "Defeat the Skeleton King";
             swamp.worldBounds = new Rect(-25f, 78f, 50f, 48f);
@@ -485,16 +526,18 @@ namespace MonsterDigger.Editor
             {
                 Landmark("swamp-landing", "Swamp Landing", WorldMapCatalog.LandmarkKind.Waystone, SwampWater.Arrival),
                 Landmark("swamp-fungal-bank", "Fungal Bank", WorldMapCatalog.LandmarkKind.Waystone, new Vector3(-14f,0f,102.7f)),
-                Landmark("swamp-ruined-gate", "Ruined Gate", WorldMapCatalog.LandmarkKind.Waystone, new Vector3(-2.4f,0f,118.9f))
+                Landmark("swamp-ruined-gate", "Ruined Gate", WorldMapCatalog.LandmarkKind.Waystone, new Vector3(-2.4f,0f,118.9f)),
+                boss
             };
             swamp.objectives = swamp.landmarks.Select(point => new WorldMapCatalog.Objective
             {
-                kind = WorldMapCatalog.ObjectiveKind.Landmark, id = point.id
+                kind = point == boss ? WorldMapCatalog.ObjectiveKind.Encounter : WorldMapCatalog.ObjectiveKind.Landmark,
+                id = point == boss ? boss.discoveryEncounter : point.id
             }).Append(new WorldMapCatalog.Objective
             {
                 kind = WorldMapCatalog.ObjectiveKind.AnatomicalSlots, id = "sector3/dig-", count = Finds.Length
             }).ToArray();
-            swamp.anatomyFamilies = new[] { "Werewolf", "Mummy", "Golem" };
+            swamp.anatomyFamilies = new[] { "Werewolf", "Mummy", "Golem", "Frankenstein" };
             EditorUtility.SetDirty(catalog);
         }
 

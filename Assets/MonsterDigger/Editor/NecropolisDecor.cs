@@ -118,6 +118,79 @@ namespace MonsterDigger.Editor
                 }
             }
 
+            // Revolve the profile up the outside, over the lip and down into the hollow neck.
+            internal void Vessel(int style, float height, float radius)
+            {
+                const int sides = 10;
+                float y = 0, r = radius * .53f;
+                void Ring(float level, float width, int tile)
+                {
+                    float top = height * level, next = radius * width;
+                    Vector3 Point(int i, float h, float extent)
+                    {
+                        float a = (i + .5f) * (2 * Mathf.PI / sides);
+                        return new Vector3(Mathf.Sin(a) * extent, h, Mathf.Cos(a) * extent);
+                    }
+                    for (int i = 0; i < sides; i++)
+                    {
+                        int first = vertices.Count;
+                        float u = i % 5 * .2f;
+                        Add(Point(i, y, r), tile, u, 0);
+                        Add(Point(i + 1, y, r), tile, u + .2f, 0);
+                        Add(Point(i + 1, top, next), tile, u + .2f, 1);
+                        Add(Point(i, top, next), tile, u, 1);
+                        Triangle(faces, first, first + 1, first + 2);
+                        Triangle(faces, first, first + 2, first + 3);
+                    }
+                    y = top;
+                    r = next;
+                }
+                Ring(.07f,.64f,2);
+                Ring(.11f,.64f,5);
+                Ring(.35f,.92f,1);
+                Ring(.58f,1,style == 12 ? 4 : 3);
+                Ring(.64f,.97f,5);
+                if (style == 10)
+                {
+                    Ring(.7f,.91f,5);
+                    Course(.68f,.84f,.37f,.29f,6,8);
+                    Course(.7f,.78f,.21f,.14f,6,6,1.53f,0,-.17f);
+                    foreach (int side in new[]{-1,1})
+                    {
+                        Course(.8f,1.02f,.13f,.012f,6,5,.75f,.093f*side,.02f,0,.045f*side);
+                        Course(.782f,.813f,.054f,.04f,5,4,.72f,.082f*side,-.127f);
+                    }
+                    return;
+                }
+                Ring(.77f,.54f,1);
+                Ring(.89f,.49f,2);
+                Ring(.93f,.68f,5);
+                Ring(1,.68f,1);
+                Ring(1,.48f,5);
+                Ring(.70f,.39f,6);
+                Ring(.67f,0,6);
+                if (style != 11) return;
+                foreach (int side in new[]{-1,1})
+                {
+                    Vector3 Point(float x,float h,float z) => new(side*x*radius,h*height,z);
+                    for(int i=0;i<6;i++)
+                    {
+                        Vector3 Handle(int step,int corner)
+                        {
+                            float a = step * Mathf.PI / 6;
+                            float w = corner is 0 or 3 ? -.13f : .13f;
+                            return Point(.55f+(.59f+w)*Mathf.Sin(a),.73f+(.16f+w*.19f)*Mathf.Cos(a),corner<2?-.028f:.028f);
+                        }
+                        for(int j=0;j<4;j++)
+                        {
+                            int k=(j+1)%4;
+                            int a=side>0?i+1:i,b=side>0?i:i+1;
+                            Quad(Handle(a,j),Handle(b,j),Handle(b,k),Handle(a,k),5);
+                        }
+                    }
+                }
+            }
+
             internal Mesh Mesh(string name)=>SaveMesh("Khepra "+name,vertices,faces,uv,null,Art);
 
             internal GameObject Save(string name,Material material,Vector3 size)
@@ -220,6 +293,55 @@ namespace MonsterDigger.Editor
             return m.Save("Date palm",mat,new(.65f,2.4f,.55f));
         }
 
+        private static void PlaceRuin(CemeteryPropLibrary props,Material rock,Transform tall,string name,Vector2 point,float angle,Vector3 size)
+        {
+            var obj=props.Fit(name,tall,point,angle,size);
+            var mesh=obj.GetComponentInChildren<MeshRenderer>();
+            mesh.sharedMaterial=rock;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(mesh);
+            if(obj.GetComponentInChildren<Collider>()==null)
+            {
+                var collider=mesh.gameObject.AddComponent<BoxCollider>();
+                var bounds=mesh.GetComponent<MeshFilter>().sharedMesh.bounds;
+                collider.center=bounds.center;
+                collider.size=bounds.size*(name=="stone-wall"?.89f:.66f);
+            }
+        }
+
+        private static void DressRim(Transform tall, CemeteryPropLibrary props, Material rock)
+        {
+            var border = Node(tall, "Sandstone outcrops");
+            var rng = new System.Random(704);
+            float Range(float a,float b) => Mathf.Lerp(a,b,(float)rng.NextDouble());
+            // The original boulders mark vertices. Fill the intervening shelves, leaving both bridges clear.
+            for (int i=1;i<Rim.Length;i++)
+            {
+                if(i==19)continue;
+                var start=Rim[i];
+                var edge=Rim[(i+1)%Rim.Length]-start;
+                var along=edge.normalized;
+                var inward=new Vector2(-along.y,along.x);
+                float yaw=-Mathf.Atan2(along.y,along.x)*Mathf.Rad2Deg;
+                for(float step=Range(.82f,1.54f);step<edge.magnitude-.38f;)
+                {
+                    bool masonry=(i is 5 or 12 or 16 or 24 or 30 or 34) && step<1.6f;
+                    float width=masonry?2.45f:Range(1.05f,2.25f);
+                    var point=start+along*step+inward*Range(.03f,.42f);
+                    step+=width*Range(.77f,1.17f);
+                    if(Mathf.Abs(point.x)<3.45f || DistanceToRoutes(point,Roads)<2.1f ||
+                        Finds.Any(f=>Vector2.Distance(f,point)<2.6f))continue;
+                    float height=masonry?1.13f:width*Range(.48f,1.04f);
+                    string model=masonry?"stone-wall":width>1.62f?"rock-large":"rock-medium";
+                    PlaceRuin(props,rock,border,model,point,yaw+Range(-13,13),
+                        new Vector3(width,height,masonry?.74f:width*Range(.72f,.94f)));
+                    if(rng.Next(3)==0)continue;
+                    var chip=point+along*width*.46f+inward*Range(.48f,.84f);
+                    float size=Range(.48f,.89f);
+                    PlaceRuin(props,rock,border,"rock-small",chip,Range(0,360),new Vector3(size,size*.66f,size*.82f));
+                }
+            }
+        }
+
         private static void Dress(Transform root,Transform tall)
         {
             var mat=Glaze();
@@ -281,20 +403,9 @@ namespace MonsterDigger.Editor
 
             var props=new CemeteryPropLibrary();
             var rock=Stone();
-            void Ruin(string name,Vector2 point,float angle,Vector3 size)
-            {
-                var obj=props.Fit(name,tall,point,angle,size);
-                var mesh=obj.GetComponentInChildren<MeshRenderer>();
-                mesh.sharedMaterial=rock;
-                PrefabUtility.RecordPrefabInstancePropertyModifications(mesh);
-                if(obj.GetComponentInChildren<Collider>()==null)
-                {
-                    var collider=mesh.gameObject.AddComponent<BoxCollider>();
-                    var bounds=mesh.GetComponent<MeshFilter>().sharedMesh.bounds;
-                    collider.center=bounds.center;
-                    collider.size=bounds.size*(name=="stone-wall"?.89f:.66f);
-                }
-            }
+            void Ruin(string name,Vector2 point,float angle,Vector3 size) =>
+                PlaceRuin(props,rock,tall,name,point,angle,size);
+            DressRim(tall,props,rock);
             for(int i=2;i<Rim.Length;i++)
             {
                 if(i==19||i==20||i%6==4)continue;
@@ -388,13 +499,32 @@ namespace MonsterDigger.Editor
             var random=new System.Random(481);
             float Range(float a,float b)=>Mathf.Lerp(a,b,(float)random.NextDouble());
             var slabs=new Masonry();
+            var pottery=Node(root,"Temple offerings");
+            var pots=new Mesh[4];
+            for(int i=0;i<pots.Length;i++)
+            {
+                var vessel=new Masonry();
+                vessel.Vessel(10+i,new[]{1f,.72f,.43f,.39f}[i],new[]{.23f,.186f,.206f,.149f}[i]);
+                pots[i]=vessel.Mesh("Offering jar "+i);
+            }
+            void Jar(Vector2 p,int style)
+            {
+                var jar=Node(pottery,"Offering jar");
+                // Use the old card's random sample for yaw to keep the surrounding scatter stable.
+                jar.SetPositionAndRotation(At(p),Quaternion.Euler(0,Range(-32,32),0));
+                Render(jar,pots[style-10],glaze);
+                var outline=jar.gameObject.AddComponent<Outline>();
+                outline.OutlineMode=Outline.Mode.OutlineVisible;
+                outline.OutlineWidth=1.5f;
+                outline.OutlineColor=new Color32(46,24,49,255);
+            }
             var v=new List<Vector3>();
             var uv=new List<Vector2>();
             var colors=new List<Color>();
             var faces=new List<int>();
             void Card(Vector2 p,int tile,float size)
             {
-                bool upright=tile is >=4 and <=7 or >=10 and <=13 or 20;
+                bool upright=tile is >=4 and <=7 or 20;
                 Vector3 up=(upright?new Vector3(0,.89f,.45f):Vector3.forward)*size;
                 Vector3 right=Vector3.right*.5f*size;
                 Vector3 start=At(p)+Vector3.up*Range(.022f,.04f)-up*(upright?.16f:.5f);
@@ -425,7 +555,7 @@ namespace MonsterDigger.Editor
                     Card(p+new Vector2(-1.22f,.83f),21,1.54f);
                     Card(p+new Vector2(-.45f,.86f),22,1.02f);
                     Card(p+new Vector2(1.35f,-.24f),14,.84f);
-                    Card(p+new Vector2(1.59f,.24f),12,.83f);
+                    Jar(p+new Vector2(1.59f,.24f),12);
                 }
                 foreach(var p in new Vector2[]{new(-2,138),new(2,134),new(-2,131),new(1,145),new(-8,142),
                     new(-13,151),new(9,161),new(15,159),new(-16,156),new(2,163),new(5,150),new(-9,153)})
@@ -443,8 +573,8 @@ namespace MonsterDigger.Editor
                 foreach(var p in new Vector2[]{new(-19.5f,161),new(-15,161.7f),new(16,163),new(19.6f,163.7f),new(-4,177),new(4,177),new(-4,137),new(3.5f,137)})
                     if(p.y>=z0&&p.y<z0+9)
                     {
-                        Card(p,10,1.24f);Card(p+new Vector2(.55f,-.2f),11,.96f);
-                        Card(p+new Vector2(.96f,-.24f),13,.72f);
+                        Jar(p,10);Jar(p+new Vector2(.55f,-.2f),11);
+                        Jar(p+new Vector2(.96f,-.24f),13);
                     }
                 string label="Khepra details "+k;
                 Render(Node(root,label),SaveMesh(label,v,faces,uv,colors,Art),material);

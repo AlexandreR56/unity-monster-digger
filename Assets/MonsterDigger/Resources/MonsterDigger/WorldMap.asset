@@ -18,6 +18,7 @@ MonoBehaviour:
     illustration: {fileID: 21300000, guid: b0a18774796e8fe4483abbb73d1b5821, type: 3}
     silhouette: {fileID: 0}
     portrait: {fileID: 21300000, guid: b0a18774796e8fe4483abbb73d1b5821, type: 3}
+    portraitGlow: {r: 0.31764707, g: 0.5176471, b: 0.84705883, a: 1}
   - id: abandoned-cemetery
     illustration: {fileID: 21300000, guid: 0c2103f7570baf444bd21a828905e17c, type: 3}
     silhouette: {fileID: 21300000, guid: b7b628a232ad3b54db4eca69cd7850ee, type: 3}
@@ -26,7 +27,7 @@ MonoBehaviour:
   - id: putrid-swamp
     illustration: {fileID: 21300000, guid: 4b1e56410007e7743ac81c8f5c71df26, type: 3}
     silhouette: {fileID: 21300000, guid: 1b47d20f91a333743a44b3caad8f16ec, type: 3}
-    portrait: {fileID: 21300000, guid: 2438015919274db4888ead02e2f6f268, type: 3}
+    portrait: {fileID: 21300000, guid: 1bd7417f7d0e8a5499433a728fc473fb, type: 3}
     portraitGlow: {r: 0.647059, g: 0.345098, b: 0.894118, a: 1}
   - id: ancient-necropolis
     illustration: {fileID: 21300000, guid: ad6ccffcb621433428e21b92532c6aa5, type: 3}
@@ -42,26 +43,26 @@ MonoBehaviour:
     illustration: {fileID: 21300000, guid: 991826b5c7a6720448a73bbc6b3d1221, type: 3}
     silhouette: {fileID: 21300000, guid: a897bdb3ac745a842b84a9abe8c23559, type: 3}
     portrait: {fileID: 21300000, guid: 65d86c47e4d569b4eb2eb8ebed9eee8c, type: 3}
-    portraitGlow: {r: 1.000000, g: 0.713725, b: 0.219608, a: 1}
+    portraitGlow: {r: 1, g: 0.713725, b: 0.219608, a: 1}
   - id: titan-ruins
     illustration: {fileID: 21300000, guid: 0dd75ee0400b5f0409c80e1285e955da, type: 3}
     silhouette: {fileID: 21300000, guid: 1f0d7c6df2631ff48963922cadfeeb37, type: 3}
     portrait: {fileID: 21300000, guid: 434c4e41a5b1b1d41b703cd5d9d5e854, type: 3}
-    portraitGlow: {r: 0.149020, g: 0.392157, b: 0.705882, a: 1}
+    portraitGlow: {r: 0.14902, g: 0.392157, b: 0.705882, a: 1}
   - id: kingdom-of-the-dead
     illustration: {fileID: 21300000, guid: 0350e2ac14242ea4d94c128e9a57b6a1, type: 3}
     silhouette: {fileID: 21300000, guid: a4427f66337cd5944a8f571fbc964a91, type: 3}
     portrait: {fileID: 21300000, guid: 03c02b44636bcb742ac329491100f269, type: 3}
-    portraitGlow: {r: 0.278431, g: 0.945098, b: 0.674510, a: 1}
+    portraitGlow: {r: 0.278431, g: 0.945098, b: 0.67451, a: 1}
   player: {fileID: 21300000, guid: 2d9b37f1108fe55428e91f681e3488ee, type: 3}
   laboratory: {fileID: 21300000, guid: b01cdf4e9ac007345a4f6e1813c58154, type: 3}
   waystone: {fileID: 21300000, guid: c591a5e243d23f544bdb63b4f77df6be, type: 3}
   gate: {fileID: 21300000, guid: 869f8c7e95bbe4ea4b47c28684c397e1, type: 3}
   skull: {fileID: 21300000, guid: 406e22841bf02a3499f9f7837f81657a, type: 3}
-  portraitFrame: {fileID: 21300000, guid: 5cb6685a207f43144b7591c3027642e4, type: 3}
   lockFrame: {fileID: 21300000, guid: e9acbfc78e59847b4b400e1e7ef7b35d, type: 3}
   crown: {fileID: 21300000, guid: d102a6d421544904cbd900f82d252dcf, type: 3}
   fog: {fileID: 21300000, guid: b2148e30c279c5643beaed4c14ce2501, type: 3}
+  portraitFrame: {fileID: 21300000, guid: 5cb6685a207f43144b7591c3027642e4, type: 3}
   font: {fileID: 11400000, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}
   closeButton: {fileID: 5837543428093402800, guid: 12a46f265019e426ab7af5e1962a6c12, type: 3}
   actionButton: {fileID: 8513460832762561123, guid: 60de93d485773488faaa8da3c88d1634, type: 3}

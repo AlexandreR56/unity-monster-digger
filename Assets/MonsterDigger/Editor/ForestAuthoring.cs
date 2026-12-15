@@ -80,6 +80,7 @@ namespace MonsterDigger.Editor
             SceneManager.SetActiveScene(scene);
             foreach (var old in scene.GetRootGameObjects().Where(o=>o.name=="Sylva")) Object.DestroyImmediate(old);
             var root=new GameObject("Sylva").transform;
+            Zone02GameplayAuthoring.EntranceSign(root, 5, anchor.z);
             var rim=Shoreline(anchor);
             var center=Bake(new Vector2(0,56),anchor);
             var footing=MakeFooting(rim,center,"Sylva footing",Art);
@@ -121,6 +122,19 @@ namespace MonsterDigger.Editor
             Debug.Log($"[Sylva] Installed: {Zone02CompositionReview.Area(ground):F1} m², {ground.triangles.Length/3} triangles, {area.encounters.Length} encounters.");
             SceneManager.SetActiveScene(main);
 
+        }
+
+        internal static void TimberTomb(Transform tomb)
+        {
+            // Keep the lid independent and sample only the timber quadrant of the lodge atlas.
+            var wood = MaterialAt("Reliquary oak", "Universal Render Pipeline/Lit", Art);
+            wood.SetTexture("_BaseMap", Asset<Texture2D>(Art + "woodland-kit.png"));
+            wood.SetTextureScale("_BaseMap", new Vector2(.476f, .476f));
+            wood.SetTextureOffset("_BaseMap", new Vector2(.012f, .512f));
+            wood.SetFloat("_Smoothness", .12f);
+            EditorUtility.SetDirty(wood);
+            foreach (string part in new[] { "Base", "Lid" })
+                tomb.Find(part).GetComponent<MeshRenderer>().sharedMaterial = wood;
         }
 
         private static void SetupContent(Scene main,Scene cemetery,Transform root,WolfForest area,Vector3 anchor,
@@ -168,6 +182,7 @@ namespace MonsterDigger.Editor
             var lid=(Transform)cfg.FindProperty("tombLid").objectReferenceValue;
             var tomb=Object.Instantiate(lid.parent,root);
             tomb.name="Hunters' reliquary";
+            TimberTomb(tomb);
             tomb.position=At(new(-33,42),anchor);
             using var content=new SerializedObject(area);
             var vault=content.FindProperty("tomb");

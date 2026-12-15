@@ -76,6 +76,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal Dig[] digs;
         [SerializeField] internal Dig[] desertDigs = Array.Empty<Dig>();
         [SerializeField] internal Dig[] forestDigs = Array.Empty<Dig>();
+        public Encounter[] swampEncounters = Array.Empty<Encounter>();
         [SerializeField] internal Dig[] swampDigs = Array.Empty<Dig>();
         [SerializeField] internal GameObject gateBurst, hitBurst, soulBurst;
         [SerializeField] internal AudioSource sound;

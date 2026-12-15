@@ -147,7 +147,6 @@ namespace MonsterDigger.Editor
             Sprite skull = Stone(Items + "Skull.Png");
             Sprite sword = Stone(Items + "Sword_A.Png");
             Sprite energy = Stone(Items + "Energy.Png");
-            Sprite questIcon = Stone(Items + "Scroll.Png");
             Sprite gear = Stone(DemoIcons + "MenuIcon_Setting.Png");
 
             var joystick = scene.GetRootGameObjects()
@@ -181,9 +180,9 @@ namespace MonsterDigger.Editor
                 safe.gameObject.AddComponent<FoundationSafeArea>();
 
                 TMP_Text gold = BuildWallet(safe);
-                var (settings, quest) = BuildQuickActions(safe, gear, questIcon);
+                var settings = BuildSettingsShortcut(safe);
                 var (navigation, bag, footer) = BuildNavigation(safe, inventory, companion, energy);
-                Button[] shortcuts = navigation.Concat(new[] { quest, settings }).ToArray();
+                Button[] shortcuts = navigation.Append(settings).ToArray();
                 var pages = new GameObject[shortcuts.Length];
                 var closers = new Button[shortcuts.Length];
 
@@ -193,10 +192,10 @@ namespace MonsterDigger.Editor
                     Object.DestroyImmediate(demoPanel);
                 Stretch(modal);
                 var settingsPanel = modal.Find("Popup");
-                ConfigureSettings(settingsPanel, gear, out Slider sound, out Slider music, out closers[5]);
-                pages[5] = settingsPanel.gameObject;
+                ConfigureSettings(settingsPanel, gear, out Slider sound, out Slider music, out closers[4]);
+                pages[4] = settingsPanel.gameObject;
 
-                Sprite[] topics = { inventory, companion, sword, energy, questIcon };
+                Sprite[] topics = { inventory, companion, sword, energy };
                 for (int i = 0; i < topics.Length; i++)
                 {
                     RectTransform window = Instantiate("Prefabs_Component_Popups/Popup02", modal, shortcuts[i].name + " Page");
@@ -214,8 +213,6 @@ namespace MonsterDigger.Editor
                 Sprite locked = Picto("Lock");
                 for (int i = 1; i <= 3; i++)
                     AddIcon(pages[i].transform, "Locked", locked, new Vector2(0, -12), Vector2.one * 122f);
-                TMP_Text questCarried = Slot(pages[4].transform, "Carried", inventory, -135, null, "0/6");
-                TMP_Text questStored = Slot(pages[4].transform, "Stored", Stone(Items + "Scroll.Png"), 135);
                 modal.gameObject.SetActive(false);
 
                 var hud = root.AddComponent<ExplorationHud>();
@@ -227,7 +224,7 @@ namespace MonsterDigger.Editor
                     ("inventoryCell", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/Creatures/PolishUI/InventoryCell.png")),
                     ("bagCell", Stone("Components/Frame/frame_basicframe_square03_White.png")),
                     ("modal", modal.gameObject), ("gold", gold), ("bag", bag), ("bones", bones), ("skulls", skulls),
-                    ("rareSkulls", rareSkulls), ("questCarried", questCarried), ("questStored", questStored),
+                    ("rareSkulls", rareSkulls),
                     ("sound", sound), ("music", music), ("footer", footer)
                 })
                     binding.FindProperty(key).objectReferenceValue = value;
@@ -312,13 +309,8 @@ namespace MonsterDigger.Editor
             var result = new Button[names.Length];
             for (int i = 0; i < names.Length; i++)
             {
-                var card = Instantiate(Frames + "Frame_ItemFrame01_Demo_" + variants[i], menu, names[i]);
-                Anchor(card, new Vector2((i + .5f) / names.Length, .5f), Middle, Vector2.zero, 1.33f);
-                var button = card.gameObject.AddComponent<Button>();
-                button.targetGraphic = card.GetComponent<Image>();
-                button.targetGraphic.raycastTarget = true;
-                button.navigation = new Navigation { mode = Navigation.Mode.None };
-                ConfigureNavigationIcon(card, icons[i], i == 1 ? 115f : i == 2 ? 108f : 0f);
+                var button = NavigationButton(menu, names[i], variants[i], icons[i], i == 1 ? 115f : i == 2 ? 108f : 0f);
+                Anchor((RectTransform)button.transform, new Vector2((i + .5f) / names.Length, .5f), Middle, Vector2.zero, 1.33f);
                 result[i] = button;
             }
             TMP_Text count = Badge(result[0].transform, Vector2.zero, "0/6", 1f);
@@ -332,36 +324,21 @@ namespace MonsterDigger.Editor
             return (result, count, frame);
         }
 
-        private static (Button Settings, Button Quest) BuildQuickActions(Transform safe, Sprite gear, Sprite scroll)
+        private static Button NavigationButton(Transform parent, string name, string variant, Sprite icon, float size)
         {
-            var panel = Stretch(Instantiate(Demo + "Buttons_MainMenu_Group", safe, "Quick Actions"));
-            panel.GetComponent<HorizontalLayoutGroup>().enabled = false;
-            foreach (Transform area in panel)
-                area.gameObject.SetActive(area.name is "Setting_Area" or "Mission_Area");
-            Button settings = PlaceQuickAction(panel.Find("Setting_Area"), "Settings", gear, -81f);
-            Button quest = PlaceQuickAction(panel.Find("Mission_Area"), "Quests", scroll, -205f);
-            var style = (Image)settings.targetGraphic;
-            var questFrame = (Image)quest.targetGraphic;
-            questFrame.sprite = style.sprite;
-            questFrame.color = style.color;
-            quest.colors = settings.colors;
-            return (settings, quest);
+            var card = Instantiate(Frames + "Frame_ItemFrame01_Demo_" + variant, parent, name);
+            var button = card.gameObject.AddComponent<Button>();
+            button.targetGraphic = card.GetComponent<Image>();
+            button.targetGraphic.raycastTarget = true;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            ConfigureNavigationIcon(card, icon, size);
+            return button;
         }
 
-        private static Button PlaceQuickAction(Transform area, string name, Sprite icon, float y)
+        internal static Button BuildSettingsShortcut(Transform safe)
         {
-            Anchor((RectTransform)area, TopLeft, Middle, new Vector2(84, y), 1f);
-            var button = area.GetComponentInChildren<Button>();
-            button.name = name;
-            Anchor((RectTransform)button.transform, Middle, Middle, Vector2.zero, .72f);
-            Image pictogram = button.transform.Find("MenuIcon").GetComponent<Image>();
-            Anchor(pictogram.rectTransform, Middle, Middle, Vector2.zero, 1f);
-            pictogram.rectTransform.sizeDelta = Vector2.one * 132f;
-            SwapIcon(pictogram, icon);
-            Transform notification = button.transform.Find("Notify_Warning");
-            if (notification != null)
-                notification.gameObject.SetActive(false);
-            HideDemoText(button.transform);
+            var button = NavigationButton(safe, "Settings", "Brown", Stone(Items + "Setting.Png"), 99f);
+            Anchor((RectTransform)button.transform, TopLeft, Middle, new Vector2(84f, -81f), 1f);
             return button;
         }
 

@@ -28,7 +28,7 @@ des territoires et des rencontres restent ceux de la sauvegarde.
 | --- | --- | --- |
 | Cimetière sécurisé | Luma | — |
 | Cimetière abandonné | Ossia | Ossor |
-| Marais putride | Murka | Grumo |
+| Marais putride | Murka | Frankenstein |
 | Nécropole antique | Khepra | Setek |
 | Forêt maudite | Sylva | Varko |
 | Terres infernales | Ignis | Azrak |
@@ -46,7 +46,7 @@ Les étoiles du ciel sont décoratives.
   se retire et le cadenas disparaît.
 - Murka s’ouvre avec le reçu du Roi squelette. Découvrir l’arrivée du pont
   dans le marais active sa destination de voyage. Murka comptabilise trois
-  lieux et six types de pièces déterrées. [Murka](MURKA.md)
+  lieux, six types de pièces déterrées et la victoire sur Frankenstein. [Murka](MURKA.md)
 - [Khepra](KHEPRA.md) se déverrouille à la porte en ruine de Murka. La carte compte six emplacements anatomiques, l’arrivée, l’oasis, le tombeau, le coffre et Setek.
 - Les quatre autres territoires restent des aperçus. Les portraits des boss
   gardent leurs couleurs sur la carte et dans la fiche de chaque zone.
