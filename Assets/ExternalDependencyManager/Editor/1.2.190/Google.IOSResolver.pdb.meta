@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: 881335d96ef842c3a49fcaa779ab4418
+labels:
+- gvh
+- gvh_rename_to_disable
+- gvh_version-1.2.190
+- gvhp_exportpath-ExternalDependencyManager/Editor/1.2.190/Google.IOSResolver.pdb
+- gvhp_targets-editor
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
