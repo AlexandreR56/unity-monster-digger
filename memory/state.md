@@ -1,5 +1,16 @@
 # État courant
 
+- La finalisation du monde 2 utilise quatre comportements pour les rencontres
+  ordinaires, un réveil depuis la terre et des positions de mêlée réparties
+  autour des ennemis. Le crâne d’un ennemi est placé à gauche de sa barre de
+  vie. Le remplissage part du bord gauche et découvre le fond gris à mesure
+  que la vie baisse. Les deux sarcophages partagent le corps corrigé dans
+  Blender avec un fond sous le rebord. La fouille conserve la surprise à la
+  découverte et les étoiles à la réussite. Le fondu du décor réutilise le
+  système d’occultation du cimetière. L’écriteau ZONE 2 est au-dessus de
+  l’arche du pont. La suite de la recette en jeu est reprise par l’utilisateur.
+  [Intégration et recette](../docs/ZONE_02_FINAL_POLISH.md)
+
 - Les fouilles ne font plus surgir de ver, en zone sûre comme en combat.
   Les ressources 3D sont conservées. [Army V1](../docs/ARMY_V1.md)
 
@@ -38,8 +49,12 @@
   Les fenêtres du HUD, la carte et la boutique conservent leur croix et
   ajoutent un bouton de fermeture en bas. Recette sur mobile à faire.
 - Sac dans Main. L’icône Backpack est commune au HUD, aux quêtes et au
-  marchand. BagView montre les pièces transportées
-  dans les cadres du laboratoire, avec une corbeille TheStone par pièce.
+  marchand. BagView affiche les illustrations existantes à 133 % de leur
+  taille précédente, sur des cases blanches ou gris clair. Les liserés sont
+  épais de 12 unités UI et reflètent la rareté des définitions de pièce.
+  Ils sont gris neutre pour Common, verts pour Uncommon, bleus pour Rare
+  et violets pour Epic.
+  Chaque pièce conserve sa corbeille TheStone.
   Le schéma 7 de cemetery-finds conserve la position et le temps de jeu
   restant sur 120 s. Seules les 30 dernières secondes sont affichées
   au-dessus des pièces jetées. Sortir du rayon de ramassage puis revenir avec une

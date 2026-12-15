@@ -15,12 +15,16 @@ namespace MonsterDigger.Creatures
             internal ArmySector.Encounter Setup;
             internal CreatureLocomotion Motion;
             internal Transform Root;
-            internal SpriteRenderer Warning, Health;
+            internal Transform Status;
+            internal SpriteRenderer Health;
             internal CreatureArmy.Member Target;
             internal int HealthPoints;
             internal float AttackTime, Cooldown, HitTime, FallTime, ForgetTime;
             internal float RiseTime;
-            internal Quaternion SpawnOrientation;
+            internal Vector3 Home, PatrolEnd;
+            internal bool PatrolOutbound = true;
+            internal bool Emerged, PatrolChecked;
+            internal int TestedMeleeSlots, OpenMeleeSlots;
             internal bool Awakened;
             internal bool Shooting;
             internal bool ThreatensPlayer, Returning, Defeated, Dormant;
@@ -29,11 +33,15 @@ namespace MonsterDigger.Creatures
         }
 
         private const float StrikeDuration = .58f, ImpactAt = .27f;
+        private const float HealthBarWidth = .70f, HealthBarHeight = .06f;
         private const float Reach = 1.15f, RecallRange = 7.5f, EngageRange = 5.25f;
+        private const int MeleeSlots = 8;
+        private static readonly Vector3[] MeleeDirections = BuildMeleeDirections();
         private readonly ArmySector sector;
         private readonly CreatureArmy army;
         private readonly PlayerMovement player;
         private readonly CharacterController playerCollider;
+        private readonly CemeteryTapMovement navigation;
         private readonly GravediggerExploration exploration;
         private readonly LaboratoryRevival revival;
         private readonly MonsterRigBinder template;
@@ -55,6 +63,7 @@ namespace MonsterDigger.Creatures
             this.army = army;
             this.player = player;
             playerCollider = player.GetComponent<CharacterController>();
+            navigation = sector.GetComponent<CemeteryTapMovement>();
             this.exploration = exploration;
             this.revival = revival;
             this.template = template;
@@ -88,7 +97,8 @@ namespace MonsterDigger.Creatures
                     AwardVictoryGold(setup, setup.position, false);
                     continue;
                 }
-                var heading = setup.boss ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
+                bool ready = setup.arrival is ArmySector.Arrival.Standing or ArmySector.Arrival.Patrol;
+                var heading = Quaternion.Euler(0f, setup.boss ? 180f : ready ? 0f : setup.arrivalHeading, 0f);
                 var rig = CreatureArmy.CreateRig(template, sector.transform, setup.position, heading, setup.parts);
                 rig.name = setup.id;
                 rig.transform.localScale *= setup.scale;
@@ -102,16 +112,15 @@ namespace MonsterDigger.Creatures
                 var enemy = new Enemy
                 {
                     Setup = setup, Motion = motion, Root = rig.transform, HealthPoints = setup.health,
-                    Awakened = setup.arrival == ArmySector.Arrival.Standing,
-                    SpawnOrientation = Quaternion.Euler(0f, 170f, 0f)
+                    Awakened = ready, Dormant = true, Home = setup.position
                 };
                 if (!enemy.Awakened)
                 {
-                    motion.Rise(setup.arrival, setup.position, enemy.SpawnOrientation, 0f);
+                    motion.Rise(setup.arrival, 0f, setup.slowEmergence);
                     motion.SetFill(Color.black);
                 }
-                enemy.Warning = Billboard(setup.boss ? sector.bossIcon : sector.dangerIcon, enemy.Root, "Danger", .38f);
-                enemy.Health = HealthBar(enemy.Root, setup.boss);
+                CreateStatus(enemy);
+                enemy.Root.gameObject.SetActive(false);
                 enemies.Add(enemy);
             }
         }
@@ -263,32 +272,37 @@ namespace MonsterDigger.Creatures
                 float playerDistance = Distance(position, enemy.Position);
                 if (scan)
                 {
+                    enemy.TestedMeleeSlots = enemy.OpenMeleeSlots = 0;
                     bool dormant = !sector.Laboratory.CombatTerritoryResident ||
-                        (playerDistance > 29f && Distance(enemy.Setup.position, enemy.Position) < .7f);
+                        (playerDistance > 29f && (enemy.Setup.arrival == ArmySector.Arrival.Patrol ||
+                            Distance(enemy.Home, enemy.Position) < .7f));
                     if (enemy.Dormant != dormant)
                     {
                         enemy.Dormant = dormant;
-                        enemy.Root.gameObject.SetActive(!dormant);
+                        enemy.Root.gameObject.SetActive(!dormant &&
+                            (enemy.Setup.arrival != ArmySector.Arrival.Buried || enemy.Emerged));
                     }
                 }
                 if (enemy.Dormant)
                     continue;
-                if (!enemy.Awakened && !TickArrival(enemy, playerDistance, playerSafe, dt))
+                if (!enemy.Awakened && !TickArrival(enemy, playerDistance, playerSafe, scan, dt))
                     continue;
 
-                bool exceedsLeash = Distance(enemy.Position, enemy.Setup.position) > enemy.Setup.leash ||
-                    Distance(position, enemy.Setup.position) > enemy.Setup.leash + 2f;
-                if (playerSafe || exceedsLeash || !enemy.Setup.InArena(position))
+                bool patrol = enemy.Setup.arrival == ArmySector.Arrival.Patrol;
+                bool pursuing = enemy.ThreatensPlayer || enemy.Target != null;
+                bool exceedsLeash = Distance(enemy.Position, enemy.Home) > enemy.Setup.leash ||
+                    ((!patrol || pursuing) && Distance(position, enemy.Home) > enemy.Setup.leash + 2f);
+                if ((playerSafe && (!patrol || pursuing)) || exceedsLeash || !enemy.Setup.InArena(position))
                 {
                     Forget(enemy);
                     enemy.Returning = true;
                 }
-                else if (enemy.Returning && Distance(enemy.Position, enemy.Setup.position) < .55f)
+                else if (enemy.Returning && Distance(enemy.Position, enemy.Home) < .55f)
                 {
                     enemy.Returning = false;
                     enemy.ForgetTime = 1.25f;
                 }
-                if (enemy.Setup.boss && enemy.Returning && Distance(enemy.Position, enemy.Setup.position) < .55f)
+                if (enemy.Setup.boss && enemy.Returning && Distance(enemy.Position, enemy.Home) < .55f)
                     enemy.HealthPoints = enemy.Setup.health;
 
                 enemy.Cooldown -= dt;
@@ -301,7 +315,7 @@ namespace MonsterDigger.Creatures
                 bool allyValid = target != null && !target.Record.Defeated && !target.Recalling &&
                     sector.CanFightAt(target.Position);
                 bool engaged = !enemy.Returning && !playerSafe && (allyValid || enemy.ThreatensPlayer);
-                Vector3 goal = engaged ? (allyValid ? target.Position : position) : enemy.Setup.position;
+                Vector3 goal = engaged ? (allyValid ? target.Position : position) : IdleGoal(enemy, scan);
                 Vector3 delta = CreatureArmy.Horizontal(goal - enemy.Position);
                 float melee = Reach * enemy.Setup.scale;
                 float ranged = enemy.Motion.ShotRange;
@@ -339,34 +353,87 @@ namespace MonsterDigger.Creatures
                     continue;
                 }
 
+                float speed = !engaged && patrol ? .72f : enemy.Setup.speed;
                 Vector3 step = delta.sqrMagnitude > stop * stop ?
-                    CreatureArmy.Step(enemy.Position, delta, Mathf.Min(delta.magnitude, enemy.Setup.speed * dt)) : Vector3.zero;
+                    CreatureArmy.Step(enemy.Position, delta, Mathf.Min(delta.magnitude, speed * dt)) : Vector3.zero;
                 if (!sector.CanFightAt(enemy.Position + step) || !enemy.Setup.InArena(enemy.Position + step))
                     step = Vector3.zero;
-                if (enemy.Setup.boss && step.sqrMagnitude < .000001f)
-                    enemy.Motion.StandGuard(dt);
+                if ((enemy.Setup.boss || engaged) && step.sqrMagnitude < .000001f)
+                    enemy.Motion.StandGuard(engaged ? goal : enemy.Position, dt, enemy.Setup.boss);
                 else
                     enemy.Motion.UpdateEscort(step, 1.2f, 2.45f, dt);
             }
         }
 
-        private bool TickArrival(Enemy enemy, float distance, bool playerSafe, float dt)
+        private Vector3 IdleGoal(Enemy enemy, bool scan)
         {
+            if (enemy.Setup.arrival != ArmySector.Arrival.Patrol)
+                return enemy.Home;
+            if (enemy.Returning)
+                return enemy.Home;
+            if (!enemy.PatrolChecked && scan && (navigation == null || navigation.EnsureNavigationReady()))
+            {
+                enemy.PatrolChecked = true;
+                Vector2 offset = enemy.Setup.patrolOffset;
+                Vector3 end = enemy.Home + new Vector3(offset.x, 0f, offset.y);
+                if (sector.CanFightAt(end) && exploration.CanExcavateAt(end) &&
+                    (navigation == null || (navigation.TrySampleWalkable(enemy.Home, .52f, out Vector3 start) &&
+                        navigation.TrySampleWalkable(end, .40f, out end) && navigation.HasWalkableSegment(start, end))) &&
+                    CreatureArmy.Clear(enemy.Home, (end - enemy.Home).normalized, Distance(end, enemy.Home)))
+                    enemy.PatrolEnd = end;
+                else
+                    enemy.PatrolEnd = enemy.Home;
+            }
+            if (!enemy.PatrolChecked)
+                return enemy.Home;
+            Vector3 destination = enemy.PatrolOutbound ? enemy.PatrolEnd : enemy.Home;
+            if (Distance(enemy.Position, destination) > .4f)
+                return destination;
+            enemy.PatrolOutbound = !enemy.PatrolOutbound;
+            return enemy.PatrolOutbound ? enemy.PatrolEnd : enemy.Home;
+        }
+
+        private bool TickArrival(Enemy enemy, float distance, bool playerSafe, bool scan, float dt)
+        {
+            var setup = enemy.Setup;
+            bool buried = setup.arrival == ArmySector.Arrival.Buried;
             if (enemy.RiseTime <= 0f)
             {
-                if (playerSafe || distance > enemy.Setup.awareness ||
-                    !ClearStrike(enemy.Setup.position, player.transform.position, playerCollider))
+                if (!scan || playerSafe || distance > setup.awareness ||
+                    !ClearStrike(enemy.Home, player.transform.position, playerCollider))
                     return false;
-                Play(enemy.Setup.arrival == ArmySector.Arrival.Buried ? sector.soulBurst : sector.hitBurst,
-                    enemy.Setup.position + Vector3.up * .32f, sector.defeatClip);
-                enemy.Warning.enabled = true;
+                int rising = 0;
+                foreach (var other in enemies)
+                    if (!other.Dormant && !other.Awakened && other.RiseTime > 0f)
+                        rising++;
+                if (rising >= sector.simultaneousArrivals)
+                    return false;
+                if (navigation != null)
+                {
+                    if (!navigation.EnsureNavigationReady() ||
+                        !navigation.TrySampleWalkable(enemy.Home, .52f, out var floor) ||
+                        !exploration.CanExcavateAt(floor))
+                        return false;
+                    enemy.Root.position = enemy.Home = floor;
+                }
+                if (buried)
+                    exploration.DisturbGrave(enemy.Home, false);
             }
             enemy.RiseTime += dt;
-            float duration = enemy.Setup.arrival == ArmySector.Arrival.Slumped ? 1.08f : .78f;
-            float progress = Mathf.Clamp01((enemy.RiseTime - .16f) / duration);
-            enemy.Motion.Rise(enemy.Setup.arrival, enemy.Setup.position, enemy.SpawnOrientation, progress);
-            enemy.Motion.SetFill(Color.Lerp(new Color(.53f, .20f, .91f), new Color(.19f, .16f, .13f), progress));
-            enemy.Awakened = progress >= 1f;
+            float lead = buried ? (setup.slowEmergence ? .57f : .33f) : .08f;
+            float duration = setup.arrivalDuration > lead + .26f ? setup.arrivalDuration :
+                buried ? (setup.slowEmergence ? 1.92f : 1.55f) : 1.15f;
+            if (enemy.RiseTime < lead)
+                return false;
+            if (buried && !enemy.Emerged)
+            {
+                enemy.Emerged = true;
+                enemy.Root.gameObject.SetActive(true);
+                exploration.DisturbGrave(enemy.Home, true);
+            }
+            float progress = Mathf.Clamp01((enemy.RiseTime - lead) / (duration - lead - .19f));
+            enemy.Motion.Rise(setup.arrival, progress, setup.slowEmergence);
+            enemy.Awakened = enemy.RiseTime >= duration;
             return enemy.Awakened;
         }
 
@@ -385,6 +452,7 @@ namespace MonsterDigger.Creatures
             if (member.Recalling || safe)
             {
                 member.Target = null;
+                member.AttackSlot = -1;
                 member.AttackTime = 0f;
                 return false;
             }
@@ -393,6 +461,7 @@ namespace MonsterDigger.Creatures
             {
                 member.AttackTime = 0f;
                 member.Target = null;
+                member.AttackSlot = -1;
                 if (scanTime < .16f - dt)
                     return false;
                 member.Target = FindThreat(member.Position, position);
@@ -400,24 +469,39 @@ namespace MonsterDigger.Creatures
             var enemy = member.Target;
             if (enemy == null)
                 return false;
-            goal = enemy.Position;
+            Vector3 target = enemy.Position;
             float melee = Reach + (enemy.Setup.scale - 1f) * .22f;
-            float distanceToEnemy = Distance(member.Position, goal);
+            float distanceToEnemy = Distance(member.Position, target);
             if (member.AttackTime <= 0f)
                 member.Shooting = member.Motion.ShotRange > melee && distanceToEnemy > melee;
             float reach = member.Shooting ? member.Motion.ShotRange : melee;
-            bool inRange = distanceToEnemy <= reach && ClearStrike(member.Position, goal);
-            if (inRange && member.StrikeCooldown <= 0f && member.AttackTime <= 0f)
+            bool inRange = distanceToEnemy <= reach && ClearStrike(member.Position, target);
+            goal = target;
+            if (member.AttackTime <= 0f)
             {
-                member.AttackTime = .001f;
-                member.StrikeCooldown = Mathf.Lerp(1.38f, .8f, Mathf.InverseLerp(6, 22, member.Record.speed))
-                    * (member.Shooting ? 1.24f : member.Motion.StrikeDelay);
+                bool positioned = true;
+                if (member.Shooting)
+                {
+                    member.AttackSlot = -1;
+                    if (inRange) goal = member.Position;
+                }
+                else
+                {
+                    goal = MeleeGoal(member, enemy, melee, out bool waiting);
+                    positioned = !waiting && Distance(member.Position, goal) < .44f;
+                }
+                if (positioned && inRange && member.StrikeCooldown <= 0f)
+                {
+                    member.AttackTime = .001f;
+                    member.StrikeCooldown = Mathf.Lerp(1.38f, .8f, Mathf.InverseLerp(6, 22, member.Record.speed))
+                        * (member.Shooting ? 1.24f : member.Motion.StrikeDelay);
+                }
             }
             if (member.AttackTime > 0f)
             {
                 float previous = member.AttackTime;
                 member.AttackTime += dt;
-                member.Motion.Attack(goal, member.AttackTime / StrikeDuration, dt, member.Shooting);
+                member.Motion.Attack(target, member.AttackTime / StrikeDuration, dt, member.Shooting);
                 if (inRange && previous < ImpactAt && member.AttackTime >= ImpactAt)
                 {
                     if (member.Shooting) PlayShot(member.Position);
@@ -427,9 +511,77 @@ namespace MonsterDigger.Creatures
                     member.AttackTime = 0f;
                 return true;
             }
-            if (inRange)
-                goal = member.Position;
             return false;
+        }
+
+        private Vector3 MeleeGoal(CreatureArmy.Member member, Enemy enemy, float reach, out bool waiting)
+        {
+            int reserved = 0;
+            foreach (var other in army.Members)
+                if (other != member && other.Target == enemy && other.AttackSlot >= 0 &&
+                    !other.Recalling && !other.Record.Defeated)
+                    reserved |= 1 << other.AttackSlot;
+
+            float radius = reach * .79f;
+            Vector3 target = enemy.Position;
+            int current = member.AttackSlot;
+            if (current >= 0 && (reserved & (1 << current)) == 0 &&
+                CanUseSlot(enemy, current, radius))
+            {
+                waiting = false;
+                return target + MeleeDirections[current] * radius;
+            }
+
+            member.AttackSlot = -1;
+            Vector3 goal = target;
+            float best = float.MaxValue;
+            for (int i = 0; i < MeleeSlots; i++)
+            {
+                if ((reserved & (1 << i)) != 0)
+                    continue;
+                Vector3 candidate = target + MeleeDirections[i] * radius;
+                float score = (candidate - member.Position).sqrMagnitude;
+                if (score >= best || !CanUseSlot(enemy, i, radius))
+                    continue;
+                best = score;
+                goal = candidate;
+                member.AttackSlot = i;
+            }
+            waiting = member.AttackSlot < 0 && reserved != 0;
+            if (waiting)
+            {
+                Vector3 outward = CreatureArmy.Horizontal(member.Position - target).normalized;
+                return target + outward * (reach + .62f);
+            }
+            // A narrow passage may only leave room for a direct approach.
+            if (member.AttackSlot < 0 && Distance(member.Position, target) <= reach)
+                return member.Position;
+            return goal;
+        }
+
+        private bool CanUseSlot(Enemy enemy, int slot, float radius)
+        {
+            int bit = 1 << slot;
+            if ((enemy.TestedMeleeSlots & bit) != 0)
+                return (enemy.OpenMeleeSlots & bit) != 0;
+            enemy.TestedMeleeSlots |= bit;
+            Vector3 direction = MeleeDirections[slot];
+            Vector3 candidate = enemy.Position + direction * radius;
+            bool usable = sector.CanFightAt(candidate) && enemy.Setup.InArena(candidate) &&
+                exploration.CanExcavateAt(candidate) &&
+                (candidate - player.transform.position).sqrMagnitude > .45f &&
+                CreatureArmy.Clear(enemy.Position, direction, radius);
+            if (usable)
+                enemy.OpenMeleeSlots |= bit;
+            return usable;
+        }
+
+        private static Vector3[] BuildMeleeDirections()
+        {
+            var directions = new Vector3[MeleeSlots];
+            for (int i = 0; i < directions.Length; i++)
+                directions[i] = Quaternion.Euler(0f, i * (360f / MeleeSlots), 0f) * Vector3.forward;
+            return directions;
         }
 
         private Enemy FindThreat(Vector3 origin, Vector3 leader)
@@ -503,7 +655,7 @@ namespace MonsterDigger.Creatures
             }
             enemy.Defeated = true;
             enemy.FallTime = .48f;
-            enemy.Warning.enabled = enemy.Health.enabled = false;
+            enemy.Status.gameObject.SetActive(false);
             Play(sector.soulBurst, enemy.Position + Raised, null);
         }
 
@@ -530,6 +682,7 @@ namespace MonsterDigger.Creatures
             exploration.DefeatMonster(member.Record, sector.freeRecoverySeconds);
             member.HitTime = .54f;
             member.Target = null;
+            member.AttackSlot = -1;
             member.AttackTime = 0f;
             Play(sector.soulBurst, member.Position + Raised, sector.defeatClip);
         }
@@ -568,35 +721,57 @@ namespace MonsterDigger.Creatures
 
         private void UpdateDisplay(Enemy enemy, bool engaged)
         {
-            enemy.Warning.enabled = (enemy.ThreatensPlayer || enemy.Setup.boss) && !enemy.Defeated;
-            enemy.Health.enabled = engaged;
             bool preparing = enemy.Setup.attackWindup > 0f && enemy.AttackTime > 0f &&
                 enemy.AttackTime < ImpactAt + enemy.Setup.attackWindup;
             enemy.Motion.SetFill(enemy.HitTime > 0f ? new Color(.92f, .29f, .27f) :
                 preparing ? new Color(.83f, .26f, .91f) : new Color(.20f, .12f, .15f));
-            var rotation = Quaternion.LookRotation(exploration.View.transform.forward, exploration.View.transform.up);
-            enemy.Warning.transform.rotation = rotation;
-            enemy.Health.transform.rotation = rotation;
-            enemy.Health.transform.localScale = new Vector3(.7f * enemy.HealthPoints / enemy.Setup.health, .06f, 1f);
+            bool visible = engaged || enemy.Setup.boss;
+            if (enemy.Status.gameObject.activeSelf != visible)
+                enemy.Status.gameObject.SetActive(visible);
+            if (!visible)
+                return;
+
+            enemy.Status.rotation = exploration.View.transform.rotation;
+            float width = HealthBarWidth * Mathf.Clamp01((float)enemy.HealthPoints / enemy.Setup.health);
+            var fill = enemy.Health.transform;
+            fill.localScale = new Vector3(width, HealthBarHeight, 1f);
+            fill.localPosition = Vector3.left * ((HealthBarWidth - width) * .5f);
         }
 
-        private static SpriteRenderer Billboard(Sprite icon, Transform root, string name, float width)
+        private void CreateStatus(Enemy enemy)
+        {
+            bool boss = enemy.Setup.boss;
+            var status = new GameObject("Combat status").transform;
+            status.SetParent(enemy.Root, false);
+            status.localPosition = Vector3.up * (boss ? 2.05f : 1.55f);
+            enemy.Status = status;
+
+            Vector3 barSize = new(HealthBarWidth, HealthBarHeight, 1f);
+            var track = StatusSprite(status, "Lost health", SpriteUtility.White);
+            track.transform.localScale = barSize;
+            track.color = new Color(.40f, .40f, .40f);
+
+            enemy.Health = StatusSprite(status, "Remaining health", SpriteUtility.White);
+            enemy.Health.transform.localScale = barSize;
+            enemy.Health.color = boss ? new Color(.94f, .59f, .13f) : new Color(.88f, .19f, .21f);
+            enemy.Health.sortingOrder = track.sortingOrder + 1;
+
+            Sprite icon = boss ? sector.bossIcon : sector.dangerIcon;
+            if (icon != null)
+            {
+                const float iconWidth = .27f;
+                var warning = StatusSprite(status, "Enemy emblem", icon);
+                warning.transform.localScale = Vector3.one * (iconWidth / icon.bounds.size.x);
+                warning.transform.localPosition = Vector3.left * (HealthBarWidth * .5f + iconWidth * .5f + .06f);
+            }
+            status.gameObject.SetActive(false);
+        }
+
+        private static SpriteRenderer StatusSprite(Transform parent, string name, Sprite sprite)
         {
             var renderer = new GameObject(name).AddComponent<SpriteRenderer>();
-            renderer.transform.SetParent(root, false);
-            renderer.transform.localPosition = Vector3.up * 1.73f;
-            renderer.sprite = icon;
-            if (icon != null)
-                renderer.transform.localScale = Vector3.one * (width / icon.bounds.size.x);
-            renderer.enabled = false;
-            return renderer;
-        }
-
-        private SpriteRenderer HealthBar(Transform root, bool boss)
-        {
-            var renderer = Billboard(SpriteUtility.White, root, "Health", 1f);
-            renderer.transform.localPosition = Vector3.up * (boss ? 2.05f : 1.55f);
-            renderer.color = boss ? new Color(.94f, .59f, .13f) : new Color(.88f, .19f, .21f);
+            renderer.transform.SetParent(parent, false);
+            renderer.sprite = sprite;
             return renderer;
         }
 
@@ -622,11 +797,20 @@ namespace MonsterDigger.Creatures
                 {
                     var instance = Object.Instantiate(effect, sector.transform);
                     instance.name = effect.name;
+                    if (effect == sector.hitBurst || effect == sector.soulBurst)
+                    {
+                        instance.transform.localScale *= effect == sector.hitBurst ? .62f : .52f;
+                        foreach (var system in instance.GetComponentsInChildren<ParticleSystem>(true))
+                        {
+                            var main = system.main;
+                            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+                        }
+                    }
                     particle = instance.GetComponent<ParticleSystem>();
                     foreach (var behaviour in instance.GetComponentsInChildren<CartoonFX.CFXR_Effect>(true))
                     {
                         behaviour.clearBehavior = CartoonFX.CFXR_Effect.ClearBehavior.None;
-                        if (effect == sector.hitBurst)
+                        if (effect == sector.hitBurst || effect == sector.soulBurst)
                             behaviour.animatedLights = Array.Empty<CartoonFX.CFXR_Effect.AnimatedLight>();
                     }
                     if (particle == null)

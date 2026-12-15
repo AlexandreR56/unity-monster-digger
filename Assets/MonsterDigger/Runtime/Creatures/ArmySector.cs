@@ -8,7 +8,7 @@ namespace MonsterDigger.Creatures
     [DisallowMultipleComponent]
     public sealed class ArmySector : MonoBehaviour
     {
-        public enum Arrival { Standing, Slumped, Buried, Scattered }
+        public enum Arrival { Standing, Dormant, Buried, Resting, Patrol }
 
         [Serializable]
         public sealed class Encounter
@@ -26,6 +26,10 @@ namespace MonsterDigger.Creatures
             public AnatomicalSlot reward = AnatomicalSlot.Torso;
             public bool boss;
             public Arrival arrival;
+            [Range(0f, 360f)] public float arrivalHeading = 170f;
+            [Min(0f)] public float arrivalDuration;
+            public bool slowEmergence;
+            public Vector2 patrolOffset;
             [Min(0)] public int victoryGold;
             [Min(0)] public float attackWindup;
             public Rect arena;
@@ -90,6 +94,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal bool offerRewardedRecovery;
         [SerializeField] internal bool protectBridgeFromCombat;
         [SerializeField] internal float combatSouthEdge = 23.2f;
+        [SerializeField, Min(1)] internal int simultaneousArrivals = 1;
         internal LaboratoryController Laboratory { get; set; }
         internal Vector3 GatePosition { get; private set; }
         internal bool RecoveryInReach => CreatureArmy.Horizontal(exploration.PlayerPosition - exploration.LaboratoryEntrance)

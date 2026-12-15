@@ -17,6 +17,7 @@ namespace MonsterDigger.Creatures
         private readonly float workerRadius;
         private readonly BodyPartDefinition[] rewards;
         private readonly Vector3 lidRest;
+        private readonly float lidGroundOffset;
         private readonly List<CreatureArmy.Member> workers = new();
         private float progress;
         private bool opened;
@@ -36,6 +37,8 @@ namespace MonsterDigger.Creatures
             rewards = setup?.rewards ?? new[] { sector.tombReward };
             rewardId = setup?.id ?? RewardId;
             lidRest = lid.localPosition;
+            float lowering = lid.parent.position.y + .018f - lid.GetComponent<Renderer>().bounds.min.y;
+            lidGroundOffset = lid.parent.InverseTransformVector(Vector3.up * lowering).y;
             Reset();
         }
 
@@ -93,7 +96,8 @@ namespace MonsterDigger.Creatures
                     break;
                 }
                 if (opened)
-                    combat.Play(sector.gateBurst, lid.position, sector.gateClip);
+                    combat.Play(sector.gateBurst,
+                        new Vector3(lid.position.x, root.position.y + .08f, lid.position.z), sector.gateClip);
                 else
                     progress = .92f;
             }
@@ -132,8 +136,11 @@ namespace MonsterDigger.Creatures
 
         private void MoveLid()
         {
-            float eased = Mathf.SmoothStep(0f, 1f, progress);
-            lid.localPosition = lidRest + new Vector3(eased * 1.17f, eased * .10f, 0f);
+            float slide = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .68f, progress));
+            float lift = .10f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .22f, progress));
+            float fall = Mathf.InverseLerp(.69f, .96f, progress);
+            float height = Mathf.Lerp(lift, lidGroundOffset, fall * fall);
+            lid.localPosition = lidRest + new Vector3(slide * 1.17f, height, 0f);
         }
 
         private string DropId(int index) => index == 0 ? rewardId : rewardId + "/" + (index + 1);

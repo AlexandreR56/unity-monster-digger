@@ -133,6 +133,7 @@ namespace MonsterDigger.Exploration
         }
 
         internal void ShowDanger() => effects.React(ExplorationEffects.Reaction.Surprise, .6f);
+        internal void DisturbGrave(Vector3 position, bool erupting) => effects.DisturbGrave(position, erupting);
         internal void ShowDefeat() => effects.React(ExplorationEffects.Reaction.Surprise, 1.1f);
 
         internal bool HasCombatDrop(string id) => activeSites.Exists(site => site.SiteId == id);
@@ -274,7 +275,10 @@ namespace MonsterDigger.Exploration
         {
             suspended = value;
             if (value)
+            {
                 CancelDig();
+                effects.DismissReaction();
+            }
             RefreshSearchPresentation();
         }
 
@@ -386,6 +390,8 @@ namespace MonsterDigger.Exploration
             }
             if (!BagFull)
                 AdvanceDig(dt);
+            else
+                CancelDig();
             RefreshCarriedDisplay();
         }
 
@@ -533,7 +539,6 @@ namespace MonsterDigger.Exploration
                 RefreshSearchPresentation();
                 effects.EquipShovel();
                 effects.Focus(true);
-                effects.React(ExplorationEffects.Reaction.Focus, .44f);
             }
             if (!CanDig(digging))
             {
@@ -566,7 +571,7 @@ namespace MonsterDigger.Exploration
                 {
                     Vector3 contact = tools.ShovelImpactPoint();
                     contact.y = digging.Surface.y;
-                    effects.Hit(contact, last, digging.SoilTint, stroke == 0);
+                    effects.Hit(contact, last, digging.SoilTint);
                     digging.ShowImpact(stroke + 1);
                 }
                 if (previousStroke < release && currentStroke >= release)
@@ -580,7 +585,7 @@ namespace MonsterDigger.Exploration
                 completed.SetStage(Stage.Unearthed, null, 0, true);
                 revealedReward = completed;
                 Commit();
-                effects.Unearth(completed);
+                effects.Unearth(completed, dug: true);
             }
         }
 
@@ -605,7 +610,7 @@ namespace MonsterDigger.Exploration
             DistanceSquared(player.transform.position, site.Surface) <= digReach * digReach &&
             CanExcavateAt(site.Surface) && CanExcavateAt(player.transform.position);
 
-        private bool CanExcavateAt(Vector3 position) =>
+        internal bool CanExcavateAt(Vector3 position) =>
             territoryStreaming == null || territoryStreaming.CanExcavateAt(position);
 
         private void CancelDig()
@@ -615,12 +620,14 @@ namespace MonsterDigger.Exploration
                 return;
             digging.ResetDig();
             digging = null;
+            effects.DismissReaction();
             effects.Focus(false);
             tools.Search();
         }
 
         private void FinishPresentationOnDeparture(ExcavationSite site)
         {
+            effects.DismissReaction();
             effects.DismissRewardPresentation();
             if (!BagFull && site.Accessible && DistanceSquared(player.transform.position, site.Surface) <= PickupRangeSquared)
             {

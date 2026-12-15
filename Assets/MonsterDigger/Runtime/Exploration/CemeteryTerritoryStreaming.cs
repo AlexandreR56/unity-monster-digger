@@ -141,7 +141,7 @@ namespace MonsterDigger.Exploration
             {
                 var wallet = laboratory.Sector.economy;
                 var coins = wallet.GetComponent<CoinRewardFeedback>();
-                if (occlusion != null) occlusion.AddScenery(territorySurface.transform, 1.3f);
+                if (occlusion != null) occlusion.AddScenery(territorySurface.transform, CanFadeCemeteryProp);
                 foreach (var chest in territorySurface.GetComponentsInChildren<GuardedCemeteryChest>())
                     chest.Bind(exploration, wallet, coins);
                 foreach (var mausoleum in territorySurface.GetComponentsInChildren<CemeteryMausoleum>())
@@ -157,6 +157,19 @@ namespace MonsterDigger.Exploration
             retryAfter = Time.unscaledTime + 2f;
             Debug.LogError("[Monster Digger] The abandoned cemetery loaded without its ground collider.", this);
             if (territory.isLoaded) UnloadTerritory();
+        }
+
+        private bool CanFadeCemeteryProp(Transform mesh)
+        {
+            for (Transform node = mesh; node != territorySurface.transform && node != null; node = node.parent)
+            {
+                string label = node.name;
+                if (label is "Entrance arch" or "Royal arch" or "West walls" or "East walls" or
+                    "SkeletalWarriorStatue" or "TwistedDeadTree" or "hooded-angel-statue" ||
+                    label.StartsWith("dead-tree-", System.StringComparison.Ordinal))
+                    return true;
+            }
+            return false;
         }
 
         private void UnloadTerritory()

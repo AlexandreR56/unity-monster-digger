@@ -28,6 +28,22 @@ namespace MonsterDigger.Editor
         private static readonly Vector3 TombPosition = new Vector3(10.7f, 0f, 53.8f);
         private static readonly Vector3 ChestPosition = new Vector3(13.2f, 0f, 40.1f);
         private static readonly Vector3 WaystonePosition = new Vector3(2.6f, 0f, 26.1f);
+        private static readonly Vector3 BridgeSignPosition = new Vector3(0f, 5.94f, 25.32f);
+
+        [MenuItem("Tools/Monster Digger/Apply Zone 02 encounter staging")]
+        public static void ApplyEncounterStaging()
+        {
+            if (Application.isBatchMode && SceneManager.GetActiveScene().path != MainPath)
+                EditorSceneManager.OpenScene(MainPath);
+            Scene main = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlayingOrWillChangePlaymode || main.path != MainPath || main.isDirty)
+                throw new InvalidOperationException("Open saved Main in Edit Mode.");
+            using var data = new SerializedObject(Object.FindAnyObjectByType<ArmySector>());
+            ConfigureEncounterStaging(data.FindProperty("encounters"));
+            data.ApplyModifiedPropertiesWithoutUndo();
+            if (!EditorSceneManager.SaveScene(main))
+                throw new IOException("Could not save the Zone 02 encounters.");
+        }
 
         [MenuItem("Tools/Monster Digger/Install Zone 02 gameplay")]
         public static void Install()
@@ -147,20 +163,21 @@ namespace MonsterDigger.Editor
             var encounters = data.FindProperty("encounters");
             encounters.arraySize = 6;
             WriteEncounter(encounters.GetArrayElementAtIndex(0), "first-skeleton", new Vector3(-2.2f, 0f, 27.1f),
-                Parts("Skeleton"), 16, 3, 1.62f, 4f, 6f, 1.52f, 1f, AnatomicalSlot.Head, ArmySector.Arrival.Slumped);
+                Parts("Skeleton"), 16, 3, 1.62f, 4f, 6f, 1.52f, 1f, AnatomicalSlot.Head, ArmySector.Arrival.Buried);
             WriteEncounter(encounters.GetArrayElementAtIndex(1), "wild-skeleton", new Vector3(11.25f, 0f, 39.1f),
-                Parts("Skeleton"), 26, 4, 1.75f, 4.1f, 7f, 1.35f, 1f, AnatomicalSlot.LeftArm, ArmySector.Arrival.Standing);
+                Parts("Skeleton"), 26, 4, 1.75f, 4.1f, 7f, 1.35f, 1f, AnatomicalSlot.LeftArm, ArmySector.Arrival.Patrol);
             WriteEncounter(encounters.GetArrayElementAtIndex(2), "corrupted-frankenstein", new Vector3(-10.2f, 0f, 36.3f),
-                Parts("Skeleton"), 34, 6, 1.54f, 3.5f, 7f, 1.46f, 1.08f, AnatomicalSlot.Torso, ArmySector.Arrival.Buried);
+                Parts("Skeleton"), 34, 6, 1.54f, 3.5f, 7f, 1.46f, 1.08f, AnatomicalSlot.Torso, ArmySector.Arrival.Dormant);
             WriteEncounter(encounters.GetArrayElementAtIndex(3), "grave-hybrid", new Vector3(-10.4f, 0f, 51.3f),
                 Parts("VioletSkeletonWarrior"), 55, 9, 1.56f, 4.6f, 9f, 1.26f, 1.08f, AnatomicalSlot.LeftArm,
-                ArmySector.Arrival.Scattered);
+                ArmySector.Arrival.Resting);
             var boss = Parts("Skeleton");
             boss[(int)AnatomicalSlot.Torso] = Parts("Golem")[(int)AnatomicalSlot.Torso];
             WriteEncounter(encounters.GetArrayElementAtIndex(4), "skeleton-king", BossPosition, boss,
                 168, 19, 1.43f, 4.8f, 9f, 1.65f, 1.58f, AnatomicalSlot.Torso, ArmySector.Arrival.Standing, true);
             WriteEncounter(encounters.GetArrayElementAtIndex(5), GuardId, new Vector3(14.25f, 0f, 42.35f),
                 Parts("SkeletonPirate"), 36, 5, 1.83f, 5.1f, 8f, 1.44f, 1f, AnatomicalSlot.RightArm, ArmySector.Arrival.Standing);
+            ConfigureEncounterStaging(encounters);
 
             var digs = data.FindProperty("digs");
             digs.arraySize = 10;
@@ -171,6 +188,37 @@ namespace MonsterDigger.Editor
             var lid = (Transform)data.FindProperty("tombLid").objectReferenceValue;
             lid.parent.position = TombPosition;
             data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void ConfigureEncounterStaging(SerializedProperty encounters)
+        {
+            for (int i = 0; i < encounters.arraySize; i++)
+            {
+                var entry = encounters.GetArrayElementAtIndex(i);
+                switch (entry.FindPropertyRelative("id").stringValue)
+                {
+                    case "first-skeleton":
+                        Stage(ArmySector.Arrival.Buried, new Vector3(2.85f, 0f, 31.9f), 205f);
+                        break;
+                    case "wild-skeleton":
+                        Stage(ArmySector.Arrival.Patrol, new Vector3(8.35f, 0f, 39.65f), 0f);
+                        entry.FindPropertyRelative("patrolOffset").vector2Value = new Vector2(.48f, 1.8f);
+                        break;
+                    case "corrupted-frankenstein":
+                        Stage(ArmySector.Arrival.Dormant, new Vector3(-10.2f, 0f, 36.3f), 147f);
+                        break;
+                    case "grave-hybrid":
+                        Stage(ArmySector.Arrival.Resting, new Vector3(-12.15f, 0f, 51.25f), 65f);
+                        break;
+                }
+
+                void Stage(ArmySector.Arrival arrival, Vector3 position, float heading)
+                {
+                    entry.FindPropertyRelative("arrival").enumValueIndex = (int)arrival;
+                    entry.FindPropertyRelative("position").vector3Value = position;
+                    entry.FindPropertyRelative("arrivalHeading").floatValue = heading;
+                }
+            }
         }
 
         private static void AssignDig(SerializedProperty digs, int index, Vector3 position, string family,
@@ -308,11 +356,11 @@ namespace MonsterDigger.Editor
             var padlock = props.Place(SectorGateAuthoring.Padlock, group, new Vector2(1f, 70.48f), 0f, .52f);
             padlock.transform.localPosition += Vector3.up * 1.12f;
             var message = Caption(group, font, "Defeat the King", new Vector3(1f, 2.55f, 70.09f), 2f, .79f);
-            var sign = Caption(group, font, "ZONE 2", new Vector3(-2.65f, 1.76f, 24.34f), 1.25f, .56f);
+            var sign = Caption(group, font, "ZONE 2", BridgeSignPosition, 1.25f, .56f);
             sign.name = "Zone 02 sign";
             var portrait = AssetDatabase.LoadAssetAtPath<Sprite>(
                 "Assets/MonsterDigger/Art/UI/WorldMap/boss_portraits/01_skeleton_king.png");
-            Emblem(group, portrait, new Vector3(-2.65f, 2.31f, 24.45f), .55f);
+            Emblem(group, portrait, BridgeSignPosition + new Vector3(0f, .55f, .11f), .55f);
 
             var focus = CemeteryMapAuthoring.Group(group, "Mausoleum camera focus");
             focus.position = new Vector3(-3.3f, 0f, 64.3f);

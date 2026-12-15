@@ -137,6 +137,22 @@ namespace MonsterDigger.Exploration
                 pendingDestination = target;
         }
 
+        internal bool EnsureNavigationReady() => isActiveAndEnabled && PrepareNavigation();
+
+        internal bool TrySampleWalkable(Vector3 point, float radius, out Vector3 position)
+        {
+            if (instance.valid && NavMesh.SamplePosition(point, out var hit, radius, filter))
+            {
+                position = hit.position;
+                return true;
+            }
+            position = point;
+            return false;
+        }
+
+        internal bool HasWalkableSegment(Vector3 start, Vector3 end) =>
+            instance.valid && !NavMesh.Raycast(start, end, out _, filter);
+
         private bool PrepareNavigation()
         {
             if (bake != null && !bake.isDone)

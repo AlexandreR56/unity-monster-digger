@@ -47,6 +47,7 @@ namespace MonsterDigger.Exploration
         private ButtonPressBounce bagPulse;
         private Vector3 bagScale;
         [SerializeField] private Sprite inventoryCell, trash;
+        [SerializeField] private Sprite bagCell;
         private BagView bagView;
         private CompanionList companions;
         private readonly System.Collections.Generic.List<TMP_Text> countdowns = new();
@@ -286,7 +287,7 @@ namespace MonsterDigger.Exploration
                 pages[i].SetActive(i == page);
             if (page == 0)
             {
-                bagView ??= new BagView(exploration, pages[0].transform, inventoryCell,
+                bagView ??= new BagView(exploration, (RectTransform)pages[0].transform, bagCell,
                     payRecovery.image.sprite, trash, gold.font);
                 bagView.Open();
             }

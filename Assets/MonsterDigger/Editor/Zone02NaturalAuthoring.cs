@@ -18,6 +18,7 @@ namespace MonsterDigger.Editor
         private const string Blockout = "Assets/MonsterDigger/Art/Cemetery/Zone02Blockout/";
         private const string GroundDetail = "Assets/MonsterDigger/Art/Cemetery/Polish/GroundDetails.mat";
         private const string RootName = "Natural cemetery composition";
+        private const string RemainsName = "Decorative remains";
         private static readonly Vector2 GroundCenter = new(0f, 46f);
 
         // The two bridge connections keep the authored shore points. The other points follow the
@@ -86,6 +87,27 @@ namespace MonsterDigger.Editor
             }
         }
 
+        [MenuItem("Tools/Monster Digger/Place decorative remains in Zone 02")]
+        public static void InstallRemains()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Run the composition in Edit Mode.");
+            Scene zone = SceneManager.GetSceneByPath(ScenePath);
+            bool opened = !zone.isLoaded;
+            if (opened) zone = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            if (zone.isDirty) throw new InvalidOperationException("Save Zone 02 before updating the remains.");
+            try
+            {
+                Transform terrain = zone.GetRootGameObjects().Single(root => root.GetComponent<MeshCollider>() != null).transform;
+                DressRemains(terrain.Find(RootName));
+                if (!EditorSceneManager.SaveScene(zone)) throw new IOException("Unable to save the decorative remains.");
+            }
+            finally
+            {
+                if (opened && !zone.isDirty) EditorSceneManager.CloseScene(zone, true);
+            }
+        }
+
         internal static void Compose(Transform terrain)
         {
             const string parent = "Assets/MonsterDigger/Art/Cemetery/Zone02";
@@ -107,9 +129,51 @@ namespace MonsterDigger.Editor
             BuildVerge(root, terrain, decals);
             BuildPaths(root);
             DressPlaces(root, decals);
+            DressRemains(root);
             CreateRenderer(root, "Zone 02 painted ground details", decals.Mesh("Zone 02 painted ground details"),
                 AssetDatabase.LoadAssetAtPath<Material>(GroundDetail));
             Debug.Log($"[Zone 02 composition] Plateau area {Zone02CompositionReview.Area(terrain.GetComponent<MeshFilter>().sharedMesh):0.00} m².");
+        }
+
+        private static void DressRemains(Transform root)
+        {
+            const string props = "Assets/3D Props - Adorable Items/Adorable 3D Items/Prefabs/";
+            var skull = AssetDatabase.LoadAssetAtPath<GameObject>(props + "skull.prefab");
+            var bone = AssetDatabase.LoadAssetAtPath<GameObject>(props + "bone.prefab");
+            if (skull == null || bone == null) throw new InvalidOperationException("The existing skull and bone props are required.");
+            Transform previous = root.Find(RemainsName);
+            if (previous != null) Object.DestroyImmediate(previous.gameObject);
+            Transform remains = CemeteryMapAuthoring.Group(root, RemainsName);
+            foreach (var (position, yaw) in new[]
+            {
+                (new Vector3(-3.56f, 0f, 26.31f), 37f),
+                (new Vector3(-11.12f, 0f, 39.5f), 154f),
+                (new Vector3(-13.65f, 0f, 50.55f), 272f)
+            })
+            {
+                Transform heap = CemeteryMapAuthoring.Group(remains, "Bones by the gravestone");
+                heap.SetLocalPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+                PlaceRemainsMesh(heap, skull, new Vector3(-.14f, 0f, .03f), 16f, .24f);
+                PlaceRemainsMesh(heap, bone, new Vector3(.13f, 0f, -.06f), 55f, .29f);
+                PlaceRemainsMesh(heap, bone, new Vector3(.10f, 0f, .15f), -37f, .25f);
+                var outline = heap.gameObject.AddComponent<Outline>();
+                outline.OutlineMode = Outline.Mode.OutlineVisible;
+                outline.OutlineWidth = 1.5f;
+                outline.OutlineColor = new Color(.075f, .04f, .105f);
+            }
+        }
+
+        private static void PlaceRemainsMesh(Transform parent, GameObject prefab, Vector3 position, float angle, float size)
+        {
+            Transform prop = CemeteryMapAuthoring.Group(parent, prefab.name);
+            Mesh mesh = prefab.GetComponent<MeshFilter>().sharedMesh;
+            Bounds bounds = mesh.bounds;
+            float scale = size / Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+            prop.SetLocalPositionAndRotation(position + Vector3.up * (.02f - bounds.min.y * scale),
+                Quaternion.Euler(0f, angle, 0f));
+            prop.localScale = Vector3.one * scale;
+            prop.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            prop.gameObject.AddComponent<MeshRenderer>().sharedMaterials = prefab.GetComponent<MeshRenderer>().sharedMaterials;
         }
 
         private static void BuildPlateau(Transform terrain)

@@ -8,8 +8,10 @@ namespace MonsterDigger.Exploration
     public sealed class ExplorationEffects : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer impactPuff;
+        private SpriteRenderer emergencePuff;
         [SerializeField] private FakeLightSource rewardHalo;
         private float impactAge;
+        private float emergencePuffAge;
         private float rewardAge, rewardDuration;
         private Color rewardColor;
         private ExcavationSite backdropReward;
@@ -40,6 +42,7 @@ namespace MonsterDigger.Exploration
         private float kick;
         private bool focus;
         private Color puffTint;
+        private static readonly Color EmergenceTint = new(.83f, .64f, .49f, .78f);
         [SerializeField] private bool shovelHaptics = true;
         internal Camera View => view;
 
@@ -77,15 +80,10 @@ namespace MonsterDigger.Exploration
                     Mathf.SmoothStep(0f, 1f, (rewardDuration - rewardAge) / .22f);
                 rewardHalo.SetLight(rewardColor, .37f + glow * .20f, glow * .67f);
             }
-            if (impactPuff != null && impactPuff.enabled)
-            {
-                impactAge += dt;
-                float puffProgress = Mathf.Clamp01(impactAge / .26f);
-                impactPuff.enabled = puffProgress < 1;
-                impactPuff.transform.localScale = Vector3.one * (.33f + .62f * puffProgress);
-                puffTint.a = .75f * (1 - puffProgress) * (1 - puffProgress);
-                impactPuff.color = puffTint;
-            }
+            UpdatePuff(impactPuff, ref impactAge, dt, .26f, .33f, .95f, puffTint);
+            UpdatePuff(emergencePuff, ref emergencePuffAge, dt, .64f, .72f, 1.66f, EmergenceTint);
+            if (dt <= 0f)
+                DismissReaction();
             if (faceElapsed >= faceDuration)
                 return;
             faceElapsed += dt;
@@ -167,17 +165,14 @@ namespace MonsterDigger.Exploration
             }
         }
 
-        internal void Hit(Vector3 point, bool last, Color soil, bool first)
+        internal void Hit(Vector3 point, bool last, Color soil)
         {
             kick = last ? .92f : .6f;
             if (impactPuff != null)
             {
-                impactPuff.transform.SetPositionAndRotation(point + Vector3.up * .17f, view.transform.rotation);
-                impactPuff.transform.localScale = Vector3.one * .33f;
                 puffTint = Color.Lerp(Color.white, soil, .65f);
-                impactPuff.color = puffTint;
-                impactPuff.enabled = true;
-                impactAge = 0f;
+                puffTint.a = .75f;
+                ShowPuff(impactPuff, point + Vector3.up * .17f, ref impactAge, .33f, puffTint);
             }
             Emit(dust, point + Vector3.up * .05f, last ? 15 : 10, soil * new Color(1f, .70f, .53f),
                 fragmentScale: last ? 1.58f : 1.38f);
@@ -185,7 +180,45 @@ namespace MonsterDigger.Exploration
                 Vector3.up * .44f, last ? 2.75f : 2.20f);
             Play(strikeSound, (last ? .92f : 1.07f) + Mathf.Sin(Time.time * 5.7f) * .04f, last ? 1f : .78f);
             if (shovelHaptics) DigHaptic();
-            if (first) React(Reaction.Effort, .57f);
+        }
+
+        internal void DisturbGrave(Vector3 point, bool erupting)
+        {
+            if (erupting && impactPuff != null)
+            {
+                if (emergencePuff == null)
+                {
+                    emergencePuff = Instantiate(impactPuff, impactPuff.transform.parent);
+                    emergencePuff.name = "Emergence dust";
+                }
+                ShowPuff(emergencePuff, point + Vector3.up * .21f, ref emergencePuffAge, .72f, EmergenceTint);
+            }
+            Emit(dust, point + Vector3.up * .07f, erupting ? 26 : 6,
+                new Color(.73f, .52f, .36f), erupting ? Vector3.up * .45f : Vector3.zero,
+                erupting ? 1.8f : .65f);
+            Play(strikeSound, erupting ? .76f : .9f, erupting ? .66f : .24f);
+        }
+
+        private void ShowPuff(SpriteRenderer sprite, Vector3 position, ref float age, float scale, Color tint)
+        {
+            sprite.transform.SetPositionAndRotation(position, view.transform.rotation);
+            sprite.transform.localScale = Vector3.one * scale;
+            sprite.color = tint;
+            sprite.enabled = true;
+            age = 0f;
+        }
+
+        private static void UpdatePuff(SpriteRenderer sprite, ref float age, float dt, float duration,
+            float initialSize, float finalSize, Color tint)
+        {
+            if (sprite == null || !sprite.enabled)
+                return;
+            age += dt;
+            float progress = Mathf.Clamp01(age / duration);
+            sprite.enabled = progress < 1f;
+            sprite.transform.localScale = Vector3.one * Mathf.Lerp(initialSize, finalSize, progress);
+            tint.a *= (1f - progress) * (1f - progress);
+            sprite.color = tint;
         }
 
         internal void EquipShovel() => Play(pickupSound, .80f, .25f);
@@ -197,7 +230,7 @@ namespace MonsterDigger.Exploration
             Emit(dust, point, last ? 8 : 6, soil, forward - side);
         }
 
-        internal void Unearth(ExcavationSite site)
+        internal void Unearth(ExcavationSite site, bool dug = false)
         {
             Vector3 reward = site.RewardCenter;
             bool rare = site.ShowcaseRare;
@@ -217,7 +250,7 @@ namespace MonsterDigger.Exploration
             Emit(sparks, reward - Vector3.up * .28f, rare ? 22 : 14,
                 rare ? new Color(.92f, .45f, 1f) : new Color(1f, .8f, .33f));
             Play(discoverySound, rare ? 1.25f : .97f, 1f);
-            if (rare)
+            if (dug || rare)
                 React(Reaction.Delight, .57f);
         }
 
@@ -382,10 +415,12 @@ namespace MonsterDigger.Exploration
             DismissRewardPresentation();
             if (impactPuff != null)
                 impactPuff.enabled = false;
+            if (emergencePuff != null)
+                emergencePuff.enabled = false;
             if (wave != null) wave.enabled = false;
             if (halo != null) halo.enabled = false;
             if (detectorLight != null) detectorLight.Hide();
-            if (expression != null) expression.enabled = false;
+            DismissReaction();
             if (view != null && CameraFovIsAdjusted)
                 view.fieldOfView = baseFov;
             fovOffset = 0f;

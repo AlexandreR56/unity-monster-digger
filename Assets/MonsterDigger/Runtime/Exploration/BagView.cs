@@ -1,4 +1,5 @@
 using Brototo.Gameplay;
+using MonsterDigger.Creatures;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,14 +9,19 @@ namespace MonsterDigger.Exploration
     internal sealed class BagView
     {
         private readonly GravediggerExploration exploration;
-        private readonly Transform panel;
+        private readonly RectTransform panel;
         private readonly Sprite frame, button, trash;
         private readonly TMP_Text hint;
         private readonly System.Collections.Generic.List<Slot> slots = new();
+        private const float BorderThickness = 12f;
+        private static readonly Color32 CommonBorder = new(145, 145, 145, 255);
+        private static readonly Color32 EmptyBorder = new(180, 180, 180, 160);
+        private static readonly Color32 FilledBackground = new(248, 248, 248, 255);
+        private static readonly Color32 EmptyBackground = new(229, 229, 229, 210);
 
         private sealed class Slot
         {
-            internal Image cell, picture;
+            internal Image cell, background, picture;
             internal Button discard;
             internal ExcavationSite item;
 
@@ -23,13 +29,21 @@ namespace MonsterDigger.Exploration
             {
                 item = site;
                 picture.enabled = site != null;
-                picture.sprite = site?.Anatomy?.Icon;
+                var part = site?.Anatomy;
+                picture.sprite = part?.Icon;
                 discard.gameObject.SetActive(site != null);
-                cell.color = new Color(.78f, .69f, .86f, site == null ? .38f : 1f);
+                background.color = site == null ? EmptyBackground : FilledBackground;
+                cell.color = site == null ? EmptyBorder : part?.Rarity switch
+                {
+                    PartRarity.Uncommon => new Color32(68, 153, 102, 255),
+                    PartRarity.Rare => new Color32(61, 133, 216, 255),
+                    PartRarity.Epic => new Color32(155, 83, 207, 255),
+                    _ => CommonBorder
+                };
             }
         }
 
-        internal BagView(GravediggerExploration exploration, Transform panel, Sprite frame,
+        internal BagView(GravediggerExploration exploration, RectTransform panel, Sprite frame,
             Sprite button, Sprite trash, TMP_FontAsset font)
         {
             this.exploration = exploration;
@@ -38,7 +52,7 @@ namespace MonsterDigger.Exploration
             this.button = button;
             this.trash = trash;
             hint = Rect("Discard hint", panel, 710, 72).gameObject.AddComponent<TextMeshProUGUI>();
-            hint.rectTransform.anchoredPosition = new Vector2(0, -289);
+            hint.rectTransform.anchoredPosition = new Vector2(0, -323);
             hint.font = font;
             hint.fontSize = 32;
             hint.enableAutoSizing = true;
@@ -53,7 +67,18 @@ namespace MonsterDigger.Exploration
             hint.text = string.Empty;
             int capacity = Mathf.Max(exploration.BagCapacity, exploration.CarriedCount);
             int columns = (capacity + 1) / 2;
-            float pitch = Mathf.Min(227f, 706f / columns);
+            const float gap = 12f;
+            const float panelPadding = 54f;
+            float previousCellSize = Mathf.Min(227f, 706f / columns) - 15f;
+            float pictureSize = previousCellSize * .93f * 1.33f;
+            float cellSize = pictureSize + 2f * BorderThickness + 4f;
+            float gridWidth = columns * (cellSize + gap) - gap;
+            float availableWidth = ((RectTransform)panel.parent).rect.width / panel.localScale.x - 24f;
+            float fit = Mathf.Min(1f, (availableWidth - panelPadding) / gridWidth);
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, gridWidth * fit + panelPadding);
+            float pitch = (cellSize + gap) * fit;
+            cellSize *= fit;
+            pictureSize *= fit;
             while (slots.Count < capacity) slots.Add(CreateSlot());
             for (int i = 0; i < slots.Count; i++)
             {
@@ -61,12 +86,10 @@ namespace MonsterDigger.Exploration
                 slot.cell.gameObject.SetActive(i < capacity);
                 if (i >= capacity) continue;
                 slot.cell.rectTransform.anchoredPosition = new Vector2(
-                    (i % columns - (columns - 1) * .5f) * pitch, 133 - i / columns * 236);
-                float size = pitch - 15f;
-                slot.cell.rectTransform.sizeDelta = Vector2.one * size;
-                slot.picture.rectTransform.sizeDelta = Vector2.one * (size * .93f);
-                slot.picture.rectTransform.anchoredPosition = new Vector2(0, 7);
-                slot.discard.image.rectTransform.anchoredPosition = new Vector2(size * .31f, -size * .39f);
+                    (i % columns - (columns - 1) * .5f) * pitch, 12f + (.5f - i / columns) * (pitch + 3f));
+                slot.cell.rectTransform.sizeDelta = Vector2.one * cellSize;
+                slot.picture.rectTransform.sizeDelta = Vector2.one * pictureSize;
+                slot.discard.image.rectTransform.anchoredPosition = new Vector2(cellSize * .36f, -cellSize * .36f);
                 slot.Show(i < exploration.CarriedCount ? exploration.Carried[i] : null);
             }
         }
@@ -76,9 +99,15 @@ namespace MonsterDigger.Exploration
             var slot = new Slot();
             slot.cell = Picture("Part", panel, frame, 205);
             slot.cell.type = Image.Type.Sliced;
+            slot.background = Picture("Background", slot.cell.transform, frame, 0);
+            slot.background.type = Image.Type.Sliced;
+            slot.background.rectTransform.anchorMin = Vector2.zero;
+            slot.background.rectTransform.anchorMax = Vector2.one;
+            slot.background.rectTransform.offsetMin = Vector2.one * BorderThickness;
+            slot.background.rectTransform.offsetMax = Vector2.one * -BorderThickness;
             slot.picture = Picture("Illustration", slot.cell.transform, null, 194);
             slot.picture.preserveAspect = true;
-            var face = Picture("Discard", slot.cell.transform, button, 88);
+            var face = Picture("Discard", slot.cell.transform, button, 64);
             face.type = Image.Type.Sliced;
             face.color = new Color(1f, .48f, .46f);
             face.raycastTarget = true;
@@ -86,7 +115,7 @@ namespace MonsterDigger.Exploration
             slot.discard.targetGraphic = face;
             slot.discard.navigation = new Navigation { mode = Navigation.Mode.None };
             face.gameObject.AddComponent<ButtonPressBounce>();
-            Picture("Trash", face.transform, trash, 80).preserveAspect = true;
+            Picture("Trash", face.transform, trash, 56).preserveAspect = true;
             slot.discard.onClick.AddListener(() =>
             {
                 if (slot.item == null) return;

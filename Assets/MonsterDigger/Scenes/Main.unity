@@ -135370,6 +135370,8 @@ MonoBehaviour:
   exploration: {fileID: 1899811109}
   scenery: {fileID: 777733858}
   fadeTemplate: {fileID: 2100000, guid: 47334d7ebf9a3cd4ca3d781ba1c7e7d1, type: 2}
+  obscuringOpacity: 0.32
+  fadeDuration: 0.2
 --- !u!114 &1899811118
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -135415,7 +135417,7 @@ MonoBehaviour:
   - {x: 14.428756, y: -4.8604727}
   encounters:
   - id: first-skeleton
-    position: {x: -2.2, y: 0, z: 27.1}
+    position: {x: 2.85, y: 0, z: 31.9}
     parts:
     - {fileID: 11400000, guid: 9fe4e38f911b7204d97a9292bf76a2d1, type: 2}
     - {fileID: 11400000, guid: 81ac377f6d757a54a9266a6bd547d386, type: 2}
@@ -135432,7 +135434,11 @@ MonoBehaviour:
     scale: 1
     reward: 0
     boss: 0
-    arrival: 1
+    arrival: 2
+    arrivalHeading: 205
+    arrivalDuration: 0
+    slowEmergence: 0
+    patrolOffset: {x: 0, y: 0}
     victoryGold: 8
     attackWindup: 0
     arena:
@@ -135442,7 +135448,7 @@ MonoBehaviour:
       width: 0
       height: 0
   - id: wild-skeleton
-    position: {x: 11.25, y: 0, z: 39.1}
+    position: {x: 8.35, y: 0, z: 39.65}
     parts:
     - {fileID: 11400000, guid: 9fe4e38f911b7204d97a9292bf76a2d1, type: 2}
     - {fileID: 11400000, guid: 81ac377f6d757a54a9266a6bd547d386, type: 2}
@@ -135459,7 +135465,11 @@ MonoBehaviour:
     scale: 1
     reward: 2
     boss: 0
-    arrival: 0
+    arrival: 4
+    arrivalHeading: 0
+    arrivalDuration: 0
+    slowEmergence: 0
+    patrolOffset: {x: 0.48, y: 1.8}
     victoryGold: 10
     attackWindup: 0
     arena:
@@ -135486,7 +135496,11 @@ MonoBehaviour:
     scale: 1.08
     reward: 1
     boss: 0
-    arrival: 2
+    arrival: 1
+    arrivalHeading: 147
+    arrivalDuration: 0
+    slowEmergence: 0
+    patrolOffset: {x: 0, y: 0}
     victoryGold: 24
     attackWindup: 0
     arena:
@@ -135496,7 +135510,7 @@ MonoBehaviour:
       width: 0
       height: 0
   - id: grave-hybrid
-    position: {x: -10.4, y: 0, z: 51.3}
+    position: {x: -12.15, y: 0, z: 51.25}
     parts:
     - {fileID: 11400000, guid: da0d11a6474398b4daea26e2218a464c, type: 2}
     - {fileID: 11400000, guid: c0c6050f2a978fa49a6295813a468b3a, type: 2}
@@ -135514,6 +135528,10 @@ MonoBehaviour:
     reward: 2
     boss: 0
     arrival: 3
+    arrivalHeading: 65
+    arrivalDuration: 0
+    slowEmergence: 0
+    patrolOffset: {x: 0, y: 0}
     victoryGold: 34
     attackWindup: 0
     arena:
@@ -135541,6 +135559,10 @@ MonoBehaviour:
     reward: 1
     boss: 1
     arrival: 0
+    arrivalHeading: 170
+    arrivalDuration: 0
+    slowEmergence: 0
+    patrolOffset: {x: 0, y: 0}
     victoryGold: 48
     attackWindup: 0.47
     arena:
@@ -135568,6 +135590,10 @@ MonoBehaviour:
     reward: 3
     boss: 0
     arrival: 0
+    arrivalHeading: 170
+    arrivalDuration: 0
+    slowEmergence: 0
+    patrolOffset: {x: 0, y: 0}
     victoryGold: 12
     attackWindup: 0
     arena:
@@ -135651,6 +135677,7 @@ MonoBehaviour:
   offerRewardedRecovery: 0
   protectBridgeFromCombat: 1
   combatSouthEdge: 23.2
+  simultaneousArrivals: 1
 --- !u!114 &1899811119
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -158446,6 +158473,7 @@ MonoBehaviour:
   bag: {fileID: 770305332}
   inventoryCell: {fileID: 21300000, guid: a2c6a7268e7a20747ae745cff7955c8c, type: 3}
   trash: {fileID: 21300000, guid: 34ab6fa2d1bc240fdbcfe3372453ad9b, type: 3}
+  bagCell: {fileID: 21300000, guid: 49084f5d97e6347428504c9bbd216abf, type: 3}
   bones: {fileID: 1106734680}
   skulls: {fileID: 2003241275}
   rareSkulls: {fileID: 1450794833}

@@ -225,6 +225,7 @@ namespace MonsterDigger.Editor
                     ("exploration", exploration), ("economy", economy), ("pause", pause), ("joystick", joystick),
                     ("trash", Picto("Bin")),
                     ("inventoryCell", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/Creatures/PolishUI/InventoryCell.png")),
+                    ("bagCell", Stone("Components/Frame/frame_basicframe_square03_White.png")),
                     ("modal", modal.gameObject), ("gold", gold), ("bag", bag), ("bones", bones), ("skulls", skulls),
                     ("rareSkulls", rareSkulls), ("questCarried", questCarried), ("questStored", questStored),
                     ("sound", sound), ("music", music), ("footer", footer)

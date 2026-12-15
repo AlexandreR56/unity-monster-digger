@@ -16,6 +16,7 @@ namespace MonsterDigger.Editor
 {
     internal static class Zone02CompositionReview
     {
+        private const string MainPath = "Assets/MonsterDigger/Scenes/Main.unity";
         private const string ZonePath = "Assets/MonsterDigger/Scenes/Zone02_AbandonedCemetery.unity";
         private static readonly (string Name, Vector3 Target)[] Views =
         {
@@ -34,10 +35,12 @@ namespace MonsterDigger.Editor
         private static void After() => Capture("apres");
 
         [MenuItem("Tools/Monster Digger/Validate Zone 02 walkable layout")]
-        private static void ValidateLayout()
+        public static void ValidateLayout()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Run the layout validation with Main open in Edit Mode.");
+            if (Application.isBatchMode && SceneManager.GetActiveScene().path != MainPath)
+                EditorSceneManager.OpenScene(MainPath);
             var streaming = Object.FindAnyObjectByType<CemeteryTerritoryStreaming>();
             using var streamData = new SerializedObject(streaming);
             var entryStop = (Collider)streamData.FindProperty("bridgeBarrier").objectReferenceValue;
@@ -69,8 +72,11 @@ namespace MonsterDigger.Editor
                     if (!plateau.Raycast(new Ray(dig + Vector3.up, Vector3.down), out _, 2f))
                         throw new InvalidOperationException($"Excavation point {i} is outside the plateau.");
                 }
+                ValidateTomb((Transform)sector.FindProperty("tombLid").objectReferenceValue, plateau);
+                ValidateTomb((Transform)sector.FindProperty("massiveTomb").FindPropertyRelative("lid")
+                    .objectReferenceValue, plateau);
                 Debug.Log($"[Zone 02 layout] PASS paths with royal gate closed and open, return to Main, " +
-                    $"provisional stop and support for {digs.arraySize} excavations.");
+                    $"provisional stop, support for {digs.arraySize} excavations, encounters and both tomb cavities.");
             }
             finally
             {
@@ -116,6 +122,25 @@ namespace MonsterDigger.Editor
                     foreach (Vector3 point in new[] { new Vector3(-11f, 0f, 38f), new Vector3(-10f, 0f, 49f),
                         new Vector3(13.1f, 0f, 39.8f), new Vector3(17.2f, 0f, 56.9f), new Vector3(-24.4f, 0f, 49.5f) })
                         RequirePath(arrival, point, true);
+                    var encounters = sector.FindProperty("encounters");
+                    for (int i = 0; i < encounters.arraySize; i++)
+                    {
+                        var encounter = encounters.GetArrayElementAtIndex(i);
+                        var mode = (ArmySector.Arrival)encounter.FindPropertyRelative("arrival").enumValueIndex;
+                        if (mode == ArmySector.Arrival.Standing) continue;
+                        Vector3 point = encounter.FindPropertyRelative("position").vector3Value;
+                        string id = encounter.FindPropertyRelative("id").stringValue;
+                        if (!plateau.Raycast(new Ray(point + Vector3.up, Vector3.down), out _, 2f))
+                            throw new InvalidOperationException($"Encounter {id} is outside the plateau.");
+                        RequirePath(arrival, point, true);
+                        if (mode != ArmySector.Arrival.Patrol) continue;
+                        Vector2 patrol = encounter.FindPropertyRelative("patrolOffset").vector2Value;
+                        var endPoint = point + new Vector3(patrol.x, 0f, patrol.y);
+                        if (!NavMesh.SamplePosition(point, out var from, .52f, NavMesh.AllAreas) ||
+                            !NavMesh.SamplePosition(endPoint, out var to, .4f, NavMesh.AllAreas) ||
+                            NavMesh.Raycast(from.position, to.position, out _, NavMesh.AllAreas))
+                            throw new InvalidOperationException($"Encounter {id} cannot walk its full patrol.");
+                    }
                     RequirePath(arena, deck, unlocked);
                     RequirePath(deck, arena, unlocked);
                     RequirePath(deck, new Vector3(0f, 0f, 79.5f), false);
@@ -160,6 +185,31 @@ namespace MonsterDigger.Editor
                             $"Samples {hasStart}/{hasEnd}; last corner {path.corners.LastOrDefault()}. {seam}");
                     }
                 }
+            }
+        }
+
+        private static void ValidateTomb(Transform lid, MeshCollider plateau)
+        {
+            var body = lid.parent.Find("Base");
+            var mesh = body.GetComponent<MeshFilter>().sharedMesh;
+            Bounds bounds = body.GetComponent<MeshRenderer>().bounds;
+            var probe = new GameObject("Tomb cavity measurement");
+            try
+            {
+                probe.transform.SetPositionAndRotation(body.position, body.rotation);
+                probe.transform.localScale = body.lossyScale;
+                var collider = probe.AddComponent<MeshCollider>();
+                collider.sharedMesh = mesh;
+                Physics.SyncTransforms();
+                var ray = new Ray(bounds.center + Vector3.up, Vector3.down);
+                if (!collider.Raycast(ray, out var floor, 2f) ||
+                    !plateau.Raycast(ray, out var ground, 2f) ||
+                    floor.point.y < ground.point.y + .05f || floor.point.y > bounds.max.y - bounds.size.y * .45f)
+                    throw new InvalidOperationException($"{lid.parent.name} needs a recessed floor above the plateau.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(probe);
             }
         }
 

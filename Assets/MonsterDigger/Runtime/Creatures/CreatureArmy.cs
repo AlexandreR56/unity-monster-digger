@@ -14,6 +14,7 @@ namespace MonsterDigger.Creatures
             internal bool FollowingTrail;
             internal bool Recalling;
             internal bool Shooting;
+            internal int AttackSlot = -1;
             internal float AttackTime, StrikeCooldown, HitTime;
             internal ArmyCombat.Enemy Target;
 
@@ -134,7 +135,10 @@ namespace MonsterDigger.Creatures
                 Vector3 motion = direction.sqrMagnitude > .055f
                     ? Step(member.Position, direction, Mathf.Min(direction.magnitude, speed * dt))
                     : Vector3.zero;
-                member.Motion.UpdateEscort(motion, player.WalkSpeed, player.RunSpeed, dt);
+                if (motion.sqrMagnitude < .000001f && member.Target != null)
+                    member.Motion.StandGuard(member.Target.Position, dt);
+                else
+                    member.Motion.UpdateEscort(motion, player.WalkSpeed, player.RunSpeed, dt);
             }
         }
 
@@ -221,6 +225,7 @@ namespace MonsterDigger.Creatures
             foreach (var member in members)
             {
                 member.Target = null;
+                member.AttackSlot = -1;
                 member.Recalling = false;
                 member.FollowingTrail = false;
                 if (member.Record.Defeated)

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using MonsterDigger.Creatures;
 using UnityEngine;
@@ -13,6 +14,8 @@ namespace MonsterDigger.Exploration
         [SerializeField] private GravediggerExploration exploration;
         [SerializeField] private Transform scenery;
         [SerializeField] private Material fadeTemplate;
+        [SerializeField, Range(.25f, .40f)] private float obscuringOpacity = .32f;
+        [SerializeField, Range(.15f, .30f)] private float fadeDuration = .20f;
 
         private static readonly int ColorId = Shader.PropertyToID("_BaseColor");
         private readonly Dictionary<Mesh, (Vector3[] Vertices, int[] Indices)> geometry = new();
@@ -26,6 +29,7 @@ namespace MonsterDigger.Exploration
         private LaboratoryController laboratory;
         private float timeToSample;
         private bool indexed;
+        private const float SampleInterval = .075f;
 
         private sealed class Obstacle
         {
@@ -36,6 +40,7 @@ namespace MonsterDigger.Exploration
             public Material[] Solid;
             public MaterialPropertyBlock[] OriginalBlocks;
             public float Opacity = 1f;
+            public float LastBlocked;
         }
 
         private void Awake() => TryGetComponent(out laboratory);
@@ -48,18 +53,19 @@ namespace MonsterDigger.Exploration
             AddScenery(scenery);
         }
 
-        internal void AddScenery(Transform root, float minimumHeight = .24f)
+        internal void AddScenery(Transform root, Predicate<Transform> eligible = null)
         {
             if (root == null || fadeTemplate == null) return;
             var roof = root.GetComponentInChildren<LaboratoryCanopy>(true)?.Roof;
             foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (renderer == roof || !renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null ||
+                if (renderer == roof || (eligible != null && !eligible(renderer.transform)) ||
+                    !renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null ||
                     !filter.sharedMesh.isReadable)
                     continue;
                 Material surface = renderer.sharedMaterial;
                 if (surface == null || surface.shader != fadeTemplate.shader ||
-                    surface.renderQueue >= (int)RenderQueue.Transparent || renderer.bounds.size.y < minimumHeight)
+                    surface.renderQueue >= (int)RenderQueue.Transparent || renderer.bounds.size.y < .24f)
                     continue;
                 obstacles.Add(new Obstacle
                 {
@@ -81,6 +87,8 @@ namespace MonsterDigger.Exploration
                 blocked.Remove(obstacle);
                 nearby.Remove(obstacle);
                 obstacles.RemoveAt(i);
+                if (!obstacles.Exists(other => other.Mesh == obstacle.Mesh))
+                    geometry.Remove(obstacle.Mesh);
             }
         }
 
@@ -89,13 +97,14 @@ namespace MonsterDigger.Exploration
             if (view == null || exploration == null || player == null)
                 return;
             IndexScenery();
-            float dt = Time.deltaTime;
+            float dt = Time.unscaledDeltaTime;
+            bool exploring = !exploration.Suspended && Time.timeScale > 0f;
             timeToSample -= dt;
             if (timeToSample <= 0f)
             {
-                timeToSample = .08f;
+                timeToSample = SampleInterval;
                 blocked.Clear();
-                if (!exploration.Suspended)
+                if (exploring)
                 {
                     Vector3 feet = player.position;
                     Vector3? surface = exploration.DigSurface;
@@ -104,6 +113,10 @@ namespace MonsterDigger.Exploration
                     CacheNearby(feet, surface, reward, escort);
                     Sample(feet + Vector3.up * .32f);
                     Sample(feet + Vector3.up * .84f);
+                    Vector3 shoulders = feet + Vector3.up * .66f;
+                    Vector3 shoulderOffset = view.transform.right * .18f;
+                    Sample(shoulders + shoulderOffset);
+                    Sample(shoulders - shoulderOffset);
                     if (surface is Vector3 point)
                     {
                         Vector3 opening = point + Vector3.up * .08f;
@@ -126,15 +139,20 @@ namespace MonsterDigger.Exploration
                         Sample(companion + Vector3.up * .57f);
                 }
                 foreach (Obstacle obstacle in blocked)
+                {
+                    obstacle.LastBlocked = Time.unscaledTime;
                     if (obstacle.Solid == null)
                         BeginFade(obstacle);
+                }
             }
 
             for (int i = fading.Count - 1; i >= 0; i--)
             {
                 Obstacle obstacle = fading[i];
-                float goal = blocked.Contains(obstacle) ? .18f : 1f;
-                float opacity = Mathf.MoveTowards(obstacle.Opacity, goal, dt * (goal < 1f ? 12f : 6f));
+                bool obscuring = exploring && Time.unscaledTime - obstacle.LastBlocked <= SampleInterval * 2.2f;
+                float goal = obscuring ? obscuringOpacity : 1f;
+                float opacity = Mathf.MoveTowards(obstacle.Opacity, goal,
+                    dt * (1f - obscuringOpacity) / fadeDuration);
                 if (opacity >= 1f && goal >= 1f)
                 {
                     Restore(obstacle);
