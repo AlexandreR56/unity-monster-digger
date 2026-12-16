@@ -111,21 +111,7 @@ namespace MonsterDigger.Creatures
             animator = rig.GetComponent<Animator>();
             motionStyle = rig.Motion;
             // Resolve once per actor. The torso breaks ties between equally represented families.
-            Family = rig.PartAt(AnatomicalSlot.Torso)?.Family;
-            int best = 0;
-            for (int i = 0; i < 6; i++)
-            {
-                string family = rig.PartAt((AnatomicalSlot)i)?.Family;
-                if (family == null) continue;
-                int count = 0;
-                for (int j = 0; j < 6; j++)
-                    if (rig.PartAt((AnatomicalSlot)j)?.Family == family) count++;
-                if (count > best || (count == best && family == rig.PartAt(AnatomicalSlot.Torso)?.Family))
-                {
-                    best = count;
-                    Family = family;
-                }
-            }
+            Family = BodyPartInventory.Dominant(rig.PartAt, out int best);
             Dominance = best / 6f;
             RollStrike();
             hips = animator.GetBoneTransform(HumanBodyBones.Hips);

@@ -1,6 +1,7 @@
 using Brototo.Gameplay;
 using MonsterDigger.Creatures;
 using TMPro;
+using static MonsterDigger.WorldMap.WorldMapUi;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +12,46 @@ namespace MonsterDigger.Exploration
         private readonly GravediggerExploration exploration;
         private readonly RectTransform panel;
         private readonly Sprite frame, button, trash;
-        private readonly TMP_Text hint;
+        private readonly TMP_Text hint, deadLabel, action;
+        private readonly Image portrait, body, strip;
+        private readonly Button watch, left, right;
+        private readonly ArmySector sector;
+        private RevivedMonster chosen;
+        private int index;
+
+        private void Step(int delta)
+        {
+            int n = exploration.Fallen.Count;
+            if (n == 0) return;
+            index = (index + n + delta) % n;
+            chosen = null;
+            RefreshDead();
+        }
+
+        internal void RefreshDead()
+        {
+            int n = exploration.Fallen.Count;
+            if (strip.gameObject.activeSelf != (n > 0)) { Open(); return; }
+            if (n == 0) return;
+            index = Mathf.Min(index, n - 1);
+            var dead = exploration.Fallen[n - 1 - index];
+            if (chosen != dead)
+            {
+                chosen = dead;
+                var head = exploration.Definition(dead.parts[0]);
+                body.sprite = exploration.Definition(dead.parts[1])?.Icon;
+                portrait.enabled = head != null;
+                portrait.sprite = head?.Icon;
+                deadLabel.text = $"DEAD  {index+1}/{n}";
+                left.gameObject.SetActive(n > 1);
+                right.gameObject.SetActive(n > 1);
+            }
+            bool full = exploration.Monsters.Count >= exploration.ArmyLimit;
+            bool ready = exploration.CanRecover(chosen) && sector.Laboratory.AdReady;
+            watch.interactable = ready;
+            watch.image.color = ready ? new Color(.32f,.92f,.46f) : new Color(.48f,.44f,.56f);
+            action.text = full ? "ARMY FULL" : ready ? "REVIVE" : "REVIVE\n<size=70%>NO AD</size>";
+        }
         private readonly System.Collections.Generic.List<Slot> slots = new();
         private const float BorderThickness = 12f;
 
@@ -38,7 +78,7 @@ namespace MonsterDigger.Exploration
         }
 
         internal BagView(GravediggerExploration exploration, RectTransform panel, Sprite frame,
-            Sprite button, Sprite trash, TMP_FontAsset font)
+            Sprite button, Sprite trash, TMP_FontAsset font, ArmySector sector, Sprite skull, Sprite video)
         {
             this.exploration = exploration;
             this.panel = panel;
@@ -54,19 +94,70 @@ namespace MonsterDigger.Exploration
             hint.fontSizeMax = 32;
             hint.alignment = TextAlignmentOptions.Center;
             hint.raycastTarget = false;
+            this.sector = sector;
+            strip = Picture("Fallen",panel,frame,0);
+            strip.type = Image.Type.Sliced;
+            strip.rectTransform.sizeDelta = new Vector2(780,144);
+            strip.rectTransform.anchoredPosition = new Vector2(0,-222);
+            strip.color = new Color(.17f,.09f,.23f);
+            body = Picture("Body",strip.transform,null,88);
+            portrait = Picture("Head",strip.transform,null,80);
+            var back = Picture("Portrait",strip.transform,frame,113);
+            back.color = new Color(.55f,.39f,.66f);
+            back.rectTransform.anchoredPosition = new Vector2(-240,0);
+            back.transform.SetAsFirstSibling();
+            body.rectTransform.anchoredPosition = new Vector2(-240,-21);
+            portrait.rectTransform.anchoredPosition = new Vector2(-240,29);
+            portrait.preserveAspect = body.preserveAspect = true;
+            var mark = Picture("Fallen mark",strip.transform,skull,60);
+            mark.rectTransform.anchoredPosition = new Vector2(-182,0);
+            mark.color = new Color(1,.38f,.34f);
+            deadLabel = Label(strip.transform,font,"Dead",34,new Vector2(206,65),new Vector2(-55,0));
+            deadLabel.color = mark.color;
+            Button Control(string caption,float x,float width)
+            {
+                var face = Picture(caption,strip.transform,button,0);
+                face.rectTransform.sizeDelta = new Vector2(width,110);
+                face.rectTransform.anchoredPosition = new Vector2(x,0);
+                face.type = Image.Type.Sliced;
+                face.raycastTarget = true;
+                var b = face.gameObject.AddComponent<Button>();
+                b.targetGraphic = face;
+                b.navigation = new Navigation { mode = Navigation.Mode.None };
+                b.gameObject.AddComponent<ButtonPressBounce>();
+                if (width < 140) Label(face.transform,font,caption,52,new Vector2(98,86),Vector2.zero);
+                return b;
+            }
+            left = Control("<",-330,100);
+            right = Control(">",330,100);
+            left.onClick.AddListener(() => Step(-1));
+            right.onClick.AddListener(() => Step(1));
+            watch = Control("Watch",160,225);
+            Picture("Video",watch.transform,video,55).rectTransform.anchoredPosition = new Vector2(-73,0);
+            action = Label(watch.transform,font,"REVIVE",33,new Vector2(150,72),new Vector2(29,0));
+            action.enableAutoSizing = true;
+            action.fontSizeMax = 33;
+            action.fontSizeMin = 21;
+            OutlineProgress(action);
+            watch.onClick.AddListener(() => sector.Laboratory.WatchFor(chosen));
+            strip.gameObject.SetActive(false);
         }
 
         internal void Open()
         {
             hint.text = string.Empty;
+            bool hasDead = exploration.Fallen.Count != 0;
+            strip.gameObject.SetActive(hasDead);
+            chosen = null;
+            if (hasDead) RefreshDead();
             int capacity = Mathf.Max(exploration.BagCapacity, exploration.CarriedCount);
             int columns = capacity <= 10 ? 5 : 6;
             int rows = Mathf.CeilToInt(capacity / (float)columns);
             float availableWidth = ((RectTransform)panel.parent).rect.width / panel.localScale.x - 78f;
-            float pitch = Mathf.Min(availableWidth / columns, 550f / rows, 185f);
+            float pitch = Mathf.Min(availableWidth / columns, (hasDead ? 425f : 550f) / rows, 185f);
             float cellSize = pitch - 10f;
             float pictureSize = cellSize - 2f * BorderThickness;
-            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, columns * pitch + 44f);
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(hasDead ? 816f : 0,columns * pitch + 44f));
             while (slots.Count < capacity) slots.Add(CreateSlot());
             for (int i = 0; i < slots.Count; i++)
             {
@@ -74,7 +165,7 @@ namespace MonsterDigger.Exploration
                 slot.cell.gameObject.SetActive(i < capacity);
                 if (i >= capacity) continue;
                 slot.cell.rectTransform.anchoredPosition = new Vector2(
-                    (i % columns - (columns - 1) * .5f) * pitch, 12f + ((rows - 1) * .5f - i / columns) * pitch);
+                    (i % columns - (columns - 1) * .5f) * pitch, (hasDead ? 79f : 12f) + ((rows - 1) * .5f - i / columns) * pitch);
                 slot.cell.rectTransform.sizeDelta = Vector2.one * cellSize;
                 slot.picture.rectTransform.sizeDelta = Vector2.one * pictureSize;
                 slot.discard.image.rectTransform.anchoredPosition = new Vector2(cellSize * .36f, -cellSize * .36f);

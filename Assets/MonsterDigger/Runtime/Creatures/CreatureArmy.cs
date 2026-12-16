@@ -16,7 +16,7 @@ namespace MonsterDigger.Creatures
             internal bool Shooting;
             internal Vector3 Recoil;
             internal CombatGauge Gauge;
-            internal float ShowHealthUntil;
+            internal float ShowHealthUntil, Healing;
             internal int AttackSlot = -1;
             internal float AttackTime, StrikeCooldown, HitTime, Stunned;
             internal ArmyCombat.Enemy Target;

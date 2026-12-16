@@ -8,6 +8,41 @@ namespace MonsterDigger.Creatures
         private readonly Transform root, fill, flash;
         private readonly float width, height;
         private readonly bool crowned;
+        private Transform[] crosses;
+
+        private void HealSymbols(bool active)
+        {
+            if (crosses == null)
+            {
+                if (!active) return;
+                crosses = new Transform[3];
+                for (int i = 0; i < crosses.Length; i++)
+                {
+                    var symbol = new GameObject("Healing").transform;
+                    symbol.SetParent(root, false);
+                    crosses[i] = symbol;
+                    for (int j = 0; j < 2; j++)
+                    {
+                        var bar = new GameObject("Plus").AddComponent<SpriteRenderer>();
+                        bar.transform.SetParent(symbol, false);
+                        bar.sprite = ArmyCombat.SpriteUtility.White;
+                        bar.transform.localScale = new Vector3(.20f,.065f,1) / bar.sprite.bounds.size.x;
+                        bar.transform.localRotation = Quaternion.Euler(0,0,90*j);
+                        bar.sortingOrder = 28;
+                        bar.color = new Color(.22f,1f,.42f);
+                    }
+                }
+            }
+            for (int i = 0; i < crosses.Length; i++)
+            {
+                var symbol = crosses[i];
+                if (symbol.gameObject.activeSelf != active) symbol.gameObject.SetActive(active);
+                if (!active) continue;
+                float t = Mathf.Repeat(Time.time * .72f + i / 3f + root.GetEntityId().GetHashCode() % 17 * .05f, 1);
+                symbol.localPosition = new Vector3((i - 1) * .38f + .07f*Mathf.Sin(6*t), -1.12f + .91f*t, 0);
+                symbol.localScale = Vector3.one * Mathf.Sin(Mathf.PI * t);
+            }
+        }
 
         internal CombatGauge(Transform actor, ArmySector sector, bool boss, bool ally)
         {
@@ -69,7 +104,7 @@ namespace MonsterDigger.Creatures
 
         internal void Hide() => root.gameObject.SetActive(false);
 
-        internal void Show(Camera camera, float fraction, float alert = 0)
+        internal void Show(Camera camera, float fraction, float alert = 0, bool healing = false)
         {
             if (!root.gameObject.activeSelf) root.gameObject.SetActive(true);
             root.rotation = camera.transform.rotation;
@@ -87,7 +122,7 @@ namespace MonsterDigger.Creatures
             fill.localScale = new Vector3(width * amount / ArmyCombat.SpriteUtility.White.bounds.size.x,
                 fill.localScale.y, 1);
             fill.localPosition = Vector3.left * ((1-amount)*width*.5f);
-            if (flash == null) return;
+            if (flash == null) { HealSymbols(healing); return; }
             if (flash.gameObject.activeSelf != (alert > 0)) flash.gameObject.SetActive(alert > 0);
             if (alert > 0) flash.localScale = Vector3.one * (1f + .44f * Mathf.Abs(Mathf.Sin(alert*8f)));
         }

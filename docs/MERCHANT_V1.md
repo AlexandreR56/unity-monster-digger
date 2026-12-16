@@ -33,8 +33,8 @@ en violet. Le style Legendary orange doré est disponible pour un futur palier.
 
 ## Ouverture, or et migration
 
-Le reçu `zone02/guarded-chest` fait foi. Le coffre attend les deux gardes puis
-crédite 75 or avec son reçu. La boutique observe le portefeuille après ce
+Le reçu `zone02/guarded-chest` fait foi. Le coffre crédite 75 or à portée,
+même sans compagnon et avec les gardes encore vivants. La boutique observe le portefeuille après ce
 paiement. Au lancement, un reçu existant ouvre la boutique et conserve le
 montant historique du coffre. Un reçu distinct mémorise la première
 présentation visible. Le coffre royal conserve son reçu, ses 38 or et sa
@@ -135,8 +135,8 @@ débité du côté web n’a été communiqué.
 
 Ouvrir `Main` et lancer **Tools / Monster Digger / Validate Merchant V1**.
 La recette utilise une copie temporaire de la scène et un portefeuille isolé.
-Elle vérifie le coffre réel dans la scène additive après simulation des
-deux défaites, le salut à la première visite, les prix et les niveaux,
+Elle vérifie le coffre réel dans la scène additive sans vaincre
+les gardes, le salut à la première visite, les prix et les niveaux,
 le double clic, le solde insuffisant, la fermeture, la réouverture tactile, le schéma 3 et le
 refus d’une transaction quand le fichier temporaire n’est pas accessible.
 Les injections servent à couvrir les paliers. Le rythme économique

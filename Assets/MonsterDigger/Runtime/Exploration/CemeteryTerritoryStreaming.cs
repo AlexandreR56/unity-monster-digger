@@ -341,9 +341,9 @@ namespace MonsterDigger.Exploration
                     root.GetComponentInChildren<CemeteryVoidParallax>().Bind(exploration.View.transform);
                     temple = root.GetComponentInChildren<CemeteryRoyalCrossing>();
                     temple.Bind(this, exploration, laboratory);
+                    laboratory.BindNecropolis(area);
                     laboratory.BindTreasures(root);
                     root.GetComponentInChildren<CemeteryMausoleum>().Bind(laboratory, exploration);
-                    laboratory.BindNecropolis(area);
                     if (occlusion != null) occlusion.AddScenery(root.transform, water.CanFade);
                     InvalidateNavigation();
                     return;

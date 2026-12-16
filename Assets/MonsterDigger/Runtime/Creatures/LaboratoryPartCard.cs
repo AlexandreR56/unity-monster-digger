@@ -12,21 +12,37 @@ namespace MonsterDigger.Creatures
         [SerializeField] private TMP_Text count;
         private BodyPartDefinition definition;
         private bool available;
-        private UnityEngine.UI.Outline quality;
+        private Image rim, background;
+
+        internal void Layout(Sprite frame, float size)
+        {
+            ((RectTransform)transform).sizeDelta = Vector2.one * size;
+            rim = transform.Find("Carved anatomy frame").GetComponent<Image>();
+            rim.sprite = frame;
+            rim.type = Image.Type.Sliced;
+            rim.rectTransform.sizeDelta = Vector2.zero;
+            rim.rectTransform.anchoredPosition = Vector2.zero;
+            background = MonsterDigger.WorldMap.WorldMapUi.Picture(rim.transform, "Inset", frame, Vector2.one * (size - 22));
+            background.type = Image.Type.Sliced;
+            background.preserveAspect = false;
+            image.rectTransform.sizeDelta = Vector2.one * (size - 24);
+            image.rectTransform.anchoredPosition = Vector2.zero;
+            var badge = (RectTransform)count.transform.parent;
+            badge.localScale = Vector3.one * .82f;
+            badge.anchoredPosition = new Vector2(size*.29f, -size*.35f);
+        }
+
+        internal bool Available => available;
+        internal BodyPartDefinition Part => definition;
 
         internal void Present(BodyPartDefinition part, int quantity, bool unlimited)
         {
             definition = part;
             available = unlimited || quantity > 0;
             image.sprite = part.Icon;
-            if (quality == null)
-            {
-                quality = image.GetComponent<UnityEngine.UI.Outline>() ?? image.gameObject.AddComponent<UnityEngine.UI.Outline>();
-                quality.effectDistance = new Vector2(1.5f, -1.5f);
-            }
-            quality.enabled = available;
-            quality.effectColor = part.RarityColor;
-            image.color = available ? Color.white : new Color(.84f, .83f, .90f, .76f);
+            rim.color = available ? part.RarityColor : new Color(.41f,.34f,.49f);
+            background.color = available ? new Color32(248,248,248,255) : new Color32(66,50,80,255);
+            image.color = available ? Color.white : new Color(.75f,.74f,.79f,.46f);
             count.transform.parent.gameObject.SetActive(available);
             count.text = unlimited ? (count.font.HasCharacter('∞', true) ? "∞" : "+") : $"x{quantity}";
         }

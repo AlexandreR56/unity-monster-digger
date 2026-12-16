@@ -95,6 +95,26 @@ namespace MonsterDigger.Creatures
             }
         }
 
+        internal void GuardTreasure(string receipt, Vector3 chest)
+        {
+            // Keep each encounter on its authored side. Move a distant guard's escort
+            // instead of pulling the entire group away from the original trail.
+            foreach (var guard in enemies)
+            {
+                if (guard.Setup.boss || guard.DropId != receipt || guard.Defeated) continue;
+                var sentry = guard;
+                if (Distance(guard.Home, chest) > 5)
+                    sentry = enemies.Find(e => e.Setup.id == guard.Setup.id + "-escort-1");
+                if (sentry == null || !sentry.Dormant || sentry.Defeated) return;
+                Vector3 side = CreatureArmy.Horizontal(sentry.Home - chest).normalized;
+                if (side.sqrMagnitude < .5f) return;
+                chest.y = sentry.Home.y;
+                sentry.Home = sentry.PatrolEnd = sentry.Root.position = chest + side * 2.45f;
+                sentry.NeedsFloor = true;
+                return;
+            }
+        }
+
         internal void RemoveTerritoryParty(string prefix)
         {
             for (int i = enemies.Count - 1; i >= 0; i--)
@@ -346,14 +366,15 @@ namespace MonsterDigger.Creatures
                 if (enemy.NeedsFloor && navigation != null)
                 {
                     if (!scan || !navigation.EnsureNavigationReady() ||
-                        !navigation.TrySampleWalkable(enemy.Home, 1.1f, out var spot))
+                        (!navigation.TrySampleWalkable(enemy.Home, 1.1f, out var spot) &&
+                         !navigation.TrySampleWalkable(enemy.Setup.position, 1.1f, out spot)))
                     {
                         enemy.Root.gameObject.SetActive(false);
                         continue;
                     }
                     enemy.Root.position = enemy.Home = spot;
                     enemy.NeedsFloor = false;
-                    enemy.Root.gameObject.SetActive(true);
+                    enemy.Root.gameObject.SetActive(enemy.Setup.arrival != ArmySector.Arrival.Buried || enemy.Emerged);
                 }
                 enemy.Alert -= dt;
                 enemy.Frenzy -= dt;
@@ -613,11 +634,24 @@ namespace MonsterDigger.Creatures
         internal bool PlanMember(CreatureArmy.Member member, float dt, ref Vector3 goal)
         {
             Vector3 position = player.transform.position;
-            if (member.Target != null || groupEngaged) member.ShowHealthUntil = Time.time + .55f;
+            bool home = sector.IsSafe(position);
+            var record = member.Record;
+            if (home && record.damage > 0)
+            {
+                member.Healing += dt * record.health / 120f;
+                int amount = Mathf.Min(record.damage, Mathf.FloorToInt(member.Healing));
+                if (amount > 0)
+                {
+                    record.damage -= amount;
+                    member.Healing = record.damage == 0 ? 0 : member.Healing - amount;
+                    exploration.MarkArmyDirty();
+                }
+            }
+            if (home || member.Target != null || groupEngaged) member.ShowHealthUntil = Time.time + .55f;
             if (member.ShowHealthUntil > Time.time)
             {
                 member.Gauge ??= new CombatGauge(member.Motion.creature,sector,false,true);
-                member.Gauge.Show(exploration.View,1f-(float)member.Record.damage / Mathf.Max(1,member.Record.health));
+                member.Gauge.Show(exploration.View,1f-(float)member.Record.damage / Mathf.Max(1,member.Record.health), healing: home && record.damage > 0);
             }
             else member.Gauge?.Hide();
             if (member.Recoil.sqrMagnitude > .0001f)

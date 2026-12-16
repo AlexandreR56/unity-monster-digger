@@ -75,6 +75,44 @@ namespace MonsterDigger.Creatures
             used.Remove(id);
         }
 
+        internal string DominantFamily => Dominant(slot => At((int)slot), out _);
+
+        internal static string Dominant(Func<AnatomicalSlot, BodyPartDefinition> get, out int best)
+        {
+            string torso = get(AnatomicalSlot.Torso)?.Family, result = torso;
+            best = 0;
+            for (int i = 0; i < SlotCount; i++)
+            {
+                string family = get((AnatomicalSlot)i)?.Family;
+                if (family == null) continue;
+                int count = 0;
+                for (int j = 0; j < SlotCount; j++)
+                    if (get((AnatomicalSlot)j)?.Family == family) count++;
+                if (count > best || (count == best && family == torso))
+                {
+                    best = count;
+                    result = family;
+                }
+            }
+            return result;
+        }
+
+        internal bool HasSlot(AnatomicalSlot slot, string family)
+        {
+            foreach (var item in reserve)
+                if (!used.Contains(item.Id) && item.Definition.Slot == slot && item.Definition.Family == family)
+                    return true;
+            return false;
+        }
+
+        internal int Coverage(string family)
+        {
+            int count = 0;
+            for (int i = 0; i < SlotCount; i++)
+                if (HasSlot((AnatomicalSlot)i, family)) count++;
+            return count;
+        }
+
         internal int FreeSlots()
         {
             int mask = 0;

@@ -48,6 +48,8 @@ namespace MonsterDigger.Exploration
         private Vector3 bagScale;
         [SerializeField] private Sprite inventoryCell, trash;
         [SerializeField] private Sprite bagCell;
+        [SerializeField] private Sprite hand, video, skull;
+        private Image mapHand;
         private BagView bagView;
         private CompanionList companions;
         private readonly System.Collections.Generic.List<TMP_Text> countdowns = new();
@@ -106,6 +108,8 @@ namespace MonsterDigger.Exploration
                 mapHint.outlineWidth = .42f;
             }
             if (mapHint != null) mapHint.gameObject.SetActive(guide);
+            if (guide) WorldMapUi.Point(ref mapHand, mapButton.transform, hand);
+            else if (mapHand != null) mapHand.gameObject.SetActive(false);
             if (guide && Time.unscaledTime >= guidanceAt)
             {
                 mapButton.GetComponent<ButtonPressBounce>()?.PlayGuidance();
@@ -174,7 +178,7 @@ namespace MonsterDigger.Exploration
             var settings = (RectTransform)shortcuts[4].transform;
             var skills = (RectTransform)shortcuts[3].transform;
             if (worldMap != null)
-                compass = new FieldMap((RectTransform)settings.parent,worldMap,exploration,sector.GetComponent<CemeteryTapMovement>());
+                compass = new FieldMap((RectTransform)settings.parent,worldMap,exploration,sector.GetComponent<CemeteryTapMovement>(),bag.font);
             settings.SetParent(skills.parent,false);
             settings.anchorMin = skills.anchorMin;
             settings.anchorMax = skills.anchorMax;
@@ -215,6 +219,7 @@ namespace MonsterDigger.Exploration
             if (Time.unscaledTime >= refreshArmyAfter)
             {
                 RefreshArmy();
+                if (modal.activeSelf && pages[0].activeSelf) bagView?.RefreshDead();
                 refreshArmyAfter = Time.unscaledTime + .2f;
             }
             if (modal.activeSelf && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
@@ -403,6 +408,7 @@ namespace MonsterDigger.Exploration
                 return;
             if (mapView == null)
                 mapView = WorldMapView.Create(transform, worldMap);
+            if (mapView != null) mapView.Hand = hand;
             if (mapView == null || !pause.TryOpenMenu(this))
                 return;
             joystick.CancelInput();
@@ -427,10 +433,12 @@ namespace MonsterDigger.Exploration
             joystick.CancelInput();
             for (int i = 0; i < pages.Length; i++)
                 pages[i].SetActive(i == page);
+            // TMP needs its CanvasRenderer initialized before we apply the action button outline.
+            modal.SetActive(true);
             if (page == 0)
             {
                 bagView ??= new BagView(exploration, (RectTransform)pages[0].transform, bagCell,
-                    payRecovery.image.sprite, trash, gold.font);
+                    payRecovery.image.sprite, trash, gold.font, sector, skull, video);
                 bagView.Open();
             }
             else if (page == 1)
@@ -440,7 +448,6 @@ namespace MonsterDigger.Exploration
                 RefreshArmy();
                 companions.Refresh(true);
             }
-            modal.SetActive(true);
         }
 
         private void Close()

@@ -1,5 +1,25 @@
 # Assemblage et réanimation des créatures
 
+## Atelier dans Main
+
+Le cadrage de montage vise le centre des emplacements avec un décalage
+horizontal de 0,15 m. La caméra est en retrait de 2,85 m, à 3,34 m au-dessus
+du plan, avec un champ vertical de 45°. La zone aimantée utilise les dimensions
+en pixels de cette caméra. La main guide le premier glisser puis le bouton
+REVIVE dès que la recette est valide. Le torse et trois autres pièces suffisent.
+Le score affiché additionne les contributions des pièces. Le libellé de pouvoir
+et le combat partagent le même calcul de majorité. Les anneaux du Démon et
+du Golem sont des effets visuels de frappe.
+
+**GET 2** livre directement à la réserve deux pièces, avec un premier lot
+immédiat et un délai de dix minutes réelles réglable dans GravediggerExploration.
+Le tirage privilégie les emplacements absents puis les pièces de la famille
+dominante. Sans brouillon, il retient la famille la plus complète en réserve.
+Si la première pièce termine le dernier ensemble, la seconde amorce un autre
+corps de cette famille. Chaque pièce suit le tirage de Luma, soit 65 % commune,
+20 % rare, 10 % épique et 5 % légendaire. L’échéance UTC et les identifiants
+`lab/` sont enregistrés ensemble. Un refus d’écriture annule le lot.
+
 ## Quatre familles supplémentaires
 
 La Momie, le Golem, le Démon et le Loup-garou à deux yeux utilisent les
@@ -156,7 +176,7 @@ caméra ont ensuite passé la recette.
 
 La [référence portrait](../art-source/environments/laboratory/framing/assembly.png)
 place la table dans l’axe de la caméra, encadrée par les bobines et les
-équipements. Les onglets, pièces, jauges et le bouton REVIVE occupent le bas.
+équipements. Les onglets, pièces, indicateurs et le bouton REVIVE occupent le bas.
 Le modèle réel sur la table reste la prévisualisation principale. L’interface
 reprend les prefabs et sprites **Layer Lab GUI-TheStone** déjà utilisés par
 `Main`. Les quatre onglets servent les six slots anatomiques. Les bras et les
@@ -171,7 +191,7 @@ remplacement à proximité d’un slot occupé.
   de retour restaure la vue d’exploration. Le joueur doit sortir de la zone
   d’approche pour que le laboratoire puisse se rouvrir.
 - **Heads**, **Bodies**, **Arms** et **Legs** utilisent les boutons, cadres,
-  compteurs et jauges GUI-TheStone. Chaque onglet éclaire les silhouettes
+  compteurs et icônes GUI-TheStone. Chaque onglet éclaire les silhouettes
   correspondantes sur le lit. Pendant le glisser-déposer, seule la cible
   compatible reste vive et son contour devient vert à portée d’aimantation.
   Une pièce posée remplace sa silhouette. Toucher la pièce la rend à la
@@ -187,7 +207,7 @@ remplacement à proximité d’un slot occupé.
   déposés selon l’affectation par site. L’identité d’instance est
   l’identifiant stable du site. Le dépôt et les réservations sont écrits
   dans le même snapshot. Les quantités disponibles excluent le brouillon.
-  Les jauges POWER, SPEED et HP s’actualisent pendant le montage.
+  La puissance et le pouvoir s’actualisent pendant le montage.
 - Le bouton REVIVE s’illumine et devient utilisable lorsqu’une composition
   contient un torse et quatre pièces au minimum.
 
@@ -227,8 +247,7 @@ Le bandeau inférieur reprend les cadres et boutons GUI-TheStone. Quatre
 pictogrammes anatomiques remplacent les titres de catégories, avec un
 cadre doré pour la sélection. Les miniatures sont calculées dans
 Blender, centrées sur la silhouette principale puis importées en
-sprites de 256 px. Les jauges animées associent un pictogramme,
-des segments et une valeur. Le bouton vert occupe presque toute la
+sprites de 256 px. Les cartes reprennent le fond du sac et une bordure de rareté. Le bouton vert occupe presque toute la
 largeur du panneau. L’état du torse est montré sur la table.
 
 L’import Unity a validé 160 échantillons du clip de marche. Le test
@@ -305,3 +324,21 @@ une marche lourde, une marche légère, une marche de mort-vivant traînante,
 un déplacement sur une jambe avec un seul bras, et un repos au ras du sol
 pour les corps qui rampent. Des transitions debout-quadrupède permettraient
 de donner davantage de poids au passage en course du Loup-garou.
+
+## Contrôle de l’atelier en Play Mode
+
+Unity 6000.5.3f1 sous Windows, scène Main copiée et fichiers isolés. Les
+captures de contrôle utilisent une cible de rendu 540 × 960. Les entrées
+ont été pilotées par script. Vérifier séparément le confort tactile sur téléphone.
+
+- Avec cinq pièces de loup disponibles, deux demandes successives du lot
+  ont donné sept pièces au total. Le compte à rebours a repris après lecture du fichier.
+- Les six appels de début, déplacement et fin de glisser vers les centres
+  projetés ont placé les bonnes pièces. Les six zones étaient dans le champ.
+- Après création, le compagnon blessé a récupéré progressivement ses PV
+  puis atteint son maximum après simulation du soin sur 120 secondes.
+- Après décès et relecture, une fiche morte figurait dans le sac. La tentative
+  sans vidéo disponible a gardé cette fiche. Deux appels directs du traitement
+  de récompense ont produit un seul acteur et un seul compagnon enregistré.
+  La seconde relecture a retrouvé les mêmes six identifiants de pièces.
+  La diffusion publicitaire elle-même reste à valider.

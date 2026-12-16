@@ -9,6 +9,9 @@ fonctionne aussi dans l’éditeur. La carte suspend le jeu avec la pause Brotot
 
 La mini-carte circulaire en haut à gauche reste orientée au nord (+Z).
 Son diamètre au repos vaut 30 % du petit côté. Le fond est à 50 % d’opacité.
+La bordure indépendante de 768 px garde le contour lisse sans augmenter
+les échantillons de navigation. Le N blanc reprend la police du sac. Les
+repères et le joueur ont été agrandis de 20 % sur les deux cartes.
 Un toucher agrandit ou replie la carte. Le terrain provient du NavMesh
 actif, échantillonné sur plusieurs images. Les cellules visitées sont
 enregistrées sous `field/<territoire>/<cellule>`. Un point d’interrogation
@@ -22,6 +25,11 @@ la carte de voyage au troisième emplacement et les réglages au quatrième.
 | Murka | 3 | 3 | 2 | 25 et 28 |
 | Khepra | 2 | 3 | 1 | 32 |
 | Sylva | 1 | 3 | 2 | 36 et 45 |
+
+Les quinze coffres utilisent une boîte de collision indépendante du couvercle.
+Les gardes protègent les abords. La proximité suffit pour ouvrir un coffre,
+y compris en solo. Les pièces utilisent le pool du portefeuille et retombent
+en couronne avant de rejoindre le compteur. Le paiement précède l’animation.
 
 Les gains des dix coffres supplémentaires vont de 8 à 52 pièces. Seul le
 coffre gardé d’origine ouvre la boutique. Les sept cercueils remettent
@@ -60,7 +68,7 @@ des territoires et des rencontres restent ceux de la sauvegarde.
 | Ruines des Titans | Titanor | Koro |
 | Royaume des morts | Noctis | Morven |
 
-Les coffres et le tombeau restent des objectifs sans marqueur sur la carte.
+Les repères de trésor utilisent les pictogrammes du catalogue lorsqu’ils sont disponibles.
 Les étoiles du ciel sont décoratives.
 
 ## Accès et progression
@@ -120,3 +128,14 @@ Les scripts Player Android compilent avec et sans EverMaker.
 La recette tactile et le profilage à 60 i/s sur téléphone restent à faire.
 [Avant ouverture du portail](../Temp-agent/WorldMap/Map-Locked.png) ·
 [Après la révélation](../Temp-agent/WorldMap/Map-Accessible.png)
+
+## Contrôle des coffres en Play Mode
+
+Dans une copie de Main avec les quatre scènes additives chargées pour
+le test, sans compagnon ni défaite de garde, placer le joueur à 1,52 m de
+chaque coffre et appeler deux fois le traitement de proximité. Sur les
+15 identifiants distincts, chaque boîte de collision était active et le
+portefeuille isolé a reçu exactement le montant configuré. Un essai
+supplémentaire de marche dirigée à travers Hollow dans Luma a arrêté le
+joueur à 0,66 m du centre. Le parcours à pied entre les 15 coffres reste
+à vérifier dans une partie normale.

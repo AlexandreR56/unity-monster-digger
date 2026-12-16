@@ -221,6 +221,8 @@ namespace MonsterDigger.Editor
                 {
                     ("exploration", exploration), ("economy", economy), ("pause", pause), ("joystick", joystick),
                     ("trash", Picto("Bin")),
+                    ("video", Picto("Video")), ("skull", Picto("Skull")),
+                    ("hand", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Brototo/Gameplay/Art/DailyRewardHand.png")),
                     ("inventoryCell", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/Creatures/PolishUI/InventoryCell.png")),
                     ("bagCell", Stone("Components/Frame/frame_basicframe_square03_White.png")),
                     ("modal", modal.gameObject), ("gold", gold), ("bag", bag), ("bones", bones), ("skulls", skulls),
@@ -491,7 +493,7 @@ namespace MonsterDigger.Editor
         internal static Sprite Picto(string name) =>
             Stone("Components/Icon_PictoIcons_(x2)/PictoIcon_128/Icon_PictoIcon_" + name + ".Png");
 
-        private static Sprite Stone(string path) => AssetDatabase
+        internal static Sprite Stone(string path) => AssetDatabase
             .LoadAllAssetsAtPath(Kit + "ResourceData/Sprites/" + path).OfType<Sprite>().FirstOrDefault()
             ?? throw new InvalidOperationException($"GUI-TheStone sprite missing: {path}");
 

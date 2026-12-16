@@ -59,7 +59,7 @@ au premier retour de secours vers la zone sûre.
   puis par le sac et le dépôt au laboratoire. Un sac plein laisse la pièce
   sur place, y compris au rechargement. Un identifiant par rencontre lie
   le résultat, la récompense et la source consommée.
-- À zéro PV, un compagnon quitte définitivement l’armée. Un seul instantané
+- À zéro PV, un compagnon quitte l’armée et apparaît dans le sac. Un seul instantané
   conserve son retrait, la consommation de ses sources et les objets au sol.
   Tirer sans remise parmi les pièces équipées avec 25 % de chances de ne rien
   laisser, 50 % pour une et 25 % pour deux. La récupération au laboratoire
@@ -130,7 +130,26 @@ a changé à la fois les déplacements et la composition de l’armée.
 Les essais ne démontrent donc aucun seuil de victoire garanti.
 Les combats avec huit compagnons et le coût sur téléphone restent à mesurer.
 
-## Recette de la mort définitive
+## Soin et réanimation
+
+Dans le périmètre sûr de Luma, les alliés vivants gardent leur jauge verte.
+Ils récupèrent chaque seconde 1/120 de leurs PV maximaux. Les fractions
+s’accumulent pendant la session. Les croix disparaissent une fois la jauge pleine.
+
+La liste `fallen` du fichier de progression conserve les recettes perdues
+sans occuper de place dans le sac ou dans l’armée. Chaque fiche DEAD du sac
+propose une vidéo volontaire si une place est disponible et que MAX est prêt.
+Le rappel de récompense retire cette fiche, rétablit les pièces avec de
+nouvelles sources réservées et crée un compagnon vivant à côté du joueur.
+Une seconde notification pour la même fiche est ignorée. La consommation des
+anciennes sources et les objets au sol restent acquis. Les sauvegardes
+antérieures à cette liste ne permettent pas de retrouver les morts déjà effacés.
+
+Les identifiants de vidéo du fichier EverMakerSettings sont vides dans cette
+copie du projet. Contrôler sur appareil avec une unité configurée la publicité
+complète, la fermeture sans récompense, une interruption et le retour au sac.
+
+## Ancienne recette de la mort définitive
 
 Dans une copie isolée de Main, collecter six emplacements différents,
 vérifier le retour de la caméra puis créer le compagnon. Provoquer sa perte

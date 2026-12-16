@@ -114,7 +114,10 @@ namespace MonsterDigger.Creatures
             var coins = wallet.GetComponent<CoinRewardFeedback>();
             root.GetComponentInChildren<EntrancePlaque>(true)?.Bind(exploration);
             foreach (var chest in root.GetComponentsInChildren<GuardedCemeteryChest>(true))
+            {
                 chest.Bind(exploration,wallet,coins);
+                chest.PostGuards(combat);
+            }
             foreach (var extra in root.GetComponentsInChildren<SideTomb>(true)) extra.Bind(this);
         }
         private FullscreenAds recoveryAds;
@@ -155,6 +158,16 @@ namespace MonsterDigger.Creatures
 
         private void Awake()
         {
+            if (assemblyView != null && table != null)
+            {
+                Transform lab = assemblyView.transform.parent;
+                var feet = (table.Target(4).position + table.Target(5).position) * .5f;
+                var center = Vector3.Lerp(feet, table.Target(0).position, .48f) + lab.right * .15f;
+                var eye = center - lab.forward * 2.85f + Vector3.up * 3.34f;
+                assemblyView.transform.SetPositionAndRotation(eye,
+                    Quaternion.LookRotation(center - eye) * Quaternion.Euler(6.6f, 0, 0));
+                assemblyView.fieldOfView = 45;
+            }
             if (playerKey != null)
                 keyIntensity = playerKey.intensity;
             startPosition = player.transform.position;
@@ -168,6 +181,27 @@ namespace MonsterDigger.Creatures
         }
 
         private void Update() => recoveryAds?.Tick();
+
+        internal bool AdReady => recoveryAds?.RewardedReady == true;
+
+        internal void WatchFor(RevivedMonster dead)
+        {
+            if (!AdReady || !exploration.CanRecover(dead)) return;
+            recoveryAds.TryShowRewarded("creature_recovery", () => FinishRecovery(dead), null);
+        }
+
+        private void FinishRecovery(RevivedMonster dead)
+        {
+            var record = exploration.RecoverFallen(dead);
+            if (record == null) return;
+            army.Restore(table.Rig, revival, new[] { record }, exploration.AnatomyCatalog);
+            var actor = army.Members[army.Members.Count - 1];
+            var point = player.transform.position - player.transform.forward;
+            var nav = sector.GetComponent<CemeteryTapMovement>();
+            actor.Motion.creature.position = nav != null && nav.TrySampleWalkable(point, 1f, out var floor)
+                ? floor : player.transform.position;
+            combat.Play(sector.soulBurst, actor.Position + Vector3.up, sector.defeatClip);
+        }
 
         internal bool CanBuyRecovery => combat?.CanBuyRecovery == true;
         internal bool CanShowRecoveryAd => sector != null && sector.RecoveryInReach && recoveryAds?.RewardedReady == true &&

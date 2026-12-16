@@ -288,12 +288,12 @@ namespace MonsterDigger.Editor
             Transform lab = view.transform.parent;
             Vector3 legs = (table.Target(4).position + table.Target(5).position) * .5f;
             Vector3 center = Vector3.Lerp(legs, table.Target(0).position, .48f);
-            Vector3 position = center - lab.forward * 3.53f + Vector3.up * 2.80f + lab.right * .14f;
-            center += lab.right * .19f;
-            Quaternion framing = Quaternion.LookRotation(center - position) * Quaternion.Euler(6.8f, 0f, 0f);
+            center += lab.right * .15f;
+            Vector3 position = center - lab.forward * 2.85f + Vector3.up * 3.34f;
+            Quaternion framing = Quaternion.LookRotation(center - position) * Quaternion.Euler(6.6f, 0f, 0f);
             Undo.RecordObjects(new Object[] { view, view.transform }, "Frame the assembly table");
             view.transform.SetPositionAndRotation(position, framing);
-            view.fieldOfView = 51f;
+            view.fieldOfView = 45f;
             PrefabUtility.RecordPrefabInstancePropertyModifications(view.transform);
             PrefabUtility.RecordPrefabInstancePropertyModifications(view);
         }
@@ -798,7 +798,7 @@ namespace MonsterDigger.Editor
             safe.gameObject.AddComponent<FoundationSafeArea>();
 
             var back = SmallButton(safe, "Exit", TopLeft, new Vector2(61f, -65f), 90f);
-            back.transform.Find("Icon").GetComponent<Image>().sprite = Picto("Arrow_Prev");
+            back.transform.Find("Icon").GetComponent<Image>().sprite = Stone("Demo/Demo_Icon/Icon_PictoIcon_Close.Png");
             TMP_Text coins = BuildWallet(safe);
             var title = Instantiate(NativeDemo + "Label_Title_Ribbon_Brown", safe, "Laboratory title");
             Anchor(title, new Vector2(.5f, 1f), Middle, new Vector2(-57f, -83f), 1f);
@@ -904,6 +904,9 @@ namespace MonsterDigger.Editor
             Set(ui, ("laboratory", laboratory), ("exploration", exploration), ("table", table), ("economy", economy),
                 ("group", group), ("worldMarkers", world), ("slotVisuals", existingSlots ?? LaboratorySlotAuthoring.Build(table)),
                 ("back", back), ("previous", previous), ("next", next),
+                ("bagCell", Stone("Components/Frame/frame_basicframe_square03_White.png")),
+                ("hand", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Brototo/Gameplay/Art/DailyRewardHand.png")),
+                ("closeIcon", Stone("Demo/Demo_Icon/Icon_PictoIcon_Close.Png")),
                 ("dragIcon", ghost), ("coins", coins), ("power", power), ("speed", speed), ("health", health),
                 ("reviveFace", reviveFace), ("revive", revive));
             using var bindings = new SerializedObject(ui);

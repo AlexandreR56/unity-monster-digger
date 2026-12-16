@@ -187,21 +187,13 @@ namespace MonsterDigger.Editor
                 .Invoke(chest, new object[] { exploration, wallet, wallet.GetComponent<CoinRewardFeedback>() });
             PlacePlayer(player, chest.transform.position + chest.transform.forward * .9f);
             yield return .25f;
-            Require(!Property<bool>(upgrade, "IsUnlocked") && wallet.Coins == 8,
-                "The real guarded chest waits for both guards");
-
-            var catalog = Field<BodyPartDefinition[]>(exploration, "anatomyCatalog");
-            string[] guards = Field<string[]>(chest, "guardDrops");
-            var createDrop = typeof(GravediggerExploration).GetMethod("CreateCombatDrop", Instance);
-            foreach (string guard in guards)
-                Require((bool)createDrop.Invoke(exploration, new object[] { guard, catalog[0],
-                    chest.transform.position + Vector3.right * 5, false }), "Seed a guard defeat in the isolated scene");
+            Require(chest.GetComponent<BoxCollider>() is { isTrigger: false }, "The chest blocks movement");
             // Run one chest tick explicitly so the assertion is independent of Game View focus.
             typeof(GuardedCemeteryChest).GetMethod("Tick", Instance).Invoke(chest, new object[] { .016f });
-            Require(Property<bool>(upgrade, "IsUnlocked"), "The chest claims after both guard defeats");
+            Require(Property<bool>(upgrade, "IsUnlocked"), "The chest opens in reach without defeating guards");
             Require(wallet.Coins == 8 + MerchantUpgrades.FirstChestCoins &&
                 !wallet.TryClaimCoinReward(MerchantUpgrades.UnlockReceipt, MerchantUpgrades.FirstChestCoins),
-                $"The real chest opens once after both guard defeats. Balance {wallet.Coins}.");
+                $"The real chest opens once without combat. Balance {wallet.Coins}.");
             Require(Purchase(upgrade, boots, 1) == "Locked", "Advanced equipment waits for the first purchase");
             Require(!Property<bool>(upgrade, "Introduced"), "Merchant presentation waits for a visible visit");
 

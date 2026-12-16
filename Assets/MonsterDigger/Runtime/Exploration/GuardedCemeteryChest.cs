@@ -23,6 +23,21 @@ namespace MonsterDigger.Exploration
         private Quaternion closed;
         private float reveal;
 
+        private void Awake()
+        {
+            // Use the closed footprint, independent of the animated lid and lock.
+            if (TryGetComponent<BoxCollider>(out var existing) && !existing.isTrigger) return;
+            var box = gameObject.AddComponent<BoxCollider>();
+            var scale = transform.lossyScale;
+            box.size = new Vector3(.86f / Mathf.Abs(scale.x), .92f / Mathf.Abs(scale.y), 1.28f / Mathf.Abs(scale.z));
+        }
+
+        internal void PostGuards(ArmyCombat combat)
+        {
+            if (unguarded || reveal > 0 || guardDrops == null) return;
+            foreach (var guard in guardDrops) combat.GuardTreasure(guard, transform.position);
+        }
+
         internal event Action<string, int> Claimed;
 
         internal void Bind(GravediggerExploration finds, EconomyState wallet, CoinRewardFeedback coinsFeedback)
@@ -31,7 +46,6 @@ namespace MonsterDigger.Exploration
             economy = wallet;
             feedback = coinsFeedback;
             closed = lid.localRotation;
-            if (unguarded) guardDrops = Array.Empty<string>();
             reveal = economy.HasClaimedCoinReward(rewardId) ? 1f : 0f;
             Pose();
         }
@@ -50,14 +64,12 @@ namespace MonsterDigger.Exploration
                 }
                 return;
             }
-            if (exploration.Suspended || exploration.IsDigging || guardDrops == null || (!unguarded && guardDrops.Length == 0))
+            if (exploration.Suspended || exploration.IsDigging)
                 return;
             Vector3 offset = exploration.PlayerPosition - transform.position;
             offset.y = 0f;
             if (offset.sqrMagnitude > radius * radius) return;
-            foreach (string guard in guardDrops)
-                if (!exploration.HasCombatDrop(guard))
-                    return;
+            // Guards protect the approach through combat. A lone explorer can sneak past.
             if (anatomyReward != null)
             {
                 string drop = rewardId + "/anatomy";
@@ -67,7 +79,7 @@ namespace MonsterDigger.Exploration
             }
             if (!economy.TryClaimCoinReward(rewardId, coins)) return;
             lockVisual.SetActive(false);
-            feedback?.Play(transform.position + Vector3.up * .8f, transform.position, coins);
+            feedback?.PlayChest(transform.position, coins);
             Claimed?.Invoke(rewardId, coins);
         }
 

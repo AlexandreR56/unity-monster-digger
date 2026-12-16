@@ -132,7 +132,7 @@ namespace MonsterDigger.WorldMap
                 tile.Bind(territory, art);
                 tiles.Add(tile);
             }
-            playerPin = WorldMapUi.Picture(content, "Gravedigger", art.player, new Vector2(90, 90));
+            playerPin = WorldMapUi.Picture(content, "Gravedigger", art.player, new Vector2(108, 108));
         }
 
         private void BuildHeader(RectTransform safe)
@@ -199,13 +199,20 @@ namespace MonsterDigger.WorldMap
             hint.gameObject.SetActive(false);
         }
 
+        internal Sprite Hand;
+        private Image pointer;
         private void GuideHome()
         {
-            if (!progress.Rescue) return;
+            if (!progress.Rescue)
+            {
+                if (pointer != null) pointer.gameObject.SetActive(false);
+                return;
+            }
             bool travel = homeSelected && selected.access == WorldMapCatalog.Access.StartingTerritory;
             var target = travel ? (RectTransform)travelButton.transform :
                 tiles.Find(t => t.Territory.access == WorldMapCatalog.Access.StartingTerritory).Rect;
             float bounce = Mathf.Pow(Mathf.Max(0,Mathf.Sin(Time.unscaledTime*6)),3);
+            WorldMapUi.Point(ref pointer,target,Hand,travel ? 1 : Mathf.Clamp(1/zoom,1,2.4f));
             hint.gameObject.SetActive(!travel);
             travelButton.transform.localScale = Vector3.one * (travel ? 1+.08f*bounce : 1);
             if (travel) return;

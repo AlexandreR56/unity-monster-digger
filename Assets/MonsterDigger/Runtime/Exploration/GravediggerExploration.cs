@@ -63,6 +63,15 @@ namespace MonsterDigger.Exploration
             Path.Combine(Application.persistentDataPath, "Brototo", "cemetery-finds.json");
         private const int Schema = 7;
         private readonly HashSet<string> mapDiscoveries = new(StringComparer.Ordinal);
+        // A fallen recipe owns no inventory slots. Its sources may already have respawned.
+        private readonly List<RevivedMonster> fallen = new();
+        private readonly List<StoredFind> labStock = new();
+        internal IReadOnlyList<RevivedMonster> Fallen => fallen;
+        internal bool CanRecover(RevivedMonster dead) => canWrite && dead != null && monsters.Count < ArmyLimit && fallen.Contains(dead);
+        [SerializeField, Min(1)] private int supplyMinutes = 10;
+        private long supplyUtc;
+        internal int SupplySeconds => Mathf.Max(0, (int)Math.Ceiling((supplyUtc - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
+
         private readonly List<RevivedMonster> monsters = new();
         private bool suspended;
         private CemeteryTerritoryStreaming territoryStreaming;
@@ -184,6 +193,7 @@ namespace MonsterDigger.Exploration
         {
             monster.damage = Mathf.Max(1, monster.health);
             if (!monsters.Remove(monster)) return;
+            fallen.Add(monster);
             // Keep combat receipts, even when their part was consumed. Only introductory soil can refill.
             var salvage = new List<BodyPartDefinition>(6);
             for (int i = 0; i < monster.parts.Length; i++)
@@ -193,6 +203,7 @@ namespace MonsterDigger.Exploration
                 if (part != null) salvage.Add(part);
                 string source = monster.sources[i];
                 inventory.ConsumeSource(source);
+                labStock.RemoveAll(item => item.id == source);
                 var site = activeSites.Find(s => s.SiteId == source);
                 if (site != null) site.SetStage(Stage.Expired, null, 0, false);
             }
@@ -306,7 +317,8 @@ namespace MonsterDigger.Exploration
         {
             public StoredFind[] finds;
             public string[] draft;
-            public RevivedMonster[] monsters;
+            public RevivedMonster[] monsters, fallen;
+            public long supplyUtc;
             public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
             public string[] mapDiscoveries;
             public float activeSeconds;
@@ -437,6 +449,117 @@ namespace MonsterDigger.Exploration
         {
             if (!inventory.ChangeDraft(slot, part, SaveSnapshot))
                 return false;
+            InventoryChanged?.Invoke();
+            return true;
+        }
+
+        // Stock received directly in the lab has no buried site or world object.
+        private string Stock(BodyPartDefinition part)
+        {
+            string id = "lab/" + Guid.NewGuid().ToString("N");
+            labStock.Add(new StoredFind { id = id, definition = part.DefinitionId, stage = (int)Stage.Stored });
+            inventory.Deposit(id, part);
+            return id;
+        }
+
+        private void RollbackStock(int count)
+        {
+            while (labStock.Count > count)
+            {
+                inventory.ConsumeSource(labStock[^1].id);
+                labStock.RemoveAt(labStock.Count - 1);
+            }
+        }
+
+        internal RevivedMonster RecoverFallen(RevivedMonster dead)
+        {
+            int index = fallen.IndexOf(dead);
+            if (index < 0 || monsters.Count >= ArmyLimit) return null;
+            var recovered = new RevivedMonster
+            {
+                id = Guid.NewGuid().ToString("N"), parts = dead.parts, sources = new string[BodyPartInventory.SlotCount],
+                speed = dead.speed, power = dead.power, health = dead.health
+            };
+            int before = labStock.Count;
+            for (int i = 0; i < dead.parts.Length; i++)
+            {
+                if (string.IsNullOrEmpty(dead.parts[i])) continue;
+                var part = Definition(dead.parts[i]);
+                if (part == null)
+                {
+                    RollbackStock(before);
+                    return null;
+                }
+                recovered.sources[i] = Stock(part);
+            }
+            fallen.RemoveAt(index);
+            // The ad has already paid. As for death, keep the change dirty on
+            // transient storage failure instead of asking the player to watch it twice.
+            inventory.RestoreMonster(recovered);
+            monsters.Add(recovered);
+            MarkArmyDirty();
+            Commit();
+            InventoryChanged?.Invoke();
+            return recovered;
+        }
+
+        internal int SupplyOptions(List<BodyPartDefinition> options)
+        {
+            options.Clear();
+            if (inventory.Unlimited || baseParts == null) return 0;
+            string family = inventory.DominantFamily;
+            int missing = 63 & ~inventory.FreeSlots();
+            int best = 0;
+            // If all slots are covered, complete the draft's family or the nearest pure set.
+            if (family == null)
+                foreach (var candidate in baseParts)
+                {
+                    if (candidate == null || candidate.Rarity != PartRarity.Common) continue;
+                    int score = inventory.Coverage(candidate.Family);
+                    if (score > best) { best = score; family = candidate.Family; }
+                }
+            foreach (var part in baseParts)
+            {
+                if (part == null || part.Rarity != PartRarity.Common) continue;
+                if (missing != 0 ? (missing & (1 << (int)part.Slot)) != 0 :
+                    part.Family == family && !inventory.HasSlot(part.Slot, family)) options.Add(part);
+            }
+            if (missing != 0 && family != null && options.Exists(p => p.Family == family))
+                options.RemoveAll(p => p.Family != family);
+            return options.Count;
+        }
+
+        internal bool ClaimSupply(List<BodyPartDefinition> options, List<BodyPartDefinition> results)
+        {
+            if (SupplySeconds > 0 || SupplyOptions(options) == 0) return false;
+            results.Clear();
+            long previous = supplyUtc;
+            int before = labStock.Count;
+            for (int i = 0; i < 2; i++)
+            {
+                var source = options[UnityEngine.Random.Range(0, options.Count)];
+                var part = source;
+                var tier = ExcavationLoot.SafeQuality(UnityEngine.Random.value);
+                if (tier != PartRarity.Common) part = Definition(part.DefinitionId + "#" + tier);
+                results.Add(part);
+                Stock(part);
+                if (i == 0 && SupplyOptions(options) == 0)
+                {
+                    // One missing piece completed the set. Give a different slot for the next build.
+                    foreach (var other in baseParts)
+                        if (other != null && other.Rarity == PartRarity.Common && other.Family == source.Family &&
+                            other.Slot != source.Slot) options.Add(other);
+                    if (options.Count == 0) options.Add(source);
+                }
+            }
+            supplyUtc = DateTime.UtcNow.AddMinutes(supplyMinutes).Ticks;
+            if (!TrySaveArmy())
+            {
+                supplyUtc = previous;
+                RollbackStock(before);
+                results.Clear();
+                return false;
+            }
             InventoryChanged?.Invoke();
             return true;
         }
@@ -919,6 +1042,13 @@ namespace MonsterDigger.Exploration
             foreach (StoredFind find in load.Data.finds)
             {
                 var definition = Definition(find.definition);
+                if (find.id.StartsWith("lab/", StringComparison.Ordinal))
+                {
+                    if (definition == null) canWrite = false;
+                    labStock.Add(find);
+                    inventory.Deposit(find.id, definition);
+                    continue;
+                }
                 if (!byId.TryGetValue(find.id, out ExcavationSite site))
                 {
                     if (!find.combatDrop)
@@ -951,6 +1081,8 @@ namespace MonsterDigger.Exploration
                 if (stage == Stage.Stored)
                     inventory.Deposit(site.SiteId, string.IsNullOrEmpty(find.definition) ? site.Anatomy : definition);
             }
+            supplyUtc = load.Data.supplyUtc;
+            if (load.Data.fallen != null) fallen.AddRange(load.Data.fallen);
             if (load.Data.monsters != null)
                 foreach (var monster in load.Data.monsters)
                 {
@@ -990,6 +1122,12 @@ namespace MonsterDigger.Exploration
             if (snapshot.monsters != null)
             {
                 var collection = new HashSet<string>();
+                if (snapshot.supplyUtc < 0 || snapshot.supplyUtc > DateTime.MaxValue.Ticks) return false;
+                if (snapshot.fallen != null)
+                    foreach (var dead in snapshot.fallen)
+                        if (dead == null || string.IsNullOrEmpty(dead.id) || !collection.Add(dead.id) ||
+                            !dead.Defeated || dead.parts?.Length != BodyPartInventory.SlotCount ||
+                            string.IsNullOrEmpty(dead.parts[(int)AnatomicalSlot.Torso])) return false;
                 var consumed = new HashSet<string>();
                 foreach (var monster in snapshot.monsters)
                 {
@@ -1056,6 +1194,9 @@ namespace MonsterDigger.Exploration
             milestoneStart = Time.timeAsDouble;
 #endif
             monsters.Clear();
+            fallen.Clear();
+            labStock.Clear();
+            supplyUtc = 0;
             mapDiscoveries.Clear();
             gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = false;
             GateGuide = null;
@@ -1100,7 +1241,7 @@ namespace MonsterDigger.Exploration
             }
             if (!canWrite)
                 return false;
-            var finds = new List<StoredFind>();
+            var finds = new List<StoredFind>(labStock);
             foreach (ExcavationSite site in activeSites)
                 if (site.State >= Stage.Unearthed)
                     finds.Add(new StoredFind { id = site.SiteId, stage = (int)site.State,
@@ -1125,7 +1266,7 @@ namespace MonsterDigger.Exploration
                 var snapshot = new Snapshot
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
-                    draft = draft, monsters = collection, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
+                    draft = draft, monsters = collection, fallen = fallen.ToArray(), supplyUtc = supplyUtc, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
                     abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest,
                     activeSeconds = ActiveSeconds, mapDiscoveries = discoveries
                 };

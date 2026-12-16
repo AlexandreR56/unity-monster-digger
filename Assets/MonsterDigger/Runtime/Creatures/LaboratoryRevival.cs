@@ -32,6 +32,7 @@ namespace MonsterDigger.Creatures
         private static readonly Color Violet = new(.72f, .34f, 1f);
         private static readonly Color WarmFill = new(.55f, .46f, .37f);
 
+        private Vector3 capScale;
         private Vector3 buttonRest, bedPosition, seatedPosition, standPosition, torsoOffset;
         private Quaternion bedRotation, seatedRotation, standRotation;
         private LineRenderer[] benchArcs;
@@ -59,6 +60,7 @@ namespace MonsterDigger.Creatures
 
         private void Awake()
         {
+            capScale = cap.localScale;
             buttonRest = cap.localPosition + cap.localRotation * Vector3.up * .082f;
             cap.localPosition = buttonRest;
             capRenderer = cap.GetComponentInChildren<Renderer>();
@@ -102,7 +104,9 @@ namespace MonsterDigger.Creatures
         private LineRenderer returnArc;
         internal void Ready(bool active)
         {
-            float pulse = active ? .48f + .26f * Mathf.Sin(Time.time * 6f) : 0f;
+            float punch = active ? Mathf.Pow(Mathf.Max(0, Mathf.Sin(Time.time * 6)), 3) : 0;
+            cap.localScale = capScale * (1 + .16f * punch);
+            float pulse = active ? .76f + .44f * punch : 0;
             Energize(pulse, 0f);
             if (capRenderer == null) return;
             capRenderer.GetPropertyBlock(glow);

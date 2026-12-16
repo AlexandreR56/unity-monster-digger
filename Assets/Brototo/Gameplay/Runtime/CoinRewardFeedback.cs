@@ -6,7 +6,7 @@ namespace Brototo.Gameplay
     [DefaultExecutionOrder(50)]
     public sealed class CoinRewardFeedback : MonoBehaviour
     {
-        private enum Spread { Encounter, Daily, Scattered, LargeReward }
+        private enum Spread { Encounter, Chest, Daily, Scattered, LargeReward }
         private const float GroundProbeHeight = .18f;
         private const float GroundProbeDistance = .45f;
         [SerializeField] private GameObject coinPrefab;
@@ -25,7 +25,7 @@ namespace Brototo.Gameplay
         {
             public Vector3 start, landing;
             public Quaternion landingRotation;
-            public float elapsed, liftAt, size;
+            public float elapsed, liftAt, size, arc;
             public int value;
         }
         private Transform[] coins;
@@ -99,6 +99,13 @@ namespace Brototo.Gameplay
 
         public bool Play(Vector3 origin, Vector3 ground, int reward) => PlayReward(origin, ground, reward, Spread.Encounter);
 
+        public bool PlayChest(Vector3 center, int reward)
+        {
+            Vector3 floor = center;
+            floor.y = FindGroundHeight(center - Vector3.up * .42f + Vector3.forward);
+            return PlayReward(center + Vector3.up * .52f, floor, reward, Spread.Chest);
+        }
+
         public bool PlayDailyReward(Vector3 playerFeet, int reward) => PlayGroundReward(playerFeet, reward, Spread.Daily);
 
         public bool PlayLargeReward(Vector3 feet, int reward)
@@ -162,7 +169,7 @@ namespace Brototo.Gameplay
         {
             if (!isActiveAndEnabled || flights == null || reward <= 0) return false;
             bool fullPile = spread == Spread.Scattered || spread == Spread.LargeReward;
-            int count = fullPile ? reward : Mathf.Min(reward, spread == Spread.Daily ? coinCount : coinCount / 3);
+            int count = fullPile ? reward : Mathf.Min(reward, spread is Spread.Daily or Spread.Chest ? coinCount : coinCount / 3);
             int limit = fullPile ? pooledCoins : coinCount;
             count = Mathf.Min(count, limit - CountOccupiedCoins(limit));
             if (count == 0) return false;
@@ -176,6 +183,7 @@ namespace Brototo.Gameplay
                 if (flights[i].value > 0) continue;
                 float angle = launched * 2.4f;
                 float radius = spread == Spread.Scattered ? 1.35f * Mathf.Sqrt((launched + .5f) / count) : .24f + launched * .085f;
+                if (spread == Spread.Chest) radius = 1.02f + .7f * Mathf.Repeat(launched * .37f, 1f);
                 Vector3 scatter = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
                 Vector3 landing = ground + scatter;
                 if (spread != Spread.Encounter) landing.y = FindGroundHeight(landing);
@@ -185,6 +193,7 @@ namespace Brototo.Gameplay
                 flights[i] = new Flight { start = start, landing = landing,
                     landingRotation = Quaternion.AngleAxis(i * 37f, Vector3.up) * flatRotation,
                     elapsed = -launched * stagger,
+                    arc = spread == Spread.Chest ? .92f + .15f * (launched % 4) : .5f,
                     liftAt = fallSeconds + groundPause + (spread == Spread.Scattered ? (count - 1 - launched) * stagger + launched * .008f : 0f),
                     size = spread == Spread.Scattered ? .72f : 1f,
                     value = reward / count + (launched < reward % count ? 1 : 0) };
@@ -221,7 +230,7 @@ namespace Brototo.Gameplay
                 if (time < fallSeconds)
                 {
                     float t = time / fallSeconds;
-                    coin.position = Vector3.Lerp(flight.start, flight.landing, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * .5f);
+                    coin.position = Vector3.Lerp(flight.start, flight.landing, t) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * flight.arc);
                     coin.rotation = Quaternion.Slerp(spin, flight.landingRotation, Mathf.SmoothStep(0f, 1f, (t - .68f) / .32f));
                 }
                 else if (time < flyStart)

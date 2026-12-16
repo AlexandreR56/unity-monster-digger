@@ -195,9 +195,12 @@ namespace MonsterDigger.Editor
             rewards.arraySize=1;
             rewards.GetArrayElementAtIndex(0).objectReferenceValue=Zone02GameplayAuthoring.Parts("VioletSkeletonWarrior")[4];
             content.ApplyModifiedPropertiesWithoutUndo();
-            var chest=Object.Instantiate(Find<GuardedCemeteryChest>(cemetery),root);
+            var template=cemetery.GetRootGameObjects().SelectMany(o=>o.GetComponentsInChildren<GuardedCemeteryChest>(true))
+                .Single(c=>new SerializedObject(c).FindProperty("rewardId").stringValue==MerchantUpgrades.UnlockReceipt);
+            var chest=Object.Instantiate(template,root);
+            var pivotHeight=Vector3.up*template.transform.position.y;
             chest.name="The pack's cache";
-            chest.transform.position=At(new Vector2(31,64),anchor);
+            chest.transform.position=At(new Vector2(31,64),anchor)+pivotHeight;
             using var treasure=new SerializedObject(chest);
             treasure.FindProperty("rewardId").stringValue="zone05/pack-cache";
             treasure.FindProperty("coins").intValue=115;
@@ -209,7 +212,7 @@ namespace MonsterDigger.Editor
             treasure.ApplyModifiedPropertiesWithoutUndo();
             var cache=Object.Instantiate(chest,root);
             cache.name="Hollow log cache";
-            cache.transform.position=At(new(-39,66),anchor);
+            cache.transform.position=At(new(-39,66),anchor)+pivotHeight;
             using var secret=new SerializedObject(cache);
             secret.FindProperty("rewardId").stringValue="zone05/hollow";
             secret.FindProperty("coins").intValue=35;

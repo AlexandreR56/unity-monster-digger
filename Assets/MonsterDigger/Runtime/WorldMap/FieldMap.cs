@@ -14,7 +14,27 @@ namespace MonsterDigger.WorldMap
         private readonly CemeteryTapMovement navigation;
         private readonly WorldMapArt art;
         private readonly RectTransform root, player;
-        private readonly Texture2D terrain;
+        private readonly Texture2D terrain, rim;
+        // Keep the frame smooth even when expanded, without increasing NavMesh sample count.
+        private static Texture2D MakeRim()
+        {
+            const int size = 768;
+            var texture = new Texture2D(size,size,TextureFormat.RGBA32,true) { wrapMode = TextureWrapMode.Clamp };
+            var data = new Color32[size*size];
+            Color32 dark = new(45,28,44,255), brass = new(230,176,91,255);
+            for (int y=0;y<size;y++)
+                for (int x=0;x<size;x++)
+                {
+                    float d = size*.5f - new Vector2(x+.5f-size*.5f,y+.5f-size*.5f).magnitude;
+                    if (d < 0 || d > 30) continue;
+                    Color32 c = Color32.Lerp(dark,brass,Mathf.Clamp01(Mathf.Min(d-6,21-d)));
+                    c.a = (byte)(255*Mathf.Clamp01(Mathf.Min(d,30-d)));
+                    data[y*size+x] = c;
+                }
+            texture.SetPixels32(data);
+            texture.Apply(true,true);
+            return texture;
+        }
         private readonly Color32[] pixels = new Color32[Size*Size];
         private readonly bool[] ground = new bool[Size*Size], visited = new bool[Cells*Cells];
         private readonly byte[] light = new byte[Size*Size];
@@ -25,7 +45,7 @@ namespace MonsterDigger.WorldMap
         private int row, lastCell = -1;
         private bool expanded;
 
-        internal FieldMap(RectTransform parent, WorldMapProgress state, GravediggerExploration owner, CemeteryTapMovement nav)
+        internal FieldMap(RectTransform parent, WorldMapProgress state, GravediggerExploration owner, CemeteryTapMovement nav, TMPro.TMP_FontAsset font)
         {
             progress = state;
             exploration = owner;
@@ -34,25 +54,29 @@ namespace MonsterDigger.WorldMap
             root = WorldMapUi.Box(parent,"Compass",Vector2.one*320);
             root.anchorMin = root.anchorMax = new Vector2(0,1);
             root.pivot = new Vector2(0,1);
-            root.anchoredPosition = new Vector2(16,-24);
+            root.anchoredPosition = new Vector2(16,-52);
             root.SetAsLastSibling();
             terrain = new Texture2D(Size,Size,TextureFormat.RGBA32,false) { wrapMode = TextureWrapMode.Clamp };
             var map = root.gameObject.AddComponent<RawImage>();
             map.texture = terrain;
+            var frame = WorldMapUi.Box(root,"Brass rim",Vector2.one*320).gameObject.AddComponent<RawImage>();
+            frame.texture = rim = MakeRim();
+            frame.raycastTarget = false;
             var button = root.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => expanded = !expanded);
-            var n = WorldMapUi.Label(root,art.font,"North",42,new Vector2(70,54),new Vector2(0,141));
+            var n = WorldMapUi.Label(root,font,"North",44,new Vector2(70,54),new Vector2(0,178));
             n.text = "N";
-            n.color = WorldMapUi.Gold;
+            n.color = Color.white;
+            n.outlineColor = Color.black;
             n.outlineWidth = .4f;
-            var needle = WorldMapUi.Picture(root,"North star",null,new Vector2(12,12),new Vector2(0,116));
+            var needle = WorldMapUi.Picture(root,"North star",null,new Vector2(12,12),new Vector2(0,145));
             needle.color = WorldMapUi.Gold;
             needle.transform.localRotation = Quaternion.Euler(0,0,45);
-            player = WorldMapUi.Picture(root,"Here",art.player,Vector2.one*45).rectTransform;
+            player = WorldMapUi.Picture(root,"Here",art.player,Vector2.one*54).rectTransform;
         }
 
-        internal void Dispose() => Object.Destroy(terrain);
+        internal void Dispose() { Object.Destroy(terrain); Object.Destroy(rim); }
 
         private Vector2 Offset(Vector3 world) =>
             (new Vector2(world.x,world.z)-area.worldBounds.center)/span;
@@ -91,8 +115,8 @@ namespace MonsterDigger.WorldMap
                 }
                 while (markers.Count < area.landmarks.Length)
                 {
-                    markers.Add(WorldMapUi.Picture(root,"Landmark",art.waystone,Vector2.one*31));
-                    var label = WorldMapUi.Label(root,art.font,"Unexplored",27,new Vector2(30,34),default);
+                    markers.Add(WorldMapUi.Picture(root,"Landmark",art.waystone,Vector2.one*37.2f));
+                    var label = WorldMapUi.Label(root,art.font,"Unexplored",32,new Vector2(36,41),default);
                     label.text = "?";
                     label.outlineWidth = .4f;
                     label.color = WorldMapUi.Gold;
@@ -182,8 +206,7 @@ namespace MonsterDigger.WorldMap
             {
                 var uv = new Vector2(i%Size+.5f,i/Size+.5f)/Size-Vector2.one*.5f;
                 float r = uv.magnitude;
-                pixels[i] = r>.5f ? default : r>.49f ? new Color32(45,28,44,240) :
-                    r>.473f ? new Color32(221,165,83,225) : r>.46f ? new Color32(54,34,54,220) :
+                pixels[i] = r>.48f ? default :
                     !ground[i] ? new Color32(13,11,28,128) : Color32.Lerp(new Color32(77,75,105,128),land,light[i]/255f);
             }
             terrain.SetPixels32(pixels);

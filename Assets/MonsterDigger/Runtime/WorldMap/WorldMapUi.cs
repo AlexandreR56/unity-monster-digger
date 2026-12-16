@@ -50,6 +50,16 @@ namespace MonsterDigger.WorldMap
             return text;
         }
 
+        internal static void Point(ref Image hand, Transform target, Sprite sprite, float scale = 1)
+        {
+            if (hand == null) hand = Picture(target,"Tap here",sprite,Vector2.one*130);
+            if (hand.transform.parent != target) hand.transform.SetParent(target,false);
+            hand.gameObject.SetActive(true);
+            float press = Mathf.Pow(Mathf.Max(0,Mathf.Sin(Time.unscaledTime*6)),3);
+            hand.rectTransform.anchoredPosition = Vector2.Lerp(new Vector2(87,-66),new Vector2(39,-32),press)*scale;
+            hand.rectTransform.localScale = Vector3.one * (1-.18f*press)*scale;
+        }
+
         internal static void CloseOnBackdrop(Image backdrop, UnityEngine.Events.UnityAction close)
         {
             backdrop.raycastTarget = true;
