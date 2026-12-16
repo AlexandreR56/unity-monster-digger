@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace MonsterDigger.Creatures
 {
-    public sealed class LaboratoryPartCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+    public sealed class LaboratoryPartCard : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         [SerializeField] private LaboratoryAssemblyUI owner;
         [SerializeField] private Image image;
@@ -28,7 +28,12 @@ namespace MonsterDigger.Creatures
             image.rectTransform.sizeDelta = Vector2.one * (size - 24);
             image.rectTransform.anchoredPosition = Vector2.zero;
             var badge = (RectTransform)count.transform.parent;
-            badge.localScale = Vector3.one * .82f;
+            badge.localScale = Vector3.one * 1.04f;
+            count.color = Color.black;
+            count.enableVertexGradient = false;
+            count.rectTransform.sizeDelta = new Vector2(90,56);
+            count.fontSizeMin = 29;
+            count.fontSizeMax = 49;
             badge.anchoredPosition = new Vector2(size*.29f, -size*.35f);
         }
 
@@ -43,12 +48,20 @@ namespace MonsterDigger.Creatures
             rim.color = available ? part.RarityColor : new Color(.41f,.34f,.49f);
             background.color = available ? new Color32(248,248,248,255) : new Color32(66,50,80,255);
             image.color = available ? Color.white : new Color(.75f,.74f,.79f,.46f);
-            count.transform.parent.gameObject.SetActive(available);
+            count.transform.parent.gameObject.SetActive(unlimited || quantity > 1);
             count.text = unlimited ? (count.font.HasCharacter('∞', true) ? "∞" : "+") : $"x{quantity}";
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (available && !eventData.dragging && eventData.button == PointerEventData.InputButton.Left)
+                owner.Tap(definition);
         }
 
         public void OnBeginDrag(PointerEventData eventData)
         {
+            // Dropping back onto the card cancels the gesture, even on touch screens.
+            eventData.eligibleForClick = false;
             if (available && eventData.button == PointerEventData.InputButton.Left)
                 owner.BeginDrag(definition, eventData.pointerId, eventData.position);
         }

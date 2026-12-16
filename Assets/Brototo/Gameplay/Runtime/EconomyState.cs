@@ -28,6 +28,8 @@ namespace Brototo.Gameplay
             public int coins;
             public int claims;
             public long lastClaimDay;
+            public long nextRoamingRewardUtc;
+            public string lastOrder, lastProduct;
             public string latestRecoveryPayment;
             public string[] claimedCoinRewards;
             public CoinUpgrade[] coinUpgrades;
@@ -77,6 +79,17 @@ namespace Brototo.Gameplay
         public bool TryCreditCoins(int amount) => CanCreditCoins(amount)
             && Commit(Coins + amount, state.claims, state.lastClaimDay);
 
+        // A recurring encounter needs one timestamp, not an ever-growing receipt list.
+        public long NextRoamingRewardUtc => state.nextRoamingRewardUtc;
+
+        public bool TryClaimRoamingReward(int amount, int cooldownSeconds)
+        {
+            long now = DateTime.UtcNow.Ticks;
+            if (cooldownSeconds < 1 || now < NextRoamingRewardUtc || !CanCreditCoins(amount)) return false;
+            return Commit(Coins + amount, state.claims, state.lastClaimDay,
+                nextRoamingRewardUtc: now + cooldownSeconds * TimeSpan.TicksPerSecond);
+        }
+
         public bool HasClaimedCoinReward(string id) => !string.IsNullOrWhiteSpace(id) &&
             state.claimedCoinRewards != null && Array.IndexOf(state.claimedCoinRewards, id) >= 0;
 
@@ -123,6 +136,19 @@ namespace Brototo.Gameplay
             return Commit(Coins - cost, state.claims, state.lastClaimDay, coinUpgrades: upgrades);
         }
 
+        // Keep the latest paid item until the inventory confirms that order.
+        // The next sale must quote that confirmation, including after a restart.
+        public string LastOrder => state.lastOrder;
+        public string LastProduct => state.lastProduct;
+
+        public bool TryBuyItem(string product, int cost, string deliveredOrder)
+        {
+            if (string.IsNullOrWhiteSpace(product) || !CanSpendCoins(cost) ||
+                !string.Equals(deliveredOrder ?? "", LastOrder ?? "", StringComparison.Ordinal)) return false;
+            return Commit(Coins - cost, state.claims, state.lastClaimDay,
+                order: Guid.NewGuid().ToString("N"), product: product);
+        }
+
         public bool CanSpendCoins(int amount) => canWrite && amount > 0 && Coins >= amount;
 
         public bool TrySpendCoins(int amount) => CanSpendCoins(amount)
@@ -156,12 +182,15 @@ namespace Brototo.Gameplay
         }
 
         private bool Commit(int coins, int claims, long lastClaimDay, string recoveryPayment = null, string[] coinRewards = null,
-            CoinUpgrade[] coinUpgrades = null)
+            CoinUpgrade[] coinUpgrades = null, long? nextRoamingRewardUtc = null,
+            string order = null, string product = null)
         {
             var next = new Snapshot
             {
                 schemaVersion = SchemaVersion, sequence = state.sequence + 1,
                 coins = coins, claims = claims, lastClaimDay = lastClaimDay,
+                nextRoamingRewardUtc = nextRoamingRewardUtc ?? state.nextRoamingRewardUtc,
+                lastOrder = order ?? state.lastOrder, lastProduct = product ?? state.lastProduct,
                 latestRecoveryPayment = recoveryPayment ?? state.latestRecoveryPayment,
                 claimedCoinRewards = coinRewards ?? state.claimedCoinRewards,
                 coinUpgrades = coinUpgrades ?? state.coinUpgrades
@@ -194,6 +223,7 @@ namespace Brototo.Gameplay
 
         private static bool IsValid(Snapshot data) => data.schemaVersion is >= 1 and <= SchemaVersion
             && data.sequence >= 0 && data.sequence < long.MaxValue && data.coins >= 0
+            && data.nextRoamingRewardUtc >= 0 && data.nextRoamingRewardUtc <= DateTime.MaxValue.Ticks
             && data.claims >= 0 && data.claims <= DailyRewardDays
             && (data.claims == 0 ? data.lastClaimDay == 0 : data.lastClaimDay > 0)
             && ValidCoinRewards(data.claimedCoinRewards) && ValidCoinUpgrades(data.coinUpgrades);

@@ -44,7 +44,7 @@ Objectif de cette mission : produire un prototype fonctionnel sur téléphone co
 - Cible de conception : première découverte en moins de 10 secondes, première réanimation en moins de 60 secondes, combats généralement de 5 à 15 secondes. Ce sont des objectifs à tester, pas des délais imposés par des timers de progression.
 - Le jeu doit fonctionner sans serveur ni connexion obligatoire pour ce prototype.
 - Pas de direction artistique finale à ce stade. Utiliser des placeholders simples, cohérents, différenciables, avec des couleurs, silhouettes et effets temporaires lisibles. Pas de génération massive d'assets, d'achat d'assets, de changement de pipeline graphique ou de travail de polish artistique prématuré.
-- Le cimetière, le laboratoire, les tombes et les fantômes errants font partie de l'univers. Les fantômes sont décoratifs dans ce prototype ; ne pas leur inventer une mécanique de quête, d'attaque ou de dialogue.
+- Le cimetière, le laboratoire, les tombes et les fantômes errants font partie de l'univers. Le fantôme de Luma offre deux pièces à l’approche et réapparaît après une minute dans une zone déverrouillée. Les fantômes périphériques restent décoratifs.
 - Le protagoniste possède un seul visage, à l’avant. Le dos reprend la coiffure, le chapeau et le sac du turnaround validé.
 - Aucun système publicitaire, IAP, multijoueur, classement, gacha payant, énergie, attente réelle, compte utilisateur ou service tiers à implémenter dans cette mission. Ne pas ajouter de fonctionnalités non demandées.
 - Le nom du jeu n'est pas arrêté. Utiliser un identifiant technique neutre si nécessaire, sans décider du nom commercial.

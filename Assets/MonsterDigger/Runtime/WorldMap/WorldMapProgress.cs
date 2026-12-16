@@ -19,7 +19,7 @@ namespace MonsterDigger.WorldMap
         internal WorldMapCatalog Catalog => catalog;
         internal Vector3 PlayerPosition => exploration.PlayerPosition;
         internal bool CanOpen => laboratory.CanOpenWorldMap;
-        internal bool GateOpened => exploration.GateOpened;
+        internal bool GateOpened => exploration.CanPassFirstGate;
 
         internal Territory Current
         {
@@ -30,11 +30,15 @@ namespace MonsterDigger.WorldMap
                     laboratory.PlayerInSwamp ? WorldMapCatalog.Access.RoyalGate :
                     !laboratory.PlayerInAbandonedCemetery || !GateOpened
                     ? WorldMapCatalog.Access.StartingTerritory : WorldMapCatalog.Access.NorthGate;
-                return Array.Find(catalog.territories, territory => territory.access == wanted);
+                foreach (var territory in catalog.territories)
+                    if (territory.access == wanted) return territory;
+                return null;
             }
         }
 
-        internal bool IsAccessible(Territory territory) => territory.access == WorldMapCatalog.Access.StartingTerritory ||
+        internal bool IsAccessible(Territory territory) =>
+            (exploration.TestingGates && territory.access != WorldMapCatalog.Access.Planned) ||
+            territory.access == WorldMapCatalog.Access.StartingTerritory ||
             (territory.access == WorldMapCatalog.Access.NorthGate && GateOpened) ||
             (territory.access == WorldMapCatalog.Access.PharaohGate && GateOpened && exploration.KnowsMapPoint(Necropolis.Ruins) &&
                 exploration.HasCombatDrop(Necropolis.Victory)) ||
@@ -84,6 +88,7 @@ namespace MonsterDigger.WorldMap
             nextSample = Time.time + .25f;
             if (waystone != null && waystone.activeSelf != GateOpened)
                 waystone.SetActive(GateOpened);
+            if (exploration.TestingGates) return;
             Territory territory = Current;
             if (territory == null || !IsAccessible(territory))
                 return;
@@ -122,7 +127,7 @@ namespace MonsterDigger.WorldMap
             return point != null && IsDiscovered(territory, point);
         }
 
-        internal bool RevealPending(Territory territory) =>
+        internal bool RevealPending(Territory territory) => !exploration.TestingGates &&
             (territory.access is WorldMapCatalog.Access.NorthGate or WorldMapCatalog.Access.RoyalGate or WorldMapCatalog.Access.RuinedGate or WorldMapCatalog.Access.PharaohGate) &&
             IsAccessible(territory) && !exploration.KnowsMapPoint("reveal/" + territory.id);
 
@@ -132,7 +137,7 @@ namespace MonsterDigger.WorldMap
             exploration.PlayMapReveal();
         }
 
-        internal bool CelebrationPending(Territory territory) => !exploration.KnowsMapPoint("completed/" + territory.id);
+        internal bool CelebrationPending(Territory territory) => !exploration.TestingGates && !exploration.KnowsMapPoint("completed/" + territory.id);
         internal void CompleteCelebration(Territory territory)
         {
             exploration.LearnMapPoint("completed/" + territory.id);
@@ -142,7 +147,7 @@ namespace MonsterDigger.WorldMap
         internal bool RewardClaimed(Territory territory) =>
             exploration.HasCombatDrop("map-completion/" + territory.id);
 
-        internal bool TryClaim(Territory territory) => territory.reward != null && Percent(territory) == 100 &&
+        internal bool TryClaim(Territory territory) => !exploration.TestingGates && territory.reward != null && Percent(territory) == 100 &&
             exploration.CreateCombatDrop("map-completion/" + territory.id, territory.reward,
                 laboratory.MapReturnPosition + Vector3.right * (territory.access == WorldMapCatalog.Access.StartingTerritory
                     ? -.52f : .52f), present: false);
@@ -152,7 +157,7 @@ namespace MonsterDigger.WorldMap
             if (!GateOpened || !IsAccessible(territory) || string.IsNullOrEmpty(territory.destinationId))
                 return null;
             Landmark point = Array.Find(territory.landmarks, candidate => candidate.id == territory.destinationId);
-            return point != null && IsDiscovered(territory, point) ? point : null;
+            return point != null && (exploration.TestingGates || IsDiscovered(territory, point)) ? point : null;
         }
 
         internal bool Rescue => exploration.NeedsRescue;

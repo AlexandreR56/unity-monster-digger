@@ -24,12 +24,24 @@ Le salut du gobelin et les lanternes signalent l’ouverture en jeu.
 
 La boutique reprend les vignettes du sac sur deux rangées de trois. Chaque
 case indique le prix du prochain niveau en or, en rouge si le solde est
-insuffisant, ou MAX au dernier palier. Command affiche les minutes restantes. Toucher une
-case affiche le détail du palier. Seul BUY déclenche l’achat. Les nombres indiquent le
+insuffisant. Command affiche les minutes restantes. Toucher une
+case affiche le détail du palier. BUY achète le palier affiché. Les nombres indiquent le
 niveau, la statistique, le prix et l’or manquant. Les pièces utilisent le
 symbole du portefeuille, et le cadenas, la coche et l’alerte signalent les
 états d’achat. Les paliers affichent Common en blanc, Rare en bleu et Epic
 en violet. Le style Legendary orange doré est disponible pour un futur palier.
+
+## Pièces après le dernier palier
+
+Chaque case au niveau maximal propose un membre en réserve du laboratoire.
+Le joueur voit la pièce avant de choisir EPIC pour 50 pièces ou LEGENDARY pour 100.
+Les six cases couvrent les six emplacements anatomiques. La famille proposée
+change après l’achat. Les améliorations acquises restent actives.
+
+Le portefeuille enregistre le débit, l’identifiant de commande et la pièce
+dans une même écriture. La réserve enregistre la dernière commande livrée
+avec le stock. Le démarrage et l’ouverture de la boutique reprennent une
+livraison interrompue. La commande suivante exige la confirmation de la précédente.
 
 ## Ouverture, or et migration
 

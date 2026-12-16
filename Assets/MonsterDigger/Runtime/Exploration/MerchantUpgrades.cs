@@ -1,6 +1,7 @@
 using System;
 using Brototo.Gameplay;
 using UnityEngine;
+using MonsterDigger.Creatures;
 
 namespace MonsterDigger.Exploration
 {
@@ -156,6 +157,30 @@ namespace MonsterDigger.Exploration
             if (next == null) return Purchase.Maximum;
             if (Coins < next.price) return Purchase.Insufficient;
             return wallet.TryPurchaseCoinUpgrade(offer.id, current - LegacyCredit(offer), next.price) ? Purchase.Success : Purchase.SaveFailed;
+        }
+
+        internal const int EpicPrice = 50, LegendaryPrice = 100;
+        internal string LastOrder => wallet.LastOrder;
+        internal bool DeliverPaidPart() => exploration.DeliverOrder(wallet.LastOrder, wallet.LastProduct);
+
+        internal Purchase BuyPart(Offer offer, BodyPartDefinition source, PartRarity quality, string quotedOrder)
+        {
+            if (!valid || Array.IndexOf(offers, offer) < 0 || !IsAvailable(offer) || Next(offer) != null ||
+                source == null || source.Rarity != PartRarity.Common || !exploration.CanReceiveParts)
+                return Purchase.Locked;
+            if (quotedOrder != wallet.LastOrder || !DeliverPaidPart()) return Purchase.Stale;
+            int price = quality switch
+            {
+                PartRarity.Epic => EpicPrice,
+                PartRarity.Legendary => LegendaryPrice,
+                _ => 0
+            };
+            if (price == 0) return Purchase.Locked;
+            if (Coins < price) return Purchase.Insufficient;
+            string product = source.DefinitionId + "#" + quality;
+            if (exploration.Definition(product) == null ||
+                !wallet.TryBuyItem(product, price, exploration.DeliveredOrder)) return Purchase.SaveFailed;
+            return DeliverPaidPart() ? Purchase.Success : Purchase.SaveFailed;
         }
 
         internal string Stat(Offer offer, Level level)

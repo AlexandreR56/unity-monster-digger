@@ -62,7 +62,13 @@ namespace MonsterDigger.Exploration
         private float guidanceAt;
         private string currentBoss;
 
-        private void OnDestroy() => compass?.Dispose();
+        private SpriteRenderer groundArrow;
+
+        private void OnDestroy()
+        {
+            compass?.Dispose();
+            if (groundArrow != null) Destroy(groundArrow.gameObject);
+        }
 
         private void ShowRoute()
         {
@@ -119,6 +125,7 @@ namespace MonsterDigger.Exploration
 
         private void Awake()
         {
+            if (laboratoryDirection != null) laboratoryDirection.enabled = false;
             for (int i = 0; i < shortcuts.Length; i++)
             {
                 int page = i;
@@ -238,7 +245,11 @@ namespace MonsterDigger.Exploration
             var site = exploration.PresentedPart;
             if (site == null || site.Anatomy == null || modal.activeSelf || anatomyMask == null)
             {
-                if (shown != null) discovery.gameObject.SetActive(false);
+                if (shown != null)
+                {
+                    discovery.gameObject.SetActive(false);
+                    quality.gameObject.SetActive(false);
+                }
                 shown = null;
                 return;
             }
@@ -247,15 +258,17 @@ namespace MonsterDigger.Exploration
                 discovery = WorldMapUi.Box(laboratoryDirection.transform.parent, "Part location", new Vector2(230, 300));
                 discovery.anchorMin = discovery.anchorMax = new Vector2(1f, ExcavationSite.RewardViewportHeight);
                 discovery.anchoredPosition = new Vector2(-133f, -12f);
-                var card = WorldMapUi.Picture(discovery, "Inset", inventoryCell, new Vector2(215, 287));
+                var card = WorldMapUi.Picture(discovery, "Inset", inventoryCell, new Vector2(215, 255));
                 card.type = Image.Type.Sliced;
                 card.preserveAspect = false;
                 card.color = new Color(.29f,.22f,.37f,.94f);
-                quality = WorldMapUi.Label(discovery, gold.font, "Quality", 34, new Vector2(204, 54), new Vector2(0, -103));
-                quality.outlineWidth = .32f;
+                quality = WorldMapUi.Label(discovery.parent, gold.font, "Quality", 66, new Vector2(525, 94), Vector2.zero);
+                quality.rectTransform.anchorMin = quality.rectTransform.anchorMax =
+                    new Vector2(ExcavationSite.RewardViewportX, ExcavationSite.RewardViewportHeight - .121f);
+                WorldMapUi.OutlineProgress(quality);
                 quality.enableAutoSizing = true;
-                quality.fontSizeMin = 23;
-                quality.fontSizeMax = 36;
+                quality.fontSizeMin = 43;
+                quality.fontSizeMax = 66;
                 for (int i = 0; i < diagram.Length; i++)
                 {
                     Vector2 center = i switch
@@ -264,6 +277,7 @@ namespace MonsterDigger.Exploration
                         2 => new Vector2(-59, 29), 3 => new Vector2(59, 29),
                         4 => new Vector2(-23, -38), _ => new Vector2(23, -38)
                     };
+                    center.y -= 24;
                     var part = WorldMapUi.Box(discovery, ((AnatomicalSlot)i).ToString(),
                         new Vector2(i == 1 ? 76 : 54, i == 0 ? 59 : 79), center).gameObject.AddComponent<RawImage>();
                     part.raycastTarget = false;
@@ -277,7 +291,8 @@ namespace MonsterDigger.Exploration
                 shown = site;
                 discovery.gameObject.SetActive(true);
                 revealAge = 0f;
-                quality.text = site.Anatomy.Rarity.ToString();
+                quality.gameObject.SetActive(true);
+                quality.text = site.Anatomy.Rarity.ToString().ToUpperInvariant();
                 quality.color = site.FindColor;
                 foreach (var part in diagram)
                 {
@@ -288,6 +303,7 @@ namespace MonsterDigger.Exploration
             revealAge += Time.deltaTime;
             float pop = Mathf.Clamp01(revealAge / .29f);
             discovery.localScale = Vector3.one * (Mathf.SmoothStep(.6f,1f,pop) + .21f * Mathf.Sin(Mathf.PI * pop));
+            quality.rectTransform.localScale = discovery.localScale;
             var selected = diagram[(int)site.Anatomy.Slot];
             selected.color = site.FindColor;
             selected.transform.localScale = Vector3.one * (1.14f + .11f * Mathf.Sin(revealAge * 9f));
@@ -306,38 +322,44 @@ namespace MonsterDigger.Exploration
                 float amount = Mathf.Sin(Mathf.PI * Mathf.Clamp01(bagHighlight / .48f));
                 bag.rectTransform.localScale = bagScale * (1f + .27f * amount);
             }
-            if (laboratoryDirection == null)
-                return;
+            UpdateGroundGuide();
+        }
 
-            bool guide = (exploration.GuideFirstDelivery || exploration.GateGuide.HasValue) && !modal.activeSelf;
-            laboratoryDirection.enabled = guide;
+        private void UpdateGroundGuide()
+        {
+            bool guide = (exploration.GuideFirstDelivery || exploration.GateGuide.HasValue) &&
+                !exploration.Suspended && !modal.activeSelf && mapView?.IsShowing != true && pause.CanOpenMenu;
             if (!guide)
+            {
+                if (groundArrow != null) groundArrow.enabled = false;
                 return;
+            }
 
-            var arrow = laboratoryDirection.rectTransform;
-            var safe = (RectTransform)arrow.parent;
-            var view = exploration.View;
-            Vector3 entrance = exploration.GateGuide ?? exploration.LaboratoryEntrance;
-            Vector3 target = view.WorldToScreenPoint(entrance + Vector3.up * 1.05f);
-            Vector3 player = exploration.PlayerPosition;
-            Vector3 heading = Vector3.ProjectOnPlane(entrance - player, Vector3.up);
-            Vector2 origin = view.WorldToScreenPoint(player + Vector3.up * 1.05f);
-            Vector2 forward = (Vector2)view.WorldToScreenPoint(player + Vector3.up * 1.05f + heading.normalized) - origin;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(safe, target, null, out Vector2 position);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(safe, origin, null, out Vector2 localPlayer);
+            if (groundArrow == null)
+            {
+                if (laboratoryDirection == null || laboratoryDirection.sprite == null) return;
+                groundArrow = new GameObject("Ground direction").AddComponent<SpriteRenderer>();
+                groundArrow.transform.SetParent(exploration.transform, false);
+                groundArrow.sprite = laboratoryDirection.sprite;
+                groundArrow.sortingOrder = 4;
+            }
 
-            Rect area = safe.rect;
-            float left = area.xMin + 158f, right = area.xMax - 158f;
-            float bottom = area.yMin + 300f, top = area.yMax - 365f;
-            if (target.z <= 0f)
-                position = localPlayer + forward.normalized * area.size.magnitude;
-            position.x = Mathf.Clamp(position.x, left, right);
-            position.y = Mathf.Clamp(position.y, bottom, top);
-            float pulse = .5f + .5f * Mathf.Sin(Time.time * 5.2f);
-            arrow.anchoredPosition = position;
-            arrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg);
-            arrow.localScale = Vector3.one * (1.34f + .44f * Mathf.Pow(pulse, 4f));
-            laboratoryDirection.color = new Color(1f, 1f, 1f, 1f);
+            Vector3 feet = exploration.PlayerPosition;
+            Vector3 delta = (exploration.GateGuide ?? exploration.LaboratoryEntrance) - feet;
+            delta.y = 0;
+            float distance = delta.magnitude;
+            const float clearance = .39f;
+            groundArrow.enabled = distance > clearance + .25f;
+            if (!groundArrow.enabled) return;
+
+            // Anchor the tail at the feet. Only the tip advances as the arrow pulses.
+            Vector3 direction = delta / distance;
+            float pulse = Mathf.Pow(.5f + .5f * Mathf.Sin(Time.time * 5.2f), 4f);
+            float length = Mathf.Min(distance - clearance, 1.85f + .42f * pulse);
+            Vector3 center = feet + Vector3.up * .055f + direction * (clearance + length * .5f);
+            var arrow = groundArrow.transform;
+            arrow.SetPositionAndRotation(center, Quaternion.LookRotation(-Vector3.up, Vector3.Cross(direction, Vector3.up)));
+            arrow.localScale = Vector3.one * (length / groundArrow.sprite.bounds.size.x);
         }
 
         private void ExtendFooterUnderSafeArea()
@@ -547,8 +569,7 @@ namespace MonsterDigger.Exploration
             Close();
             bagHighlight = 0f;
             bag.rectTransform.localScale = bagScale;
-            if (laboratoryDirection != null)
-                laboratoryDirection.enabled = false;
+            if (groundArrow != null) groundArrow.enabled = false;
             economy.Changed -= RefreshGold;
             exploration.InventoryChanged -= RefreshInventory;
         }

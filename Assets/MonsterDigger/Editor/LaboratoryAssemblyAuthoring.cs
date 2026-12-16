@@ -867,8 +867,8 @@ namespace MonsterDigger.Editor
                 Set(cards[i], ("owner", ui), ("image", image), ("count", count));
                 StyleCard(card);
             }
-            var previous = SmallButton(lower, "Previous page", new Vector2(0f, .61f), new Vector2(19, 0), 58f);
-            var next = SmallButton(lower, "Next page", new Vector2(1f, .61f), new Vector2(-19, 0), 58f);
+            var previous = SmallButton(lower, "Previous page", new Vector2(0f, .61f), new Vector2(49, 0), 114f);
+            var next = SmallButton(lower, "Next page", new Vector2(1f, .61f), new Vector2(-49, 0), 114f);
             previous.transform.Find("Icon").GetComponent<Image>().sprite = Picto("Arrow_Prev");
             next.transform.Find("Icon").GetComponent<Image>().sprite = Picto("Arrow_Next");
 
@@ -907,6 +907,7 @@ namespace MonsterDigger.Editor
                 ("bagCell", Stone("Components/Frame/frame_basicframe_square03_White.png")),
                 ("hand", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Brototo/Gameplay/Art/DailyRewardHand.png")),
                 ("closeIcon", Stone("Demo/Demo_Icon/Icon_PictoIcon_Close.Png")),
+                ("video", Picto("Video")),
                 ("dragIcon", ghost), ("coins", coins), ("power", power), ("speed", speed), ("health", health),
                 ("reviveFace", reviveFace), ("revive", revive));
             using var bindings = new SerializedObject(ui);

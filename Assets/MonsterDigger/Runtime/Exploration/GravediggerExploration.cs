@@ -33,6 +33,26 @@ namespace MonsterDigger.Exploration
         [Header("Assembly Testing")]
         [SerializeField, Tooltip("Makes every assembly part available in a temporary draft. Saved parts and reservations are kept.")]
         private bool unlimitedAssemblyParts;
+#if UNITY_EDITOR
+        [Header("World Testing")]
+        [SerializeField, Tooltip("Open all playable gates and travel destinations in Play Mode. Disabling takes effect back in the Safe Zone. Does not grant boss victories.")]
+        private bool unlockAllGates;
+
+        internal bool TestingGates { get; private set; }
+        internal event Action GateTestChanged;
+
+        internal bool ApplyGateTest(ArmySector sector)
+        {
+            if (unlockAllGates == TestingGates) return false;
+            // Do not trap a tester behind a gate that the save has never opened.
+            if (!unlockAllGates && !sector.IsSafe(PlayerPosition)) return false;
+            TestingGates = unlockAllGates;
+            GateTestChanged?.Invoke();
+            return true;
+        }
+#else
+        internal bool TestingGates => false;
+#endif
 
         private readonly List<ExcavationSite> pulseTargets = new();
         private readonly List<ExcavationSite> carried = new();
@@ -81,6 +101,7 @@ namespace MonsterDigger.Exploration
         internal event Action ProgressReset;
         internal event Action<string> CombatDropSaved;
         internal bool GateOpened => gateOpened;
+        internal bool CanPassFirstGate => gateOpened || TestingGates;
         internal bool ResumeAbandonedCemetery => abandonedCemetery;
         internal bool ResumeSwamp => inSwamp && CemeteryRoyalCrossing.Unlocked(this);
 
@@ -88,6 +109,7 @@ namespace MonsterDigger.Exploration
         internal bool ResumeForest => inForest && ResumeNecropolis && HasCombatDrop(Necropolis.Victory);
         internal void RememberTerritory(bool abandoned, bool swamp, bool necropolis, bool forest)
         {
+            if (TestingGates) return;
             if (abandonedCemetery == abandoned && inSwamp == swamp && inNecropolis == necropolis && inForest == forest) return;
             abandonedCemetery = abandoned;
             inSwamp = swamp;
@@ -319,6 +341,7 @@ namespace MonsterDigger.Exploration
             public string[] draft;
             public RevivedMonster[] monsters, fallen;
             public long supplyUtc;
+            public string deliveredOrder;
             public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
             public string[] mapDiscoveries;
             public float activeSeconds;
@@ -471,6 +494,29 @@ namespace MonsterDigger.Exploration
             }
         }
 
+        internal string DeliveredOrder { get; private set; }
+        internal bool CanReceiveParts => canWrite && !inventory.Unlimited;
+
+        internal bool DeliverOrder(string order, string product)
+        {
+            if (string.IsNullOrEmpty(order) || order == DeliveredOrder) return true;
+            if (!canWrite) return false;
+            var part = Definition(product);
+            if (part == null) return false;
+            string previous = DeliveredOrder;
+            int before = labStock.Count;
+            Stock(part);
+            DeliveredOrder = order;
+            if (!TrySaveArmy())
+            {
+                DeliveredOrder = previous;
+                RollbackStock(before);
+                return false;
+            }
+            InventoryChanged?.Invoke();
+            return true;
+        }
+
         internal RevivedMonster RecoverFallen(RevivedMonster dead)
         {
             int index = fallen.IndexOf(dead);
@@ -526,40 +572,35 @@ namespace MonsterDigger.Exploration
             }
             if (missing != 0 && family != null && options.Exists(p => p.Family == family))
                 options.RemoveAll(p => p.Family != family);
+            if (options.Count == 0) return 0;
+            var first = options[0];
+            var second = options.Find(p => p.Slot != first.Slot);
+            // Once the last gap is filled, start another body from the same family.
+            if (second == null)
+                foreach (var other in baseParts)
+                    if (other != null && other.Rarity == PartRarity.Common && other.Family == first.Family &&
+                        other.Slot != first.Slot) { second = other; break; }
+            options.Clear();
+            options.Add(first);
+            options.Add(second ?? first);
             return options.Count;
         }
 
-        internal bool ClaimSupply(List<BodyPartDefinition> options, List<BodyPartDefinition> results)
+        internal bool ClaimSupply(BodyPartDefinition[] offer, List<BodyPartDefinition> results)
         {
-            if (SupplySeconds > 0 || SupplyOptions(options) == 0) return false;
+            if (SupplySeconds > 0 || offer.Length != 2) return false;
             results.Clear();
-            long previous = supplyUtc;
-            int before = labStock.Count;
-            for (int i = 0; i < 2; i++)
+            foreach (var source in offer)
             {
-                var source = options[UnityEngine.Random.Range(0, options.Count)];
-                var part = source;
                 var tier = ExcavationLoot.SafeQuality(UnityEngine.Random.value);
-                if (tier != PartRarity.Common) part = Definition(part.DefinitionId + "#" + tier);
+                var part = tier == PartRarity.Common ? source : Definition(source.DefinitionId + "#" + tier);
                 results.Add(part);
                 Stock(part);
-                if (i == 0 && SupplyOptions(options) == 0)
-                {
-                    // One missing piece completed the set. Give a different slot for the next build.
-                    foreach (var other in baseParts)
-                        if (other != null && other.Rarity == PartRarity.Common && other.Family == source.Family &&
-                            other.Slot != source.Slot) options.Add(other);
-                    if (options.Count == 0) options.Add(source);
-                }
             }
             supplyUtc = DateTime.UtcNow.AddMinutes(supplyMinutes).Ticks;
-            if (!TrySaveArmy())
-            {
-                supplyUtc = previous;
-                RollbackStock(before);
-                results.Clear();
-                return false;
-            }
+            // A confirmed video should never be required twice on transient storage failure.
+            MarkArmyDirty();
+            Commit();
             InventoryChanged?.Invoke();
             return true;
         }
@@ -1082,6 +1123,7 @@ namespace MonsterDigger.Exploration
                     inventory.Deposit(site.SiteId, string.IsNullOrEmpty(find.definition) ? site.Anatomy : definition);
             }
             supplyUtc = load.Data.supplyUtc;
+            DeliveredOrder = load.Data.deliveredOrder;
             if (load.Data.fallen != null) fallen.AddRange(load.Data.fallen);
             if (load.Data.monsters != null)
                 foreach (var monster in load.Data.monsters)
@@ -1197,6 +1239,7 @@ namespace MonsterDigger.Exploration
             fallen.Clear();
             labStock.Clear();
             supplyUtc = 0;
+            DeliveredOrder = null;
             mapDiscoveries.Clear();
             gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = false;
             GateGuide = null;
@@ -1266,6 +1309,7 @@ namespace MonsterDigger.Exploration
                 var snapshot = new Snapshot
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
+                    deliveredOrder = DeliveredOrder,
                     draft = draft, monsters = collection, fallen = fallen.ToArray(), supplyUtc = supplyUtc, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
                     abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest,
                     activeSeconds = ActiveSeconds, mapDiscoveries = discoveries

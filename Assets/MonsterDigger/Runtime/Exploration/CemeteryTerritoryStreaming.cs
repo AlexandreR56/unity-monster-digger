@@ -80,7 +80,7 @@ namespace MonsterDigger.Exploration
         internal bool ReadyForTravel(Vector3 destination)
         {
             if (destination.z < farShore) return true;
-            if (!exploration.GateOpened) return false;
+            if (!exploration.CanPassFirstGate) return false;
             retainForTravelUntil = Time.unscaledTime + 10f;
             if (territorySurface == null)
             {
@@ -108,7 +108,7 @@ namespace MonsterDigger.Exploration
 
         private void Update()
         {
-            if (!progressReady || !exploration.GateOpened || Time.timeScale <= 0f)
+            if (!progressReady || !exploration.CanPassFirstGate || Time.timeScale <= 0f)
                 return;
             if (resumeUntil > 0f)
             {

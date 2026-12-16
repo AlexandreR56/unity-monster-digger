@@ -9,8 +9,8 @@ namespace MonsterDigger.Exploration
     {
         [SerializeField] private bool pharaoh;
         [SerializeField] private string encounterOverride;
-        private bool HasVictory => !string.IsNullOrEmpty(encounterOverride) ? exploration.HasCombatDrop(encounterOverride) :
-            pharaoh ? exploration.HasCombatDrop(Necropolis.Victory) : CemeteryRoyalCrossing.Unlocked(exploration);
+        private bool ExitOpen => exploration.TestingGates || (!string.IsNullOrEmpty(encounterOverride) ? exploration.HasCombatDrop(encounterOverride) :
+            pharaoh ? exploration.HasCombatDrop(Necropolis.Victory) : CemeteryRoyalCrossing.Unlocked(exploration));
         [SerializeField] private Transform focus;
         [SerializeField] private Transform approach;
         [SerializeField] private TMP_Text gateCaption;
@@ -20,26 +20,26 @@ namespace MonsterDigger.Exploration
         [SerializeField, HideInInspector] private float triggerRadius;
         // Camera reveals now share one entry sequence across all four territories.
         private GravediggerExploration exploration;
-        private bool bossDefeated;
+        private bool exitOpen;
 
         internal void Bind(LaboratoryController lab, GravediggerExploration progress)
         {
             exploration = progress;
             if (powerRecommendation != null) powerRecommendation.gameObject.SetActive(false);
-            bossDefeated = HasVictory;
+            exitOpen = ExitOpen;
             RefreshGateCaption();
         }
 
         private void LateUpdate()
         {
-            if (exploration == null || bossDefeated == HasVictory) return;
-            bossDefeated = HasVictory;
+            if (exploration == null || exitOpen == ExitOpen) return;
+            exitOpen = ExitOpen;
             RefreshGateCaption();
         }
 
         private void RefreshGateCaption()
         {
-            if (gateCaption != null) gateCaption.text = bossDefeated ? futureCaption : lockedCaption;
+            if (gateCaption != null) gateCaption.text = exitOpen ? futureCaption : lockedCaption;
         }
     }
 }

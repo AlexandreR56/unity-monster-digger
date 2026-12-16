@@ -54,7 +54,7 @@ namespace MonsterDigger.Editor
             if (old != null)
                 Undo.DestroyObjectImmediate(old.gameObject);
             var compositions = Group(map, "Cemetery Compositions");
-            BuildCompositions(library, imported, compositions, terrain, view.transform,
+            BuildCompositions(library, imported, compositions, terrain, view.transform, manager.GetComponent<GravediggerExploration>(),
                 manager.GetComponentsInChildren<ExcavationSite>(true).Select(site =>
                     new Vector2(site.transform.position.x, site.transform.position.z)).ToArray());
 
@@ -255,7 +255,7 @@ namespace MonsterDigger.Editor
         }
 
         private static void BuildCompositions(CemeteryPropLibrary library, string[] imported, Transform compositions,
-            Terrain terrain, Transform view, Vector2[] excavationSites)
+            Terrain terrain, Transform view, GravediggerExploration exploration, Vector2[] excavationSites)
         {
             var routes = new CemeteryMapLayout();
             var grave = Composition(library, "GraveCluster",
@@ -350,7 +350,8 @@ namespace MonsterDigger.Editor
                 {
                     var actor = (GameObject)PrefabUtility.InstantiatePrefab(ghost, compositions);
                     actor.transform.position = Ground(terrain, point, .53f);
-                    actor.AddComponent<DecorativeGhost>().Configure(view, index++ * 2.8f);
+                    actor.AddComponent<DecorativeGhost>().Configure(view, index * 2.8f, index == 0 ? exploration : null);
+                    index++;
                 }
             }
 

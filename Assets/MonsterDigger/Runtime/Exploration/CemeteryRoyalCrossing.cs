@@ -35,7 +35,7 @@ namespace MonsterDigger.Exploration
         internal float Shore => arrivalAnchor.position.z;
         internal Vector3 ArrivalPosition => arrivalAnchor.position;
         internal bool CanLoadDestination => destinationInBuild && HasKey;
-        private bool HasKey => requirement switch
+        private bool HasKey => exploration.TestingGates || requirement switch
         {
             Lock.Ruins => exploration.KnowsMapPoint(Necropolis.Ruins) && Unlocked(exploration),
             _ => exploration.HasCombatDrop(RequiredDrop)
@@ -79,6 +79,9 @@ namespace MonsterDigger.Exploration
             RestoreProgress();
             exploration.CombatDropSaved += OnCombatDropSaved;
             exploration.ProgressReset += RestoreProgress;
+#if UNITY_EDITOR
+            exploration.GateTestChanged += RestoreProgress;
+#endif
         }
 
         internal bool ShouldPreload(Vector3 position)
@@ -113,7 +116,7 @@ namespace MonsterDigger.Exploration
 
         private void OnCombatDropSaved(string id)
         {
-            if (id == RequiredDrop && HasKey)
+            if (id == RequiredDrop && HasKey && gate.Blocker.activeSelf)
                 openingDelay = .55f;
         }
 
@@ -144,6 +147,9 @@ namespace MonsterDigger.Exploration
             if (exploration == null) return;
             exploration.CombatDropSaved -= OnCombatDropSaved;
             exploration.ProgressReset -= RestoreProgress;
+#if UNITY_EDITOR
+            exploration.GateTestChanged -= RestoreProgress;
+#endif
         }
     }
 }

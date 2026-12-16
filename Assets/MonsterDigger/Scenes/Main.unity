@@ -21231,6 +21231,7 @@ MonoBehaviour:
   snapRadius: 0.15
   bagCell: {fileID: 21300000, guid: 49084f5d97e6347428504c9bbd216abf, type: 3}
   closeIcon: {fileID: 21300000, guid: b8b989f3e09bf4a00bf053c4a44bb82e, type: 3}
+  video: {fileID: 21300000, guid: b3514029bed3a404a8213f81c54d30d5, type: 3}
   hand: {fileID: 21300000, guid: 47671dc58d2ca4f79b6ab876bbe9f7b5, type: 3}
 --- !u!224 &340209360
 RectTransform:
@@ -99554,6 +99555,7 @@ MonoBehaviour:
   viewer: {fileID: 1800000548}
   drift: {x: 1.4, y: 0.19, z: 0.56}
   phase: 0
+  exploration: {fileID: 1899811109}
   speed: 0.54
 --- !u!1001 &1379819676
 PrefabInstance:

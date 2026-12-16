@@ -184,6 +184,12 @@ namespace MonsterDigger.Creatures
 
         internal bool AdReady => recoveryAds?.RewardedReady == true;
 
+        internal void WatchForSupply(System.Action earned)
+        {
+            if (mode == Mode.Assembly && AdReady && exploration.CanReceiveParts && exploration.SupplySeconds == 0)
+                recoveryAds.TryShowRewarded("laboratory_parts", earned, null);
+        }
+
         internal void WatchFor(RevivedMonster dead)
         {
             if (!AdReady || !exploration.CanRecover(dead)) return;
@@ -245,6 +251,13 @@ namespace MonsterDigger.Creatures
                 }
             }
 
+#if UNITY_EDITOR
+            if (gate != null && !gate.Playing && exploration.ApplyGateTest(sector))
+            {
+                gate.Restore(exploration.CanPassFirstGate);
+                territoryStreaming?.InvalidateNavigation();
+            }
+#endif
             if (mode == Mode.Preview)
             {
                 elapsed += dt;
@@ -387,6 +400,7 @@ namespace MonsterDigger.Creatures
                 return false;
             gateDelay = -1f;
             exploration.MarkGateOpened();
+            if (exploration.TestingGates) return false;
             player.SetInputSuppressed(true);
             exploration.SuspendForLaboratory(true);
             gate.Begin(follow, exploration);
@@ -401,7 +415,7 @@ namespace MonsterDigger.Creatures
             combat?.IsEngaged != true && !PlayerInAbandonedCemetery;
 
         internal bool CanTravelFromMap => CanOpenWorldMap && !exploration.IsDigging &&
-            exploration.GateOpened && gate?.Blocker.activeSelf == false && combat?.IsEngaged != true;
+            exploration.CanPassFirstGate && gate?.Blocker.activeSelf == false && combat?.IsEngaged != true;
 
         internal Vector3 MapReturnPosition
         {
@@ -476,7 +490,7 @@ namespace MonsterDigger.Creatures
                 exploration.SuspendForLaboratory(false);
                 player.SetInputSuppressed(false);
             }
-            gate.Restore(false);
+            gate.Restore(exploration.CanPassFirstGate);
             tomb?.Reset();
             massiveTomb?.Reset();
             foreach (var extra in sideTombs) extra.Reset();

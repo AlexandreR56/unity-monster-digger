@@ -57,7 +57,7 @@ namespace MonsterDigger.Exploration
         private MaterialPropertyBlock anatomyLight;
         private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
         internal const int VisibleCarryLimit = 3;
-        internal const float RewardViewportHeight = .74f;
+        internal const float RewardViewportHeight = .74f, RewardViewportX = .415f;
         private const float CarryScale = .41f;
         private const float PickupFlight = .30f;
         private const float ExtractionFlight = .18f;
@@ -274,7 +274,7 @@ namespace MonsterDigger.Exploration
                 // Frame the lifted piece in the upper third at its existing depth.
                 float viewDepth = view.WorldToViewportPoint(RewardCenter).z;
                 if (viewDepth > view.nearClipPlane)
-                    RewardCenter = view.ViewportToWorldPoint(new Vector3(.415f, RewardViewportHeight, viewDepth));
+                    RewardCenter = view.ViewportToWorldPoint(new Vector3(RewardViewportX, RewardViewportHeight, viewDepth));
             }
             else
             {

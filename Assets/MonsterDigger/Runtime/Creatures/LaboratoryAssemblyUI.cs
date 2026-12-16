@@ -28,8 +28,10 @@ namespace MonsterDigger.Creatures
         [SerializeField] private CanvasGroup reviveFace;
         [SerializeField, Range(.04f, .2f)] private float snapRadius = .125f;
 
-        [SerializeField] private Sprite bagCell, closeIcon, hand;
-        private TMP_Text forceText, abilityText, supplyLabel;
+        [SerializeField] private Sprite bagCell, closeIcon, hand, video;
+        private TMP_Text forceText, supplyLabel;
+        private Image videoIcon;
+        private readonly Image[] rewardRims = new Image[2];
         private Button supply;
         private Image pointer, readyLight;
         private readonly List<BodyPartDefinition> choices = new(), granted = new();
@@ -44,15 +46,13 @@ namespace MonsterDigger.Creatures
             var font = revive.GetComponentInChildren<TMP_Text>(true).font;
             var lower = (RectTransform)power.transform.parent;
             foreach (var gauge in new[] { power, speed, health }) gauge.gameObject.SetActive(false);
-            var stat = Box(lower, "Power and ability", new Vector2(640, 90));
+            var stat = Box(lower, "Power", new Vector2(240, 90));
             stat.anchorMin = stat.anchorMax = new Vector2(.5f,.322f);
             var sword = power.transform.Find("Power icon").GetComponent<Image>().sprite;
-            Picture(stat,"Power",sword,Vector2.one*90,new Vector2(-228,0));
-            forceText = Label(stat,font,"0",63,new Vector2(140,90),new Vector2(-111,0));
+            Picture(stat,"Power",sword,Vector2.one*94,new Vector2(-61,0));
+            forceText = Label(stat,font,"0",69,new Vector2(140,90),new Vector2(46,0));
             forceText.color = Gold;
-            abilityText = Label(stat,font,"---",45,new Vector2(360,80),new Vector2(152,0));
             OutlineProgress(forceText);
-            OutlineProgress(abilityText);
             back.transform.Find("Icon").GetComponent<Image>().sprite = closeIcon;
             for (int i = 0; i < tabs.Length; i++)
             {
@@ -71,32 +71,62 @@ namespace MonsterDigger.Creatures
             {
                 var rect = (RectTransform)button.transform;
                 rect.anchoredPosition = new Vector2(button == previous ? 49 : -49, 0);
-                rect.localScale = Vector3.one * (114 / rect.rect.width);
+                // Press feedback restores the scale captured in Awake when a page button hides.
+                // Keep both touch targets full size regardless of activation order.
+                rect.localScale = Vector3.one;
+                rect.sizeDelta = Vector2.one * 114f;
                 button.targetGraphic.color = new Color(1f,.77f,.38f);
-                ((RectTransform)rect.Find("Icon")).sizeDelta = Vector2.one * rect.rect.width * .74f;
+                var icon = (RectTransform)rect.Find("Icon");
+                icon.localScale = Vector3.one;
+                icon.sizeDelta = Vector2.one * 84f;
             }
-            readyScale = revive.transform.localScale;
-            readyLight = Picture(revive.transform,"Charge",bagCell,new Vector2(708,93));
+            var face = (RectTransform)revive.transform;
+            face.sizeDelta = new Vector2(744,146);
+            face.anchoredPosition = new Vector2(0,6);
+            face.localScale = Vector3.one;
+            readyScale = face.localScale;
+            var caption = revive.GetComponentInChildren<TMP_Text>(true);
+            caption.rectTransform.SetParent(face,false);
+            caption.rectTransform.anchorMin = caption.rectTransform.anchorMax = Vector2.one*.5f;
+            caption.rectTransform.pivot = Vector2.one*.5f;
+            caption.rectTransform.localScale = Vector3.one;
+            caption.rectTransform.anchoredPosition = new Vector2(42,-3);
+            caption.rectTransform.sizeDelta = new Vector2(340,92);
+            caption.margin = Vector4.zero;
+            caption.fontSize = 63;
+            caption.alignment = TextAlignmentOptions.Center;
+            var bolt = (RectTransform)face.Find("Revive lightning");
+            bolt.sizeDelta = Vector2.one * 71;
+            bolt.anchoredPosition = new Vector2(-128,-5);
+            readyLight = Picture(face,"Charge",bagCell,new Vector2(583,83));
             readyLight.type = Image.Type.Sliced;
             readyLight.preserveAspect = false;
-            var tray = Picture(back.transform.parent,"Spare parts",bagCell,new Vector2(197,160));
+            readyLight.transform.SetSiblingIndex(1);
+
+            var tray = Picture(back.transform.parent,"Spare parts",bagCell,new Vector2(175,305));
             tray.rectTransform.anchorMin = tray.rectTransform.anchorMax = Vector2.one;
-            tray.rectTransform.anchoredPosition = new Vector2(-114,-104);
+            tray.rectTransform.anchoredPosition = new Vector2(-97,-187);
             tray.type = Image.Type.Sliced;
             tray.preserveAspect = false;
             tray.raycastTarget = true;
-            var inset = Picture(tray.transform,"Reward well",bagCell,new Vector2(179,95),new Vector2(0,23));
-            inset.type = Image.Type.Sliced;
-            inset.preserveAspect = false;
-            inset.color = new Color(.22f,.13f,.29f);
+            tray.color = new Color(.17f,.09f,.23f,.95f);
             supply = tray.gameObject.AddComponent<Button>();
             supply.targetGraphic = tray;
             supply.transition = Selectable.Transition.None;
             supply.onClick.AddListener(Claim);
             tray.gameObject.AddComponent<ButtonPressBounce>();
             for (int i = 0; i < rewards.Length; i++)
-                rewards[i] = Picture(tray.transform,"Supply",null,Vector2.one*85,new Vector2(i*84-42,24));
-            supplyLabel = Label(tray.transform,font,"+2",36,new Vector2(180,52),new Vector2(0,-46));
+            {
+                var cell = Picture(tray.transform,"Reward slot",bagCell,Vector2.one*119,new Vector2(0,86-i*122));
+                cell.type = Image.Type.Sliced;
+                rewardRims[i] = cell;
+                var inset = Picture(cell.transform,"Background",bagCell,Vector2.one*101);
+                inset.type = Image.Type.Sliced;
+                inset.color = new Color32(248,248,248,255);
+                rewards[i] = Picture(cell.transform,"Supply",null,Vector2.one*101);
+            }
+            videoIcon = Picture(tray.transform,"Video",video,Vector2.one*62,new Vector2(-39,-119));
+            supplyLabel = Label(tray.transform,font,"+2",36,new Vector2(154,54),new Vector2(0,-118));
             OutlineProgress(supplyLabel);
             pointer = Picture(transform,"Touch guide",hand,Vector2.one*124);
             pointer.gameObject.SetActive(false);
@@ -104,7 +134,16 @@ namespace MonsterDigger.Creatures
 
         private void Claim()
         {
-            if (!group.interactable || !exploration.ClaimSupply(choices, granted)) return;
+            if (!group.interactable || !supply.interactable) return;
+            var offer = choices.ToArray();
+            laboratory.WatchForSupply(() => FinishSupply(offer));
+            RefreshSupply();
+        }
+
+        private void FinishSupply(BodyPartDefinition[] offer)
+        {
+            if (!exploration.ClaimSupply(offer, granted)) return;
+            if (!isActiveAndEnabled) return;
             revealUntil = Time.unscaledTime + 2.4f;
             SelectTab(Category(granted[0].Slot));
             table.PlayPlacementFeedback((int)granted[0].Slot);
@@ -117,20 +156,21 @@ namespace MonsterDigger.Creatures
             supply.gameObject.SetActive(available || showing);
             if (!available && !showing) return;
             int seconds = exploration.SupplySeconds;
-            supply.interactable = available && seconds == 0;
-            supply.image.color = supply.interactable ? new Color(.25f,.76f,.45f) : new Color(.28f,.18f,.37f);
-            supplyLabel.text = showing ? "+2" : seconds > 0 ? $"{seconds/60:00}:{seconds%60:00}" : "GET 2";
+            supply.interactable = available && seconds == 0 && laboratory.AdReady && exploration.CanReceiveParts;
+            bool offer = !showing && seconds == 0;
+            videoIcon.enabled = offer;
+            videoIcon.color = supply.interactable ? Gold : Color.gray;
+            supplyLabel.rectTransform.anchoredPosition = new Vector2(offer ? 31 : 0,-119);
+            supplyLabel.fontSize = offer && !supply.interactable ? 26 : 36;
+            supplyLabel.text = showing ? "+2" : seconds > 0 ? $"{seconds/60:00}:{seconds%60:00}" :
+                supply.interactable ? "+2" : "NO AD";
             var list = showing ? granted : choices;
             for (int i = 0; i < 2; i++)
             {
-                var part = list[i % list.Count];
+                var part = list[i];
+                rewardRims[i].color = showing ? part.RarityColor : Color.white;
                 rewards[i].sprite = part.Icon;
-                rewards[i].color = showing || seconds == 0 ? Color.white : new Color(1,1,1,.48f);
-                var edge = rewards[i].GetComponent<UnityEngine.UI.Outline>() ??
-                    rewards[i].gameObject.AddComponent<UnityEngine.UI.Outline>();
-                edge.effectDistance = new Vector2(3,-3);
-                edge.effectColor = part.RarityColor;
-                edge.enabled = showing;
+                rewards[i].color = showing || supply.interactable ? Color.white : new Color(1,1,1,.62f);
             }
         }
 
@@ -142,14 +182,12 @@ namespace MonsterDigger.Creatures
                 return;
             }
             Transform target = revive.interactable ? revive.transform : null;
-            int slot = -1;
             if (!revive.interactable)
             {
                 foreach (var card in cards)
                     if (card.gameObject.activeSelf && card.Available && exploration.Anatomy.At((int)card.Part.Slot) == null)
                     {
                         target = card.transform;
-                        slot = (int)card.Part.Slot;
                         break;
                     }
                 if (target == null)
@@ -168,20 +206,9 @@ namespace MonsterDigger.Creatures
             }
             float t = Mathf.Repeat(Time.unscaledTime*.64f,1);
             // Keep the tap cue attached to the control as the button pulses or the safe area changes.
-            Transform parent = slot < 0 ? target : transform;
-            if (pointer.transform.parent != parent) pointer.transform.SetParent(parent,false);
-            if (slot < 0)
-            {
-                float press = Mathf.Pow(Mathf.Max(0,Mathf.Sin(Time.unscaledTime*6)),3);
-                pointer.rectTransform.anchoredPosition = new Vector2(revive.interactable ? 180 : 39, -48 + press*26);
-            }
-            else
-            {
-                Vector3 point = target.position;
-                if (inView[slot])
-                    point = Vector3.Lerp(point,slots[slot].transform.position,Mathf.SmoothStep(0,1,(t-.22f)*1.6f));
-                pointer.rectTransform.anchoredPosition = (Vector2)transform.InverseTransformPoint(point) + new Vector2(36,-44);
-            }
+            if (pointer.transform.parent != target) pointer.transform.SetParent(target,false);
+            float press = Mathf.Pow(Mathf.Max(0,Mathf.Sin(Time.unscaledTime*6)),3);
+            pointer.rectTransform.anchoredPosition = new Vector2(revive.interactable ? 180 : 39, -48 + press*26);
             pointer.transform.localScale = Vector3.one * (1-.18f*Mathf.Sin(t*Mathf.PI));
             pointer.color = new Color(1,1,1,Mathf.Clamp01((1-t)*8));
             pointer.gameObject.SetActive(true);
@@ -235,18 +262,19 @@ namespace MonsterDigger.Creatures
             var exit = (RectTransform)back.transform;
             if (exit.parent.Find("Laboratory title") is RectTransform ribbon)
             {
-                ribbon.anchoredPosition = new Vector2(0, -89);
+                ribbon.anchoredPosition = new Vector2(0, -108);
                 ribbon.localScale = Vector3.one;
-                ribbon.sizeDelta = new Vector2(620,172);
+                ribbon.sizeDelta = new Vector2(690,194);
                 var title = ribbon.GetComponentInChildren<TMP_Text>(true);
                 title.rectTransform.anchorMin = title.rectTransform.anchorMax = new Vector2(.5f,.5f);
                 title.rectTransform.pivot = new Vector2(.5f,.5f);
-                title.rectTransform.anchoredPosition = Vector2.zero;
+                title.rectTransform.anchoredPosition = new Vector2(0,-4);
+                title.margin = Vector4.zero;
                 title.rectTransform.localScale = Vector3.one;
-                title.rectTransform.sizeDelta = new Vector2(405,75);
+                title.rectTransform.sizeDelta = new Vector2(457,88);
                 title.enableAutoSizing = true;
                 title.fontSizeMin = 29;
-                title.fontSizeMax = 48;
+                title.fontSizeMax = 58;
                 title.alignment = TextAlignmentOptions.Center;
             }
             exit.SetAsLastSibling();
@@ -383,12 +411,22 @@ namespace MonsterDigger.Creatures
             }
         }
 
-        internal void BeginDrag(BodyPartDefinition part, int pointer, Vector2 position)
+        private bool CanPlace(BodyPartDefinition part)
         {
             var inventory = exploration.Anatomy;
-            if (!group.interactable || dragged != null || part == null || inventory.At((int)part.Slot) == part ||
-                (!inventory.Unlimited && inventory.Available(part) == 0))
-                return;
+            return group.interactable && dragged == null && part != null && inventory.At((int)part.Slot) != part &&
+                (inventory.Unlimited || inventory.Available(part) > 0);
+        }
+
+        internal void Tap(BodyPartDefinition part)
+        {
+            if (CanPlace(part))
+                Commit((int)part.Slot, part);
+        }
+
+        internal void BeginDrag(BodyPartDefinition part, int pointer, Vector2 position)
+        {
+            if (!CanPlace(part)) return;
             dragged = part;
             dragPointer = pointer;
             dragIcon.sprite = part.Icon;
@@ -494,17 +532,6 @@ namespace MonsterDigger.Creatures
                 tabSelection[i].enabled = i == tab;
             stats = inventory.Stats;
             forceText.SetText("{0}",stats.Power);
-            abilityText.text = inventory.DominantFamily switch
-            {
-                "Frankenstein" => "JUMP STUN",
-                "Werewolf" => "CLAW",
-                "Mummy" => "WRAP",
-                "Skeleton" => "BONE THROW",
-                "Demon" => "FIRE RING",
-                "Golem" => "STONE RING",
-                _ => "—"
-            };
-            RefreshSupply();
             reviveFace.alpha = Ready ? 1f : .47f;
             if (revive != null)
                 revive.interactable = Ready;

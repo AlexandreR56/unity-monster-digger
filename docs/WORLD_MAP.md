@@ -5,6 +5,16 @@ Glisser pour déplacer la carte, pincer
 pour zoomer, toucher un territoire pour afficher sa fiche. La molette
 fonctionne aussi dans l’éditeur. La carte suspend le jeu avec la pause Brototo.
 
+## Tester les portes
+
+Dans Main, sélectionner **GameManager → Gravedigger Exploration → World Testing → Unlock All Gates**.
+En Play Mode, les cinq passages s’ouvrent et la carte accepte les cinq
+destinations jouables. Le dernier pont conserve sa barrière de fin.
+Le retour aux verrous normaux attend la zone sûre pour ne pas enfermer le
+joueur. Les victoires et la position de reprise ne sont pas attribuées par
+la case. Les objets ramassés, les dépenses et les vrais combats continuent
+de compter. Le champ est exclu des builds.
+
 ## Boussole et trésors
 
 La mini-carte circulaire en haut à gauche reste orientée au nord (+Z).

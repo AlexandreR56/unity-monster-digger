@@ -5,20 +5,22 @@
 Le cadrage de montage vise le centre des emplacements avec un décalage
 horizontal de 0,15 m. La caméra est en retrait de 2,85 m, à 3,34 m au-dessus
 du plan, avec un champ vertical de 45°. La zone aimantée utilise les dimensions
-en pixels de cette caméra. La main guide le premier glisser puis le bouton
+en pixels de cette caméra. La main indique la première carte à toucher puis le bouton
 REVIVE dès que la recette est valide. Le torse et trois autres pièces suffisent.
-Le score affiché additionne les contributions des pièces. Le libellé de pouvoir
-et le combat partagent le même calcul de majorité. Les anneaux du Démon et
-du Golem sont des effets visuels de frappe.
+Le récapitulatif montre uniquement l’icône de puissance et le total des pièces.
+La majorité anatomique détermine toujours le pouvoir en combat.
+Les cartes indiquent la quantité en noir à partir de deux exemplaires.
 
-**GET 2** livre directement à la réserve deux pièces, avec un premier lot
-immédiat et un délai de dix minutes réelles réglable dans GravediggerExploration.
+Le bouton vidéo montre les deux pièces proposées dans des cases du sac.
+FullscreenAds attribue le lot à la réserve après confirmation de la récompense
+`laboratory_parts`. Sans vidéo disponible, le bouton indique NO AD et reste
+désactivé. Le délai entre lots est de dix minutes réelles, réglable dans GravediggerExploration.
 Le tirage privilégie les emplacements absents puis les pièces de la famille
 dominante. Sans brouillon, il retient la famille la plus complète en réserve.
 Si la première pièce termine le dernier ensemble, la seconde amorce un autre
 corps de cette famille. Chaque pièce suit le tirage de Luma, soit 65 % commune,
 20 % rare, 10 % épique et 5 % légendaire. L’échéance UTC et les identifiants
-`lab/` sont enregistrés ensemble. Un refus d’écriture annule le lot.
+`lab/` sont enregistrés ensemble. En cas d’échec d’écriture, le lot reste en mémoire pour la prochaine sauvegarde.
 
 ## Quatre familles supplémentaires
 
@@ -192,9 +194,11 @@ remplacement à proximité d’un slot occupé.
   d’approche pour que le laboratoire puisse se rouvrir.
 - **Heads**, **Bodies**, **Arms** et **Legs** utilisent les boutons, cadres,
   compteurs et icônes GUI-TheStone. Chaque onglet éclaire les silhouettes
-  correspondantes sur le lit. Pendant le glisser-déposer, seule la cible
+  correspondantes sur le lit. Toucher une carte disponible place directement
+  le membre dans le bon emplacement, avec remplacement si nécessaire.
+  Pendant le glisser-déposer, seule la cible
   compatible reste vive et son contour devient vert à portée d’aimantation.
-  Une pièce posée remplace sa silhouette. Toucher la pièce la rend à la
+  Une pièce posée remplace sa silhouette. Toucher la pièce sur le lit la rend à la
   réserve. Pour un remplacement, le contour seul revient autour du membre.
   La nouvelle pièce prend la place de l’ancienne dans la même opération.
 - Les six emplacements de départ sont garantis. `entry-path` dépose le

@@ -31,7 +31,10 @@ Shader "Monster Digger/Ghost Veil"
                 half3 tint = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb;
                 half luminance = dot(tint, half3(.2126,.7152,.0722));
                 half3 veil = lerp(half3(.57,.48,.78), half3(.98,.96,1), luminance);
-                return half4(veil + input.veil.x * .15h, (.48h + input.veil.x * .20h) * input.veil.y);
+                // Keep dark facial details legible through the translucent cloth.
+                half cloth = smoothstep(.025h, .32h, luminance);
+                half3 paint = lerp(half3(.09h,.055h,.19h), veil + input.veil.x * .15h, cloth);
+                return half4(paint, lerp(.95h, .54h + input.veil.x * .20h, cloth) * input.veil.y);
             }
             ENDHLSL
         }
