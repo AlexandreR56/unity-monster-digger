@@ -50,7 +50,7 @@ et son point d’arrivée. La sauvegarde de schéma 7 accepte l’indication
 facultative de résidence dans le marais. Une ancienne sauvegarde conserve
 son comportement. Frankenstein garde la ruine du nord. Sur une nouvelle partie, il faut vaincre Frankenstein pour découvrir la porte et entrer en Égypte. Les anciennes découvertes restent valides. Trois patrouilleurs de sa famille gardent les berges et le gué.
 
-Le chargement de Murka instancie les six pièces de Frankenstein via ArmyCombat. Le déchargement retire le groupe murka-. Le boss de 145 PV combat autour de (-0,8 m, 113,8 m), avec une anticipation de 0,74 s, un rayon de détection de 6,2 m et une poursuite limitée à 7 m. La victoire compte sur la carte et donne la tête et 58 pièces via les reçus `encounter/murka-frankenstein` et `victory/murka-frankenstein`. Le portrait provient de la tête du catalogue.
+Le chargement de Murka instancie les six pièces de Frankenstein via ArmyCombat. Le déchargement retire le groupe murka-. Le boss de 145 PV de base combat autour de (-2,4 m, 113,8 m), avec une anticipation de 0,74 s, un rayon de détection de 6,2 m et une poursuite limitée à 7 m. La victoire compte sur la carte et donne la tête et 58 pièces via les reçus `encounter/murka-frankenstein` et `victory/murka-frankenstein`. Le portrait provient de la tête du catalogue.
 
 Le mélange des couches de sol utilise des poids bornés. Les six nappes vertes utilisent la variante _MARSH avec ondulations et bulles intermittentes. La hauteur des éclaboussures est réglée à 32 % dans Murka.
 
@@ -80,3 +80,14 @@ surface et leurs shaders ont été compilés dans un bundle Android. Les
 temps d’image et l’occupation mémoire sur téléphone restent à mesurer.
 Les captures [du quai](../Temp-agent/Murka/arrival.png) et
 [du gué](../Temp-agent/Murka/wading.png) montrent la projection de sol finale.
+
+
+## Cour de Frankenstein
+
+Le centre de la cour et la porte nord partagent la même abscisse.
+Les quatre bobines encadrent une plateforme en cuivre et fer marquée
+d’un éclair. Le sol conserve son collider et les plantes sont écartées du
+disque de combat. Les arbres morts et les rochers qui prolongent les berges
+sont des variantes des modèles du cimetière. Les ouvertures des deux ponts
+restent dégagées. La cour, les nouveaux coffres et les deux cercueils sont
+installés par `ArenaAuthoring.Bake` après la génération du marécage.

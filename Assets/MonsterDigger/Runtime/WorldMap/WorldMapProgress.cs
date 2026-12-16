@@ -155,11 +155,15 @@ namespace MonsterDigger.WorldMap
             return point != null && IsDiscovered(territory, point) ? point : null;
         }
 
-        internal bool CanTravel => laboratory.CanTravelFromMap;
+        internal bool Rescue => exploration.NeedsRescue;
+        internal bool CanTravel => laboratory.CanTravelFromMap || laboratory.CanRescue;
         internal bool Travel(Territory territory)
         {
             Landmark point = Destination(territory);
-            return point != null && laboratory.TryWorldMapTravel(point.world);
+            bool home = territory.access == WorldMapCatalog.Access.StartingTerritory;
+            if (point == null || !laboratory.TryWorldMapTravel(point.world,home)) return false;
+            if (home && Rescue) exploration.LearnMapPoint("tutorial/home");
+            return true;
         }
     }
 }

@@ -11,6 +11,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private string rewardId = MerchantUpgrades.UnlockReceipt;
         [SerializeField, Min(1)] private int coins = MerchantUpgrades.FirstChestCoins;
         [SerializeField] private string[] guardDrops;
+        [SerializeField] private bool unguarded;
         [SerializeField] private Transform lid;
         [SerializeField] private GameObject lockVisual;
         [SerializeField] private Vector3 openRotation = new(0f, 0f, -106f);
@@ -30,6 +31,7 @@ namespace MonsterDigger.Exploration
             economy = wallet;
             feedback = coinsFeedback;
             closed = lid.localRotation;
+            if (unguarded) guardDrops = Array.Empty<string>();
             reveal = economy.HasClaimedCoinReward(rewardId) ? 1f : 0f;
             Pose();
         }
@@ -48,7 +50,7 @@ namespace MonsterDigger.Exploration
                 }
                 return;
             }
-            if (exploration.Suspended || exploration.IsDigging || guardDrops == null || guardDrops.Length == 0)
+            if (exploration.Suspended || exploration.IsDigging || guardDrops == null || (!unguarded && guardDrops.Length == 0))
                 return;
             Vector3 offset = exploration.PlayerPosition - transform.position;
             offset.y = 0f;

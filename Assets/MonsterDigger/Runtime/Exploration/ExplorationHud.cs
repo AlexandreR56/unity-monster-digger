@@ -54,6 +54,65 @@ namespace MonsterDigger.Exploration
         private float bagHighlight;
         private Vector2 footerCanvasSize;
 
+        private FieldMap compass;
+        private RectTransform bossTitle;
+        private TextMeshProUGUI titleText, mapHint;
+        private float guidanceAt;
+        private string currentBoss;
+
+        private void OnDestroy() => compass?.Dispose();
+
+        private void ShowRoute()
+        {
+            if (worldMap == null || sector.Laboratory == null) return;
+            var parent = (RectTransform)shortcuts[4].transform.parent.parent;
+            string name = sector.Laboratory.BossName;
+            bool free = !modal.activeSelf && mapView?.IsShowing != true && pause.CanOpenMenu;
+            compass?.Tick(free && name == null);
+            if (currentBoss != name)
+            {
+                currentBoss = name;
+                Wallet.gameObject.SetActive(name == null);
+                if (name != null)
+                {
+                    if (bossTitle == null)
+                    {
+                        bossTitle = WorldMapUi.Box(parent,"Boss entrance",new Vector2(844,212));
+                        bossTitle.anchorMin = bossTitle.anchorMax = new Vector2(.5f,1);
+                        bossTitle.anchoredPosition = new Vector2(0,-137);
+                        var plaque = WorldMapUi.Picture(bossTitle,"Gilt frame",inventoryCell,bossTitle.sizeDelta);
+                        plaque.type = Image.Type.Sliced;
+                        plaque.preserveAspect = false;
+                        plaque.color = new Color(.56f,.29f,.42f,.95f);
+                        titleText = WorldMapUi.Label(bossTitle,gold.font,"BOSS",51,new Vector2(796,216),default);
+                        titleText.outlineWidth = .31f;
+                    }
+                    titleText.text = $"<color=#FFCC63>BOSS  ·  {worldMap.Current.title.ToUpperInvariant()}</color>\n<size=118%>{name}</size>";
+                }
+                if (bossTitle != null) bossTitle.gameObject.SetActive(name != null);
+            }
+            if (name != null)
+            {
+                float t = sector.Laboratory.IntroTime;
+                bossTitle.localScale = Vector3.one*(Mathf.SmoothStep(0,1,Mathf.Min(t,3.15f-t)/.32f)
+                    + .12f*Mathf.Sin(13*t)*Mathf.Exp(-2*t));
+            }
+            bool guide = free && worldMap.Rescue && worldMap.CanOpen;
+            if (guide && mapHint == null)
+            {
+                mapHint = WorldMapUi.Label(mapButton.transform,gold.font,"Return home",34,new Vector2(280,68),new Vector2(0,105));
+                mapHint.text = "MAP";
+                mapHint.color = WorldMapUi.Gold;
+                mapHint.outlineWidth = .42f;
+            }
+            if (mapHint != null) mapHint.gameObject.SetActive(guide);
+            if (guide && Time.unscaledTime >= guidanceAt)
+            {
+                mapButton.GetComponent<ButtonPressBounce>()?.PlayGuidance();
+                guidanceAt = Time.unscaledTime + 1.15f;
+            }
+        }
+
         private void Awake()
         {
             for (int i = 0; i < shortcuts.Length; i++)
@@ -112,6 +171,18 @@ namespace MonsterDigger.Exploration
 
         private void Start()
         {
+            var settings = (RectTransform)shortcuts[4].transform;
+            var skills = (RectTransform)shortcuts[3].transform;
+            if (worldMap != null)
+                compass = new FieldMap((RectTransform)settings.parent,worldMap,exploration,sector.GetComponent<CemeteryTapMovement>());
+            settings.SetParent(skills.parent,false);
+            settings.anchorMin = skills.anchorMin;
+            settings.anchorMax = skills.anchorMax;
+            settings.pivot = skills.pivot;
+            settings.sizeDelta = skills.sizeDelta;
+            settings.localScale = skills.localScale;
+            settings.anchoredPosition = skills.anchoredPosition;
+            skills.gameObject.SetActive(false);
             bag.fontSize = armyNumber.fontSize;
             // The navigation cards and wallet have different parent scales.
             float counterHeight = bag.fontSize * bag.transform.lossyScale.y;
@@ -131,6 +202,7 @@ namespace MonsterDigger.Exploration
 
         private void Update()
         {
+            ShowRoute();
             ExtendFooterUnderSafeArea();
             if (worldMap != null && (!mapGateKnown ||
                 (worldMap.CanOpen && mapGateState != worldMap.GateOpened)))
@@ -413,7 +485,7 @@ namespace MonsterDigger.Exploration
                 companions?.Refresh(false);
             displayedActive = active;
             displayedPower = power;
-            armyNumber.SetText("{0}", active);
+            armyNumber.SetText("{0}/{1}", active, exploration.ArmyLimit);
             armyPower.SetText("Total Force {0}", power);
         }
 

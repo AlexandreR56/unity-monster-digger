@@ -29,3 +29,12 @@ En Play Mode, les traces `[Progression]` mesurent le temps de jeu depuis le déb
 - [x] Vérifier une mort définitive avec deux pièces et relecture de la sauvegarde.
 - [ ] Mesurer trois heures de progression normale, les fonds disponibles pour finir le magasin et la durée des duels famille par famille.
 - [ ] Contrôler en portrait sur téléphone la lisibilité des tapis, les effets de rareté, les attaques et le bouton du laboratoire.
+
+## Arènes, carte et trésors
+
+- [x] Vérifier les cinq paliers de Command avec une horloge de test et un portefeuille alimenté.
+- [x] Contrôler les chemins vers les dix nouveaux coffres et sept nouveaux cercueils avec le NavMesh chargé.
+- [x] Vérifier le gain unique du premier coffre, le verrou du marchand et le premier cercueil collectif.
+- [x] Contrôler le retour guidé de Sylva à Luma après perte de trois compagnons.
+- [ ] Jouer les quatre arènes avec des équipes de progression normale puis maximales sur Android.
+- [ ] Reprendre une ancienne partie avec Command acheté, tester les coupures réseau et relancer après chaque type de trésor.

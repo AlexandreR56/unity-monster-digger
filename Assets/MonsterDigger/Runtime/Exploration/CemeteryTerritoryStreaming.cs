@@ -187,11 +187,8 @@ namespace MonsterDigger.Exploration
             }
             if (territorySurface != null)
             {
-                var wallet = laboratory.Sector.economy;
-                var coins = wallet.GetComponent<CoinRewardFeedback>();
+                laboratory.BindTreasures(territorySurface.gameObject);
                 if (occlusion != null) occlusion.AddScenery(territorySurface.transform, CanFadeCemeteryProp);
-                foreach (var chest in territorySurface.GetComponentsInChildren<GuardedCemeteryChest>())
-                    chest.Bind(exploration, wallet, coins);
                 foreach (var mausoleum in territorySurface.GetComponentsInChildren<CemeteryMausoleum>())
                     mausoleum.Bind(laboratory, exploration);
                 royalCrossing = territorySurface.GetComponentInChildren<CemeteryRoyalCrossing>();
@@ -275,6 +272,7 @@ namespace MonsterDigger.Exploration
                         swampSurface = surface;
                         swampWater = water;
                         laboratory.BindSwamp(true);
+                        laboratory.BindTreasures(root);
                         ruins = root.GetComponentInChildren<CemeteryRoyalCrossing>();
                         if (ruins != null) ruins.Bind(this, exploration, laboratory);
                         if (occlusion != null)
@@ -343,8 +341,7 @@ namespace MonsterDigger.Exploration
                     root.GetComponentInChildren<CemeteryVoidParallax>().Bind(exploration.View.transform);
                     temple = root.GetComponentInChildren<CemeteryRoyalCrossing>();
                     temple.Bind(this, exploration, laboratory);
-                    var wallet = laboratory.Sector.economy;
-                    root.GetComponentInChildren<GuardedCemeteryChest>().Bind(exploration, wallet, wallet.GetComponent<CoinRewardFeedback>());
+                    laboratory.BindTreasures(root);
                     root.GetComponentInChildren<CemeteryMausoleum>().Bind(laboratory, exploration);
                     laboratory.BindNecropolis(area);
                     if (occlusion != null) occlusion.AddScenery(root.transform, water.CanFade);

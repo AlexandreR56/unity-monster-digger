@@ -27,7 +27,9 @@ namespace MonsterDigger.WorldMap
         private Image playerPin, transition, fill;
         private PortraitBackdrop portrait;
         private TextMeshProUGUI title, description, meter;
-        private Button travelButton, claimButton;
+        private Button travelButton;
+        private TextMeshProUGUI hint;
+        private bool homeSelected;
         private WorldMapProgress progress;
         private WorldMapArt art;
         private Territory selected;
@@ -186,18 +188,36 @@ namespace MonsterDigger.WorldMap
             fill = WorldMapUi.Picture(track.transform, "Progress fill", null, default);
             WorldMapUi.Stretch(fill.rectTransform);
             fill.color = new Color(.86f, .57f, .31f);
-            travelButton = ActionButton(details, "TRAVEL", 37, Travel);
-            claimButton = ActionButton(details, "REWARD", 303, Claim);
+            travelButton = WorldMapUi.StoneButton(details, art.actionButton, "TRAVEL", new Vector2(505, 103), new Vector2(97,-90));
+            var text = travelButton.GetComponentInChildren<TMP_Text>(true);
+            text.text = "TRAVEL";
+            text.fontSize = 39;
+            travelButton.onClick.AddListener(Travel);
+            hint = WorldMapUi.Label(details,art.font,"Rescue",42,new Vector2(440,80),default);
+            hint.color = WorldMapUi.Gold;
+            hint.outlineWidth = .38f;
+            hint.gameObject.SetActive(false);
         }
 
-        private Button ActionButton(Transform parent, string label, float x, UnityEngine.Events.UnityAction action)
+        private void GuideHome()
         {
-            var button = WorldMapUi.StoneButton(parent, art.actionButton, label, new Vector2(245, 76), new Vector2(x, -82));
-            var text = button.GetComponentInChildren<TMP_Text>(true);
-            text.text = label;
-            text.fontSize = 23f;
-            button.onClick.AddListener(action);
-            return button;
+            if (!progress.Rescue) return;
+            bool travel = homeSelected && selected.access == WorldMapCatalog.Access.StartingTerritory;
+            var target = travel ? (RectTransform)travelButton.transform :
+                tiles.Find(t => t.Territory.access == WorldMapCatalog.Access.StartingTerritory).Rect;
+            float bounce = Mathf.Pow(Mathf.Max(0,Mathf.Sin(Time.unscaledTime*6)),3);
+            hint.gameObject.SetActive(!travel);
+            travelButton.transform.localScale = Vector3.one * (travel ? 1+.08f*bounce : 1);
+            if (travel) return;
+            if (hint.rectTransform.parent != target)
+            {
+                hint.rectTransform.SetParent(target,false);
+                hint.rectTransform.SetAsLastSibling();
+                hint.text = "SAFE ZONE";
+            }
+            hint.rectTransform.anchoredPosition = Vector2.up*(164+16*bounce);
+            float scale = Mathf.Clamp(1/zoom,1,2.4f);
+            hint.rectTransform.localScale = Vector3.one*(scale*(1+.15f*bounce));
         }
 
         internal void Open(Action closed)
@@ -215,7 +235,15 @@ namespace MonsterDigger.WorldMap
             lastViewport = viewport.rect.size;
             FitMap();
             Territory current = progress.Current;
+            hint.gameObject.SetActive(false);
+            travelButton.transform.localScale = Vector3.one;
             Select(current);
+            homeSelected = false;
+            if (progress.Rescue)
+            {
+                var home = tiles.Find(t => t.Territory.access == WorldMapCatalog.Access.StartingTerritory);
+                SetCanvas(fit*1.72f,-home.Territory.position*fit*1.72f);
+            }
             playerPin.rectTransform.anchoredPosition = current.Project(progress.PlayerPosition);
         }
 
@@ -224,6 +252,8 @@ namespace MonsterDigger.WorldMap
             if (territory == null)
                 return;
             selected = territory;
+            homeSelected = territory.access == WorldMapCatalog.Access.StartingTerritory;
+            if (progress.IsAccessible(territory) && !progress.RewardClaimed(territory)) progress.TryClaim(territory);
             foreach (var tile in tiles)
                 tile.Refresh(progress, tile.Territory == selected);
             foreach (var route in routes)
@@ -259,13 +289,8 @@ namespace MonsterDigger.WorldMap
             travelButton.interactable = destination && progress.CanTravel;
             if (destination)
                 travelButton.GetComponentInChildren<TMP_Text>().text = progress.CanTravel ? "TRAVEL" : "UNAVAILABLE";
-            claimButton.gameObject.SetActive(open && percent == 100 && !claimed && selected.reward != null);
-        }
-
-        private void Claim()
-        {
-            if (progress.TryClaim(selected))
-                Select(selected);
+            if (progress.Rescue && selected.access != WorldMapCatalog.Access.StartingTerritory)
+                travelButton.interactable = false;
         }
 
         private void Travel()
@@ -351,6 +376,7 @@ namespace MonsterDigger.WorldMap
             }
             foreach (var tile in tiles)
                 tile.Animate(progress, dt);
+            GuideHome();
             float pulse = 1f + Mathf.Sin(Time.unscaledTime * 4.5f) * .07f;
             playerPin.rectTransform.localScale = Vector3.one * pulse;
         }

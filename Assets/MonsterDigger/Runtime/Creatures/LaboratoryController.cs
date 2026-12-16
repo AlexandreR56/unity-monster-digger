@@ -33,6 +33,61 @@ namespace MonsterDigger.Creatures
         private Mode mode;
         private bool armed = true;
         private float elapsed;
+        private ArmyCombat.Enemy introducing;
+        private float revealTime;
+        internal string BossName => introducing?.Setup.id switch
+        {
+            "skeleton-king" => "OSSOR",
+            "murka-frankenstein" => "FRANKENSTEIN",
+            "khepra-setek" => "SETEK",
+            "sylva-varko" => "VARKO",
+            _ => null
+        };
+        internal float IntroTime => revealTime;
+
+        private bool RevealBoss(float dt)
+        {
+            if (introducing == null)
+            {
+                if (combat == null || !CanOpenWorldMap || exploration.IsDigging || !follow.enabled || !pause.CanOpenMenu)
+                    return false;
+                introducing = combat.ArenaAt(player.transform.position);
+                if (introducing == null) return false;
+                introducing.Gauge.Hide();
+                revealTime = 0;
+                overhead = (view.transform.position, view.transform.rotation, view.fieldOfView);
+                player.SetInputSuppressed(true);
+                exploration.SuspendForLaboratory(true);
+                follow.enabled = false;
+                exploration.PlayMapReveal();
+            }
+            revealTime += dt;
+            const float length = 3.15f;
+            float t = Mathf.SmoothStep(0,1,Mathf.Min(revealTime,length-revealTime)/.9f);
+            if (introducing.Root != null)
+            {
+                Vector3 center = introducing.Position + Vector3.up * 1.15f;
+                Vector3 focus = center - view.transform.forward * Vector3.Distance(overhead.Position,player.transform.position);
+                view.transform.position = Vector3.Lerp(overhead.Position,focus,t);
+                view.fieldOfView = overhead.Fov * (1f-.1f*t);
+                introducing.Motion.StandGuard(player.transform.position,dt,true);
+                if (revealTime < length) return true;
+                exploration.LearnMapPoint(introducing.Intro);
+            }
+            FinishBossReveal();
+            return true;
+        }
+
+        private void FinishBossReveal()
+        {
+            introducing = null;
+            view.fieldOfView = overhead.Fov;
+            follow.enabled = true;
+            follow.SnapToTarget();
+            exploration.SuspendForLaboratory(false);
+            player.SetInputSuppressed(false);
+        }
+
         private (Vector3 Position, Quaternion Rotation, float Fov) overhead;
         private Vector3 arrivalPosition, sidePosition;
         private bool restored, revivalExit;
@@ -42,6 +97,26 @@ namespace MonsterDigger.Creatures
         private SectorGate gate;
         private ArmyCombat combat;
         private MonumentalTomb tomb, massiveTomb;
+        private readonly System.Collections.Generic.List<MonumentalTomb> sideTombs = new();
+
+        internal MonumentalTomb AddTomb(ArmySector.CollectiveTomb contents)
+        {
+            var extra = new MonumentalTomb(sector,exploration,combat,contents);
+            sideTombs.Add(extra);
+            return extra;
+        }
+
+        internal void RemoveTomb(MonumentalTomb extra) => sideTombs.Remove(extra);
+
+        internal void BindTreasures(GameObject root)
+        {
+            var wallet = sector.economy;
+            var coins = wallet.GetComponent<CoinRewardFeedback>();
+            root.GetComponentInChildren<EntrancePlaque>(true)?.Bind(exploration);
+            foreach (var chest in root.GetComponentsInChildren<GuardedCemeteryChest>(true))
+                chest.Bind(exploration,wallet,coins);
+            foreach (var extra in root.GetComponentsInChildren<SideTomb>(true)) extra.Bind(this);
+        }
         private FullscreenAds recoveryAds;
         private float gateDelay = -1f;
         private Vector3 startPosition;
@@ -120,6 +195,7 @@ namespace MonsterDigger.Creatures
                 {
                     if (sector.offerRewardedRecovery)
                         recoveryAds = new FullscreenAds(GetComponent<GameplayRecorder>(), pause, null);
+                    BindTreasures(sector.gameObject);
                     combat.ReconcileRecoveryPayments();
                     bool open = exploration.GateOpened || exploration.Monsters.Count > 0;
                     gate.Restore(open);
@@ -168,6 +244,7 @@ namespace MonsterDigger.Creatures
             ReceiveArrival();
             if (mode == Mode.Exploration)
             {
+                if (RevealBoss(dt)) return;
                 combat?.Tick(dt, !exploration.Suspended);
                 if (combat?.PlayerFalling == true)
                     return;
@@ -175,7 +252,13 @@ namespace MonsterDigger.Creatures
                 massiveTomb?.Tick(army, player.transform.position, dt);
                 forestTomb?.Tick(army, player.transform.position, dt);
                 desertTomb?.Tick(army, player.transform.position, dt);
-                army.Tick(player, exploration.IsDigging, dt, combat, tomb, PlayerInForest ? forestTomb : PlayerInNecropolis ? desertTomb : massiveTomb);
+                MonumentalTomb local = PlayerInForest ? forestTomb : PlayerInNecropolis ? desertTomb : massiveTomb;
+                foreach (var extra in sideTombs)
+                {
+                    extra.Tick(army,player.transform.position,dt);
+                    if (extra.Pushing) local = extra;
+                }
+                army.Tick(player, exploration.IsDigging, dt, combat, tomb, local);
                 SwampWater water = territoryStreaming != null ? territoryStreaming.Water : null;
                 if (water != null && water.SampleParty())
                 {
@@ -296,9 +379,11 @@ namespace MonsterDigger.Creatures
             }
         }
 
-        internal bool TryWorldMapTravel(Vector3 destination)
+        internal bool CanRescue => exploration.NeedsRescue && CanOpenWorldMap && !exploration.IsDigging;
+
+        internal bool TryWorldMapTravel(Vector3 destination, bool rescue = false)
         {
-            if (!CanTravelFromMap || (territoryStreaming != null && !territoryStreaming.ReadyForTravel(destination)))
+            if ((!CanTravelFromMap && !(rescue && CanRescue && sector.IsSafe(destination))) || (territoryStreaming != null && !territoryStreaming.ReadyForTravel(destination)))
                 return false;
             territoryStreaming?.Water?.ForgetParty();
             player.RestorePose(destination, player.transform.rotation);
@@ -360,6 +445,7 @@ namespace MonsterDigger.Creatures
             gate.Restore(false);
             tomb?.Reset();
             massiveTomb?.Reset();
+            foreach (var extra in sideTombs) extra.Reset();
             desertTomb?.Reset();
             forestTomb?.Reset();
             combat.Spawn();
@@ -486,6 +572,8 @@ namespace MonsterDigger.Creatures
 
         private void OnDisable()
         {
+            if (introducing != null && view != null && follow != null && player != null && exploration != null)
+                FinishBossReveal();
             if (gate?.Playing == true)
             {
                 gate.Finish(follow);

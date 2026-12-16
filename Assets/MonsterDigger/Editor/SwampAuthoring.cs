@@ -26,7 +26,7 @@ namespace MonsterDigger.Editor
         private static readonly Vector2 Center = new(0f, 103f);
 
         // Start at the southern opening. The walk surface and the cliff share these vertices.
-        private static readonly Vector2[] Shore =
+        internal static readonly Vector2[] Shore =
         {
             new(-2.01f,77.84f), new(2.01f,77.84f), new(4.3f,79.7f), new(8.7f,81.1f), new(12.1f,81.5f),
             new(15.7f,83.8f), new(20.3f,84.8f), new(21.3f,88.6f), new(23.8f,92.9f), new(22.4f,96.2f),
@@ -358,7 +358,7 @@ namespace MonsterDigger.Editor
             return tall;
         }
 
-        private static void DressAtlas(Transform root)
+        internal static void DressAtlas(Transform root)
         {
             var texture = Texture("decorations", true);
             var material = MaterialAt("Murka painted details", "Monster Digger/Cemetery Ground Details");
@@ -431,6 +431,7 @@ namespace MonsterDigger.Editor
 
             internal void Add(Vector2 point, float y, RectInt tile, float width, bool upright)
             {
+                if (Vector2.Distance(point,new Vector2(BossPosition.x,BossPosition.z)) < 4.65f) return;
                 float height = width * tile.height / tile.width;
                 Vector3 center = ToWorld(point, y);
                 Vector3 right = Vector3.right * (width * .5f);
@@ -487,7 +488,7 @@ namespace MonsterDigger.Editor
         }
 
         private const string BossId = "murka-frankenstein";
-        private static readonly Vector3 BossPosition = new(-.8f, 0f, 113.8f);
+        internal static readonly Vector3 BossPosition = new(-2.4f, 0f, 113.8f);
         internal static Sprite FrankensteinPortrait =>
             Asset<BodyPartDefinition>("Assets/MonsterDigger/Art/Creatures/Frankenstein_Head.asset").Icon;
 
@@ -512,7 +513,7 @@ namespace MonsterDigger.Editor
                     id = BossId, position = BossPosition, parts = parts,
                     health = 145, damage = 10, speed = 1.77f, awareness = 6.2f, leash = 7f,
                     attackInterval = 1.92f, attackWindup = .74f, scale = 1.56f,
-                    boss = true, arrival = ArmySector.Arrival.Standing, arena = new Rect(-6.5f, 107f, 12f, 13f),
+                    boss = true, arrival = ArmySector.Arrival.Standing, arena = new Rect(-8.4f, 107f, 12f, 13f),
                     reward = AnatomicalSlot.Head, victoryGold = 58
                 }
             };

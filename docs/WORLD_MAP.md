@@ -5,6 +5,31 @@ Glisser pour déplacer la carte, pincer
 pour zoomer, toucher un territoire pour afficher sa fiche. La molette
 fonctionne aussi dans l’éditeur. La carte suspend le jeu avec la pause Brototo.
 
+## Boussole et trésors
+
+La mini-carte circulaire en haut à gauche reste orientée au nord (+Z).
+Son diamètre au repos vaut 30 % du petit côté. Le fond est à 50 % d’opacité.
+Un toucher agrandit ou replie la carte. Le terrain provient du NavMesh
+actif, échantillonné sur plusieurs images. Les cellules visitées sont
+enregistrées sous `field/<territoire>/<cellule>`. Un point d’interrogation
+devient un pictogramme quand le lieu est découvert. Le menu du bas conserve
+la carte de voyage au troisième emplacement et les réglages au quatrième.
+
+| Zone | Coffres ajoutés | Coffres au total | Cercueils ajoutés | Force requise pour les nouveaux cercueils |
+|---|---|---|---|---|
+| Luma | 3 | 3 | 1 | 8 |
+| Ossia | 1 | 3 | 1 | 19 |
+| Murka | 3 | 3 | 2 | 25 et 28 |
+| Khepra | 2 | 3 | 1 | 32 |
+| Sylva | 1 | 3 | 2 | 36 et 45 |
+
+Les gains des dix coffres supplémentaires vont de 8 à 52 pièces. Seul le
+coffre gardé d’origine ouvre la boutique. Les sept cercueils remettent
+chacun une pièce du guerrier squelette violet. Les nouveaux repères sont
+facultatifs et ne modifient pas les pourcentages des anciennes parties.
+Les reçus du portefeuille et les objets de fouille portent des identifiants
+distincts dans `trails/`. Garder ces identifiants si les décors changent de nom.
+
 ## Composition Unity
 
 [WorldMapCatalog.asset](../Assets/MonsterDigger/Art/UI/WorldMap/WorldMapCatalog.asset)
@@ -48,7 +73,7 @@ Les étoiles du ciel sont décoratives.
   dans le marais active sa destination de voyage. Murka comptabilise trois
   lieux, six types de pièces déterrées et la victoire sur Frankenstein. [Murka](MURKA.md)
 - [Khepra](KHEPRA.md) se déverrouille à la porte en ruine de Murka après la victoire sur Frankenstein. Les découvertes antérieures restent valides. La carte compte six emplacements anatomiques, l’arrivée, l’oasis, le tombeau, le coffre et Setek.
-- Les quatre autres territoires restent des aperçus. Les portraits des boss
+- Sylva devient accessible après Setek. Les trois territoires suivants restent des aperçus. Les portraits des boss
   gardent leurs couleurs sur la carte et dans la fiche de chaque zone.
   Le brouillard et le cadenas indiquent les territoires verrouillés. Une sélection ne déplace jamais le joueur vers eux.
 - Les marqueurs du laboratoire, du portail nord, du Roi des squelettes,
@@ -59,14 +84,17 @@ Les étoiles du ciel sont décoratives.
 - Le cimetière sécurisé compte les six emplacements anatomiques découverts
   et le portail nord. Ossia compte six types de pièces anatomiques
   découverts en fouille, son portail de voyage, son boss, son tombeau et
-  ses deux coffres. Le calcul arrondit à l’entier inférieur. À 100 %,
-  la couronne apparaît et la récompense peut être réclamée une fois.
+  ses deux coffres d’origine. Le calcul arrondit à l’entier inférieur. À 100 %,
+  la couronne apparaît. Sélectionner la zone attribue automatiquement sa récompense unique.
   Elle est déposée près du laboratoire. Les récompenses actuelles
   reprennent des pièces du catalogue anatomique existant.
 - Le laboratoire devient une destination permanente après l’ouverture
   du portail nord. Dans le vieux cimetière, s’approcher du marqueur
   de voyage active la destination. Le voyage est gratuit, indisponible
-  en combat, et rassemble les compagnons actifs à l’arrivée.
+  en combat, et rassemble les compagnons actifs à l’arrivée. Le premier
+  retour de secours vers Luma après perte de toute l’armée fait exception.
+  Le tutoriel guide le joueur vers la carte, la zone sûre puis Travel.
+  Il se termine après un déplacement réussi.
 - Brototo enregistre les découvertes et les animations vues dans le schéma
   5. Les ouvertures, les résultats des rencontres et les récompenses
   restent liés aux identifiants déjà utilisés dans la sauvegarde. La

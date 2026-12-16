@@ -22,6 +22,7 @@ namespace MonsterDigger.Creatures
         private float progress;
         private bool opened;
         private bool canPush;
+        internal bool Pushing => canPush && !opened;
         private readonly GroundPower display;
 
         internal MonumentalTomb(ArmySector sector, GravediggerExploration exploration, ArmyCombat combat,

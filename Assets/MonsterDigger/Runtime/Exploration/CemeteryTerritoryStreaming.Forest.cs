@@ -72,9 +72,7 @@ namespace MonsterDigger.Exploration
                     moonGate.Bind(this, exploration, laboratory);
                     laboratory.BindForest(area);
                     root.GetComponent<CemeteryMausoleum>().Bind(laboratory, exploration);
-                    var wallet = laboratory.Sector.economy;
-                    foreach (var chest in root.GetComponentsInChildren<GuardedCemeteryChest>(true))
-                        chest.Bind(exploration, wallet, wallet.GetComponent<Brototo.Gameplay.CoinRewardFeedback>());
+                    laboratory.BindTreasures(root);
                     var parallax = root.GetComponentInChildren<CemeteryVoidParallax>();
                     if (parallax != null) parallax.Bind(exploration.View.transform);
                     if (occlusion != null) occlusion.AddScenery(root.transform, area.CanFade);

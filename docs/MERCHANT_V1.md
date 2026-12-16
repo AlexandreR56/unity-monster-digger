@@ -72,7 +72,7 @@ est réclamable une fois.
 | Sac | 10 membres | 14 membres | 18 membres | 45 / 105 |
 | Bottes | 100 % | 108 % | 116 % | 55 / 125 |
 | Fouilles rares | ×1,00 | ×1,20 | ×1,45 | 50 / 115 |
-| Commandement | 6 compagnons | 7 compagnons | 8 compagnons | 75 / 155 |
+| Commandement | 3 compagnons | 4 compagnons | 5 compagnons | 45 / 70 |
 
 Le sac possède un quatrième niveau de 22 places pour 145 pièces.
 Détecteur, pelle et sac sont disponibles à l’ouverture. Le premier achat
@@ -81,11 +81,24 @@ Dans les mondes 2 à 5, Rare Finds multiplie le poids des pièces rares dans
 les 20 % de tirages hors famille locale. Les 80 % locaux, les promotions de
 la zone sûre et les récompenses de combat restent inchangés.
 
-Command augmente le plafond des nouvelles résurrections à 90 puis 180 minutes
-de jeu actif. Une armée déjà constituée reste intacte. Le compteur commence
-à zéro sur une ancienne partie sans historique. Il exclut la pause, le temps
-en arrière-plan et l’inactivité au-delà de 45 secondes. Le temps débloque
-le droit d’acheter le niveau, le prix reste dû.
+### Command
+
+| Capacité | Minutes actives nécessaires | Prix en pièces |
+|---|---|---|
+| 3 | 0 | Départ |
+| 4 | 15 | 45 |
+| 5 | 35 | 70 |
+| 6 | 65 | 105 |
+| 7 | 110 | 145 |
+| 8 | 180 | 200 |
+
+Le compteur exclut la pause, le temps en arrière-plan et l’inactivité au-delà
+de 45 secondes. Le temps donne le droit d’acheter le niveau. Il faut aussi
+payer le prix. Les cinq achats coûtent 565 pièces. Le menu indique l’effectif
+et le plafond. Les anciennes améliorations payées de 7 ou 8 places sont
+créditées à la lecture de `army_capacity`. Seuls les nouveaux achats utilisent
+`army_slots`. Les équipes existantes au-dessus de la limite peuvent continuer
+à jouer. Le plafond s’applique aux nouvelles résurrections.
 
 Le portefeuille Brototo au schéma 4 écrit le débit et le niveau dans le
 même instantané. Le niveau précédent doit correspondre à celui affiché.

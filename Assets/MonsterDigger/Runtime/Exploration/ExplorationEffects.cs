@@ -188,6 +188,16 @@ namespace MonsterDigger.Exploration
             Emit(dust, position + Vector3.up * .05f, leader ? 3 : 1,
                 new Color(.92f, .71f, .45f, .72f), Vector3.zero, .82f);
 
+        internal void SandEruption(Vector3 point)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                var outwards = Quaternion.Euler(0,i*36,0)*Vector3.forward;
+                Emit(dust,point+outwards*.28f+Vector3.up*.08f,6,new Color(1,.75f,.39f,.9f),
+                    outwards*1.35f + Vector3.up*1.6f,1.32f);
+            }
+        }
+
         internal void DisturbGrave(Vector3 point, bool erupting)
         {
             if (erupting && impactPuff != null)

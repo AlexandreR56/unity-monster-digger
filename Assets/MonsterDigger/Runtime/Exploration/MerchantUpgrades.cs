@@ -68,12 +68,22 @@ namespace MonsterDigger.Exploration
                 new(0, 1f), new(55, 1.08f), new(125, 1.16f)),
             new(Equipment.RareFinds, "detector_quality", "Fouilles rares", "Rare finds",
                 new(0, 1f), new(50, 1.20f), new(115, 1.45f)),
-            new(Equipment.Command, "army_capacity", "Commandement", "Command",
-                new(0, 0), new(75, 1), new(155, 2))
+            CommandOffer()
         };
 
         internal event Action Changed;
         internal event Action Unlocked;
+        public static Offer CommandOffer() => new(Equipment.Command, "army_slots", "Commandement", "Command",
+            new(0, 0), new(45, 1), new(70, 2), new(105, 3), new(145, 4), new(200, 5));
+
+        // Keep paid 7/8-slot upgrades from the previous three-level catalogue.
+        private int LegacyCredit(Offer offer)
+        {
+            if (offer.equipment != Equipment.Command) return 0;
+            int old = wallet.CoinUpgradeLevel("army_capacity");
+            return old > 1 ? Mathf.Min(5, old + 2) : 0;
+        }
+
         internal Offer[] Offers => offers;
         internal int Coins => wallet.Coins;
         internal bool IsUnlocked => wallet.HasClaimedCoinReward(UnlockReceipt);
@@ -116,7 +126,7 @@ namespace MonsterDigger.Exploration
             return true;
         }
 
-        internal int Current(Offer offer) => Mathf.Min(wallet.CoinUpgradeLevel(offer.id), offer.levels.Length);
+        internal int Current(Offer offer) => Mathf.Min(wallet.CoinUpgradeLevel(offer.id) + LegacyCredit(offer), offer.levels.Length);
         internal Level Tier(Offer offer, int level) => offer.levels[level - 1];
         internal Level Next(Offer offer) => Current(offer) < offer.levels.Length ? Tier(offer, Current(offer) + 1) : null;
 
@@ -130,7 +140,7 @@ namespace MonsterDigger.Exploration
         internal int WaitMinutes(Offer offer)
         {
             if (offer.equipment != Equipment.Command || Next(offer) == null) return 0;
-            return Mathf.Max(0, Mathf.CeilToInt(Current(offer) * 90f - exploration.ActiveSeconds / 60f));
+            return Mathf.Max(0, Mathf.CeilToInt((Current(offer) switch { 1 => 15f, 2 => 35f, 3 => 65f, 4 => 110f, _ => 180f }) - exploration.ActiveSeconds / 60f));
         }
 
         internal bool HasFirstPurchase => valid &&
@@ -145,7 +155,7 @@ namespace MonsterDigger.Exploration
             Level next = Next(offer);
             if (next == null) return Purchase.Maximum;
             if (Coins < next.price) return Purchase.Insufficient;
-            return wallet.TryPurchaseCoinUpgrade(offer.id, current, next.price) ? Purchase.Success : Purchase.SaveFailed;
+            return wallet.TryPurchaseCoinUpgrade(offer.id, current - LegacyCredit(offer), next.price) ? Purchase.Success : Purchase.SaveFailed;
         }
 
         internal string Stat(Offer offer, Level level)
@@ -158,7 +168,7 @@ namespace MonsterDigger.Exploration
                 Equipment.Bag => (exploration.BaseBagCapacity + Mathf.RoundToInt(level.value)).ToString(culture),
                 Equipment.Boots => (level.value * 100f).ToString("0", culture) + " %",
                 Equipment.RareFinds => "×" + level.value.ToString("0.00", culture),
-                Equipment.Command => (6 + Mathf.RoundToInt(level.value)).ToString(culture),
+                Equipment.Command => (3 + Mathf.RoundToInt(level.value)).ToString(culture),
                 _ => "—"
             };
         }
@@ -187,7 +197,7 @@ namespace MonsterDigger.Exploration
             Level shovel = CurrentTier(Equipment.Shovel);
             Level bag = CurrentTier(Equipment.Bag);
             Level boots = CurrentTier(Equipment.Boots);
-            exploration.ArmyLimit = 6 + Mathf.RoundToInt(CurrentTier(Equipment.Command).value);
+            exploration.ArmyLimit = 3 + Mathf.RoundToInt(CurrentTier(Equipment.Command).value);
             exploration.ApplyEquipment(detector.value, shovel.value, Mathf.RoundToInt(bag.value), boots.value,
                 CurrentTier(Equipment.RareFinds).value, detector.material, shovel.material, bag.material, boots.material);
         }

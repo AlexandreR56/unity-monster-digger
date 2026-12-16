@@ -1,10 +1,13 @@
 # État courant
 
-- Main guide la première collecte vers six emplacements distincts, puis montre la table pendant 2,85 s. La silhouette de récolte indique la pièce et la rareté. Le laboratoire masque les monnaies et éclaire les électrodes quand la création est prête. Voir [armée et pertes définitives](../docs/ARMY_V1.md) et [boutique](../docs/MERCHANT_V1.md) pour les pouvoirs, le sac de 10 à 22 places et le plafond de 6 à 8 compagnons.
+- Les [quatre arènes](../docs/ARMY_V1.md) utilisent la présentation commune de LaboratoryController et les attaques de BossPulse. Le bouton de carte garde le voyage. La boussole en haut à gauche s’agrandit au toucher. Les découvertes passent par les identifiants persistants de carte.
+- Chaque zone jouable contient trois coffres. Sept cercueils latéraux utilisent MonumentalTomb. Les nouveaux reçus commencent par `trails/`. Dans Unity, `ArenaAuthoring.Bake` réapplique les panneaux, le matériau des coffres, la cour de Murka et le catalogue Command puis appelle `TreasureAuthoring.Bake` pour les récompenses et les repères. Ces outils réécrivent les scènes enregistrées, à exécuter hors Play Mode sur des scènes sauvegardées.
+
+- Main guide la première collecte vers six emplacements distincts, puis montre la table pendant 2,85 s. La silhouette de récolte indique la pièce et la rareté. Le laboratoire masque les monnaies et éclaire les électrodes quand la création est prête. Voir [armée et pertes définitives](../docs/ARMY_V1.md) et [boutique](../docs/MERCHANT_V1.md) pour les pouvoirs, le sac de 10 à 22 places et le plafond de 3 à 8 compagnons.
 
 - [Fouilles et progression](../todo.md). Tirage à la détection puis priorité aux emplacements manquants au début de la fouille. Les promotions de la Safe Zone réutilisent les maillages des pièces communes et leur identifiant suffixé par la rareté. Chaque palier augmente la puissance de 1 et les PV de 2. Les variantes sont recréées à la lecture de la sauvegarde. Ossor est entièrement squelette et inflige 9 dégâts. Murka ajoute trois patrouilleurs.
 
-- HUD de Main avec quatre raccourcis en bas et paramètres TheStone en haut. Les zones 3 à 5 reprennent le panneau et le portrait de la zone 2 avec leur propre boss. Le reliquaire de Sylva utilise un matériau chêne sur le socle et le couvercle. Khepra reçoit 30 jarres 3D et 151 éléments de grès en bordure.
+- HUD de Main avec quatre raccourcis en bas et paramètres TheStone à droite dans le menu du bas. Les zones 3 à 5 reprennent le panneau et le portrait de la zone 2 avec leur propre boss. Le reliquaire de Sylva utilise un matériau chêne sur le socle et le couvercle. Khepra reçoit 30 jarres 3D et 151 éléments de grès en bordure.
 
 - `ArmyCombat.Spawn` applique un contour rouge QuickOutline de 1,5 aux ennemis et aux boss visibles, accessoires compris. Les compagnons gardent leur apparence.
 

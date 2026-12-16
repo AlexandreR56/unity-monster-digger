@@ -52,6 +52,34 @@ MonoBehaviour:
       icon: {fileID: 0}
       world: {x: -0.0009816885, y: 0, z: 16.882954}
       radius: 3.2
+    - id: trails/1/Hollow
+      title: Chest
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
+      world: {x: -8.4, y: 0, z: -5.7}
+      radius: 4.4
+    - id: trails/1/Cairn
+      title: Chest
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
+      world: {x: 10, y: 0, z: -6}
+      radius: 4.4
+    - id: trails/1/Old fence
+      title: Chest
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
+      world: {x: 8, y: 0, z: 9}
+      radius: 4.4
+    - id: trails/1/Apprentice
+      title: Tomb
+      discoveryEncounter: trails/1/Apprentice
+      kind: 3
+      icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
+      world: {x: -9, y: 0, z: 5.75}
+      radius: 4.4
     objectives:
     - kind: 0
       id: sector2/dig-
@@ -109,23 +137,37 @@ MonoBehaviour:
       title: Monumental Tomb
       discoveryEncounter: sector2/monumental-tomb
       kind: 3
-      icon: {fileID: 0}
+      icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
       world: {x: 10.7, y: 0, z: 53.8}
       radius: 6
     - id: zone02/guarded-chest
       title: Guarded Chest
       discoveryEncounter: 
       kind: 4
-      icon: {fileID: 0}
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
       world: {x: 13.2, y: 0, z: 40.1}
       radius: 3
     - id: zone02/royal-chest
       title: Royal Chest
       discoveryEncounter: encounter/skeleton-king
       kind: 4
-      icon: {fileID: 0}
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
       world: {x: 2.4, y: 0, z: 70}
       radius: 3
+    - id: trails/2/West aisle
+      title: Chest
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
+      world: {x: -14, y: 0, z: 39}
+      radius: 4.4
+    - id: trails/2/Lost pilgrim
+      title: Tomb
+      discoveryEncounter: trails/2/Lost pilgrim
+      kind: 3
+      icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
+      world: {x: -10, y: 0, z: 47}
+      radius: 4.4
     objectives:
     - kind: 0
       id: sector2/dig-
@@ -203,8 +245,43 @@ MonoBehaviour:
       discoveryEncounter: encounter/murka-frankenstein
       kind: 2
       icon: {fileID: 0}
-      world: {x: -0.8, y: 0, z: 113.8}
+      world: {x: -2.4, y: 0, z: 113.8}
       radius: 3.6
+    - id: trails/3/Rushes
+      title: Chest
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
+      world: {x: 13, y: 0, z: 86}
+      radius: 4.4
+    - id: trails/3/Reed bank
+      title: Chest
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
+      world: {x: -12, y: 0, z: 100}
+      radius: 4.4
+    - id: trails/3/Cracked wall
+      title: Chest
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
+      world: {x: 14, y: 0, z: 115}
+      radius: 4.4
+    - id: trails/3/Marsh light
+      title: Tomb
+      discoveryEncounter: trails/3/Marsh light
+      kind: 3
+      icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
+      world: {x: -17, y: 0, z: 109}
+      radius: 4.4
+    - id: trails/3/East shore
+      title: Tomb
+      discoveryEncounter: trails/3/East shore
+      kind: 3
+      icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
+      world: {x: 15, y: 0, z: 100}
+      radius: 4.4
     objectives:
     - kind: 1
       id: swamp-landing
@@ -267,14 +344,14 @@ MonoBehaviour:
       title: Embalmers' Vault
       discoveryEncounter: sector4/vault
       kind: 3
-      icon: {fileID: 21300000, guid: 1897ecea99cf84580bc3a541451ec66f, type: 3}
+      icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
       world: {x: -18, y: 0, z: 160}
       radius: 3.6
     - id: zone04/tribute
       title: Tribute
       discoveryEncounter: 
       kind: 4
-      icon: {fileID: 21300000, guid: d5583070971864116a83a0f2577fa4da, type: 3}
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
       world: {x: 18, y: 0, z: 162}
       radius: 3.6
     - id: khepra-oasis
@@ -284,6 +361,27 @@ MonoBehaviour:
       icon: {fileID: 0}
       world: {x: 16.8, y: 0, z: 145}
       radius: 3.6
+    - id: trails/4/Hidden tribute
+      title: Chest
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
+      world: {x: -15, y: 0, z: 145}
+      radius: 4.4
+    - id: trails/4/Dry well
+      title: Chest
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
+      world: {x: 9, y: 0, z: 142}
+      radius: 4.4
+    - id: trails/4/Lost scribe
+      title: Tomb
+      discoveryEncounter: trails/4/Lost scribe
+      kind: 3
+      icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
+      world: {x: 10, y: 0, z: 154}
+      radius: 4.4
     objectives:
     - kind: 1
       id: khepra-landing
@@ -371,7 +469,7 @@ MonoBehaviour:
       title: Pack's Cache
       discoveryEncounter: 
       kind: 4
-      icon: {fileID: 0}
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
       world: {x: 31, y: 0, z: 250.64}
       radius: 3.6
     - id: sylva-oak
@@ -392,14 +490,14 @@ MonoBehaviour:
       title: "Hunters\u2019 Reliquary"
       discoveryEncounter: sector5/reliquary
       kind: 3
-      icon: {fileID: 0}
+      icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
       world: {x: -33, y: 0, z: 228.64}
       radius: 3.6
     - id: zone05/hollow
       title: Hollow Log
       discoveryEncounter: 
       kind: 4
-      icon: {fileID: 0}
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
       world: {x: -39, y: 0, z: 252.64}
       radius: 3.6
     - id: sylva-exit
@@ -409,6 +507,27 @@ MonoBehaviour:
       icon: {fileID: 0}
       world: {x: 0, y: 0, z: 290.64}
       radius: 3.6
+    - id: trails/5/Camp stores
+      title: Chest
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
+      world: {x: 23, y: 0, z: 223}
+      radius: 4.4
+    - id: trails/5/Fallen oak
+      title: Tomb
+      discoveryEncounter: trails/5/Fallen oak
+      kind: 3
+      icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
+      world: {x: -18, y: 0, z: 232}
+      radius: 4.4
+    - id: trails/5/Moon watch
+      title: Tomb
+      discoveryEncounter: trails/5/Moon watch
+      kind: 3
+      icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
+      world: {x: 8, y: 0, z: 267}
+      radius: 4.4
     objectives:
     - kind: 1
       id: sylva-landing

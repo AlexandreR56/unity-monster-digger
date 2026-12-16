@@ -6,7 +6,36 @@ Le portail s’ouvre 2,45 s après l’arrivée de la première création.
 La mise en scène dure 3,55 s et libère le collider pendant l’ouverture
 des battants. Le tutoriel reprend la flèche dorée de livraison.
 Une sauvegarde qui contient déjà une créature restaure le portail ouvert.
-L’accès au troisième secteur reste fermé.
+Le roi du cimetière garde l’accès au marécage.
+
+## Arènes et exploration
+
+Au premier passage à l’entrée, la caméra présente le boss pendant 3,15 s
+et les commandes restent suspendues. Le jeu enregistre la présentation par
+identifiant de boss. Chaque boss grandit de 24 % et deux gardes accompagnent
+sa première apparition. Les renforts ont un identifiant de butin individuel.
+Les rencontres ordinaires incluent aussi un duo et un trio par monde hostile.
+Les patrouilles choisissent des destinations proches accessibles, avec des
+pauses de durée variable. Le point d’exclamation indique la détection.
+
+Le combat du boss dure au moins 30 secondes d’engagement. Un plafond commun
+à toute l’armée limite les dégâts cumulés selon le temps écoulé. Les PV
+et le chronomètre reviennent à leur valeur initiale lorsque le boss rejoint
+son point de départ après une fuite. Le cercle de 3,65 m annonce le recul
+sans dégâts. La poussée vérifie les obstacles et le NavMesh.
+
+| Monde | Boss | Pouvoir |
+|---|---|---|
+| Ossia | Ossor | Tornade d’ossements |
+| Murka | Frankenstein | Décharge et étourdissement |
+| Khepra | Setek | Anneaux de sable et retard de la prochaine attaque |
+| Sylva | Varko | Hurlement suivi de frappes accélérées |
+
+Une pièce lâchée par un ennemi reste au sol. Sa fiche apparaît lors du
+ramassage. Un sac plein ne consomme pas la pièce. Les PV des compagnons
+s’affichent pendant l’engagement. Après la première perte totale, la carte
+guide vers Luma puis Travel. La dérogation au verrou de combat est réservée
+au premier retour de secours vers la zone sûre.
 
 ## Fonctionnement
 
@@ -80,6 +109,26 @@ excavation ne déclenche de rencontre avec le ver ni de gain associé.
   sarcophage de la nouvelle référence, l’épaulière et le sceptre. Les quatre
   tâches demandent 60 crédits. Le solde relevé après la couronne et le ver
   est de 5 crédits.
+
+## Contrôles des arènes en Play Mode
+
+Scène Main copiée pour les essais, sauvegardes isolées et armées injectées.
+Les mesures sont en secondes du chronomètre d’engagement du boss, en temps
+de jeu avec accélération du test. Elles proviennent de plusieurs passes
+successives et ne représentent pas une campagne complète.
+
+| Boss | Compagnons au départ | Secondes jusqu’à la victoire |
+|---|---|---|
+| Ossor | 3 | 30,50 |
+| Frankenstein | 3 | 30,81 |
+| Setek | 5 | 30,06 |
+| Varko | 3 | 30,66 |
+
+Chaque victoire a déclenché le pouvoir et le recul. Devant Setek, une
+équipe de trois avec un joueur presque immobile a perdu. Le test suivant
+a changé à la fois les déplacements et la composition de l’armée.
+Les essais ne démontrent donc aucun seuil de victoire garanti.
+Les combats avec huit compagnons et le coût sur téléphone restent à mesurer.
 
 ## Recette de la mort définitive
 

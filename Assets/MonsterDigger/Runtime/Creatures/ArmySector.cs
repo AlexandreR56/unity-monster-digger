@@ -34,6 +34,22 @@ namespace MonsterDigger.Creatures
             [Min(0)] public float attackWindup;
             public Rect arena;
 
+            internal Encounter Escort(string suffix, Vector3 spot, int coins)
+            {
+                var copy = (Encounter)MemberwiseClone();
+                copy.id += suffix;
+                copy.position = spot;
+                copy.boss = false;
+                copy.arrival = Arrival.Standing;
+                copy.attackWindup = 0;
+                copy.scale = 1f;
+                copy.health = boss ? 32 : Mathf.Min(health, 35);
+                copy.damage = Mathf.Min(damage, 5);
+                copy.reward = suffix.EndsWith("1") ? AnatomicalSlot.LeftArm : AnatomicalSlot.RightLeg;
+                copy.victoryGold = coins;
+                return copy;
+            }
+
             internal bool InArena(Vector3 point) =>
                 arena.width <= 0f || arena.Contains(new Vector2(point.x, point.z));
         }

@@ -86,6 +86,8 @@ namespace MonsterDigger.Exploration
             inForest = forest;
             MarkArmyDirty();
         }
+        internal bool NeedsRescue => monsters.Count == 0 && KnowsMapPoint("tutorial/army-lost") &&
+            !KnowsMapPoint("tutorial/home");
         internal void PlayMapReveal() => effects.MapReveal();
         internal bool KnowsMapPoint(string id) => mapDiscoveries.Contains(id);
 
@@ -196,6 +198,7 @@ namespace MonsterDigger.Exploration
             }
             if (monsters.Count == 0)
             {
+                if (gateOpened) LearnMapPoint("tutorial/army-lost");
                 foreach (var site in sites)
                     if (site.State == Stage.Expired) site.SetStage(Stage.Buried, null, 0, false);
             }
@@ -217,6 +220,7 @@ namespace MonsterDigger.Exploration
 
         internal void ShowDanger() => effects.React(ExplorationEffects.Reaction.Surprise, .6f);
         internal void SandStep(Vector3 position, bool leader) => effects.SandStep(position, leader);
+        internal void SandEruption(Vector3 point) => effects.SandEruption(point);
         internal void DisturbGrave(Vector3 position, bool erupting) => effects.DisturbGrave(position, erupting);
         internal void ShowDefeat() => effects.React(ExplorationEffects.Reaction.Surprise, 1.1f);
 
@@ -355,9 +359,12 @@ namespace MonsterDigger.Exploration
         }
         internal int CarriedCount => carried.Count;
         internal bool BagFull => carried.Count >= BagCapacity;
-        internal int ArmyLimit { get; set; } = 6;
+        internal int ArmyLimit { get; set; } = 3;
         internal bool CanBuild => inventory.CanRevive && (inventory.Unlimited || monsters.Count < ArmyLimit);
-        internal ExcavationSite PresentedPart => revealedReward != null && revealedReward.ShowingAnatomy ? revealedReward : null;
+        private ExcavationSite lastCombatPickup;
+        private float pickupUntil;
+        internal ExcavationSite PresentedPart => revealedReward != null && revealedReward.ShowingAnatomy
+            ? revealedReward : Time.time < pickupUntil ? lastCombatPickup : null;
         internal bool GuideFirstDelivery => !suspended && monsters.Count == 0 && (BagFull || CompleteSet);
         internal bool CompleteSet => AvailableSlots() == 63;
         private int AvailableSlots()
@@ -849,6 +856,11 @@ namespace MonsterDigger.Exploration
         {
             if (BagFull)
                 return;
+            if (site.IsCombatDrop)
+            {
+                lastCombatPickup = site;
+                pickupUntil = Time.time + 1.65f;
+            }
             site.SetStage(Stage.Carried, bag, carried.Count, true);
             if (revealedReward == site)
                 revealedReward = null;
@@ -1036,7 +1048,7 @@ namespace MonsterDigger.Exploration
         private void ResetLiveProgress()
         {
             CancelDig();
-            nearby = revealedReward = null;
+            lastCombatPickup = nearby = revealedReward = null;
             carried.Clear();
             discarded.Clear();
             inventory.Reset();
