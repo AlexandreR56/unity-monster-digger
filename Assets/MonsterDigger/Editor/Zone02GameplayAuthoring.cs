@@ -171,7 +171,6 @@ namespace MonsterDigger.Editor
                 Parts("VioletSkeletonWarrior"), 55, 9, 1.56f, 4.6f, 9f, 1.26f, 1.08f, AnatomicalSlot.LeftArm,
                 ArmySector.Arrival.Resting);
             var boss = Parts("Skeleton");
-            boss[(int)AnatomicalSlot.Torso] = Parts("Golem")[(int)AnatomicalSlot.Torso];
             WriteEncounter(encounters.GetArrayElementAtIndex(4), "skeleton-king", BossPosition, boss,
                 168, 19, 1.43f, 4.8f, 9f, 1.65f, 1.58f, AnatomicalSlot.Torso, ArmySector.Arrival.Standing, true);
             WriteEncounter(encounters.GetArrayElementAtIndex(5), GuardId, new Vector3(14.25f, 0f, 42.35f),

@@ -14,7 +14,7 @@ namespace MonsterDigger.Exploration
         private readonly TMP_Text hint;
         private readonly System.Collections.Generic.List<Slot> slots = new();
         private const float BorderThickness = 12f;
-        private static readonly Color32 CommonBorder = new(145, 145, 145, 255);
+
         private static readonly Color32 EmptyBorder = new(180, 180, 180, 160);
         private static readonly Color32 FilledBackground = new(248, 248, 248, 255);
         private static readonly Color32 EmptyBackground = new(229, 229, 229, 210);
@@ -33,13 +33,7 @@ namespace MonsterDigger.Exploration
                 picture.sprite = part?.Icon;
                 discard.gameObject.SetActive(site != null);
                 background.color = site == null ? EmptyBackground : FilledBackground;
-                cell.color = site == null ? EmptyBorder : part?.Rarity switch
-                {
-                    PartRarity.Uncommon => new Color32(68, 153, 102, 255),
-                    PartRarity.Rare => new Color32(61, 133, 216, 255),
-                    PartRarity.Epic => new Color32(155, 83, 207, 255),
-                    _ => CommonBorder
-                };
+                cell.color = site == null ? EmptyBorder : site.FindColor;
             }
         }
 

@@ -44,12 +44,11 @@ collider. Les pas du joueur et des compagnons produisent des ronds et des
 au repos. Les grands éléments de décor sont inscrits dans le fondu
 d’occultation déjà utilisé par le cimetière.
 
-Six fouilles sèches distribuent des pièces existantes du Loup-garou, de la
-Momie et du Golem. Elles utilisent le détecteur, le sac, les animations
+Six fouilles sèches donnent 80 % de pièces de Frankenstein et 20 % des autres familles. Elles utilisent le détecteur, le sac, les animations
 et les reçus de sauvegarde existants. Murka ajoute trois lieux de carte
 et son point d’arrivée. La sauvegarde de schéma 7 accepte l’indication
 facultative de résidence dans le marais. Une ancienne sauvegarde conserve
-son comportement. Frankenstein garde la ruine du nord. La découverte de la porte reste suffisante pour rejoindre Khepra.
+son comportement. Frankenstein garde la ruine du nord. Sur une nouvelle partie, il faut vaincre Frankenstein pour découvrir la porte et entrer en Égypte. Les anciennes découvertes restent valides. Trois patrouilleurs de sa famille gardent les berges et le gué.
 
 Le chargement de Murka instancie les six pièces de Frankenstein via ArmyCombat. Le déchargement retire le groupe murka-. Le boss de 145 PV combat autour de (-0,8 m, 113,8 m), avec une anticipation de 0,74 s, un rayon de détection de 6,2 m et une poursuite limitée à 7 m. La victoire compte sur la carte et donne la tête et 58 pièces via les reçus `encounter/murka-frankenstein` et `victory/murka-frankenstein`. Le portrait provient de la tête du catalogue.
 

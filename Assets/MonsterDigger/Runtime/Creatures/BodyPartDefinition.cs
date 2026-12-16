@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MonsterDigger.Creatures
 {
     public enum AnatomicalSlot { Head, Torso, LeftArm, RightArm, LeftLeg, RightLeg }
-    public enum PartRarity { Common, Uncommon, Rare, Epic }
+    public enum PartRarity { Common, Uncommon, Rare, Epic, Legendary }
 
     [CreateAssetMenu(menuName = "Monster Digger/Body Part")]
     public sealed class BodyPartDefinition : ScriptableObject
@@ -38,6 +38,26 @@ namespace MonsterDigger.Creatures
         public string Family => family;
         public AnatomicalSlot Slot => slot;
         public PartRarity Rarity => rarity;
+        public Color RarityColor => rarity switch
+        {
+            PartRarity.Legendary => new Color32(255, 195, 37, 255),
+            PartRarity.Epic => new Color32(193, 91, 255, 255),
+            PartRarity.Rare => new Color32(50, 153, 255, 255),
+            PartRarity.Uncommon => new Color32(85, 206, 115, 255),
+            _ => Color.white
+        };
+
+        internal BodyPartDefinition Promote(PartRarity quality)
+        {
+            var copy = Instantiate(this);
+            copy.definitionId = definitionId + "#" + quality;
+            copy.rarity = quality;
+            int bonus = (int)quality - (int)PartRarity.Uncommon;
+            copy.power += bonus;
+            copy.health += bonus * 2;
+            return copy;
+        }
+
         public Sprite Icon => icon;
         public int Power => power;
         public int Health => health;

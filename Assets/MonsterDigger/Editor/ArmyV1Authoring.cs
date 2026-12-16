@@ -113,7 +113,6 @@ namespace MonsterDigger.Editor
                 ClearPoint(new Vector3(11f, 0f, 36f), 1.3f), hybrid, 69, 13, 1.83f, 4.6f, 9f, 1.25f,
                 1.06f, AnatomicalSlot.LeftArm);
             var king = Parts("Skeleton");
-            king[(int)AnatomicalSlot.Torso] = Part("Golem", AnatomicalSlot.Torso);
             WriteEncounter(encounters.GetArrayElementAtIndex(4), "skeleton-king",
                 ClearPoint(new Vector3(0f, 0f, 46f), 1.8f), king, 178, 21, 1.43f, 5.1f, 11f, 1.72f,
                 1.58f, AnatomicalSlot.Torso, true);
