@@ -134889,13 +134889,13 @@ MonoBehaviour:
     position: {x: 0, y: 0, z: 68.3}
     parts:
     - {fileID: 11400000, guid: 9fe4e38f911b7204d97a9292bf76a2d1, type: 2}
-    - {fileID: 11400000, guid: 500597572e6f1c846b83e10b7ac0de93, type: 2}
+    - {fileID: 11400000, guid: 81ac377f6d757a54a9266a6bd547d386, type: 2}
     - {fileID: 11400000, guid: 31f791641afce2147a03cb9e5a2826d7, type: 2}
     - {fileID: 11400000, guid: 10acd9df8f6a3d84d818c3e0b178e722, type: 2}
     - {fileID: 11400000, guid: 64deeec2bbfd65346b10a93b9c984cd2, type: 2}
     - {fileID: 11400000, guid: 35929fadc44b4394b85557ca48daa1d4, type: 2}
     health: 120
-    damage: 12
+    damage: 9
     speed: 1.43
     awareness: 5.2
     leash: 6.1
@@ -135039,6 +135039,99 @@ MonoBehaviour:
     alternative: {fileID: 0}
     alternativeChance: 0
   swampEncounters:
+  - id: murka-reeds
+    position: {x: -2.2, y: 0, z: 91.2}
+    parts:
+    - {fileID: 11400000, guid: 3910add2ea39c824c90cefd1469ddb3f, type: 2}
+    - {fileID: 11400000, guid: 546246787b203934280a9ae6ac410e8b, type: 2}
+    - {fileID: 11400000, guid: ed6dafd315d95b543899de1884f9fe04, type: 2}
+    - {fileID: 11400000, guid: 511f60978e410144cb9683f893c324d8, type: 2}
+    - {fileID: 11400000, guid: d1ae94f3ae4ca194bb03bfd0c3e2a5fd, type: 2}
+    - {fileID: 11400000, guid: 29dbb637d911bdf46b855589d7d2dbc5, type: 2}
+    health: 38
+    damage: 7
+    speed: 1.65
+    awareness: 4
+    leash: 5.2
+    attackInterval: 1.66
+    scale: 1
+    reward: 2
+    boss: 0
+    arrival: 4
+    arrivalHeading: 170
+    arrivalDuration: 0
+    slowEmergence: 0
+    patrolOffset: {x: 1.3, y: 0.5}
+    victoryGold: 14
+    attackWindup: 0
+    arena:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - id: murka-bank
+    position: {x: -10.8, y: 0, z: 101.9}
+    parts:
+    - {fileID: 11400000, guid: 3910add2ea39c824c90cefd1469ddb3f, type: 2}
+    - {fileID: 11400000, guid: 546246787b203934280a9ae6ac410e8b, type: 2}
+    - {fileID: 11400000, guid: ed6dafd315d95b543899de1884f9fe04, type: 2}
+    - {fileID: 11400000, guid: 511f60978e410144cb9683f893c324d8, type: 2}
+    - {fileID: 11400000, guid: d1ae94f3ae4ca194bb03bfd0c3e2a5fd, type: 2}
+    - {fileID: 11400000, guid: 29dbb637d911bdf46b855589d7d2dbc5, type: 2}
+    health: 49
+    damage: 7
+    speed: 1.65
+    awareness: 4
+    leash: 5.2
+    attackInterval: 1.66
+    scale: 1
+    reward: 1
+    boss: 0
+    arrival: 4
+    arrivalHeading: 170
+    arrivalDuration: 0
+    slowEmergence: 0
+    patrolOffset: {x: 1.3, y: 0.5}
+    victoryGold: 14
+    attackWindup: 0
+    arena:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - id: murka-ford
+    position: {x: 3.2, y: 0, z: 106.5}
+    parts:
+    - {fileID: 11400000, guid: 3910add2ea39c824c90cefd1469ddb3f, type: 2}
+    - {fileID: 11400000, guid: 546246787b203934280a9ae6ac410e8b, type: 2}
+    - {fileID: 11400000, guid: ed6dafd315d95b543899de1884f9fe04, type: 2}
+    - {fileID: 11400000, guid: 511f60978e410144cb9683f893c324d8, type: 2}
+    - {fileID: 11400000, guid: d1ae94f3ae4ca194bb03bfd0c3e2a5fd, type: 2}
+    - {fileID: 11400000, guid: 29dbb637d911bdf46b855589d7d2dbc5, type: 2}
+    health: 58
+    damage: 7
+    speed: 1.65
+    awareness: 4
+    leash: 5.2
+    attackInterval: 1.66
+    scale: 1
+    reward: 5
+    boss: 0
+    arrival: 4
+    arrivalHeading: 170
+    arrivalDuration: 0
+    slowEmergence: 0
+    patrolOffset: {x: 1.3, y: 0.5}
+    victoryGold: 14
+    attackWindup: 0
+    arena:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
   - id: murka-frankenstein
     position: {x: -0.8, y: 0, z: 113.8}
     parts:

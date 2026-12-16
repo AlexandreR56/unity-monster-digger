@@ -494,11 +494,22 @@ namespace MonsterDigger.Editor
         internal static void ConfigureBoss(Scene main)
         {
             var sector = main.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ArmySector>()).Single();
+            var parts = Zone02GameplayAuthoring.Parts("Frankenstein");
+            ArmySector.Encounter Guard(string id, Vector3 position, int health, AnatomicalSlot slot) => new()
+            {
+                id = "murka-" + id, position = position, parts = parts, health = health,
+                damage = 7, speed = 1.65f, awareness = 4f, leash = 5.2f, attackInterval = 1.66f,
+                arrival = ArmySector.Arrival.Patrol, patrolOffset = new Vector2(1.3f, .5f),
+                reward = slot, victoryGold = 14
+            };
             sector.swampEncounters = new[]
             {
+                Guard("reeds", new Vector3(-2.2f, 0, 91.2f), 38, AnatomicalSlot.LeftArm),
+                Guard("bank", new Vector3(-10.8f, 0, 101.9f), 49, AnatomicalSlot.Torso),
+                Guard("ford", new Vector3(3.2f, 0, 106.5f), 58, AnatomicalSlot.RightLeg),
                 new ArmySector.Encounter
                 {
-                    id = BossId, position = BossPosition, parts = Zone02GameplayAuthoring.Parts("Frankenstein"),
+                    id = BossId, position = BossPosition, parts = parts,
                     health = 145, damage = 10, speed = 1.77f, awareness = 6.2f, leash = 7f,
                     attackInterval = 1.92f, attackWindup = .74f, scale = 1.56f,
                     boss = true, arrival = ArmySector.Arrival.Standing, arena = new Rect(-6.5f, 107f, 12f, 13f),

@@ -232,7 +232,7 @@ MonoBehaviour:
     title: Khepra
     biome: Desert
     boss: Setek
-    unlockHint: Reach the Ruined Gate in Murka
+    unlockHint: Defeat Frankenstein and reach the Ruined Gate
     neighbours:
     - putrid-swamp
     - haunted-forest

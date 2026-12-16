@@ -116,8 +116,50 @@ namespace MonsterDigger.Exploration
             return count;
         }
         internal Vector3? GateGuide { get; set; }
-        internal BodyPartDefinition Definition(string id) =>
-            Array.Find(anatomyCatalog, part => part != null && part.DefinitionId == id);
+        private readonly List<BodyPartDefinition> promoted = new();
+        private BodyPartDefinition[] baseParts;
+
+        internal void ConfigureStarterSites(ArmySector sector)
+        {
+            baseParts = anatomyCatalog;
+            foreach (var site in sites)
+                site.LootZone = sector.IsSafe(site.Surface) ? 0 : 1;
+        }
+
+        internal BodyPartDefinition Definition(string id)
+        {
+            var known = Array.Find(anatomyCatalog, part => part != null && part.DefinitionId == id);
+            if (known != null || string.IsNullOrEmpty(id)) return known;
+            int separator = id.LastIndexOf('#');
+            if (separator <= 0 || !Enum.TryParse(id.Substring(separator + 1), out PartRarity tier) ||
+                tier < PartRarity.Rare || tier > PartRarity.Legendary) return null;
+            string key = id.Substring(0, separator);
+            var source = Array.Find(baseParts, part => part != null && part.DefinitionId == key);
+            if (source == null || source.Rarity != PartRarity.Common) return null;
+            var variant = source.Promote(tier);
+            promoted.Add(variant);
+            Array.Resize(ref anatomyCatalog, anatomyCatalog.Length + 1);
+            anatomyCatalog[^1] = variant;
+            return variant;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var variant in promoted) Destroy(variant);
+        }
+
+        private void RollFind(ExcavationSite site)
+        {
+            if (baseParts == null || site.LootZone < 0 || site.Anatomy == null) return;
+            var part = ExcavationLoot.Draw(baseParts, site.Anatomy, site.LootZone, rareWeight);
+            if (site.LootZone == 0)
+            {
+                var tier = ExcavationLoot.SafeQuality(UnityEngine.Random.value);
+                if (tier != PartRarity.Common) part = Definition(part.DefinitionId + "#" + tier);
+            }
+            site.RestoreAnatomy(part);
+        }
+
         private float armySaveAt;
         internal bool TrySaveArmy() => SaveSnapshot(inventory.Draft);
         internal void SaveArmy() => Commit();
@@ -129,6 +171,9 @@ namespace MonsterDigger.Exploration
         }
         internal void MarkGateOpened()
         {
+#if UNITY_EDITOR
+            if (!gateOpened) LogMilestone(1);
+#endif
             gateOpened = true;
             Commit();
         }
@@ -173,6 +218,15 @@ namespace MonsterDigger.Exploration
                 Destroy(drop.gameObject);
                 return false;
             }
+#if UNITY_EDITOR
+            switch (id)
+            {
+                case "encounter/skeleton-king": LogMilestone(2); break;
+                case "encounter/murka-frankenstein": LogMilestone(3); break;
+                case Necropolis.Victory: LogMilestone(4); break;
+                case WolfForest.Victory: LogMilestone(5); break;
+            }
+#endif
             CombatDropSaved?.Invoke(id);
             if (present)
                 effects.Unearth(drop);
@@ -357,6 +411,18 @@ namespace MonsterDigger.Exploration
             }
         }
 
+#if UNITY_EDITOR
+        private double milestoneStart;
+
+        // Measure uninterrupted runs in game time. Pauses and previous sessions are excluded.
+        private void LogMilestone(int zone)
+        {
+            double now = Time.timeAsDouble;
+            Debug.Log($"[Progression] Zone {zone} completed in {(now - milestoneStart) / 60d:F2} min since the previous milestone or session start. Companions: {monsters.Count}.");
+            milestoneStart = now;
+        }
+#endif
+
         private void Start()
         {
             territoryStreaming = GetComponent<CemeteryTerritoryStreaming>();
@@ -368,6 +434,9 @@ namespace MonsterDigger.Exploration
                 site.PaintHole(holePalette);
             }
             Restore();
+#if UNITY_EDITOR
+            milestoneStart = Time.timeAsDouble;
+#endif
             inventory.SetUnlimited(AllowUnlimitedAssembly);
             RefreshSearchPresentation();
             RefreshCarriedDisplay();
@@ -524,8 +593,9 @@ namespace MonsterDigger.Exploration
                     continue;
                 }
 
+                RollFind(site);
                 site.SetStage(Stage.Revealed, null, 0, false);
-                effects.Reveal(site.Surface, !revealedOnWave && digging == null);
+                effects.Reveal(site, !revealedOnWave && digging == null);
                 revealedOnWave = true;
                 pulseTargets.RemoveAt(i);
             }
@@ -596,7 +666,6 @@ namespace MonsterDigger.Exploration
             {
                 var completed = digging;
                 CancelDig();
-                completed.ResolveLoot(rareWeight);
                 completed.SetStage(Stage.Unearthed, null, 0, true);
                 revealedReward = completed;
                 Commit();
@@ -892,6 +961,9 @@ namespace MonsterDigger.Exploration
             carried.Clear();
             discarded.Clear();
             inventory.Reset();
+#if UNITY_EDITOR
+            milestoneStart = Time.timeAsDouble;
+#endif
             monsters.Clear();
             mapDiscoveries.Clear();
             gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = false;

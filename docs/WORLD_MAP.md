@@ -47,7 +47,7 @@ Les étoiles du ciel sont décoratives.
 - Murka s’ouvre avec le reçu du Roi squelette. Découvrir l’arrivée du pont
   dans le marais active sa destination de voyage. Murka comptabilise trois
   lieux, six types de pièces déterrées et la victoire sur Frankenstein. [Murka](MURKA.md)
-- [Khepra](KHEPRA.md) se déverrouille à la porte en ruine de Murka. La carte compte six emplacements anatomiques, l’arrivée, l’oasis, le tombeau, le coffre et Setek.
+- [Khepra](KHEPRA.md) se déverrouille à la porte en ruine de Murka après la victoire sur Frankenstein. Les découvertes antérieures restent valides. La carte compte six emplacements anatomiques, l’arrivée, l’oasis, le tombeau, le coffre et Setek.
 - Les quatre autres territoires restent des aperçus. Les portraits des boss
   gardent leurs couleurs sur la carte et dans la fiche de chaque zone.
   Le brouillard et le cadenas indiquent les territoires verrouillés. Une sélection ne déplace jamais le joueur vers eux.

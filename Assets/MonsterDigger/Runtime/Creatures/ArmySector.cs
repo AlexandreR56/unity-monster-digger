@@ -45,17 +45,6 @@ namespace MonsterDigger.Creatures
             public BodyPartDefinition part;
             public BodyPartDefinition alternative;
             [Range(0f, 1f)] public float alternativeChance;
-
-            internal BodyPartDefinition Draw(float rareWeight)
-            {
-                if (alternative == null) return part;
-                float primaryWeight = (1f - alternativeChance) *
-                    (part.Rarity >= PartRarity.Rare ? rareWeight : 1f);
-                float alternateWeight = alternativeChance *
-                    (alternative.Rarity >= PartRarity.Rare ? rareWeight : 1f);
-                return UnityEngine.Random.value * (primaryWeight + alternateWeight) < alternateWeight
-                    ? alternative : part;
-            }
         }
 
         [Serializable]
@@ -107,22 +96,22 @@ namespace MonsterDigger.Creatures
         private void Awake()
         {
             exploration.InitializeSites();
+            exploration.ConfigureStarterSites(this);
             GameObject blocker = firstGate.Find("Gate Collision").gameObject;
             GatePosition = blocker.transform.position;
-            RegisterDigs(digs, "sector2", blocker);
-            RegisterDigs(swampDigs, "sector3", blocker);
-            RegisterDigs(desertDigs, "sector4", blocker);
-            RegisterDigs(forestDigs, "sector5", blocker);
+            RegisterDigs(digs, 2, blocker);
+            RegisterDigs(swampDigs, 3, blocker);
+            RegisterDigs(desertDigs, 4, blocker);
+            RegisterDigs(forestDigs, 5, blocker);
         }
 
-        private void RegisterDigs(Dig[] sites, string territory, GameObject blocker)
+        private void RegisterDigs(Dig[] sites, int zone, GameObject blocker)
         {
             for (int i = 0; i < sites.Length; i++)
             {
                 Dig dig = sites[i];
-                var site = exploration.CreateEncounterFind($"{territory}/dig-{i + 1}", dig.part, dig.position, false, blocker);
-                if (dig.alternative != null)
-                    site.SetLootTable(dig);
+                var site = exploration.CreateEncounterFind($"sector{zone}/dig-{i + 1}", dig.part, dig.position, false, blocker);
+                site.LootZone = zone;
             }
         }
 

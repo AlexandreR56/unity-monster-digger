@@ -243,7 +243,7 @@ namespace MonsterDigger.Editor
             var map=Asset<WorldMapCatalog>("Assets/MonsterDigger/Art/UI/WorldMap/WorldMapCatalog.asset");
             var zone=map.territories.Single(t=>t.id=="ancient-necropolis");
             zone.access=WorldMapCatalog.Access.RuinedGate;
-            zone.unlockHint="Reach the Ruined Gate in Murka";
+            zone.unlockHint="Defeat Frankenstein and reach the Ruined Gate";
             zone.worldBounds=new Rect(-30,129,60,53);
             zone.destinationId="khepra-landing";
             zone.anatomyFamilies=new[]{"Mummy"};

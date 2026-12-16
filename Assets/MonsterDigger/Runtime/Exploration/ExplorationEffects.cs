@@ -154,9 +154,9 @@ namespace MonsterDigger.Exploration
             Play(pulseSound, Mathf.Lerp(1.05f, 1.35f, proximity), Mathf.Lerp(.14f, .34f, proximity));
         }
 
-        internal void Reveal(Vector3 point, bool first)
+        internal void Reveal(ExcavationSite site, bool first)
         {
-            Emit(sparks, point + Vector3.up * .06f, first ? 12 : 7, new Color(1f, .77f, .29f));
+            Emit(sparks, site.Surface + Vector3.up * .06f, site.Golden ? 26 : first ? 12 : 7, site.FindColor);
             if (first)
             {
                 Play(discoverySound, 1.18f, .71f);
@@ -251,8 +251,7 @@ namespace MonsterDigger.Exploration
                 rewardHalo.transform.position = reward + view.transform.forward * .15f;
             }
             Emit(dust, site.Surface + Vector3.up * .08f, 17, new Color(.83f, .54f, .3f));
-            Emit(sparks, reward - Vector3.up * .28f, rare ? 22 : 14,
-                rare ? new Color(.92f, .45f, 1f) : new Color(1f, .8f, .33f));
+            Emit(sparks, reward - Vector3.up * .28f, site.Golden ? 36 : rare ? 22 : 14, site.FindColor);
             Play(discoverySound, rare ? 1.25f : .97f, 1f);
             if (dug || rare)
                 React(Reaction.Delight, .57f);

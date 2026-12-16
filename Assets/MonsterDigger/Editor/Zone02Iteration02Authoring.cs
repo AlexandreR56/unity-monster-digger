@@ -108,7 +108,7 @@ namespace MonsterDigger.Editor
                         Tune(item, 29, 4, 1.68f);
                         break;
                     case "skeleton-king":
-                        Tune(item, 120, 12, 1.95f);
+                        Tune(item, 120, 9, 1.95f);
                         item.FindPropertyRelative("position").vector3Value = Boss;
                         item.FindPropertyRelative("awareness").floatValue = 5.2f;
                         item.FindPropertyRelative("leash").floatValue = 6.1f;

@@ -6,7 +6,7 @@ Les captures sont locales dans Temp-agent. La vue globale est orthographique. Le
 
 ## Accès et production
 
-Démarrer dans Main. La défaite du Roi squelette ouvre Murka. Frankenstein garde la ruine et peut être contourné. La découverte de la porte en ruine existante déclenche maintenant l’ouverture du passage nord. Le groupe rejoint Khepra par le pont, puis peut revenir à son entrée par la carte. La victoire contre Setek ouvre le passage vers Sylva.
+Démarrer dans Main. La défaite du Roi squelette ouvre Murka. Pour les nouvelles parties, vaincre Frankenstein avant de découvrir la ruine. La découverte de la porte en ruine existante déclenche maintenant l’ouverture du passage nord. Le groupe rejoint Khepra par le pont, puis peut revenir à son entrée par la carte. La victoire contre Setek ouvre le passage vers Sylva.
 
 - Le territoire conserve l’identifiant ancient-necropolis. La scène additive Zone04_AncientNecropolis est inscrite dans EditorBuildSettings. Les options de la carte sont ajoutées en fin d’énumération. Le schéma 7 accepte l’absence du champ inNecropolis.
 - Main reçoit les six fouilles sector4 et la tête équipée de Setek dans le catalogue. Le raccord de Murka modifie la rive nord, les collisions et la fermeture du passage. La scène d’Ossia reste inchangée. Les portails reprennent le prefab de pont, la serrure, les chaînes et les battants du Roi.

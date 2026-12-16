@@ -89,7 +89,9 @@ namespace MonsterDigger.WorldMap
                 return;
             Vector3 position = PlayerPosition;
             foreach (Landmark point in territory.landmarks)
-                if (!IsDiscovered(territory, point) && (position - point.world).sqrMagnitude <= point.radius * point.radius)
+                // Previously discovered ruins remain open on pre-Frankenstein saves.
+                if ((point.id != Necropolis.Ruins || exploration.HasCombatDrop("encounter/murka-frankenstein")) &&
+                    !IsDiscovered(territory, point) && (position - point.world).sqrMagnitude <= point.radius * point.radius)
                     exploration.LearnMapPoint(point.id);
         }
 

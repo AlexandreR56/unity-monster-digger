@@ -29,15 +29,11 @@ namespace MonsterDigger.Exploration
         [SerializeField, Min(0f)] private float confirmationDuration = .30f;
 
         private Stage stage;
-        private ArmySector.Dig lootTable;
+        internal int LootZone { get; set; } = -1;
+        internal Color FindColor => anatomy != null ? anatomy.RarityColor : Color.white;
+        internal bool Golden => anatomy != null && anatomy.Rarity == PartRarity.Legendary;
+        private Outline silhouette;
 
-        internal void SetLootTable(ArmySector.Dig table) => lootTable = table;
-
-        internal void ResolveLoot(float rareWeight)
-        {
-            if (lootTable == null) return;
-            RestoreAnatomy(lootTable.Draw(rareWeight));
-        }
         internal bool IsCombatDrop { get; private set; }
         private Vector3 moundScale;
         private Vector3 findScale;
@@ -126,7 +122,7 @@ namespace MonsterDigger.Exploration
 
         internal void RestoreAnatomy(BodyPartDefinition definition)
         {
-            if (anatomy == definition) return;
+            if (definition == null) return;
             anatomy = definition;
             rare = definition.Rarity >= PartRarity.Rare;
             find.name = definition.Slot == AnatomicalSlot.Head ? "skull" : "bone";
@@ -157,7 +153,8 @@ namespace MonsterDigger.Exploration
             moundScale = mound.transform.localScale;
             findScale = find.localScale;
             if (discoveryMarker != null)
-                markerSize = discoveryMarker.transform.localScale;
+                markerSize = discoveryMarker.transform.localScale * 1.22f;
+            hint.widthMultiplier = Mathf.Max(.065f, hint.widthMultiplier);
             if (soil != null)
             {
                 soilSize = soil.transform.localScale;
@@ -181,8 +178,10 @@ namespace MonsterDigger.Exploration
             // The existing pickup transform carries the mesh and keeps the saved site identity.
             visual.localScale = Vector3.one * size / findScale.x;
             visual.localPosition = -(visual.localRotation * (bounds.center * visual.localScale.x));
+            if (silhouette != null) silhouette.enabled = false;
             anatomyMesh.sharedMesh = mesh;
             anatomyRenderer.sharedMaterial = anatomy.Materials[0];
+            ShowPartOutline();
         }
 
         internal void SetStage(Stage next, Transform bag, int slot, bool animate)
@@ -191,6 +190,11 @@ namespace MonsterDigger.Exploration
             pickupRotation = find.rotation;
             pickupScale = find.localScale;
             stage = next;
+            if (next == Stage.Revealed)
+            {
+                hint.startColor = hint.endColor = FindColor;
+                if (discoveryMarker != null) discoveryMarker.color = FindColor;
+            }
             presentingAnatomy = next == Stage.Unearthed && animate && anatomy != null && anatomyMesh != null && anatomyRenderer != null;
             excavating = false;
             revealTime = 0;
@@ -242,6 +246,19 @@ namespace MonsterDigger.Exploration
                     new Color(.14f, .11f, .13f));
                 anatomyRenderer.SetPropertyBlock(anatomyLight, 0);
             }
+        }
+
+        private void ShowPartOutline()
+        {
+            if (anatomyRenderer == null || anatomy == null) return;
+            if (silhouette == null)
+            {
+                silhouette = find.GetComponent<Outline>() ?? anatomyRenderer.gameObject.AddComponent<Outline>();
+                silhouette.OutlineMode = Outline.Mode.OutlineVisible;
+                silhouette.OutlineWidth = 1.5f;
+            }
+            silhouette.OutlineColor = FindColor;
+            silhouette.enabled = true;
         }
 
         private void FrameReward()
@@ -313,7 +330,7 @@ namespace MonsterDigger.Exploration
             bool marked = searchVisible && stage == Stage.Revealed && open && !excavating;
             SetActive(mound, discoveryMarker == null && marked);
             hole.enabled = !IsCombatDrop && open && (stage >= Stage.Unearthed || (stage == Stage.Revealed && depth > 0));
-            hint.enabled = marked;
+            hint.enabled = marked || (excavating && open && stage == Stage.Revealed);
             if (discoveryMarker != null)
             {
                 discoveryMarker.enabled = marked;
@@ -353,7 +370,7 @@ namespace MonsterDigger.Exploration
             if (soil == null)
                 return;
             discoveryMarker.enabled = false;
-            hint.enabled = false;
+            hint.enabled = true;
             if (findGlow != null)
                 SetActive(findGlow, false);
             if (spoil != null)
@@ -405,8 +422,8 @@ namespace MonsterDigger.Exploration
                     float confirm = Mathf.Sin(Mathf.PI * Mathf.Clamp01(revealTime / .25f));
                     discoveryMarker.transform.localScale = markerSize *
                         (1f + .22f * confirm + .045f * Mathf.Sin(revealTime * 5.6f));
-                    discoveryMarker.color = Color.Lerp(Color.white, new Color(1f, .86f, .42f), confirm);
-                    hint.transform.localScale = Vector3.one * (1f + .11f * confirm + .045f * Mathf.Sin(revealTime * 5.6f));
+                    discoveryMarker.color = Color.Lerp(FindColor, Color.white, Golden ? .42f * Mathf.Pow(Mathf.Sin(revealTime * 5f), 8f) : .15f * confirm);
+                    hint.transform.localScale = Vector3.one * (1.18f + .11f * confirm + .045f * Mathf.Sin(revealTime * 5.6f));
                 }
                 else if (hint.enabled)
                     hint.transform.localScale = Vector3.one * (1f + .09f * Mathf.Sin(revealTime * 6.8f));
