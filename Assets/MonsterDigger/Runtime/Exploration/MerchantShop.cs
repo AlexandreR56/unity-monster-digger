@@ -163,6 +163,7 @@ namespace MonsterDigger.Exploration
                 var offer = upgrades.Offers[i];
                 var icon = categoryIcons[i];
                 icon.sprite = offer.icon;
+                icon.preserveAspect = true;
                 icon.rectTransform.sizeDelta = Vector2.one * 103;
                 icon.rectTransform.anchoredPosition = new Vector2(0, 4);
                 UI.Label(rect, buyLabel.font, offer.english, 30, new Vector2(190, 42), new Vector2(0, 72));
@@ -246,9 +247,12 @@ namespace MonsterDigger.Exploration
                 !occlusion.IsObstructed(origin, face - Vector3.up * (.19f * scale));
         }
 
+        private int lastMinutes = -1;
         private void Update()
         {
             float now = Time.unscaledTime;
+            if (open && lastMinutes != upgrades.WaitMinutes(upgrades.Offers[(int)MerchantUpgrades.Equipment.Command]))
+                Refresh();
             if (toast.gameObject.activeSelf && now >= toastUntil)
                 toast.gameObject.SetActive(false);
 
@@ -350,7 +354,8 @@ namespace MonsterDigger.Exploration
         {
             var catalogue = (RectTransform)buy.transform.parent;
             var safe = (RectTransform)panel.transform;
-            float scale = Mathf.Min(1f, Mathf.Min(safe.rect.width / catalogue.rect.width, safe.rect.height / 1920f));
+            Canvas.ForceUpdateCanvases();
+            float scale = Mathf.Min(.96f * safe.rect.width / catalogue.rect.width, safe.rect.height / 1830f);
             catalogue.localScale = Vector3.one * scale;
             catalogue.anchoredPosition = new Vector2(0, 150 * scale);
 
@@ -428,14 +433,16 @@ namespace MonsterDigger.Exploration
             {
                 var item = upgrades.Offers[i];
                 var tier = upgrades.Next(item);
-                bool reserved = item.equipment == MerchantUpgrades.Equipment.Command;
+                int wait = upgrades.WaitMinutes(item);
+                if (item.equipment == MerchantUpgrades.Equipment.Command) lastMinutes = wait;
+                bool reserved = wait > 0;
                 bool priced = tier != null && !reserved;
                 var cell = cells[i];
                 categories[i].image.color = i == selected ? Color.white : new Color(.78f, .69f, .86f);
                 categoryIcons[i].color = i == selected ? Gold : Parchment;
                 cell.padlock.enabled = !upgrades.IsAvailable(item);
                 cell.coin.enabled = priced;
-                cell.price.text = reserved ? "SOON" : priced ? tier.price.ToString() : "MAX";
+                cell.price.text = reserved ? wait + " min" : priced ? tier.price.ToString() : "MAX";
                 cell.price.rectTransform.anchoredPosition = new Vector2(priced ? 22 : 0, -64);
                 cell.price.color = priced && upgrades.Coins < tier.price ? new Color(1f, .53f, .48f) : Gold;
             }
@@ -446,6 +453,7 @@ namespace MonsterDigger.Exploration
             MerchantUpgrades.Level next = upgrades.Next(offer);
             bool available = upgrades.IsAvailable(offer);
             currentIcon.sprite = offer.icon;
+            currentIcon.preserveAspect = true;
             currentLevel.text = available ? LevelLabel(displayedLevel) : offer.english;
             currentLevel.rectTransform.sizeDelta = new Vector2(available ? 148 : 300, 72);
             currentLevel.rectTransform.anchoredPosition = new Vector2(available ? -64 : 30, -119);
@@ -454,9 +462,12 @@ namespace MonsterDigger.Exploration
             rarity.color = RarityColor(equippedRarity);
             string stat = upgrades.Stat(offer, current);
             comparison.text = !unlocked ? "Open the guarded chest in Ossia" :
-                offer.equipment == MerchantUpgrades.Equipment.Command ? "Coming soon" :
+                upgrades.WaitMinutes(offer) > 0 ? $"Play {upgrades.WaitMinutes(offer)} min • +1 ally" :
                 !available ? "Buy your first upgrade to unlock" :
-                next == null ? stat : stat + "   →   " + upgrades.Stat(offer, next);
+                EffectName(offer.equipment) + "   " + (next == null ? stat : stat + "  →  " + upgrades.Stat(offer, next));
+            comparison.enableAutoSizing = true;
+            comparison.fontSizeMin = 22;
+            comparison.fontSizeMax = 36;
             bool purchasable = available && next != null;
             buyCaption.enabled = purchasable;
             buyLabel.text = purchasable ? next.price.ToString() : string.Empty;
@@ -473,6 +484,16 @@ namespace MonsterDigger.Exploration
 
             SetPreviewLevel(available, next ?? current, next == null ? displayedLevel : displayedLevel + 1);
         }
+
+        private static string EffectName(MerchantUpgrades.Equipment item) => item switch
+        {
+            MerchantUpgrades.Equipment.Detector => "Range",
+            MerchantUpgrades.Equipment.Shovel => "Dig time",
+            MerchantUpgrades.Equipment.Bag => "Slots",
+            MerchantUpgrades.Equipment.Boots => "Speed",
+            MerchantUpgrades.Equipment.RareFinds => "Rare loot",
+            _ => "Allies"
+        };
 
         private void SetPreviewLevel(bool visible, MerchantUpgrades.Level tier, int level)
         {

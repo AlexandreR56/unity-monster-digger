@@ -12,10 +12,10 @@ namespace MonsterDigger.Creatures
             internal readonly CreatureLocomotion Motion;
             internal int TrailStep;
             internal bool FollowingTrail;
-            internal bool Recalling;
+            internal bool Recalling, Lost;
             internal bool Shooting;
             internal int AttackSlot = -1;
-            internal float AttackTime, StrikeCooldown, HitTime;
+            internal float AttackTime, StrikeCooldown, HitTime, Stunned;
             internal ArmyCombat.Enemy Target;
 
             internal Member(RevivedMonster record, CreatureLocomotion motion, int trailStep)
@@ -111,6 +111,12 @@ namespace MonsterDigger.Creatures
                 if (member.Record.Defeated)
                 {
                     combat?.TickFallen(member, dt);
+                    if (member.Lost && member.HitTime <= 0f)
+                    {
+                        member.Motion.DestroyWalk();
+                        Object.Destroy(member.Motion.creature.gameObject);
+                        members.RemoveAt(i--);
+                    }
                     continue;
                 }
                 Vector3 goal = FormationGoal(leader, slot++, digging);

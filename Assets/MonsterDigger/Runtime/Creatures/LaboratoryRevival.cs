@@ -23,7 +23,7 @@ namespace MonsterDigger.Creatures
         [SerializeField, Min(.1f)] private float chargeDuration = .60f;
         [SerializeField, Min(.1f)] private float dischargeDuration = .46f;
         [SerializeField, Min(.1f)] private float wakeDuration = 1.10f;
-        [SerializeField, Min(.1f)] private float showcaseDuration = .70f;
+        [SerializeField, Min(.1f)] private float showcaseDuration = 1.35f;
         [SerializeField, Min(.1f)] private float descentDuration = .76f;
         [SerializeField, Min(.1f)] private float gatheringDuration = .88f;
 
@@ -59,7 +59,14 @@ namespace MonsterDigger.Creatures
 
         private void Awake()
         {
-            buttonRest = cap.localPosition;
+            buttonRest = cap.localPosition + cap.localRotation * Vector3.up * .082f;
+            cap.localPosition = buttonRest;
+            capRenderer = cap.GetComponentInChildren<Renderer>();
+            returnArc = Instantiate(arc, arc.transform.parent);
+            returnArc.enabled = false;
+            if (benchArcMaterial != null) returnArc.sharedMaterial = benchArcMaterial;
+            returnArc.useWorldSpace = true;
+            returnArc.positionCount = 22;
             glow = new MaterialPropertyBlock();
             chargingAudio = audioSource.gameObject.AddComponent<AudioSource>();
             chargingAudio.playOnAwake = false;
@@ -89,6 +96,18 @@ namespace MonsterDigger.Creatures
             }
             Present(0f);
             Energize(0f, 0f);
+        }
+
+        private Renderer capRenderer;
+        private LineRenderer returnArc;
+        internal void Ready(bool active)
+        {
+            float pulse = active ? .48f + .26f * Mathf.Sin(Time.time * 6f) : 0f;
+            Energize(pulse, 0f);
+            if (capRenderer == null) return;
+            capRenderer.GetPropertyBlock(glow);
+            glow.SetColor(Emission, new Color(2.4f, .22f, .06f) * pulse);
+            capRenderer.SetPropertyBlock(glow);
         }
 
         internal bool Pressed(Camera view)
@@ -193,7 +212,15 @@ namespace MonsterDigger.Creatures
 
             Energize(power, display);
             pose.SetFill(WarmFill * (.74f + display * .24f) + Violet * (shot * .62f));
-            DrawArc(arc, leftCoil.position, rightCoil.position, time < DischargeAt ? charging : shot * .42f, 0);
+            float current = time < DischargeAt ? charging : shot;
+            DrawArc(arc, leftCoil.position, rightCoil.position, current * 1.65f, 0);
+            if (benchCoils.Length >= 2)
+            {
+                var a = benchCoils[0].transform.TransformPoint(benchTerminals[0]);
+                var b = benchCoils[1].transform.TransformPoint(benchTerminals[1]);
+                bool reverse = Mathf.FloorToInt(time * 9f) % 2 == 0;
+                DrawArc(returnArc, reverse ? a : b, reverse ? b : a, current, 8);
+            }
             for (int i = 0; i < benchArcs.Length; i++)
             {
                 Vector3 terminal = benchCoils[i].transform.TransformPoint(benchTerminals[i]);
@@ -318,7 +345,7 @@ namespace MonsterDigger.Creatures
                 var renderer = benchCoils[i];
                 renderer.transform.localPosition = benchRest[i] + Vector3.up * (.012f * power * Mathf.Sin(time * 66f + i));
                 renderer.GetPropertyBlock(glow, 0);
-                glow.SetColor(Emission, new Color(.52f, .24f, .87f) * (.39f + power * 1.20f));
+                glow.SetColor(Emission, new Color(.52f, .24f, .87f) * (.39f + power * 2.45f));
                 renderer.SetPropertyBlock(glow, 0);
             }
             if (workLight.enabled)
@@ -337,7 +364,7 @@ namespace MonsterDigger.Creatures
             if (!line.enabled)
                 return;
             Vector3 side = Vector3.Cross((end - start).normalized, Vector3.up);
-            float amplitude = Mathf.Min(.16f, (end - start).magnitude * .32f);
+            float amplitude = Mathf.Min(variant == 8 ? .19f : .19f, (end - start).magnitude * .32f);
             float flicker = Mathf.Floor(time * 26f);
             for (int i = 0; i < line.positionCount; i++)
             {
@@ -355,6 +382,7 @@ namespace MonsterDigger.Creatures
         {
             cap.localPosition = buttonRest;
             arc.enabled = false;
+            returnArc.enabled = false;
             foreach (var bolt in benchArcs)
                 bolt.enabled = false;
             if (sparks != null)

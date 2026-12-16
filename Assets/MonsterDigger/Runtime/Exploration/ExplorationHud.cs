@@ -149,14 +149,84 @@ namespace MonsterDigger.Exploration
                 Close();
         }
 
+        [SerializeField] private Texture2D anatomyMask;
+        private RectTransform discovery;
+        private TMP_Text quality;
+        private readonly RawImage[] diagram = new RawImage[6];
+        private ExcavationSite shown;
+        private float revealAge;
+
+        private void ShowDiscovery()
+        {
+            var site = exploration.PresentedPart;
+            if (site == null || site.Anatomy == null || modal.activeSelf || anatomyMask == null)
+            {
+                if (shown != null) discovery.gameObject.SetActive(false);
+                shown = null;
+                return;
+            }
+            if (discovery == null)
+            {
+                discovery = WorldMapUi.Box(laboratoryDirection.transform.parent, "Part location", new Vector2(230, 300));
+                discovery.anchorMin = discovery.anchorMax = new Vector2(1f, ExcavationSite.RewardViewportHeight);
+                discovery.anchoredPosition = new Vector2(-133f, -12f);
+                var card = WorldMapUi.Picture(discovery, "Inset", inventoryCell, new Vector2(215, 287));
+                card.type = Image.Type.Sliced;
+                card.preserveAspect = false;
+                card.color = new Color(.29f,.22f,.37f,.94f);
+                quality = WorldMapUi.Label(discovery, gold.font, "Quality", 34, new Vector2(204, 54), new Vector2(0, -103));
+                quality.outlineWidth = .32f;
+                quality.enableAutoSizing = true;
+                quality.fontSizeMin = 23;
+                quality.fontSizeMax = 36;
+                for (int i = 0; i < diagram.Length; i++)
+                {
+                    Vector2 center = i switch
+                    {
+                        0 => new Vector2(0, 94), 1 => new Vector2(0, 32),
+                        2 => new Vector2(-59, 29), 3 => new Vector2(59, 29),
+                        4 => new Vector2(-23, -38), _ => new Vector2(23, -38)
+                    };
+                    var part = WorldMapUi.Box(discovery, ((AnatomicalSlot)i).ToString(),
+                        new Vector2(i == 1 ? 76 : 54, i == 0 ? 59 : 79), center).gameObject.AddComponent<RawImage>();
+                    part.raycastTarget = false;
+                    part.texture = anatomyMask;
+                    part.uvRect = new Rect(i % 4 * .25f, i / 4 * .5f, .25f, .5f);
+                    diagram[i] = part;
+                }
+            }
+            if (shown != site)
+            {
+                shown = site;
+                discovery.gameObject.SetActive(true);
+                revealAge = 0f;
+                quality.text = site.Anatomy.Rarity.ToString();
+                quality.color = site.FindColor;
+                foreach (var part in diagram)
+                {
+                    part.color = new Color(.61f, .61f, .69f, .46f);
+                    part.transform.localScale = Vector3.one;
+                }
+            }
+            revealAge += Time.deltaTime;
+            float pop = Mathf.Clamp01(revealAge / .29f);
+            discovery.localScale = Vector3.one * (Mathf.SmoothStep(.6f,1f,pop) + .21f * Mathf.Sin(Mathf.PI * pop));
+            var selected = diagram[(int)site.Anatomy.Slot];
+            selected.color = site.FindColor;
+            selected.transform.localScale = Vector3.one * (1.14f + .11f * Mathf.Sin(revealAge * 9f));
+        }
+
         private void LateUpdate()
         {
+            ShowDiscovery();
             UpdateCountdowns();
             if (coinFeedback != null) RefreshGold();
+            if (exploration.BagFull && bagHighlight <= 0f)
+                bagHighlight = .9f;
             if (bagHighlight > 0f)
             {
                 bagHighlight = Mathf.Max(0f, bagHighlight - Time.deltaTime);
-                float amount = Mathf.SmoothStep(0f, 1f, bagHighlight / .55f);
+                float amount = Mathf.Sin(Mathf.PI * Mathf.Clamp01(bagHighlight / .48f));
                 bag.rectTransform.localScale = bagScale * (1f + .27f * amount);
             }
             if (laboratoryDirection == null)
@@ -189,8 +259,8 @@ namespace MonsterDigger.Exploration
             float pulse = .5f + .5f * Mathf.Sin(Time.time * 5.2f);
             arrow.anchoredPosition = position;
             arrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg);
-            arrow.localScale = Vector3.one * Mathf.Lerp(.91f, 1.05f, pulse);
-            laboratoryDirection.color = new Color(1f, 1f, 1f, Mathf.Lerp(.78f, 1f, pulse));
+            arrow.localScale = Vector3.one * (1.34f + .44f * Mathf.Pow(pulse, 4f));
+            laboratoryDirection.color = new Color(1f, 1f, 1f, 1f);
         }
 
         private void ExtendFooterUnderSafeArea()
@@ -357,6 +427,7 @@ namespace MonsterDigger.Exploration
 
         private void RefreshInventory()
         {
+            bag.color = exploration.BagFull ? new Color(1f, .19f, .14f) : armyNumber.color;
             bag.text = $"{exploration.CarriedCount}/{exploration.BagCapacity}";
             if (exploration.CarriedCount > lastCarried)
             {

@@ -274,7 +274,7 @@ namespace MonsterDigger.Exploration
                 // Frame the lifted piece in the upper third at its existing depth.
                 float viewDepth = view.WorldToViewportPoint(RewardCenter).z;
                 if (viewDepth > view.nearClipPlane)
-                    RewardCenter = view.ViewportToWorldPoint(new Vector3(.5f, RewardViewportHeight, viewDepth));
+                    RewardCenter = view.ViewportToWorldPoint(new Vector3(.415f, RewardViewportHeight, viewDepth));
             }
             else
             {
@@ -448,8 +448,15 @@ namespace MonsterDigger.Exploration
                 Vector3 opening = transform.TransformPoint(Vector3.up * .015f);
                 find.position = Vector3.Lerp(opening, RewardCenter, emerge) + Vector3.up * (.045f * Mathf.Sin(hold * 8f));
                 float scale = Mathf.Clamp(presentationScale + (ShowcaseRare ? .13f : 0f), 1.3f, 1.8f);
-                if (presentingAnatomy)
-                    scale *= 3f;
+                if (presentingAnatomy && view != null)
+                {
+                    float depth = view.WorldToViewportPoint(RewardCenter).z;
+                    float height = 2f * depth * Mathf.Tan(view.fieldOfView * .5f * Mathf.Deg2Rad);
+                    float extent = anatomy.Slot is AnatomicalSlot.LeftArm or AnatomicalSlot.RightArm ? .58f : .54f;
+                    // Reserve the right quarter for the anatomical key, even on narrow phones.
+                    scale = height * Mathf.Min(.23f, view.aspect * .44f) / extent;
+                    scale *= 1f + .065f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(hold / .24f));
+                }
                 find.localScale = findScale * Mathf.Lerp(.72f, scale, emerge);
                 find.rotation = airRotation * Quaternion.Euler(0f, 22f * (1f - emerge) + 5f * Mathf.Sin(hold * 5f), 0f);
             }
