@@ -80,6 +80,9 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal CollectiveTomb massiveTomb;
         [SerializeField] internal MonsterRigBinder rigTemplate;
         [SerializeField] internal EconomyState economy;
+        [SerializeField] internal Material strikeMaterial;
+        [SerializeField] internal Sprite boneSprite, forceSprite;
+        [SerializeField] internal TMPro.TMP_FontAsset forceFont;
         [SerializeField] internal Sprite dangerIcon, bossIcon;
         [SerializeField, Min(0f)] internal float freeRecoverySeconds = 12f;
         [SerializeField, Min(1)] internal int playerHealth = 30;

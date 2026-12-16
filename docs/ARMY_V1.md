@@ -30,14 +30,21 @@ L’accès au troisième secteur reste fermé.
   puis par le sac et le dépôt au laboratoire. Un sac plein laisse la pièce
   sur place, y compris au rechargement. Un identifiant par rencontre lie
   le résultat, la récompense et la source consommée.
-- Le schéma 4 Brototo enregistre l’ouverture du portail, les trouvailles
-  de combat, les blessures et les échéances de récupération. Il garde la
-  lecture des schémas 1 à 3. La première créature vaincue est récupérable
-  gratuitement dès le retour. Les suivantes attendent 12 s par défaut.
-  Le raccourci Armée propose une récupération immédiate à proximité du
-  laboratoire, pour 8 pièces si le portefeuille le permet. L’option
-  publicitaire utilise Brototo MAX derrière le réglage
-  **Offer Rewarded Recovery**, désactivé dans la scène livrée.
+- À zéro PV, un compagnon quitte définitivement l’armée. Un seul instantané
+  conserve son retrait, la consommation de ses sources et les objets au sol.
+  Tirer sans remise parmi les pièces équipées avec 25 % de chances de ne rien
+  laisser, 50 % pour une et 25 % pour deux. La récupération au laboratoire
+  reste réservée aux anciennes sauvegardes. Après une défaite totale, les
+  premières fouilles consommées peuvent servir à reconstruire une équipe.
+- La famille majoritaire donne le pouvoir, avec priorité au torse en cas
+  d’égalité entre familles dominantes. La proportion de pièces renforce
+  l’effet. Le loup griffe à chaque frappe. Sur un tirage de 1 sur 6 par
+  attaque, le squelette lance un os, Frankenstein saute et étourdit, la momie
+  immobilise. Le plafond de dégâts par frappe vise au moins dix secondes en
+  duel à pleine santé. Plusieurs attaquants peuvent conclure plus vite.
+- Les entrées des quatre arènes indiquent au sol la puissance disponible et
+  la cible conseillée de 36, 42, 48 ou 52. Les tombeaux comparent les valeurs
+  utilisées pour leur ouverture, en puissance ou en nombre de compagnons.
 - Le retour du fossoyeur près du laboratoire conserve le sac, les monnaies
   et les créatures. Le tombeau monumental demande trois compagnons disponibles
   par défaut. Son couvercle et le corps reprennent deux pièces séparées dans
@@ -74,7 +81,16 @@ excavation ne déclenche de rencontre avec le ver ni de gain associé.
   tâches demandent 60 crédits. Le solde relevé après la couronne et le ver
   est de 5 crédits.
 
-## Recette et capture
+## Recette de la mort définitive
+
+Dans une copie isolée de Main, collecter six emplacements différents,
+vérifier le retour de la caméra puis créer le compagnon. Provoquer sa perte
+avec un tirage donnant deux objets. En Play Mode, après la chute, le groupe
+et la sauvegarde contenaient zéro compagnon. La relecture du fichier après
+retrait des deux objets de la liste active a restauré les deux objets.
+Il reste à éprouver les pertes simultanées et les interruptions sur téléphone.
+
+## Recette et capture historiques avant la mort définitive
 
 Depuis **Main**, démarrer avec une progression neuve. La route de recette
 collecte les six premières pièces au radar, les dépose puis remplit la table.

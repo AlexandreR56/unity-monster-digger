@@ -16082,6 +16082,10 @@ PrefabInstance:
       value: Bag
       objectReference: {fileID: 0}
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
+      propertyPath: m_Sprite
+      value:
+      objectReference: {fileID: 21300000, guid: e4725379a3754ab59219bcbc4157e213, type: 3}
+    - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
       objectReference: {fileID: 0}
@@ -44440,7 +44444,7 @@ PrefabInstance:
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: d88fee3db7ef549ed93b034dc815bce2, type: 3}
+      objectReference: {fileID: 21300000, guid: 5b3141dcb3529f14b95aabe06949fe90, type: 3}
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -46332,7 +46336,7 @@ PrefabInstance:
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: f4d62ce9893d04f16b4db50d3e7fe3d5, type: 3}
+      objectReference: {fileID: 21300000, guid: d8282f7ac38b02440998f217c0025c62, type: 3}
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -70052,7 +70056,7 @@ PrefabInstance:
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 23ffcfc60c4cc427a9b1bb43e271d51e, type: 3}
+      objectReference: {fileID: 21300000, guid: e75ebae8a7ea652479a692ccbb4d6ccc, type: 3}
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -87661,7 +87665,7 @@ MonoBehaviour:
   chargeDuration: 0.6
   dischargeDuration: 0.46
   wakeDuration: 1.1
-  showcaseDuration: 0.7
+  showcaseDuration: 1.35
   descentDuration: 0.76
   gatheringDuration: 0.88
 --- !u!1001 &1210858879
@@ -96839,7 +96843,7 @@ PrefabInstance:
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: d2b771480eece46cca4f48a40e491c5c, type: 3}
+      objectReference: {fileID: 21300000, guid: 9095a126bbca3da4d99d457c56c8b83c, type: 3}
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -134452,7 +134456,7 @@ MonoBehaviour:
   fastPulse: 0.65
   digReach: 0.88
   digDuration: 3
-  capacity: 6
+  capacity: 10
   depositRange: 1.55
   persist: 1
   unlimitedAssemblyParts: 0
@@ -135214,6 +135218,10 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4aba7a8dd2fbc434587280f3c4530107, type: 2}
   rigTemplate: {fileID: 9103761375542188547, guid: 5d1bdb13e41f26843b76922a57331291, type: 3}
   economy: {fileID: 1899811114}
+  strikeMaterial: {fileID: 2100000, guid: 82b63f1f50e905440851848fe0671067, type: 2}
+  boneSprite: {fileID: 21300000, guid: 8fa9ce84dcd41264c91bf88b9a18004e, type: 3}
+  forceSprite: {fileID: 21300000, guid: 329be1652188dd24098b0fc5aab416f6, type: 3}
+  forceFont: {fileID: 11400000, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}
   dangerIcon: {fileID: 21300000, guid: 406e22841bf02a3499f9f7837f81657a, type: 3}
   bossIcon: {fileID: 21300000, guid: d102a6d421544904cbd900f82d252dcf, type: 3}
   freeRecoverySeconds: 12
@@ -135429,7 +135437,7 @@ MonoBehaviour:
     id: detector_range
     french: "D\xE9tecteur"
     english: Detector
-    icon: {fileID: 21300000, guid: 23ffcfc60c4cc427a9b1bb43e271d51e, type: 3}
+    icon: {fileID: 21300000, guid: e75ebae8a7ea652479a692ccbb4d6ccc, type: 3}
     levels:
     - price: 0
       value: 1
@@ -135447,7 +135455,7 @@ MonoBehaviour:
     id: shovel_speed
     french: Pelle
     english: Shovel
-    icon: {fileID: 21300000, guid: d2b771480eece46cca4f48a40e491c5c, type: 3}
+    icon: {fileID: 21300000, guid: 9095a126bbca3da4d99d457c56c8b83c, type: 3}
     levels:
     - price: 0
       value: 1
@@ -135472,18 +135480,22 @@ MonoBehaviour:
       material: {fileID: 2100000, guid: 8d06a7c4f601f2a4eaa3499c1ca909e3, type: 2}
       rarity: 0
     - price: 45
-      value: 2
+      value: 4
       material: {fileID: 2100000, guid: 90ec184bcc926b1498c6c96b6832788b, type: 2}
       rarity: 0
     - price: 105
-      value: 4
+      value: 8
+      material: {fileID: 2100000, guid: 29d3a2509dbb6014390c8919addb6a63, type: 2}
+      rarity: 0
+    - price: 145
+      value: 12
       material: {fileID: 2100000, guid: 29d3a2509dbb6014390c8919addb6a63, type: 2}
       rarity: 0
   - equipment: 3
     id: move_speed
     french: Bottes
     english: Boots
-    icon: {fileID: 21300000, guid: d88fee3db7ef549ed93b034dc815bce2, type: 3}
+    icon: {fileID: 21300000, guid: 5b3141dcb3529f14b95aabe06949fe90, type: 3}
     levels:
     - price: 0
       value: 1
@@ -135501,7 +135513,7 @@ MonoBehaviour:
     id: detector_quality
     french: Fouilles rares
     english: Rare finds
-    icon: {fileID: 21300000, guid: c65d509da32004923a3bdf1db9b2dbe0, type: 3}
+    icon: {fileID: 21300000, guid: eec7ddc8e0803d2468a34d3e4d40fcde, type: 3}
     levels:
     - price: 0
       value: 1
@@ -135519,7 +135531,7 @@ MonoBehaviour:
     id: army_capacity
     french: Commandement
     english: Command
-    icon: {fileID: 21300000, guid: f4d62ce9893d04f16b4db50d3e7fe3d5, type: 3}
+    icon: {fileID: 21300000, guid: d8282f7ac38b02440998f217c0025c62, type: 3}
     levels:
     - price: 0
       value: 0
@@ -156928,7 +156940,7 @@ PrefabInstance:
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: c65d509da32004923a3bdf1db9b2dbe0, type: 3}
+      objectReference: {fileID: 21300000, guid: eec7ddc8e0803d2468a34d3e4d40fcde, type: 3}
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -157578,6 +157590,7 @@ MonoBehaviour:
   inventoryCell: {fileID: 21300000, guid: a2c6a7268e7a20747ae745cff7955c8c, type: 3}
   trash: {fileID: 21300000, guid: 34ab6fa2d1bc240fdbcfe3372453ad9b, type: 3}
   bagCell: {fileID: 21300000, guid: 49084f5d97e6347428504c9bbd216abf, type: 3}
+  anatomyMask: {fileID: 2800000, guid: 1ab7a85969f873742a39b6932f27b45f, type: 3}
 --- !u!114 &2132153224
 MonoBehaviour:
   m_ObjectHideFlags: 0

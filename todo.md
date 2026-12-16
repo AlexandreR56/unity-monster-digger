@@ -21,3 +21,11 @@ En Play Mode, les traces `[Progression]` mesurent le temps de jeu depuis le déb
 - [x] Sur 10 000 valeurs régulièrement espacées, les seuils de la Safe Zone donnent 6 500 communs, 2 000 rares, 1 000 épiques et 500 légendaires.
 - [x] Restauration d’un torse légendaire après suppression du cache de variantes, un exemplaire et un contour or. Refus du deuxième reçu de victoire de Frankenstein.
 - [ ] Valider les combats et la visibilité sur téléphone. Les jalons déclenchés par le test automatisé ne mesurent pas la durée réelle du jeu.
+
+## Première création, équipement et combats
+
+- [x] Vérifier en Play Mode les six emplacements, le survol de la table et le retour des commandes.
+- [x] Acheter les trois extensions du sac et vérifier les limites de Command avec une horloge simulée.
+- [x] Vérifier une mort définitive avec deux pièces et relecture de la sauvegarde.
+- [ ] Mesurer trois heures de progression normale, les fonds disponibles pour finir le magasin et la durée des duels famille par famille.
+- [ ] Contrôler en portrait sur téléphone la lisibilité des tapis, les effets de rareté, les attaques et le bouton du laboratoire.

@@ -63,7 +63,7 @@ namespace MonsterDigger.Exploration
             new(Equipment.Shovel, "shovel_speed", "Pelle", "Shovel",
                 new(0, 1f), new(35, .85f), new(85, .70f)),
             new(Equipment.Bag, "bag_capacity", "Sac", "Bag",
-                new(0, 0), new(45, 2), new(105, 4)),
+                new(0, 0), new(45, 4), new(105, 8), new(145, 12)),
             new(Equipment.Boots, "move_speed", "Bottes", "Boots",
                 new(0, 1f), new(55, 1.08f), new(125, 1.16f)),
             new(Equipment.RareFinds, "detector_quality", "Fouilles rares", "Rare finds",
@@ -122,10 +122,16 @@ namespace MonsterDigger.Exploration
 
         internal bool IsAvailable(Offer offer) => IsUnlocked && (offer.equipment switch
         {
-            Equipment.Command => false,
+            Equipment.Command => WaitMinutes(offer) == 0,
             Equipment.Boots or Equipment.RareFinds => HasFirstPurchase,
             _ => true
         });
+
+        internal int WaitMinutes(Offer offer)
+        {
+            if (offer.equipment != Equipment.Command || Next(offer) == null) return 0;
+            return Mathf.Max(0, Mathf.CeilToInt(Current(offer) * 90f - exploration.ActiveSeconds / 60f));
+        }
 
         internal bool HasFirstPurchase => valid &&
             (Current(offers[(int)Equipment.Detector]) > 1 || Current(offers[(int)Equipment.Shovel]) > 1 ||
@@ -152,6 +158,7 @@ namespace MonsterDigger.Exploration
                 Equipment.Bag => (exploration.BaseBagCapacity + Mathf.RoundToInt(level.value)).ToString(culture),
                 Equipment.Boots => (level.value * 100f).ToString("0", culture) + " %",
                 Equipment.RareFinds => "×" + level.value.ToString("0.00", culture),
+                Equipment.Command => (6 + Mathf.RoundToInt(level.value)).ToString(culture),
                 _ => "—"
             };
         }
@@ -180,6 +187,7 @@ namespace MonsterDigger.Exploration
             Level shovel = CurrentTier(Equipment.Shovel);
             Level bag = CurrentTier(Equipment.Bag);
             Level boots = CurrentTier(Equipment.Boots);
+            exploration.ArmyLimit = 6 + Mathf.RoundToInt(CurrentTier(Equipment.Command).value);
             exploration.ApplyEquipment(detector.value, shovel.value, Mathf.RoundToInt(bag.value), boots.value,
                 CurrentTier(Equipment.RareFinds).value, detector.material, shovel.material, bag.material, boots.material);
         }

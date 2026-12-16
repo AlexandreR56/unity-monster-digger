@@ -85,12 +85,7 @@ namespace MonsterDigger.Editor
             upgradeData.FindProperty("wallet").objectReferenceValue = wallet;
             upgradeData.FindProperty("exploration").objectReferenceValue = exploration;
             var offers = upgradeData.FindProperty("offers");
-            Sprite[] icons =
-            {
-                UI.Picto("Search"), Sprite(Item + "Pickax.Png"),
-                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/UI/Backpack.png"),
-                UI.Picto("Arrow_Up"), Sprite(Item + "Purplegem.Png"), UI.Picto("Helmet")
-            };
+            Sprite[] icons = UpgradeIcons();
             for (int i = 0; i < icons.Length; i++)
                 offers.GetArrayElementAtIndex(i).FindPropertyRelative("icon").objectReferenceValue = icons[i];
             BindMaterials(offers.GetArrayElementAtIndex(0), "gravedigger-detector", "Detector");
@@ -379,6 +374,10 @@ namespace MonsterDigger.Editor
             EditorUtility.SetDirty(material);
             return material;
         }
+
+        internal static Sprite[] UpgradeIcons() =>
+            new[] { "Detector", "Shovel", "Backpack", "Boots", "Rare", "Command" }
+                .Select(name => AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/UI/" + name + ".png")).ToArray();
 
         private static void BindMaterials(SerializedProperty offer, string id, string tool) =>
             BindMaterials(offer, AssetDatabase.LoadAssetAtPath<Material>(Tools + id + "/" + id + ".mat"), tool);

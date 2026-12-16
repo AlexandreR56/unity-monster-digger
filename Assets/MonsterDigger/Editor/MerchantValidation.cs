@@ -296,16 +296,16 @@ namespace MonsterDigger.Editor
             }
 
             // Seed enough isolated gold to exercise every tier in one test; encounter pacing is a separate playtest.
-            Require(wallet.TryCreditCoins(1000), "Fund isolated coverage of higher tiers");
+            Require(wallet.TryCreditCoins(1500), "Fund isolated coverage of higher tiers");
             foreach (var offer in new[] { detector, shovel, bag, boots, rare })
             {
                 for (int level = wallet.CoinUpgradeLevel(offer.id); level < offer.levels.Length; level++)
                     Require(Purchase(upgrade, offer, level) == "Success", "Purchase tier of " + offer.id);
                 Require(Purchase(upgrade, offer, offer.levels.Length) == "Maximum", "Maximum for " + offer.id);
             }
-            Require(Purchase(upgrade, command, 1) == "Locked", "Command unavailable without active roster support");
+            Require(Purchase(upgrade, command, 1) == "Locked", "Command locked before the play time milestone");
             Require(Property<int>(exploration, "BagCapacity") ==
-                Property<int>(exploration, "BaseBagCapacity") + 4, "Bag upgrades the effective carrying cap");
+                Property<int>(exploration, "BaseBagCapacity") + 12, "Bag upgrades the effective carrying cap");
             Require(Mathf.Approximately(player.SpeedMultiplier, boots.levels[^1].value) &&
                 Mathf.Approximately(Field<float>(exploration, "digMultiplier"), shovel.levels[^1].value) &&
                 Mathf.Approximately(Field<float>(exploration, "rareWeight"), rare.levels[^1].value), "Apply boots, dig and rarity values");

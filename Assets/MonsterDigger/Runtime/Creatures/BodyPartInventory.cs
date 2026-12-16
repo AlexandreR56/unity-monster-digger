@@ -68,6 +68,21 @@ namespace MonsterDigger.Creatures
                 Array.Clear(testDraft, 0, SlotCount);
         }
 
+        internal void ConsumeSource(string id)
+        {
+            if (string.IsNullOrEmpty(id) || !byId.Remove(id, out var item)) return;
+            reserve.Remove(item);
+            used.Remove(id);
+        }
+
+        internal int FreeSlots()
+        {
+            int mask = 0;
+            foreach (var item in reserve)
+                if (!used.Contains(item.Id)) mask |= 1 << (int)item.Definition.Slot;
+            return mask;
+        }
+
         internal void Deposit(string id, BodyPartDefinition definition)
         {
             if (definition == null || byId.ContainsKey(id))

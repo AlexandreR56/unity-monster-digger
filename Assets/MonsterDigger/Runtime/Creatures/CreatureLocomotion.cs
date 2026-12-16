@@ -85,6 +85,21 @@ namespace MonsterDigger.Creatures
 
         internal bool CanWalk => leftLeg.Bone != null && rightLeg.Bone != null;
         internal bool HasLeg => leftLeg.Bone != null || rightLeg.Bone != null;
+        internal string Family { get; private set; }
+        internal float Dominance { get; private set; }
+        internal bool Special { get; private set; }
+        internal float Reach => ShotRange > 0 ? ShotRange : Family == "Skeleton" && Special ? 3.25f : 0f;
+        internal float ControlDuration => !Special ? 0f : Family switch
+        {
+            "Frankenstein" => .8f + Dominance,
+            "Mummy" => 1.1f + Dominance,
+            _ => 0f
+        };
+        internal Vector3 ShotOrigin => (shootsLeft ? leftHand : rightHand) is Transform hand && hand != null
+            ? hand.position : creature.position + Vector3.up;
+        internal void RollStrike() => Special = Random.Range(0, 6) == 0;
+        internal void EndStrike() => hips.localPosition = hipsRest;
+
         internal float ShotRange { get; private set; }
         internal float StrikeDelay { get; private set; }
         internal float ShieldReduction { get; private set; }
@@ -95,6 +110,24 @@ namespace MonsterDigger.Creatures
             creature = rig.transform;
             animator = rig.GetComponent<Animator>();
             motionStyle = rig.Motion;
+            // Resolve once per actor. The torso breaks ties between equally represented families.
+            Family = rig.PartAt(AnatomicalSlot.Torso)?.Family;
+            int best = 0;
+            for (int i = 0; i < 6; i++)
+            {
+                string family = rig.PartAt((AnatomicalSlot)i)?.Family;
+                if (family == null) continue;
+                int count = 0;
+                for (int j = 0; j < 6; j++)
+                    if (rig.PartAt((AnatomicalSlot)j)?.Family == family) count++;
+                if (count > best || (count == best && family == rig.PartAt(AnatomicalSlot.Torso)?.Family))
+                {
+                    best = count;
+                    Family = family;
+                }
+            }
+            Dominance = best / 6f;
+            RollStrike();
             hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             hipsRest = hips.localPosition;
             hipsRestRotation = hips.localRotation;
@@ -204,6 +237,11 @@ namespace MonsterDigger.Creatures
             Vector3 direction = CreatureArmy.Horizontal(target - creature.position);
             if (direction.sqrMagnitude > .001f)
                 creature.rotation = Quaternion.RotateTowards(creature.rotation, Facing(direction), 720f * dt);
+            if (Family == "Frankenstein" && Special)
+            {
+                float jump = Mathf.Sin(Mathf.PI * Mathf.Clamp01(phase / .47f)) * (.34f + .46f * Dominance);
+                hips.localPosition = hipsRest + hips.parent.InverseTransformVector(Vector3.up * jump);
+            }
             float windup = Mathf.Sin(Mathf.PI * Mathf.Clamp01(phase / .52f));
             float followThrough = Mathf.Sin(Mathf.PI * Mathf.Clamp01((phase - .29f) / .71f));
             spine.Pose(-19f * windup + 25f * followThrough);

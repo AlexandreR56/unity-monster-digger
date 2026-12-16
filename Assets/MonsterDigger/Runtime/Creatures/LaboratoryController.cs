@@ -9,7 +9,7 @@ namespace MonsterDigger.Creatures
 {
     public sealed class LaboratoryController : MonoBehaviour
     {
-        private enum Mode { Exploration, Settling, Entering, Assembly, Revival, Exiting }
+        private enum Mode { Exploration, Preview, Settling, Entering, Assembly, Revival, Exiting }
 
         [SerializeField] private PlayerMovement player;
         [SerializeField] private PlayerCameraFollow follow;
@@ -135,6 +135,22 @@ namespace MonsterDigger.Creatures
                 }
             }
 
+            if (mode == Mode.Preview)
+            {
+                elapsed += dt;
+                float blend = Mathf.SmoothStep(0f, 1f, Mathf.Min(elapsed, 2.85f - elapsed) / .95f);
+                view.transform.SetPositionAndRotation(Vector3.Lerp(overhead.Position, assemblyView.transform.position, blend),
+                    Quaternion.Slerp(overhead.Rotation, assemblyView.transform.rotation, blend));
+                view.fieldOfView = Mathf.Lerp(overhead.Fov, assemblyView.fieldOfView, blend);
+                table.SetLighting(blend);
+                if (elapsed >= 2.85f)
+                {
+                    exploration.LearnMapPoint("tutorial/complete-set");
+                    ResumeExploration();
+                    armed = true;
+                }
+                return;
+            }
             if (gate?.Playing == true)
             {
                 if (gate.Tick(follow, dt, GateImpact))
@@ -177,6 +193,23 @@ namespace MonsterDigger.Creatures
             switch (mode)
             {
                 case Mode.Exploration:
+                    if (!exploration.GateOpened && !exploration.Suspended && !exploration.IsDigging &&
+                        exploration.CompleteSet && !exploration.KnowsMapPoint("tutorial/complete-set") &&
+                        pause.CanOpenMenu && follow.enabled && sector.IsSafe(player.transform.position))
+                    {
+                        player.SetInputSuppressed(true);
+                        exploration.SuspendForLaboratory(true);
+                        overhead = (view.transform.position, view.transform.rotation, view.fieldOfView);
+                        arrivalPosition = player.transform.position;
+                        follow.enabled = false;
+                        explorationEffects.enabled = false;
+                        canopy.SetAssemblyOpen(true);
+                        explorationHud.SetActive(false);
+                        table.gameObject.SetActive(true);
+                        mode = Mode.Preview;
+                        elapsed = 0;
+                        break;
+                    }
                     Vector3 offset = player.transform.position - entrance.position;
                     offset.y = 0;
                     if (offset.sqrMagnitude > (entryRadius + .48f) * (entryRadius + .48f))
@@ -200,6 +233,7 @@ namespace MonsterDigger.Creatures
                     break;
                 case Mode.Assembly:
                     combat?.RecoverAtLaboratory();
+                    revival?.Ready(exploration.CanBuild);
                     assemblyUI.ProjectSlots();
                     if (revival != null && !assemblyUI.Dragging && revival.Pressed(view))
                         Revive();
@@ -380,6 +414,7 @@ namespace MonsterDigger.Creatures
         {
             if (mode != Mode.Assembly)
                 return;
+            revival?.Ready(false);
             assemblyUI.Fade(1f, false);
             elapsed = 0;
             mode = Mode.Exiting;
@@ -395,6 +430,7 @@ namespace MonsterDigger.Creatures
             mode = Mode.Revival;
             assemblyUI.Fade(1, false);
             assemblyUI.PrepareRevivalPower(power);
+            revival.Ready(false);
             revival.StartSequence(table);
         }
 

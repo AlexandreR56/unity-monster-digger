@@ -24,7 +24,7 @@ Le salut du gobelin et les lanternes signalent l’ouverture en jeu.
 
 La boutique reprend les vignettes du sac sur deux rangées de trois. Chaque
 case indique le prix du prochain niveau en or, en rouge si le solde est
-insuffisant, ou MAX au dernier palier. Command affiche SOON. Toucher une
+insuffisant, ou MAX au dernier palier. Command affiche les minutes restantes. Toucher une
 case affiche le détail du palier. Seul BUY déclenche l’achat. Les nombres indiquent le
 niveau, la statistique, le prix et l’or manquant. Les pièces utilisent le
 symbole du portefeuille, et le cadenas, la coche et l’alerte signalent les
@@ -69,17 +69,23 @@ est réclamable une fois.
 | --- | --- | --- | --- | --- |
 | Détecteur | 1,93 m | 2,32 m | 2,90 m | 35 / 85 |
 | Pelle | 3,00 s | 2,55 s | 2,10 s | 35 / 85 |
-| Sac | 6 membres | 8 membres | 10 membres | 45 / 105 |
+| Sac | 10 membres | 14 membres | 18 membres | 45 / 105 |
 | Bottes | 100 % | 108 % | 116 % | 55 / 125 |
 | Fouilles rares | ×1,00 | ×1,20 | ×1,45 | 50 / 115 |
-| Commandement | Verrouillé | — | — | — |
+| Commandement | 6 compagnons | 7 compagnons | 8 compagnons | 75 / 155 |
 
+Le sac possède un quatrième niveau de 22 places pour 145 pièces.
 Détecteur, pelle et sac sont disponibles à l’ouverture. Le premier achat
-déverrouille les bottes et la détection rare. Le commandement reste verrouillé
-tant que la collection et l’escorte ne disposent pas d’une sélection
-d’unités actives. Les fouilles éligibles pondèrent leurs deux choix uniquement
-à l’extraction. Par exemple, une alternative rare à 45 % atteint environ
-50 % puis 54 %. Les récompenses de combat et de boss gardent leurs tables.
+déverrouille les bottes et les fouilles rares. Les bottes accélèrent la marche.
+Dans les mondes 2 à 5, Rare Finds multiplie le poids des pièces rares dans
+les 20 % de tirages hors famille locale. Les 80 % locaux, les promotions de
+la zone sûre et les récompenses de combat restent inchangés.
+
+Command augmente le plafond des nouvelles résurrections à 90 puis 180 minutes
+de jeu actif. Une armée déjà constituée reste intacte. Le compteur commence
+à zéro sur une ancienne partie sans historique. Il exclut la pause, le temps
+en arrière-plan et l’inactivité au-delà de 45 secondes. Le temps débloque
+le droit d’acheter le niveau, le prix reste dû.
 
 Le portefeuille Brototo au schéma 4 écrit le débit et le niveau dans le
 même instantané. Le niveau précédent doit correspondre à celui affiché.

@@ -34,6 +34,7 @@ namespace MonsterDigger.Exploration
         {
             laboratory = lab;
             exploration = progress;
+            if (powerRecommendation != null) powerRecommendation.gameObject.SetActive(false);
             player = lab.ExplorationMotor;
             follow = lab.ExplorationFollow;
             view = follow.GetComponent<Camera>();
@@ -72,9 +73,6 @@ namespace MonsterDigger.Exploration
             }
             Vector3 delta = exploration.PlayerPosition - approach.position;
             delta.y = 0f;
-            if (powerRecommendation != null)
-                powerRecommendation.gameObject.SetActive(!bossDefeated && delta.sqrMagnitude < 49f &&
-                    laboratory.CanTravelFromMap);
             if (focus == null || busy || Time.time < retry || !follow.enabled || delta.sqrMagnitude > triggerRadius * triggerRadius ||
                 exploration.KnowsMapPoint(RevealId)) return;
             rest = follow.transform.position;

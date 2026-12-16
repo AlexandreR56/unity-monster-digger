@@ -15,6 +15,8 @@ namespace MonsterDigger.Exploration
         private float rewardAge, rewardDuration;
         private Color rewardColor;
         private ExcavationSite backdropReward;
+        private float burstAt;
+        private int burstCount;
         private RectTransform rewardBackdrop;
         private float backdropExitAge, backdropDepth, backdropCenterY;
         private const float BackdropSlideOut = .18f;
@@ -92,11 +94,11 @@ namespace MonsterDigger.Exploration
             float fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.70f, 1f, t));
             float jitter = face == Reaction.Frustration ? Mathf.Sin(faceElapsed * 52f) * .028f * fade : 0f;
             Transform bubble = expression.transform;
-            bubble.position = head.position + Vector3.up * .15f +
+            bubble.position = head.position + Vector3.up * .38f +
                 view.transform.up * (.76f + .14f * t) + view.transform.right * jitter;
             bubble.rotation = view.transform.rotation;
             bubble.localScale = Vector3.one * (2.5f * (.66f + .34f * appear + .13f * Mathf.Sin(Mathf.PI * appear)));
-            expression.color = new Color(1f, 1f, 1f, appear * fade);
+            expression.color = new Color(1f, 1f, 1f, .8f * appear * fade);
             expression.enabled = t < 1f;
         }
 
@@ -241,13 +243,15 @@ namespace MonsterDigger.Exploration
             if (site.ShowingAnatomy)
             {
                 backdropReward = site;
+                burstCount = site.Golden ? 5 : site.Anatomy?.Rarity == MonsterDigger.Creatures.PartRarity.Epic ? 3 : 0;
+                burstAt = .21f;
                 backdropExitAge = 0f;
             }
             if (rewardHalo != null)
             {
                 rewardAge = 0f;
-                rewardDuration = rare ? .88f : .76f;
-                rewardColor = rare ? new Color(.90f, .43f, 1f) : new Color(1f, .77f, .27f);
+                rewardDuration = site.Golden ? 1.94f : rare ? 1.5f : .76f;
+                rewardColor = site.FindColor;
                 rewardHalo.transform.position = reward + view.transform.forward * .15f;
             }
             Emit(dust, site.Surface + Vector3.up * .08f, 17, new Color(.83f, .54f, .3f));
@@ -262,6 +266,21 @@ namespace MonsterDigger.Exploration
             float slide;
             if (backdropReward != null && backdropReward.ShowingAnatomy)
             {
+                if (burstCount > 0 && (burstAt -= dt) <= 0f)
+                {
+                    burstAt = .29f;
+                    burstCount--;
+                    int rays = backdropReward.Golden ? 16 : 9;
+                    for (int i = 0; i < rays; i++)
+                    {
+                        float a = i * Mathf.PI * 2f / rays + burstCount * .55f;
+                        Vector3 ray = view.transform.up * Mathf.Sin(a) + view.transform.right * Mathf.Cos(a);
+                        Emit(sparks, backdropReward.RewardCenter + ray * .29f, 1,
+                            i % 4 == 0 ? Color.white : backdropReward.FindColor,
+                            ray * (backdropReward.Golden ? 2.45f : 1.62f), 1.7f);
+                    }
+                    Play(discoverySound, 1.56f - burstCount * .13f, .36f);
+                }
                 if (rewardBackdrop == null)
                     CreateRewardBackdrop();
 

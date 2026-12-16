@@ -60,19 +60,13 @@ namespace MonsterDigger.Exploration
         {
             hint.text = string.Empty;
             int capacity = Mathf.Max(exploration.BagCapacity, exploration.CarriedCount);
-            int columns = (capacity + 1) / 2;
-            const float gap = 12f;
-            const float panelPadding = 54f;
-            float previousCellSize = Mathf.Min(227f, 706f / columns) - 15f;
-            float pictureSize = previousCellSize * .93f * 1.33f;
-            float cellSize = pictureSize + 2f * BorderThickness + 4f;
-            float gridWidth = columns * (cellSize + gap) - gap;
-            float availableWidth = ((RectTransform)panel.parent).rect.width / panel.localScale.x - 24f;
-            float fit = Mathf.Min(1f, (availableWidth - panelPadding) / gridWidth);
-            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, gridWidth * fit + panelPadding);
-            float pitch = (cellSize + gap) * fit;
-            cellSize *= fit;
-            pictureSize *= fit;
+            int columns = capacity <= 10 ? 5 : 6;
+            int rows = Mathf.CeilToInt(capacity / (float)columns);
+            float availableWidth = ((RectTransform)panel.parent).rect.width / panel.localScale.x - 78f;
+            float pitch = Mathf.Min(availableWidth / columns, 550f / rows, 185f);
+            float cellSize = pitch - 10f;
+            float pictureSize = cellSize - 2f * BorderThickness;
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, columns * pitch + 44f);
             while (slots.Count < capacity) slots.Add(CreateSlot());
             for (int i = 0; i < slots.Count; i++)
             {
@@ -80,7 +74,7 @@ namespace MonsterDigger.Exploration
                 slot.cell.gameObject.SetActive(i < capacity);
                 if (i >= capacity) continue;
                 slot.cell.rectTransform.anchoredPosition = new Vector2(
-                    (i % columns - (columns - 1) * .5f) * pitch, 12f + (.5f - i / columns) * (pitch + 3f));
+                    (i % columns - (columns - 1) * .5f) * pitch, 12f + ((rows - 1) * .5f - i / columns) * pitch);
                 slot.cell.rectTransform.sizeDelta = Vector2.one * cellSize;
                 slot.picture.rectTransform.sizeDelta = Vector2.one * pictureSize;
                 slot.discard.image.rectTransform.anchoredPosition = new Vector2(cellSize * .36f, -cellSize * .36f);

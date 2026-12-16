@@ -22,7 +22,7 @@ namespace MonsterDigger.Creatures
         private float progress;
         private bool opened;
         private bool canPush;
-        private int displayedPower = -1;
+        private readonly GroundPower display;
 
         internal MonumentalTomb(ArmySector sector, GravediggerExploration exploration, ArmyCombat combat,
             ArmySector.CollectiveTomb setup = null)
@@ -36,6 +36,11 @@ namespace MonsterDigger.Creatures
             workerRadius = setup != null && setup.workerRadius > 0f ? setup.workerRadius : 1.26f;
             rewards = setup?.rewards ?? new[] { sector.tombReward };
             rewardId = setup?.id ?? RewardId;
+            if (powerLabel != null) powerLabel.gameObject.SetActive(false);
+            Vector3 spot = lid.parent.position + Vector3.back * 1.65f;
+            spot.y = 0;
+            display = new GroundPower(sector, lid.parent, spot,
+                requiredPower > 0 ? requiredPower : sector.requiredWorkers, requiredPower <= 0);
             lidRest = lid.localPosition;
             float lowering = lid.parent.position.y + .018f - lid.GetComponent<Renderer>().bounds.min.y;
             lidGroundOffset = lid.parent.InverseTransformVector(Vector3.up * lowering).y;
@@ -76,7 +81,7 @@ namespace MonsterDigger.Creatures
             canPush = requiredPower > 0
                 ? workers.Count > 0 && power >= requiredPower
                 : workers.Count >= sector.requiredWorkers;
-            ShowPower(near && !canPush && requiredPower > 0, power);
+            ShowPower(near, requiredPower > 0 ? power : workers.Count);
             bool pushing = canPush;
             for (int i = 0; pushing && i < workers.Count; i++)
                 pushing = CreatureArmy.Horizontal(workers[i].Position - WorkerPosition(i)).sqrMagnitude < .32f;
@@ -95,6 +100,7 @@ namespace MonsterDigger.Creatures
                     opened = false;
                     break;
                 }
+                if (opened) ShowPower(false, 0);
                 if (opened)
                     combat.Play(sector.gateBurst,
                         new Vector3(lid.position.x, root.position.y + .08f, lid.position.z), sector.gateClip);
@@ -125,14 +131,7 @@ namespace MonsterDigger.Creatures
             return root.position + Quaternion.AngleAxis(angle, Vector3.up) * root.forward * workerRadius;
         }
 
-        private void ShowPower(bool visible, int power)
-        {
-            if (powerLabel == null) return;
-            powerLabel.gameObject.SetActive(visible);
-            if (!visible || displayedPower == power) return;
-            displayedPower = power;
-            powerLabel.SetText("{0} / {1}", power, requiredPower);
-        }
+        private void ShowPower(bool visible, int power) => display.Show(visible, power);
 
         private void MoveLid()
         {

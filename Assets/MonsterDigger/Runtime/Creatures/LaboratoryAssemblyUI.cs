@@ -69,7 +69,16 @@ namespace MonsterDigger.Creatures
             lastScreenSize = default;
             gameObject.SetActive(true);
             SelectTab(0);
-            RefreshWallet();
+            coins.transform.parent.parent.gameObject.SetActive(false);
+            var exit = (RectTransform)back.transform;
+            if (exit.parent.Find("Laboratory title") is RectTransform ribbon)
+            {
+                ribbon.anchoredPosition = new Vector2(0, -89);
+                ribbon.localScale = Vector3.one * 1.12f;
+            }
+            exit.SetAsLastSibling();
+            exit.anchoredPosition = new Vector2(94, -104);
+            exit.localScale = Vector3.one * (138f / Mathf.Max(exit.rect.width, 1f));
             power.Present(stats.Power, true);
             speed.Present(stats.Speed, true);
             health.Present(stats.Health, true);
@@ -121,7 +130,8 @@ namespace MonsterDigger.Creatures
                 var style = revive.GetComponentInChildren<TMP_Text>();
                 revivalPower.font = style.font;
                 revivalPower.fontSharedMaterial = style.fontSharedMaterial;
-                revivalPower.fontSize = 88f;
+                revivalPower.fontSize = 103f;
+                revivalPower.outlineWidth = .30f;
                 revivalPower.alignment = TextAlignmentOptions.Center;
                 revivalPower.color = new Color(1f, .85f, .46f);
                 revivalPower.raycastTarget = false;
@@ -136,7 +146,7 @@ namespace MonsterDigger.Creatures
             {
                 revivalPowerCanvas.enabled = visibility > .001f;
                 revivalPowerGroup.alpha = visibility;
-                revivalPowerGroup.transform.localScale = Vector3.one * Mathf.Lerp(.84f, 1f, visibility);
+                revivalPowerGroup.transform.localScale = Vector3.one * (Mathf.Lerp(.68f, 1.18f, visibility) + .27f * Mathf.Sin(visibility * Mathf.PI));
             }
         }
 
@@ -340,8 +350,8 @@ namespace MonsterDigger.Creatures
                 ? LaboratorySlotVisuals.State.Category : LaboratorySlotVisuals.State.Idle;
         }
 
-        private void RefreshWallet() => coins.text = economy.Coins.ToString("N0");
-        private bool Ready => exploration.Anatomy.CanRevive;
+
+        private bool Ready => exploration.CanBuild;
         private void OnApplicationPause(bool paused) { if (paused) CancelDrag(); }
         private void OnApplicationFocus(bool focused) { if (!focused) CancelDrag(); }
 

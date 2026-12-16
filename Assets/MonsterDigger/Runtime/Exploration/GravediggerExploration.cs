@@ -27,7 +27,7 @@ namespace MonsterDigger.Exploration
         [SerializeField, Min(.1f)] private float fastPulse = .65f;
         [SerializeField, Min(.2f)] private float digReach = .88f;
         [SerializeField, Min(.2f)] private float digDuration = 3f;
-        [SerializeField, Min(1)] private int capacity = 6;
+        [SerializeField, Min(1)] private int capacity = 10;
         [SerializeField, Min(.5f)] private float depositRange = 1.55f;
         [SerializeField] private bool persist = true;
         [Header("Assembly Testing")]
@@ -178,12 +178,41 @@ namespace MonsterDigger.Exploration
             Commit();
         }
 
-        internal void DefeatMonster(RevivedMonster monster, float freeRecoverySeconds)
+        internal void LoseMonster(RevivedMonster monster, Vector3 position)
         {
             monster.damage = Mathf.Max(1, monster.health);
-            monster.recoveryUtcTicks = DateTime.UtcNow.AddSeconds(firstRecoveryUsed ? freeRecoverySeconds : 0f).Ticks;
-            firstRecoveryUsed = true;
+            if (!monsters.Remove(monster)) return;
+            // Keep combat receipts, even when their part was consumed. Only introductory soil can refill.
+            var salvage = new List<BodyPartDefinition>(6);
+            for (int i = 0; i < monster.parts.Length; i++)
+            {
+                if (string.IsNullOrEmpty(monster.parts[i])) continue;
+                var part = Definition(monster.parts[i]);
+                if (part != null) salvage.Add(part);
+                string source = monster.sources[i];
+                inventory.ConsumeSource(source);
+                var site = activeSites.Find(s => s.SiteId == source);
+                if (site != null) site.SetStage(Stage.Expired, null, 0, false);
+            }
+            if (monsters.Count == 0)
+            {
+                foreach (var site in sites)
+                    if (site.State == Stage.Expired) site.SetStage(Stage.Buried, null, 0, false);
+            }
+            float roll = UnityEngine.Random.value;
+            int count = Mathf.Min(salvage.Count, roll < .25f ? 2 : roll < .75f ? 1 : 0);
+            for (int i = 0; i < count; i++)
+            {
+                int index = UnityEngine.Random.Range(0, salvage.Count);
+                var point = position + Vector3.right * (i == 0 ? -.28f : .28f);
+                if (!CanExcavateAt(point)) point = position;
+                var drop = CreateEncounterFind($"salvage/{monster.id}/{i}", salvage[index], point, true, null);
+                drop.SetStage(Stage.Unearthed, null, 0, false);
+                salvage.RemoveAt(index);
+            }
+            // One snapshot includes the death, the spent sources and all salvage.
             Commit();
+            InventoryChanged?.Invoke();
         }
 
         internal void ShowDanger() => effects.React(ExplorationEffects.Reaction.Surprise, .6f);
@@ -276,6 +305,7 @@ namespace MonsterDigger.Exploration
             public RevivedMonster[] monsters;
             public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
             public string[] mapDiscoveries;
+            public float activeSeconds;
         }
 
         public void Configure(PlayerMovement motor, GravediggerToolPose heldTools, ExplorationEffects feedback,
@@ -325,7 +355,40 @@ namespace MonsterDigger.Exploration
         }
         internal int CarriedCount => carried.Count;
         internal bool BagFull => carried.Count >= BagCapacity;
-        internal bool GuideFirstDelivery => BagFull && monsters.Count == 0 && !suspended;
+        internal int ArmyLimit { get; set; } = 6;
+        internal bool CanBuild => inventory.CanRevive && (inventory.Unlimited || monsters.Count < ArmyLimit);
+        internal ExcavationSite PresentedPart => revealedReward != null && revealedReward.ShowingAnatomy ? revealedReward : null;
+        internal bool GuideFirstDelivery => !suspended && monsters.Count == 0 && (BagFull || CompleteSet);
+        internal bool CompleteSet => AvailableSlots() == 63;
+        private int AvailableSlots()
+        {
+            int mask = inventory.FreeSlots();
+            foreach (var site in carried)
+                if (site.Anatomy != null) mask |= 1 << (int)site.Anatomy.Slot;
+            return mask;
+        }
+
+        private void FavorMissingPart(ExcavationSite site)
+        {
+            if (site.Anatomy == null || site.LootZone < 0 || site.IsCombatDrop) return;
+            var part = site.Anatomy;
+            int mask = AvailableSlots();
+            bool starter = monsters.Count == 0 && !gateOpened;
+            if (mask == 63 || (mask & (1 << (int)part.Slot)) == 0) return;
+            if (!starter && monsters.Count > 0 && UnityEngine.Random.value >= .72f) return;
+            BodyPartDefinition choice = null;
+            int candidates = 0;
+            foreach (var item in baseParts)
+            {
+                if (item == null || item.Family != part.Family || (mask & (1 << (int)item.Slot)) != 0 ||
+                    item.Rarity >= PartRarity.Epic) continue;
+                if (UnityEngine.Random.Range(0, ++candidates) == 0) choice = item;
+            }
+            if (choice == null) return;
+            if (part.Rarity > choice.Rarity && choice.Rarity == PartRarity.Common)
+                choice = Definition(choice.DefinitionId + "#" + part.Rarity);
+            site.RestoreAnatomy(choice);
+        }
         internal Vector3 LaboratoryEntrance => laboratory.position;
         internal Vector3 PlayerPosition => player.transform.position;
         internal Camera View => effects.View;
@@ -373,7 +436,7 @@ namespace MonsterDigger.Exploration
 
         internal bool TryRevive(out RevivedMonster monster)
         {
-            monster = inventory.CreateRevival();
+            monster = CanBuild ? inventory.CreateRevival() : null;
             if (monster == null)
                 return false;
             if (!inventory.Unlimited)
@@ -444,8 +507,22 @@ namespace MonsterDigger.Exploration
             pulseTimer = .2f;
         }
 
+        internal float ActiveSeconds { get; private set; }
+        private float timeCheckpoint, idleTime;
         private void Update()
         {
+            if (player.IsMoveRequested || IsDigging || UnityEngine.InputSystem.Pointer.current?.press.isPressed == true)
+                idleTime = 0f;
+            else idleTime += Time.deltaTime;
+            if (Application.isFocused && Time.timeScale > 0 && idleTime < 45f && ActiveSeconds < 10800f)
+            {
+                ActiveSeconds += Mathf.Min(Time.unscaledDeltaTime, .25f);
+                if (ActiveSeconds - timeCheckpoint >= 30f)
+                {
+                    timeCheckpoint = ActiveSeconds;
+                    MarkArmyDirty();
+                }
+            }
             if (armySaveAt > 0f && Time.unscaledTime >= armySaveAt)
             {
                 armySaveAt = 0f;
@@ -617,6 +694,7 @@ namespace MonsterDigger.Exploration
                 if (nearby == null || stillTime < .15f || !CanDig(nearby))
                     return;
                 digging = nearby;
+                FavorMissingPart(digging);
                 digTime = 0;
                 digMotor ??= player.GetComponent<CharacterController>();
                 digStance = FindDigStance(digging.Surface);
@@ -813,6 +891,7 @@ namespace MonsterDigger.Exploration
                 Debug.LogWarning($"[Monster Digger] {load.Message}", this);
             if (load.Data == null)
                 return;
+            ActiveSeconds = timeCheckpoint = Mathf.Clamp(load.Data.activeSeconds, 0f, 10800f);
             sequence = load.Data.sequence;
             gateOpened = load.Data.gateOpened;
             abandonedCemetery = gateOpened && load.Data.abandonedCemetery;
@@ -979,6 +1058,7 @@ namespace MonsterDigger.Exploration
             pulseTargets.Clear();
             waveActive = false;
             pulseTimer = .2f;
+            ActiveSeconds = timeCheckpoint = 0f;
             sequence = 0;
             armySaveAt = 0f;
             dirty = preservePrimary = false;
@@ -1035,7 +1115,7 @@ namespace MonsterDigger.Exploration
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
                     draft = draft, monsters = collection, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
                     abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest,
-                    mapDiscoveries = discoveries
+                    activeSeconds = ActiveSeconds, mapDiscoveries = discoveries
                 };
                 SessionFileStore<Snapshot>.Write(savePath, snapshot, preservePrimary);
                 sequence = snapshot.sequence;
