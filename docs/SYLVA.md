@@ -6,7 +6,7 @@
 
 Partir de Main. Le reçu `encounter/khepra-setek` ouvre le portail de Khepra. Le point d’arrivée de la scène additive `Zone05_WolfForest` est à (0, 0, 186,64) en coordonnées monde. La carte conserve `haunted-forest`, la destination `sylva-landing` et les anciens identifiants de découverte. Le passage de prévisualisation a été retiré du portail, de la carte et de la reprise. Ignis reste planifié.
 
-Dans Unity 6000.5.3f1, enregistrer les scènes en cours avant d’utiliser **Tools / Monster Digger / Install Sylva wolf forest**. Le générateur remplace la racine Sylva et configure les connexions, la carte et les fouilles. Modifier les sources `Forest*.cs` avant régénération. **Validate Sylva layout** contrôle les appuis, les deux portes, le NavMesh, les points de jeu et produit les vues de contrôle dans `Temp-agent/Sylva`. La recette de cette passe utilise des copies isolées et des emplacements de sauvegarde dédiés.
+Dans Unity 6000.5.3f1, enregistrer les scènes en cours avant d’utiliser **Tools / Monster Digger / Install Sylva wolf forest**. Le générateur remplace la racine Sylva et configure les connexions, la carte et les fouilles. Modifier les sources `Forest*.cs` avant régénération. Après régénération, relancer [la passe des sentiers et des bordures](WORLD_POLISH.md) pour retrouver les 22 fouilles et les rochers de rive. **Validate Sylva layout** contrôle les appuis, les deux portes, le NavMesh, les points de jeu et produit les vues de contrôle dans `Temp-agent/Sylva`. La recette de cette passe utilise des copies isolées et des emplacements de sauvegarde dédiés.
 
 ## Parcours et contenu
 

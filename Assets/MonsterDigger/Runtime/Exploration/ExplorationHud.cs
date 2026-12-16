@@ -341,6 +341,7 @@ namespace MonsterDigger.Exploration
                 groundArrow = new GameObject("Ground direction").AddComponent<SpriteRenderer>();
                 groundArrow.transform.SetParent(exploration.transform, false);
                 groundArrow.sprite = laboratoryDirection.sprite;
+                groundArrow.color = new Color(1f, 1f, 1f, .4f);
                 groundArrow.sortingOrder = 4;
             }
 
@@ -348,14 +349,14 @@ namespace MonsterDigger.Exploration
             Vector3 delta = (exploration.GateGuide ?? exploration.LaboratoryEntrance) - feet;
             delta.y = 0;
             float distance = delta.magnitude;
-            const float clearance = .39f;
+            const float clearance = 1.18f;
             groundArrow.enabled = distance > clearance + .25f;
             if (!groundArrow.enabled) return;
 
-            // Anchor the tail at the feet. Only the tip advances as the arrow pulses.
+            // Keep the tail clear of the player. Only the tip advances as the arrow pulses.
             Vector3 direction = delta / distance;
             float pulse = Mathf.Pow(.5f + .5f * Mathf.Sin(Time.time * 5.2f), 4f);
-            float length = Mathf.Min(distance - clearance, 1.85f + .42f * pulse);
+            float length = Mathf.Min(distance - clearance, .80f + .18f * pulse);
             Vector3 center = feet + Vector3.up * .055f + direction * (clearance + length * .5f);
             var arrow = groundArrow.transform;
             arrow.SetPositionAndRotation(center, Quaternion.LookRotation(-Vector3.up, Vector3.Cross(direction, Vector3.up)));

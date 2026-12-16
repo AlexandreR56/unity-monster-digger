@@ -50,9 +50,18 @@ namespace MonsterDigger.WorldMap
             return text;
         }
 
+        internal static Image TutorialHand(Transform parent, Sprite sprite, float size)
+        {
+            var hand = Picture(parent, "Touch guide", sprite, Vector2.one * size);
+            var outline = hand.gameObject.AddComponent<UnityEngine.UI.Outline>();
+            outline.effectColor = Color.black;
+            outline.effectDistance = new Vector2(4f, -4f);
+            return hand;
+        }
+
         internal static void Point(ref Image hand, Transform target, Sprite sprite, float scale = 1)
         {
-            if (hand == null) hand = Picture(target,"Tap here",sprite,Vector2.one*130);
+            if (hand == null) hand = TutorialHand(target, sprite, 130f);
             if (hand.transform.parent != target) hand.transform.SetParent(target,false);
             hand.gameObject.SetActive(true);
             float press = Mathf.Pow(Mathf.Max(0,Mathf.Sin(Time.unscaledTime*6)),3);

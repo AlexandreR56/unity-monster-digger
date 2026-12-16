@@ -1,5 +1,28 @@
 # Finition du cimetière et de l’excavation
 
+## Fouilles et bords des cinq territoires
+
+Après une reconstruction des zones, utiliser **Tools / Monster Digger / Bake trail finds and rocky shores** sur des scènes enregistrées. Cet outil écrit dans Main et dans les quatre scènes additives. Il complète les tableaux de fouilles après les entrées historiques et conserve leurs indices de sauvegarde. Les objets de décor sont regroupés dans un maillage par territoire, sans nouveau collider ni ombre portée. Les bords suivent la falaise de Luma et les barrières physiques des autres zones, avec les ouvertures des ponts. Les roches reprennent le matériau de Luma, le grès de Khepra ou les trois affleurements de Sylva.
+
+| Territoire | Sites de fouille | Évolution |
+| --- | ---: | --- |
+| Luma | 33 | Deux anciens emplacements hors sol déplacés avec leurs identifiants |
+| Cimetière | 16 | Six ajouts |
+| Murka | 12 | Six ajouts |
+| Khepra | 12 | Six ajouts |
+| Sylva | 22 | Seize ajouts dont un à 1,45 m de l’arrivée par la carte |
+
+La terre remuée signale les sites encore enfouis des territoires 2 à 5. À portée du détecteur, le prochain balayage démarre sans attendre la fin du délai de veille si aucune onde ne circule. Les rayons et les règles de collecte restent inchangés. Les anciens sites déjà récoltés gardent leur état.
+
+### Contrôle Unity du 17 décembre 2026
+
+Dans une copie de Main en Play Mode, avec portes déverrouillées pour la recette,
+les 95 sites ont un sol accepté par la fouille et un chemin NavMesh complet
+depuis leur arrivée de zone. Une fouille par zone a atteint l’état Carried.
+La première de Sylva a conservé cet état après un voyage vers Luma, un retour
+et la relecture du fichier de progression isolé. Les vues de bordure ont été
+contrôlées en portrait dans l’éditeur. Les performances Android restent à mesurer.
+
 ## Production et sources
 
 Le lot [world-polish.json](../tools/meshy/world-polish.json) comprend six accessoires et quatre familles anatomiques. Chaque tâche texturée est estimée à 15 crédits Meshy. Le lot a été lancé avec un plafond de 150 crédits. Le lanceur attend le téléchargement complet avant de passer à l’élément suivant. Les GLB, FBX, albédos et manifestes sont classés dans `art-exports/meshy`. Les vues de Skeleton et Frankenstein sont des doublons octet pour octet des sources validées. Leurs modèles existants restent la référence. Les quatre nouvelles familles sont disponibles comme sources Meshy pour une validation avant rig et intégration anatomique. [Tarifs Meshy](https://docs.meshy.ai/en/api/pricing)

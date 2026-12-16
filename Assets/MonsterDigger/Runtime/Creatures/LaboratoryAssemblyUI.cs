@@ -29,14 +29,18 @@ namespace MonsterDigger.Creatures
         [SerializeField, Range(.04f, .2f)] private float snapRadius = .125f;
 
         [SerializeField] private Sprite bagCell, closeIcon, hand, video;
-        private TMP_Text forceText, supplyLabel;
-        private Image videoIcon;
-        private readonly Image[] rewardRims = new Image[2];
-        private Button supply;
+        private TMP_Text forceText;
         private Image pointer, readyLight;
-        private readonly List<BodyPartDefinition> choices = new(), granted = new();
-        private readonly Image[] rewards = new Image[2];
-        private float revealUntil;
+        private readonly List<BodyPartDefinition> choices = new();
+        private sealed class SupplyCard
+        {
+            public Button button;
+            public Image rim, icon, video;
+            public TMP_Text label;
+            public BodyPartDefinition offer, granted;
+            public float revealUntil;
+        }
+        private readonly SupplyCard[] supplies = { new(), new() };
         private int lastSecond;
         private Vector3 readyScale;
         private bool firstBuild;
@@ -103,74 +107,86 @@ namespace MonsterDigger.Creatures
             readyLight.preserveAspect = false;
             readyLight.transform.SetSiblingIndex(1);
 
-            var tray = Picture(back.transform.parent,"Spare parts",bagCell,new Vector2(175,305));
-            tray.rectTransform.anchorMin = tray.rectTransform.anchorMax = Vector2.one;
-            tray.rectTransform.anchoredPosition = new Vector2(-97,-187);
-            tray.type = Image.Type.Sliced;
-            tray.preserveAspect = false;
-            tray.raycastTarget = true;
-            tray.color = new Color(.17f,.09f,.23f,.95f);
-            supply = tray.gameObject.AddComponent<Button>();
-            supply.targetGraphic = tray;
-            supply.transition = Selectable.Transition.None;
-            supply.onClick.AddListener(Claim);
-            tray.gameObject.AddComponent<ButtonPressBounce>();
-            for (int i = 0; i < rewards.Length; i++)
+            for (int i = 0; i < supplies.Length; i++)
             {
-                var cell = Picture(tray.transform,"Reward slot",bagCell,Vector2.one*119,new Vector2(0,86-i*122));
-                cell.type = Image.Type.Sliced;
-                rewardRims[i] = cell;
-                var inset = Picture(cell.transform,"Background",bagCell,Vector2.one*101);
+                int index = i;
+                var card = supplies[i];
+                var tray = Picture(back.transform.parent,"Spare part",bagCell,new Vector2(158,183));
+                tray.rectTransform.anchorMin = tray.rectTransform.anchorMax = Vector2.one;
+                tray.rectTransform.anchoredPosition = new Vector2(-94,-120-i*194);
+                tray.type = Image.Type.Sliced;
+                tray.preserveAspect = false;
+                tray.raycastTarget = true;
+                tray.color = new Color(.17f,.09f,.23f,.95f);
+                card.button = tray.gameObject.AddComponent<Button>();
+                card.button.targetGraphic = tray;
+                card.button.transition = Selectable.Transition.None;
+                card.button.onClick.AddListener(() => Claim(index));
+                tray.gameObject.AddComponent<ButtonPressBounce>();
+                card.rim = Picture(tray.transform,"Reward slot",bagCell,Vector2.one*123,new Vector2(0,19));
+                card.rim.type = Image.Type.Sliced;
+                var inset = Picture(card.rim.transform,"Background",bagCell,Vector2.one*105);
                 inset.type = Image.Type.Sliced;
                 inset.color = new Color32(248,248,248,255);
-                rewards[i] = Picture(cell.transform,"Supply",null,Vector2.one*101);
+                card.icon = Picture(card.rim.transform,"Supply",null,Vector2.one*105);
+                card.video = Picture(tray.transform,"Video",video,Vector2.one*52,new Vector2(0,-62));
+                card.label = Label(tray.transform,font,"",32,new Vector2(145,48),new Vector2(0,-61));
+                OutlineProgress(card.label);
+                tray.gameObject.SetActive(false);
             }
-            videoIcon = Picture(tray.transform,"Video",video,Vector2.one*62,new Vector2(-39,-119));
-            supplyLabel = Label(tray.transform,font,"+2",36,new Vector2(154,54),new Vector2(0,-118));
-            OutlineProgress(supplyLabel);
-            pointer = Picture(transform,"Touch guide",hand,Vector2.one*124);
+            pointer = TutorialHand(transform, hand, 124f);
             pointer.gameObject.SetActive(false);
         }
 
-        private void Claim()
+        private void Claim(int index)
         {
-            if (!group.interactable || !supply.interactable) return;
-            var offer = choices.ToArray();
-            laboratory.WatchForSupply(() => FinishSupply(offer));
+            var card = supplies[index];
+            if (!group.interactable || !card.button.interactable || card.offer == null) return;
+            var offer = card.offer;
+            laboratory.WatchForSupply(index, () => FinishSupply(index, offer));
             RefreshSupply();
         }
 
-        private void FinishSupply(BodyPartDefinition[] offer)
+        private void FinishSupply(int index, BodyPartDefinition offer)
         {
-            if (!exploration.ClaimSupply(offer, granted)) return;
-            if (!isActiveAndEnabled) return;
-            revealUntil = Time.unscaledTime + 2.4f;
-            SelectTab(Category(granted[0].Slot));
-            table.PlayPlacementFeedback((int)granted[0].Slot);
+            var part = exploration.ClaimSupply(index, offer);
+            if (part == null || !isActiveAndEnabled) return;
+            var card = supplies[index];
+            card.granted = part;
+            card.revealUntil = Time.unscaledTime + 2.4f;
+            SelectTab(Category(part.Slot));
+            RefreshSupply();
         }
 
         private void RefreshSupply()
         {
-            bool showing = granted.Count == 2 && Time.unscaledTime < revealUntil;
-            bool available = exploration.SupplyOptions(choices) > 0;
-            supply.gameObject.SetActive(available || showing);
-            if (!available && !showing) return;
-            int seconds = exploration.SupplySeconds;
-            supply.interactable = available && seconds == 0 && laboratory.AdReady && exploration.CanReceiveParts;
-            bool offer = !showing && seconds == 0;
-            videoIcon.enabled = offer;
-            videoIcon.color = supply.interactable ? Gold : Color.gray;
-            supplyLabel.rectTransform.anchoredPosition = new Vector2(offer ? 31 : 0,-119);
-            supplyLabel.fontSize = offer && !supply.interactable ? 26 : 36;
-            supplyLabel.text = showing ? "+2" : seconds > 0 ? $"{seconds/60:00}:{seconds%60:00}" :
-                supply.interactable ? "+2" : "NO AD";
-            var list = showing ? granted : choices;
-            for (int i = 0; i < 2; i++)
+            exploration.SupplyOptions(choices);
+            // Give the remaining missing slot to the card that can be used now.
+            int first = exploration.SupplySeconds(0) <= exploration.SupplySeconds(1) ? 0 : 1;
+            for (int n = 0; n < supplies.Length; n++)
             {
-                var part = list[i];
-                rewardRims[i].color = showing ? part.RarityColor : Color.white;
-                rewards[i].sprite = part.Icon;
-                rewards[i].color = showing || supply.interactable ? Color.white : new Color(1,1,1,.62f);
+                int index = (first + n) % supplies.Length;
+                var card = supplies[index];
+                int seconds = exploration.SupplySeconds(index);
+                bool showing = card.granted != null && Time.unscaledTime < card.revealUntil;
+                card.offer = choices.Count > 0 ? choices[0] : null;
+                if (card.offer != null) choices.RemoveAll(p => p.Slot == card.offer.Slot);
+                var part = showing ? card.granted : card.offer;
+                card.button.gameObject.SetActive(part != null);
+                card.button.interactable = part != null && !showing && seconds == 0 && laboratory.AdReady && exploration.CanReceiveParts;
+                if (part == null) continue;
+                bool offer = !showing && seconds == 0;
+                bool unavailable = offer && !card.button.interactable;
+                card.video.enabled = offer;
+                card.video.color = unavailable ? Color.gray : Gold;
+                card.video.rectTransform.anchoredPosition = new Vector2(unavailable ? -43 : 0,-62);
+                card.label.rectTransform.anchoredPosition = new Vector2(unavailable ? 24 : 0,-61);
+                card.label.fontSize = unavailable ? 25 : 34;
+                card.label.text = showing ? "+1" : seconds > 0 ? $"{seconds/60:00}:{seconds%60:00}" :
+                    unavailable ? "NO AD" : "";
+                card.rim.color = showing ? part.RarityColor : Color.white;
+                card.icon.sprite = part.Icon;
+                card.icon.color = showing || card.button.interactable ? Color.white : new Color(1,1,1,.62f);
             }
         }
 
@@ -198,7 +214,13 @@ namespace MonsterDigger.Creatures
                             break;
                         }
             }
-            if (!target && supply.interactable && supply.gameObject.activeSelf) target = supply.transform;
+            if (!target)
+                foreach (var card in supplies)
+                    if (card.button.interactable && card.button.gameObject.activeSelf)
+                    {
+                        target = card.button.transform;
+                        break;
+                    }
             if (!target || !target.gameObject.activeInHierarchy)
             {
                 pointer.gameObject.SetActive(false);

@@ -16,7 +16,7 @@ identifiant de boss. Chaque boss grandit de 24 % et deux gardes accompagnent
 sa première apparition. Les renforts ont un identifiant de butin individuel.
 Les rencontres ordinaires incluent aussi un duo et un trio par monde hostile.
 Les patrouilles choisissent des destinations proches accessibles, avec des
-pauses de durée variable. Le point d’exclamation indique la détection.
+pauses de durée variable. Le point d’exclamation jaune à contour noir indique la détection.
 
 Le combat du boss dure au moins 30 secondes d’engagement. Un plafond commun
 à toute l’armée limite les dégâts cumulés selon le temps écoulé. Les PV

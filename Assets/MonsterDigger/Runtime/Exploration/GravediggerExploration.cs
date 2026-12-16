@@ -89,8 +89,8 @@ namespace MonsterDigger.Exploration
         internal IReadOnlyList<RevivedMonster> Fallen => fallen;
         internal bool CanRecover(RevivedMonster dead) => canWrite && dead != null && monsters.Count < ArmyLimit && fallen.Contains(dead);
         [SerializeField, Min(1)] private int supplyMinutes = 10;
-        private long supplyUtc;
-        internal int SupplySeconds => Mathf.Max(0, (int)Math.Ceiling((supplyUtc - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
+        private readonly long[] supplyDeadlines = new long[2];
+        internal int SupplySeconds(int index) => Mathf.Max(0, (int)Math.Ceiling((supplyDeadlines[index] - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
 
         private readonly List<RevivedMonster> monsters = new();
         private bool suspended;
@@ -340,7 +340,8 @@ namespace MonsterDigger.Exploration
             public StoredFind[] finds;
             public string[] draft;
             public RevivedMonster[] monsters, fallen;
-            public long supplyUtc;
+            public long supplyUtc; // Legacy shared cooldown.
+            public long[] supplyDeadlines;
             public string deliveredOrder;
             public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
             public string[] mapDiscoveries;
@@ -549,10 +550,10 @@ namespace MonsterDigger.Exploration
             return recovered;
         }
 
-        internal int SupplyOptions(List<BodyPartDefinition> options)
+        internal void SupplyOptions(List<BodyPartDefinition> options)
         {
             options.Clear();
-            if (inventory.Unlimited || baseParts == null) return 0;
+            if (inventory.Unlimited || baseParts == null) return;
             string family = inventory.DominantFamily;
             int missing = 63 & ~inventory.FreeSlots();
             int best = 0;
@@ -572,37 +573,20 @@ namespace MonsterDigger.Exploration
             }
             if (missing != 0 && family != null && options.Exists(p => p.Family == family))
                 options.RemoveAll(p => p.Family != family);
-            if (options.Count == 0) return 0;
-            var first = options[0];
-            var second = options.Find(p => p.Slot != first.Slot);
-            // Once the last gap is filled, start another body from the same family.
-            if (second == null)
-                foreach (var other in baseParts)
-                    if (other != null && other.Rarity == PartRarity.Common && other.Family == first.Family &&
-                        other.Slot != first.Slot) { second = other; break; }
-            options.Clear();
-            options.Add(first);
-            options.Add(second ?? first);
-            return options.Count;
         }
 
-        internal bool ClaimSupply(BodyPartDefinition[] offer, List<BodyPartDefinition> results)
+        internal BodyPartDefinition ClaimSupply(int index, BodyPartDefinition source)
         {
-            if (SupplySeconds > 0 || offer.Length != 2) return false;
-            results.Clear();
-            foreach (var source in offer)
-            {
-                var tier = ExcavationLoot.SafeQuality(UnityEngine.Random.value);
-                var part = tier == PartRarity.Common ? source : Definition(source.DefinitionId + "#" + tier);
-                results.Add(part);
-                Stock(part);
-            }
-            supplyUtc = DateTime.UtcNow.AddMinutes(supplyMinutes).Ticks;
-            // A confirmed video should never be required twice on transient storage failure.
+            if (source == null || SupplySeconds(index) > 0) return null;
+            var tier = ExcavationLoot.SafeQuality(UnityEngine.Random.value);
+            var part = tier == PartRarity.Common ? source : Definition(source.DefinitionId + "#" + tier);
+            Stock(part);
+            supplyDeadlines[index] = DateTime.UtcNow.AddMinutes(supplyMinutes).Ticks;
+            // Keep the confirmed reward in memory if the snapshot needs a retry.
             MarkArmyDirty();
             Commit();
             InventoryChanged?.Invoke();
-            return true;
+            return part;
         }
 
         internal bool TryRevive(out RevivedMonster monster)
@@ -759,6 +743,8 @@ namespace MonsterDigger.Exploration
             Vector3 position = player.transform.position;
             nearby = null;
             float nearest = digReach * digReach;
+            float range = radarRange * radarMultiplier;
+            Vector3 scan = tools.ScanOrigin;
             if (carried.Count > 0 && DistanceSquared(position, laboratory.position) <= depositRange * depositRange)
                 DropOff();
 
@@ -779,6 +765,10 @@ namespace MonsterDigger.Exploration
                 }
                 if (!site.Accessible)
                     continue;
+                // Crossing the entire scan disc can take less than one idle radar period.
+                if (site.State == Stage.Buried && searchVisible && !waveActive && pulseTimer > 0f &&
+                    DistanceSquared(scan, site.Surface) <= range * range && CanExcavateAt(site.Surface))
+                    pulseTimer = 0f;
                 float distance = DistanceSquared(position, site.Surface);
                 if (site.State == Stage.Revealed && distance <= nearest)
                 {
@@ -1122,7 +1112,9 @@ namespace MonsterDigger.Exploration
                 if (stage == Stage.Stored)
                     inventory.Deposit(site.SiteId, string.IsNullOrEmpty(find.definition) ? site.Anatomy : definition);
             }
-            supplyUtc = load.Data.supplyUtc;
+            for (int i = 0; i < supplyDeadlines.Length; i++)
+                supplyDeadlines[i] = load.Data.supplyDeadlines is { Length: 2 } deadlines
+                    ? deadlines[i] : load.Data.supplyUtc;
             DeliveredOrder = load.Data.deliveredOrder;
             if (load.Data.fallen != null) fallen.AddRange(load.Data.fallen);
             if (load.Data.monsters != null)
@@ -1165,6 +1157,12 @@ namespace MonsterDigger.Exploration
             {
                 var collection = new HashSet<string>();
                 if (snapshot.supplyUtc < 0 || snapshot.supplyUtc > DateTime.MaxValue.Ticks) return false;
+                if (snapshot.supplyDeadlines is { Length: > 0 } deadlines)
+                {
+                    if (deadlines.Length != 2) return false;
+                    foreach (long deadline in deadlines)
+                        if (deadline < 0 || deadline > DateTime.MaxValue.Ticks) return false;
+                }
                 if (snapshot.fallen != null)
                     foreach (var dead in snapshot.fallen)
                         if (dead == null || string.IsNullOrEmpty(dead.id) || !collection.Add(dead.id) ||
@@ -1238,7 +1236,7 @@ namespace MonsterDigger.Exploration
             monsters.Clear();
             fallen.Clear();
             labStock.Clear();
-            supplyUtc = 0;
+            Array.Clear(supplyDeadlines, 0, supplyDeadlines.Length);
             DeliveredOrder = null;
             mapDiscoveries.Clear();
             gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = false;
@@ -1310,7 +1308,7 @@ namespace MonsterDigger.Exploration
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
                     deliveredOrder = DeliveredOrder,
-                    draft = draft, monsters = collection, fallen = fallen.ToArray(), supplyUtc = supplyUtc, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
+                    draft = draft, monsters = collection, fallen = fallen.ToArray(), supplyDeadlines = supplyDeadlines, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
                     abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest,
                     activeSeconds = ActiveSeconds, mapDiscoveries = discoveries
                 };

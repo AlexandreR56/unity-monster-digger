@@ -11,16 +11,19 @@ Le récapitulatif montre uniquement l’icône de puissance et le total des piè
 La majorité anatomique détermine toujours le pouvoir en combat.
 Les cartes indiquent la quantité en noir à partir de deux exemplaires.
 
-Le bouton vidéo montre les deux pièces proposées dans des cases du sac.
-FullscreenAds attribue le lot à la réserve après confirmation de la récompense
-`laboratory_parts`. Sans vidéo disponible, le bouton indique NO AD et reste
-désactivé. Le délai entre lots est de dix minutes réelles, réglable dans GravediggerExploration.
-Le tirage privilégie les emplacements absents puis les pièces de la famille
-dominante. Sans brouillon, il retient la famille la plus complète en réserve.
-Si la première pièce termine le dernier ensemble, la seconde amorce un autre
-corps de cette famille. Chaque pièce suit le tirage de Luma, soit 65 % commune,
-20 % rare, 10 % épique et 5 % légendaire. L’échéance UTC et les identifiants
-`lab/` sont enregistrés ensemble. En cas d’échec d’écriture, le lot reste en mémoire pour la prochaine sauvegarde.
+Le laboratoire propose jusqu’à deux cartes vidéo indépendantes. Chaque
+vidéo récompensée validée par FullscreenAds (`laboratory_parts`) dépose
+uniquement le membre de la carte choisie. Sans vidéo disponible, la carte
+affiche NO AD et reste désactivée. Chaque carte conserve son propre délai
+de dix minutes réelles, réglable dans GravediggerExploration. Les anciennes
+sauvegardes appliquent le délai commun restant aux deux cartes.
+
+Les offres privilégient deux emplacements distincts manquants puis la famille
+dominante. Sans brouillon, le jeu privilégie la famille la plus complète en
+réserve. Si une seule pièce manque, une seule offre apparaît. Chaque pièce suit
+le tirage de Luma, soit 65 % commune, 20 % rare, 10 % épique et 5 % légendaire.
+Les échéances UTC et les identifiants `lab/` sont enregistrés ensemble.
+En cas d’échec d’écriture, la pièce reste en mémoire pour la prochaine sauvegarde.
 
 ## Quatre familles supplémentaires
 

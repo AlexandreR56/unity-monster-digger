@@ -114484,7 +114484,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.ExcavationSite
   siteId: necropolis-path
-  sectorGates: {fileID: 789537779}
+  sectorGates: {fileID: 0}
   mound: {fileID: 1606495578}
   findGlow: {fileID: 1635155383}
   hole: {fileID: 1651521681}
@@ -114515,7 +114515,7 @@ Transform:
   m_GameObject: {fileID: 1579500207}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 39.4, y: 0, z: 1.25}
+  m_LocalPosition: {x: 2, y: 0, z: 11}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -127062,6 +127062,96 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6785242411119104846, guid: 25403596b09ace849a301ef85567c9a4, type: 3}
   m_PrefabInstance: {fileID: 1759564054}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1759783005
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1759783008}
+  - component: {fileID: 1759783007}
+  - component: {fileID: 1759783006}
+  m_Layer: 0
+  m_Name: Outer rock shelf
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!23 &1759783006
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1759783005}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a6e53bcbd814d8e4f9d01fa2777d158c, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1759783007
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1759783005}
+  m_Mesh: {fileID: 4300000, guid: 3afc332e2b70aa44ea33efa9ec123519, type: 2}
+--- !u!4 &1759783008
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1759783005}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1761000610
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -129116,7 +129206,7 @@ Transform:
   m_GameObject: {fileID: 1796871735}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 20.3, y: 0, z: 2.45}
+  m_LocalPosition: {x: -3, y: 0, z: 5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -129144,7 +129234,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.ExcavationSite
   siteId: old-cemetery-path
-  sectorGates: {fileID: 662611189}
+  sectorGates: {fileID: 0}
   mound: {fileID: 1026795190}
   findGlow: {fileID: 1907142961}
   hole: {fileID: 341651141}
@@ -136592,6 +136682,30 @@ MonoBehaviour:
     part: {fileID: 11400000, guid: 4aba7a8dd2fbc434587280f3c4530107, type: 2}
     alternative: {fileID: 11400000, guid: 4fbbdf0ec0f131f44b944e952974a9a6, type: 2}
     alternativeChance: 0.5
+  - position: {x: -1, y: 0, z: 39}
+    part: {fileID: 11400000, guid: 3910add2ea39c824c90cefd1469ddb3f, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 2, y: 0, z: 49}
+    part: {fileID: 11400000, guid: 1a14cb84f3170094981d8dfc88e9bffc, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -15, y: 0, z: 43}
+    part: {fileID: 11400000, guid: f2a133340a5773349a41668c944ea3d2, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 16, y: 0, z: 51}
+    part: {fileID: 11400000, guid: aa881a8535f609c469d3c8bdde847ad8, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 2, y: 0, z: 57}
+    part: {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -11, y: 0, z: 33}
+    part: {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
   desertDigs:
   - position: {x: -7.2, y: 0, z: 139}
     part: {fileID: 11400000, guid: f5c57c599b31c324a9178af58fd8ad9c, type: 2}
@@ -136617,6 +136731,30 @@ MonoBehaviour:
     part: {fileID: 11400000, guid: 9865a0c124746f548951cbef47932ecf, type: 2}
     alternative: {fileID: 11400000, guid: 2f4e318b96c26444ea623e0ebf646b65, type: 2}
     alternativeChance: 0.18
+  - position: {x: 0, y: 0, z: 136}
+    part: {fileID: 11400000, guid: f5c57c599b31c324a9178af58fd8ad9c, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -4, y: 0, z: 144}
+    part: {fileID: 11400000, guid: aa881a8535f609c469d3c8bdde847ad8, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -15, y: 0, z: 156}
+    part: {fileID: 11400000, guid: 690120a3448db704d9ee0b8adb0467fd, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -11, y: 0, z: 162}
+    part: {fileID: 11400000, guid: 72caf4b75d14ebb4b8b90862483f6f63, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 8, y: 0, z: 149}
+    part: {fileID: 11400000, guid: 3c6d76956e8e43f408f0bfcc46ef4621, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 13, y: 0, z: 159}
+    part: {fileID: 11400000, guid: 9865a0c124746f548951cbef47932ecf, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
   forestDigs:
   - position: {x: -8, y: 0, z: 205.64}
     part: {fileID: 11400000, guid: 39d81f70bb7211240afeb1d622673aa8, type: 2}
@@ -136640,6 +136778,70 @@ MonoBehaviour:
     alternativeChance: 0
   - position: {x: 22, y: 0, z: 263.64}
     part: {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 0.5, y: 0, z: 191}
+    part: {fileID: 11400000, guid: 39d81f70bb7211240afeb1d622673aa8, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -1.5, y: 0, z: 197}
+    part: {fileID: 11400000, guid: d6dda4cc05d03b748a0ce27fc5778135, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 1, y: 0, z: 210}
+    part: {fileID: 11400000, guid: 85ba3f2fd6f43a84990a3b3dc621790f, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 5, y: 0, z: 220}
+    part: {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -16, y: 0, z: 213}
+    part: {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -30, y: 0, z: 228}
+    part: {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -24, y: 0, z: 252}
+    part: {fileID: 11400000, guid: 39d81f70bb7211240afeb1d622673aa8, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -5, y: 0, z: 235}
+    part: {fileID: 11400000, guid: d6dda4cc05d03b748a0ce27fc5778135, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 4, y: 0, z: 245}
+    part: {fileID: 11400000, guid: 85ba3f2fd6f43a84990a3b3dc621790f, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 20, y: 0, z: 237}
+    part: {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 32, y: 0, z: 247}
+    part: {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 31, y: 0, z: 254}
+    part: {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -4, y: 0, z: 260}
+    part: {fileID: 11400000, guid: 39d81f70bb7211240afeb1d622673aa8, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 0, y: 0, z: 269}
+    part: {fileID: 11400000, guid: d6dda4cc05d03b748a0ce27fc5778135, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -28, y: 0, z: 257}
+    part: {fileID: 11400000, guid: 85ba3f2fd6f43a84990a3b3dc621790f, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 15, y: 0, z: 220}
+    part: {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
     alternative: {fileID: 0}
     alternativeChance: 0
   swampEncounters:
@@ -136789,6 +136991,30 @@ MonoBehaviour:
     alternative: {fileID: 0}
     alternativeChance: 0
   - position: {x: -4.9, y: 0, z: 113.1}
+    part: {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 0, y: 0, z: 82}
+    part: {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -5, y: 0, z: 98}
+    part: {fileID: 11400000, guid: 72caf4b75d14ebb4b8b90862483f6f63, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 5, y: 0, z: 94}
+    part: {fileID: 11400000, guid: 1a14cb84f3170094981d8dfc88e9bffc, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -1, y: 0, z: 107}
+    part: {fileID: 11400000, guid: d6dda4cc05d03b748a0ce27fc5778135, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 16, y: 0, z: 115}
+    part: {fileID: 11400000, guid: f5c57c599b31c324a9178af58fd8ad9c, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -8, y: 0, z: 112}
     part: {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
     alternative: {fileID: 0}
     alternativeChance: 0
@@ -160133,3 +160359,4 @@ SceneRoots:
   - {fileID: 1899811112}
   - {fileID: 1212403808}
   - {fileID: 1472713139}
+  - {fileID: 1759783008}

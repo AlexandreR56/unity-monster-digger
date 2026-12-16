@@ -190,6 +190,12 @@ namespace MonsterDigger.Exploration
             pickupRotation = find.rotation;
             pickupScale = find.localScale;
             stage = next;
+            if (next == Stage.Buried && soil != null && impacts.Length > 0)
+            {
+                soil.sprite = impacts[0];
+                soil.transform.localPosition = soilRest;
+                soil.transform.localScale = soilSize;
+            }
             if (next == Stage.Revealed)
             {
                 hint.startColor = hint.endColor = FindColor;
@@ -334,7 +340,9 @@ namespace MonsterDigger.Exploration
             if (discoveryMarker != null)
             {
                 discoveryMarker.enabled = marked;
-                soil.enabled = stage == Stage.Revealed && open && depth > 0;
+                // A small patch of disturbed earth leads to the find without revealing its rarity.
+                bool trace = stage == Stage.Buried && LootZone >= 2 && !IsCombatDrop && searchVisible;
+                soil.enabled = open && (trace || (stage == Stage.Revealed && depth > 0));
             }
             if (findGlow != null)
                 SetActive(findGlow, marked || (open && stage == Stage.Unearthed));

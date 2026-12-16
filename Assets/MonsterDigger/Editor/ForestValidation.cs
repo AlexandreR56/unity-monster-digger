@@ -71,8 +71,8 @@ namespace MonsterDigger.Editor
                 using var sectorData=new SerializedObject(Find<ArmySector>(main));
                 var digData=sectorData.FindProperty("forestDigs");
                 var digs=Enumerable.Range(0,digData.arraySize).Select(i=>digData.GetArrayElementAtIndex(i)).Select(d=>new ArmySector.Dig { position=d.FindPropertyRelative("position").vector3Value, part=(BodyPartDefinition)d.FindPropertyRelative("part").objectReferenceValue }).ToArray();
-                if(digs.Length!=6||digs.Any(d=>d.part==null||!area.excavationAreas.Any(rect=>rect.Contains(new Vector2(d.position.x,d.position.z)))))
-                    throw new InvalidOperationException("Six valid forest digs are required.");
+                if(digs.Length<6||digs.Any(d=>d.part==null||!area.excavationAreas.Any(rect=>rect.Contains(new Vector2(d.position.x,d.position.z)))))
+                    throw new InvalidOperationException("Expected at least six digs, each with a part and valid forest soil.");
                 using var exitConfig=new SerializedObject(Find<CemeteryRoyalCrossing>(forest));
                 var exitDeck=(MeshCollider)exitConfig.FindProperty("bridgeSurface").objectReferenceValue;
                 var exitGate=((Transform)exitConfig.FindProperty("royalGate").objectReferenceValue).Find("Gate Collision").gameObject;

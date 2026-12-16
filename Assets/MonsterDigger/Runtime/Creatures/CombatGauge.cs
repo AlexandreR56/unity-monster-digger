@@ -96,6 +96,10 @@ namespace MonsterDigger.Creatures
                 mark.fontSize = 5;
                 mark.alignment = TextAlignmentOptions.Center;
                 mark.color = new Color(1f,.77f,.15f);
+                // TMP Mobile switches the outline pass independently of its width.
+                mark.fontMaterial.EnableKeyword("OUTLINE_ON");
+                mark.outlineColor = new Color32(0, 0, 0, 255);
+                mark.outlineWidth = .55f;
                 mark.sortingOrder = 28;
                 flash.localPosition = Vector3.up*.35f;
             }

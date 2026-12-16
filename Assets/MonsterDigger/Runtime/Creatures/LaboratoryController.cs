@@ -184,9 +184,9 @@ namespace MonsterDigger.Creatures
 
         internal bool AdReady => recoveryAds?.RewardedReady == true;
 
-        internal void WatchForSupply(System.Action earned)
+        internal void WatchForSupply(int index, System.Action earned)
         {
-            if (mode == Mode.Assembly && AdReady && exploration.CanReceiveParts && exploration.SupplySeconds == 0)
+            if (mode == Mode.Assembly && AdReady && exploration.CanReceiveParts && exploration.SupplySeconds(index) == 0)
                 recoveryAds.TryShowRewarded("laboratory_parts", earned, null);
         }
 
