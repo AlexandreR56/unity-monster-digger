@@ -32,6 +32,7 @@ namespace MonsterDigger.Creatures
 
         private Mode mode;
         private bool armed = true;
+        private float rebuildDelay = -1f;
         private float elapsed;
         private ArmyCombat.Enemy introducing;
         private float revealTime;
@@ -184,6 +185,20 @@ namespace MonsterDigger.Creatures
 
         private void Update() => recoveryAds?.Tick();
 
+        internal void WatchForGold(System.Action earned)
+        {
+            if (AdReady) recoveryAds.TryShowRewarded("merchant_gold", earned, null);
+        }
+
+        internal void OfferInterstitial(string location)
+        {
+            if (!exploration.CanShowInterstitial) return;
+            recoveryAds?.TryShowInterstitial(location, shown =>
+            {
+                if (shown) exploration.InterstitialShown();
+            });
+        }
+
         internal bool AdReady => recoveryAds?.RewardedReady == true;
 
         internal void WatchForSupply(int index, System.Action earned)
@@ -300,6 +315,7 @@ namespace MonsterDigger.Creatures
                 combat?.Tick(dt, !exploration.Suspended);
                 if (combat?.PlayerFalling == true)
                     return;
+                TickEntrance(dt);
                 tomb?.Tick(army, player.transform.position, dt);
                 massiveTomb?.Tick(army, player.transform.position, dt);
                 forestTomb?.Tick(army, player.transform.position, dt);
@@ -349,6 +365,16 @@ namespace MonsterDigger.Creatures
                     offset.y = 0;
                     if (offset.sqrMagnitude > (entryRadius + .48f) * (entryRadius + .48f))
                         armed = true;
+                    if (rebuildDelay >= 0f)
+                    {
+                        if (offset.sqrMagnitude > entryRadius * entryRadius) rebuildDelay = -1f;
+                        else if (arriving == null && pause.CanOpenMenu)
+                        {
+                            rebuildDelay -= dt;
+                            if (rebuildDelay <= 0f && gateDelay < 0f) armed = true;
+                            else rebuildDelay = Mathf.Max(0f, rebuildDelay);
+                        }
+                    }
                     if (offset.sqrMagnitude < 3.24f)
                         combat?.RecoverAtLaboratory();
                     if (armed && offset.sqrMagnitude <= entryRadius * entryRadius && pause.CanOpenMenu && !exploration.IsDigging)
@@ -391,6 +417,7 @@ namespace MonsterDigger.Creatures
             if (actor == null)
                 return;
             army.Add(arriving, actor);
+            OfferInterstitial("laboratory_revive");
             if (gate != null && exploration.Monsters.Count == 1 && !exploration.GateOpened)
                 gateDelay = 2.45f;
             arriving = null;
@@ -511,8 +538,69 @@ namespace MonsterDigger.Creatures
             combat.RecoverAtLaboratory();
         }
 
+        private int entranceZone;
+        private EpicCage leftCell, rightCell;
+
+        private void TickEntrance(float dt)
+        {
+            if (territoryStreaming == null || revival == null || recoveryAds == null) return;
+            int zone = territoryStreaming.NearbyEntrance(out float shore);
+            Vector3 position = player.transform.position;
+            if (position.z - shore > (zone == entranceZone ? 23f : 17f)) zone = 0;
+            if (zone != entranceZone)
+            {
+                ClearEntrance();
+                if (zone == 0) return;
+                entranceZone = zone;
+                var families = zone switch
+                {
+                    2 => ("Skeleton", "Golem"),
+                    3 => ("Frankenstein", "Skeleton"),
+                    4 => ("Mummy", "Demon"),
+                    _ => ("Werewolf", "Frankenstein")
+                };
+                leftCell = Build(-1, families.Item1);
+                rightCell = Build(1, families.Item2);
+                territoryStreaming.InvalidateNavigation();
+            }
+            if (leftCell == null && rightCell == null) return;
+            bool idle = !exploration.Suspended && !exploration.IsDigging && pause.CanOpenMenu &&
+                !player.IsMoveRequested && player.Speed < .1f;
+            leftCell?.Tick(position,idle,recoveryAds,dt);
+            rightCell?.Tick(position,idle,recoveryAds,dt);
+
+            EpicCage Build(int side, string family)
+            {
+                string receipt = "captive/" + zone + (side < 0 ? "/left" : "/right");
+                if (exploration.KnowsMapPoint(receipt)) return null;
+                var parts = exploration.CaptiveBody(family);
+                if (parts == null) return null;
+                // Keep the pads clear of the waystone, swamp lanterns, sentinels and firs.
+                float depth = zone switch
+                {
+                    2 => 7.77f,
+                    3 => 7.1f,
+                    4 => 6.7f,
+                    _ => 8.97f
+                };
+                Vector3 center = new(side * 1.94f, 0, shore + depth);
+                return new EpicCage(receipt,center,parts,assemblyUI.AdIcon,exploration,revival,army,combat,sector,table.Rig);
+            }
+        }
+
+        private void ClearEntrance()
+        {
+            if (entranceZone == 0) return;
+            leftCell?.Dispose();
+            rightCell?.Dispose();
+            leftCell = rightCell = null;
+            entranceZone = 0;
+            if (territoryStreaming != null) territoryStreaming.InvalidateNavigation();
+        }
+
         private void ResetArmy()
         {
+            ClearEntrance();
             territoryStreaming?.Water?.ForgetParty();
             army.Dispose();
             combat.Dispose();
@@ -630,6 +718,7 @@ namespace MonsterDigger.Creatures
                 assemblyUI.gameObject.SetActive(false);
                 table.gameObject.SetActive(false);
             }
+            rebuildDelay = revivalExit ? 2f : -1f;
             armed = false;
             revivalExit = false;
             mode = Mode.Exploration;
@@ -648,6 +737,7 @@ namespace MonsterDigger.Creatures
 
         private void OnDisable()
         {
+            ClearEntrance();
             if (introducing != null && view != null && follow != null && player != null && exploration != null)
                 FinishBossReveal();
             CancelGateReveal(revealingGate);

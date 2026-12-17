@@ -16,13 +16,17 @@ Avant le déblocage, le catalogue indique le coffre gardé d’Ossia à ouvrir.
 
 Pendant la pause modale Brototo, la caméra principale cadre le gobelin en pied
 devant sa boutique. Le champ vertical entre la grille et le portefeuille
-couvre 3,06 m au niveau du vendeur. Le fossoyeur et
+couvre 1,82 m au niveau du vendeur. Le fossoyeur et
 son escorte sont masqués pendant ce plan. Les articles restent dans la grille.
 Le portefeuille d’exploration conserve ses deux compteurs au même emplacement.
 Le salut du gobelin et les lanternes signalent l’ouverture en jeu.
 [Demande d’origine](MERCHANT_V1_BRIEF.md)
 
-La boutique reprend les vignettes du sac sur deux rangées de trois. Chaque
+Un contour doré signale qu’au moins une offre débloquée est abordable.
+Le bouton vidéo crédite 50 pièces après confirmation de la récompense.
+La boutique reprend les vignettes du sac sur deux rangées de trois.
+Les cases passent de 212 à 254,4 unités. La tête du menu avec +1 indique
+une place supplémentaire dans l’armée. Chaque
 case indique le prix du prochain niveau en or, en rouge si le solde est
 insuffisant. Command affiche les minutes restantes. Toucher une
 case affiche le détail du palier. BUY achète le palier affiché. Les nombres indiquent le
@@ -34,7 +38,9 @@ en violet. Le style Legendary orange doré est disponible pour un futur palier.
 ## Pièces après le dernier palier
 
 Chaque case au niveau maximal propose un membre en réserve du laboratoire.
-Le joueur voit la pièce avant de choisir EPIC pour 50 pièces ou LEGENDARY pour 100.
+La rareté est fixée avant l’achat. Les quatre premières cases vendent des
+pièces EPIC à 50 or, les deux dernières des LEGENDARY à 100 or.
+BUY livre exactement la variante affichée.
 Les six cases couvrent les six emplacements anatomiques. La famille proposée
 change après l’achat. Les améliorations acquises restent actives.
 

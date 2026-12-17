@@ -138,6 +138,11 @@ Tenjin conserve son contrôle du consentement avant connexion.
 Les appels plein écran passent par `AdsManager` sur mobile. Le suivi MAX
 conserve la pause, les échecs et les confirmations tardives. Les récompenses
 restent volontaires. Les bannières conservent leur réglage désactivé.
-Aucun déclenchement automatique d’interstitiel n’a été ajouté.
+Deux événements demandent un interstitiel au même adaptateur. Le premier
+est le début de l’escorte après REVIVE. Le second est le premier passage
+vers l’avant sur chacun des quatre ponts après la victoire correspondante.
+Le reçu de passage est consommé même si la publicité est indisponible.
+Le délai commun de 60 secondes part de la fermeture confirmée et persiste
+dans la sauvegarde. Les délais propres à EverMaker restent prioritaires.
 Le site développeur attendu dans Google Play Console est https://evmkapps.com.
 ByteBrew conserve sa configuration locale indépendante.

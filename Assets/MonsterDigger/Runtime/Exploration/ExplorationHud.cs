@@ -224,6 +224,9 @@ namespace MonsterDigger.Exploration
             exploration.InventoryChanged += RefreshInventory;
         }
 
+        internal Sprite CommandIcon => shortcuts[1].transform.Find("ItemIcon").GetComponent<Image>().sprite;
+        internal Sprite AdIcon => video;
+        internal Sprite BagFrame => bagCell;
         internal RectTransform Wallet => (RectTransform)gold.transform.parent.parent;
 
         private void Start()

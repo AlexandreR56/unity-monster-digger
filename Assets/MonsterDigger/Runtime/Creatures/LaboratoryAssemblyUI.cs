@@ -28,6 +28,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] private CanvasGroup reviveFace;
         [SerializeField, Range(.04f, .2f)] private float snapRadius = .125f;
 
+        internal Sprite AdIcon => video;
         [SerializeField] private Sprite bagCell, closeIcon, hand, video;
         private TMP_Text forceText;
         private Image pointer, readyLight;
@@ -113,9 +114,8 @@ namespace MonsterDigger.Creatures
             {
                 int index = i;
                 var card = supplies[i];
-                var tray = Picture(back.transform.parent,"Spare part",bagCell,new Vector2(158,183));
-                tray.rectTransform.anchorMin = tray.rectTransform.anchorMax = Vector2.one;
-                tray.rectTransform.anchoredPosition = new Vector2(-94,-120-i*194);
+                var tray = Picture(back.transform.parent,"Spare part",bagCell,new Vector2(166,230));
+                tray.rectTransform.anchorMin = tray.rectTransform.anchorMax = new Vector2(0,.5f);
                 tray.type = Image.Type.Sliced;
                 tray.preserveAspect = false;
                 tray.raycastTarget = true;
@@ -125,12 +125,16 @@ namespace MonsterDigger.Creatures
                 card.button.transition = Selectable.Transition.None;
                 card.button.onClick.AddListener(() => Claim(index));
                 tray.gameObject.AddComponent<ButtonPressBounce>();
-                card.rim = Picture(tray.transform,"Reward slot",bagCell,Vector2.one*123,new Vector2(0,19));
+                card.rim = Picture(tray.transform,"Reward slot",bagCell,Vector2.one*123,new Vector2(0,4));
                 card.rim.type = Image.Type.Sliced;
                 var inset = Picture(card.rim.transform,"Background",bagCell,Vector2.one*105);
                 inset.type = Image.Type.Sliced;
                 inset.color = new Color32(248,248,248,255);
                 card.icon = Picture(card.rim.transform,"Supply",null,Vector2.one*105);
+                OutlinePart(card.icon);
+                var epic = Label(tray.transform,font,"EPIC",34,new Vector2(151,46),new Vector2(0,84));
+                epic.color = Gold;
+                OutlineProgress(epic);
                 card.video = Picture(tray.transform,"Video",video,Vector2.one*52,new Vector2(0,-62));
                 card.label = Label(tray.transform,font,"",32,new Vector2(145,48),new Vector2(0,-61));
                 OutlineProgress(card.label);
@@ -181,15 +185,18 @@ namespace MonsterDigger.Creatures
                 bool unavailable = offer && !card.button.interactable;
                 card.video.enabled = offer;
                 card.video.color = unavailable ? Color.gray : Gold;
-                card.video.rectTransform.anchoredPosition = new Vector2(unavailable ? -43 : 0,-62);
-                card.label.rectTransform.anchoredPosition = new Vector2(unavailable ? 24 : 0,-61);
+                card.video.rectTransform.anchoredPosition = new Vector2(unavailable ? -43 : 0,-81);
+                card.label.rectTransform.anchoredPosition = new Vector2(unavailable ? 24 : 0,-81);
                 card.label.fontSize = unavailable ? 25 : 34;
                 card.label.text = showing ? "+1" : seconds > 0 ? $"{seconds/60:00}:{seconds%60:00}" :
                     unavailable ? "NO AD" : "";
-                card.rim.color = showing ? part.RarityColor : Color.white;
+                card.rim.color = Gold;
                 card.icon.sprite = part.Icon;
                 card.icon.color = showing || card.button.interactable ? Color.white : new Color(1,1,1,.62f);
             }
+            bool pair = supplies[0].button.gameObject.activeSelf && supplies[1].button.gameObject.activeSelf;
+            for (int i = 0; i < supplies.Length; i++)
+                ((RectTransform)supplies[i].button.transform).anchoredPosition = new Vector2(97, pair ? 123-i*246 : 0);
         }
 
         private void Guide()

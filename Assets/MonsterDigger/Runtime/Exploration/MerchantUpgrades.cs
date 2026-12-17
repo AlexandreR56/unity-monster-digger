@@ -163,21 +163,23 @@ namespace MonsterDigger.Exploration
         internal string LastOrder => wallet.LastOrder;
         internal bool DeliverPaidPart() => exploration.DeliverOrder(wallet.LastOrder, wallet.LastProduct);
 
-        internal Purchase BuyPart(Offer offer, BodyPartDefinition source, PartRarity quality, string quotedOrder)
+        internal const int VideoGold = 50;
+        internal bool CanEarnGold => wallet.CanCreditCoins(VideoGold);
+        internal bool EarnGold() => wallet.TryCreditCoins(VideoGold);
+
+        internal static PartRarity PartQuality(Offer offer) =>
+            offer.equipment is Equipment.RareFinds or Equipment.Command ? PartRarity.Legendary : PartRarity.Epic;
+        internal static int PartPrice(Offer offer) => PartQuality(offer) == PartRarity.Epic ? EpicPrice : LegendaryPrice;
+
+        internal Purchase BuyPart(Offer offer, BodyPartDefinition source, string quotedOrder)
         {
             if (!valid || Array.IndexOf(offers, offer) < 0 || !IsAvailable(offer) || Next(offer) != null ||
-                source == null || source.Rarity != PartRarity.Common || !exploration.CanReceiveParts)
+                source == null || source.Rarity != PartQuality(offer) || !exploration.CanReceiveParts)
                 return Purchase.Locked;
             if (quotedOrder != wallet.LastOrder || !DeliverPaidPart()) return Purchase.Stale;
-            int price = quality switch
-            {
-                PartRarity.Epic => EpicPrice,
-                PartRarity.Legendary => LegendaryPrice,
-                _ => 0
-            };
-            if (price == 0) return Purchase.Locked;
+            int price = PartPrice(offer);
             if (Coins < price) return Purchase.Insufficient;
-            string product = source.DefinitionId + "#" + quality;
+            string product = source.DefinitionId;
             if (exploration.Definition(product) == null ||
                 !wallet.TryBuyItem(product, price, exploration.DeliveredOrder)) return Purchase.SaveFailed;
             return DeliverPaidPart() ? Purchase.Success : Purchase.SaveFailed;

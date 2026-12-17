@@ -8,6 +8,17 @@ des battants. Le tutoriel reprend la flèche dorée de livraison.
 Une sauvegarde qui contient déjà une créature restaure le portail ouvert.
 Le roi du cimetière garde l’accès au marécage.
 
+## Cellules aux entrées
+
+Deux cellules encadrent chaque arrivée des zones 2 à 5. Les paires sont
+squelette et golem, Frankenstein et squelette, momie et démon, loup et
+Frankenstein. Chaque corps comprend six pièces EPIC. Rester cinq secondes
+sur la dalle vidéo hors combat lance la vidéo. Un départ annule la charge.
+Une armée pleine, une vidéo indisponible ou une fermeture sans confirmation
+laissent la cellule intacte. La récompense confirmée enregistre la cellule
+et les six sources consommées avec l’armée. Le même acteur rejoint l’escorte.
+Les cellules ne sont chargées qu’à proximité de leur entrée.
+
 ## Arènes et exploration
 
 Au premier passage à l’entrée, la caméra présente le boss pendant 3,15 s

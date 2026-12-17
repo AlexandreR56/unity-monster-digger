@@ -55,6 +55,16 @@ namespace MonsterDigger.Exploration
         internal bool PlayerOnDestination => territorySurface != null && exploration.PlayerPosition.z >= farShore;
         internal bool PlayerInSwamp => swampSurface != null && exploration.PlayerPosition.z >= royalCrossing.Shore;
 
+        internal int NearbyEntrance(out float shore)
+        {
+            float z = exploration.PlayerPosition.z;
+            if (ForestSurface != null && temple != null && z > temple.Shore - 5f) { shore = temple.Shore; return 5; }
+            if (DesertSurface != null && ruins != null && z > ruins.Shore - 5f) { shore = ruins.Shore; return 4; }
+            if (swampSurface != null && royalCrossing != null && z > royalCrossing.Shore - 5f) { shore = royalCrossing.Shore; return 3; }
+            shore = farShore;
+            return territorySurface != null && z > farShore - 5f ? 2 : 0;
+        }
+
         internal bool CanExcavateAt(Vector3 position)
         {
             // The authored deck has its own walk surface between the two earthen territories.

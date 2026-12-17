@@ -373,7 +373,7 @@ namespace MonsterDigger.Editor
             foreach(int s in new[]{-1,1})
             {
                 Place(column,s*3.4f,131.94f,0,.92f);
-                Place(jackal,s*2.84f,135.3f,s*18,.88f);
+                Place(jackal,s*4.55f,135.3f,s*18,.88f);
                 Place(needle,s*3.6f,149+s*.75f,8*s,s<0?1:.87f);
                 Place(column,s*5.7f,168.8f,0,1.26f);
                 Place(jackal,s*4.8f,166.4f,10*s,1.03f);

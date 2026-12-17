@@ -20,9 +20,14 @@ sauvegardes appliquent le délai commun restant aux deux cartes.
 
 Les offres privilégient deux emplacements distincts manquants puis la famille
 dominante. Sans brouillon, le jeu privilégie la famille la plus complète en
-réserve. Si une seule pièce manque, une seule offre apparaît. Chaque pièce suit
-le tirage de Luma, soit 65 % commune, 20 % rare, 10 % épique et 5 % légendaire.
+réserve. Si une seule pièce manque, une seule offre apparaît. Chaque offre vidéo garantit
+une pièce EPIC. Les cartes au liseré doré sont centrées en hauteur.
 Les échéances UTC et les identifiants `lab/` sont enregistrés ensemble.
+
+Après une création, deux secondes dans le rayon d’entrée après le retour du
+contrôle et l’arrivée du compagnon relancent le montage. La première ouverture
+du portail est prioritaire. Quitter le rayon ou fermer manuellement le laboratoire
+annule ce retour automatique.
 En cas d’échec d’écriture, la pièce reste en mémoire pour la prochaine sauvegarde.
 
 ## Quatre familles supplémentaires

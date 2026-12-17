@@ -173,7 +173,8 @@ namespace MonsterDigger.Editor
             {
                 typeof(BackgroundPause).GetMethod("OnApplicationPause", Instance).Invoke(pause, new object[] { false });
                 typeof(BackgroundPause).GetMethod("OnApplicationFocus", Instance).Invoke(pause, new object[] { true });
-                if (Time.timeScale <= 0f) Time.timeScale = 1f;
+                // Do not undo the merchant's modal pause if it opened between test ticks.
+                if (Time.timeScale <= 0f && !Field<GameObject>(shop, "panel").activeSelf) Time.timeScale = 1f;
             }
             pause.enabled = false;
             KeepFocused();
@@ -215,7 +216,8 @@ namespace MonsterDigger.Editor
                 typeof(MerchantShop).GetField("sampleAt", Instance).SetValue(shop, 0f);
                 typeof(MerchantShop).GetMethod("Update", Instance).Invoke(shop, null);
             }
-            Require(Field<GameObject>(shop, "panel").activeSelf && Mathf.Approximately(Time.timeScale, 0f), "One modal opens");
+            Require(panel.activeSelf && Mathf.Approximately(Time.timeScale, 0f),
+                $"One modal opens. Visible {panel.activeSelf}, time scale {Time.timeScale}, player {player.transform.position}, counter {interaction.position}.");
             var shopView = Field<Camera>(shop, "view");
             var target = Field<Vector3>(shop, "targetPosition");
             double cameraDeadline = EditorApplication.timeSinceStartup + 3.2;
@@ -247,6 +249,10 @@ namespace MonsterDigger.Editor
                 $"First visible welcome plays the supplied salute. Introduced {introduced}, visible {visible}, enabled {vendor.enabled}.");
             ScreenCapture.CaptureScreenshot(Path.Combine(captures, "merchant-first-visit.png"));
             yield return .22f;
+            Require(Field<bool>(shop, "highlighted") && Field<global::Outline[]>(shop, "vendorEdges").Length > 0,
+                "An affordable upgrade highlights the vendor");
+            Require(Field<TMP_Text[]>(shop, "titles").All(t => string.IsNullOrEmpty(t.text)) &&
+                Field<TMP_Text>(shop, "extraAlly").text == "+1", "Equipment uses icons and an extra ally badge");
             var buy = Field<Button>(shop, "buy");
             Require(Field<TMP_Text>(shop, "buyLabel").text == detector.levels[1].price.ToString() &&
                 Field<Image>(shop, "buyIcon").sprite == Field<Sprite>(shop, "goldIcon") &&
@@ -295,6 +301,22 @@ namespace MonsterDigger.Editor
                     Require(Purchase(upgrade, offer, level) == "Success", "Purchase tier of " + offer.id);
                 Require(Purchase(upgrade, offer, offer.levels.Length) == "Maximum", "Maximum for " + offer.id);
             }
+            typeof(MerchantShop).GetMethod("Open", Instance).Invoke(shop, null);
+            foreach (var (item, quality, cost) in new[] { (detector, PartRarity.Epic, 50), (rare, PartRarity.Legendary, 100) })
+            {
+                int index = (int)item.equipment;
+                categories[index].onClick.Invoke();
+                var part = Field<BodyPartDefinition[]>(shop, "stock")[index];
+                Require(part.Rarity == quality && Field<TMP_Text[]>(shop, "titles")[index].text == quality.ToString().ToUpperInvariant() &&
+                    Field<TMP_Text>(shop, "buyLabel").text == cost.ToString(), "Fixed rarity and exact price");
+                int before = wallet.Coins;
+                buy.onClick.Invoke();
+                buy.onClick.Invoke();
+                Require(wallet.Coins == before - cost && wallet.LastProduct == part.DefinitionId,
+                    "Double tap delivers only the quoted item");
+                yield return .7f;
+            }
+            close.onClick.Invoke();
             Require(Purchase(upgrade, command, 1) == "Locked", "Command locked before the play time milestone");
             Require(Property<int>(exploration, "BagCapacity") ==
                 Property<int>(exploration, "BaseBagCapacity") + 12, "Bag upgrades the effective carrying cap");

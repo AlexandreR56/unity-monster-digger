@@ -64,7 +64,7 @@ namespace MonsterDigger.Exploration
         private float lastPurchaseAt = -10f;
         private int lastPurchasedCategory = -1;
         private int selected, displayedLevel;
-        private const float ShopFov = 36f;
+        private const float ShopFov = 43f;
         private bool waitForExit;
         private RectTransform wallet;
         private Transform walletParent;
@@ -74,7 +74,13 @@ namespace MonsterDigger.Exploration
         private TMP_Text buyCaption;
         private TMP_Text[] titles;
         private BodyPartDefinition[] stock;
-        private Button epic, legendary;
+        private Button videoGold;
+        private Sprite commandIcon;
+        private TMP_Text extraAlly;
+        private Image[] insets;
+        private global::Outline[] vendorEdges;
+        private Color[] edgeColors;
+        private bool highlighted;
         private string quotedOrder;
         private static readonly AnatomicalSlot[] PartSlots =
         {
@@ -103,7 +109,12 @@ namespace MonsterDigger.Exploration
             labTop = RoofTop(labRoof);
             BuildSign(shopSign, "SHOP");
             BuildSign(labSign, "LABO");
-            wallet = worldHud.GetComponent<ExplorationHud>().Wallet;
+            var hud = worldHud.GetComponent<ExplorationHud>();
+            wallet = hud.Wallet;
+            commandIcon = hud.CommandIcon;
+            inventoryCell = hud.BagFrame;
+            vendorEdges = vendor.GetComponentsInChildren<global::Outline>(true);
+            edgeColors = System.Array.ConvertAll(vendorEdges, edge => edge.OutlineColor);
             walletParent = wallet.parent;
             foreach (var coin in purchaseCoins)
                 coin.rectTransform.SetParent(buy.transform, false);
@@ -156,19 +167,19 @@ namespace MonsterDigger.Exploration
 
         private void BuildInventory(RectTransform catalogue)
         {
-            catalogue.sizeDelta = new Vector2(962, 840);
+            catalogue.sizeDelta = new Vector2(962, 1020);
             cells = new (TMP_Text, Image, Image)[categories.Length];
             titles = new TMP_Text[categories.Length];
             stock = new BodyPartDefinition[categories.Length];
-            epic = PartButton(catalogue, PartRarity.Epic, -188, MerchantUpgrades.EpicPrice);
-            legendary = PartButton(catalogue, PartRarity.Legendary, 188, MerchantUpgrades.LegendaryPrice);
+            insets = new Image[categories.Length];
+            BuildGoldReward(catalogue);
             for (int i = 0; i < categories.Length; i++)
             {
                 int index = i;
                 var button = categories[i];
                 var rect = (RectTransform)button.transform;
-                rect.sizeDelta = Vector2.one * 212;
-                rect.anchoredPosition = new Vector2((i % 3 - 1) * 239, 265 - i / 3 * 228);
+                rect.sizeDelta = Vector2.one * 254.4f;
+                rect.anchoredPosition = new Vector2((i % 3 - 1) * 282, 346 - i / 3 * 272);
                 button.image.sprite = inventoryCell;
                 button.image.type = Image.Type.Sliced;
                 button.image.preserveAspect = false;
@@ -176,22 +187,29 @@ namespace MonsterDigger.Exploration
 
                 var offer = upgrades.Offers[i];
                 var icon = categoryIcons[i];
-                icon.sprite = offer.icon;
+                insets[i] = UI.Picture(rect, "Card", inventoryCell, Vector2.one * 230);
+                insets[i].type = Image.Type.Sliced;
+                insets[i].preserveAspect = false;
+                insets[i].transform.SetAsFirstSibling();
                 icon.preserveAspect = true;
-                icon.rectTransform.sizeDelta = Vector2.one * 103;
-                icon.rectTransform.anchoredPosition = new Vector2(0, 4);
-                titles[i] = UI.Label(rect, buyLabel.font, offer.english, 30, new Vector2(190, 42), new Vector2(0, 72));
-                cells[i].coin = UI.Picture(rect, "Gold", goldIcon, Vector2.one * 39, new Vector2(-41, -64));
-                cells[i].price = UI.Label(rect, buyLabel.font, "Price", 39, new Vector2(120, 50), new Vector2(22, -64));
+                UI.OutlinePart(icon);
+                titles[i] = UI.Label(rect, buyLabel.font, "", 31, new Vector2(214, 44), new Vector2(0, 83));
+                if (offer.equipment == MerchantUpgrades.Equipment.Command)
+                    extraAlly = UI.Label(rect, buyLabel.font, "+1", 50, new Vector2(84, 69), new Vector2(65, 53));
+                cells[i].coin = UI.Picture(rect, "Gold", goldIcon, Vector2.one * 44, new Vector2(-51, -79));
+                cells[i].price = UI.Label(rect, buyLabel.font, "Price", 42, new Vector2(149, 54), new Vector2(24, -79));
                 cells[i].padlock = UI.Picture(rect, "Locked", lockIcon, Vector2.one * 46, new Vector2(72, -12));
             }
 
-            currentIcon.rectTransform.anchoredPosition = new Vector2(-178, -119);
-            rarity.rectTransform.anchoredPosition = new Vector2(147, -119);
-            comparison.rectTransform.anchoredPosition = new Vector2(0, -184);
-            comparison.fontSize = 41;
-            status.rectTransform.anchoredPosition = new Vector2(35, -243);
-            buy.image.rectTransform.anchoredPosition = new Vector2(0, -330);
+            currentIcon.rectTransform.anchoredPosition = new Vector2(-178, -137);
+            rarity.rectTransform.anchoredPosition = new Vector2(147, -137);
+            comparison.rectTransform.anchoredPosition = new Vector2(0, -222);
+            comparison.rectTransform.sizeDelta = new Vector2(870, 84);
+            comparison.enableAutoSizing = true;
+            comparison.fontSizeMin = 29;
+            comparison.fontSizeMax = 48;
+            buy.image.rectTransform.anchoredPosition = new Vector2(-152, -407);
+            buy.image.rectTransform.sizeDelta = new Vector2(536, 121);
             buyLabel.rectTransform.anchoredPosition = new Vector2(103, 0);
             buyCaption = UI.Label(buy.transform, buyLabel.font, "BUY", 46, new Vector2(140, 80), new Vector2(-93, 0));
             previewLabel.rectTransform.SetParent(catalogue, false);
@@ -200,41 +218,76 @@ namespace MonsterDigger.Exploration
             previewLabel.rectTransform.sizeDelta = new Vector2(290, 72);
         }
 
-        private Button PartButton(RectTransform parent, PartRarity quality, float x, int cost)
+        private void BuildGoldReward(RectTransform parent)
         {
-            var face = UI.Picture(parent,quality.ToString(),buy.image.sprite,new Vector2(353,140),new Vector2(x,-315));
+            var face = UI.Picture(parent,"Video gold",buy.image.sprite,new Vector2(280,121),new Vector2(283,-407));
             face.type = Image.Type.Sliced;
             face.preserveAspect = false;
             face.raycastTarget = true;
-            face.color = quality == PartRarity.Epic ? new Color(.73f,.37f,1) : new Color(1,.68f,.19f);
-            var button = face.gameObject.AddComponent<Button>();
-            button.targetGraphic = face;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.gameObject.AddComponent<ButtonPressBounce>();
-            button.onClick.AddListener(() => BuyPart(quality));
-            UI.Label(face.transform,buyLabel.font,quality.ToString().ToUpperInvariant(),39,new Vector2(316,55),new Vector2(0,30));
-            UI.Picture(face.transform,"Gold",goldIcon,Vector2.one*56,new Vector2(-58,-26));
-            UI.Label(face.transform,buyLabel.font,cost.ToString(),44,new Vector2(120,58),new Vector2(32,-26));
-            return button;
+            face.color = new Color(.56f,1,.65f);
+            videoGold = face.gameObject.AddComponent<Button>();
+            videoGold.targetGraphic = face;
+            videoGold.navigation = new Navigation { mode = Navigation.Mode.None };
+            face.gameObject.AddComponent<ButtonPressBounce>();
+            videoGold.onClick.AddListener(WatchForGold);
+            UI.Picture(face.transform,"Video",worldHud.GetComponent<ExplorationHud>().AdIcon,Vector2.one*65,new Vector2(-78,0));
+            UI.Label(face.transform,buyLabel.font,"+" + MerchantUpgrades.VideoGold,44,new Vector2(106,68),new Vector2(6,0));
+            UI.Picture(face.transform,"Gold",goldIcon,Vector2.one*54,new Vector2(81,0));
+        }
+
+        private void WatchForGold()
+        {
+            if (!open || !upgrades.CanEarnGold) return;
+            laboratory.WatchForGold(() =>
+            {
+                if (!upgrades.EarnGold()) { SetStatus(warningIcon); return; }
+                sound.PlayOneShot(purchaseSound);
+                feedbackAt = Time.unscaledTime;
+                SetStatus(checkIcon);
+            });
+        }
+
+        private bool HasAffordableOffer()
+        {
+            if (!upgrades.IsUnlocked) return false;
+            foreach (var offer in upgrades.Offers)
+            {
+                if (!upgrades.IsAvailable(offer)) continue;
+                var next = upgrades.Next(offer);
+                if (next != null ? upgrades.Coins >= next.price :
+                    exploration.CanReceiveParts && upgrades.Coins >= MerchantUpgrades.PartPrice(offer)) return true;
+            }
+            return false;
+        }
+
+        private void Highlight(bool value)
+        {
+            if (highlighted == value) return;
+            highlighted = value;
+            for (int i = 0; i < vendorEdges.Length; i++)
+                if (vendorEdges[i] != null) vendorEdges[i].OutlineColor = value ? new Color(1f, .72f, .04f) : edgeColors[i];
         }
 
         private void RotatePart(int index)
         {
             var previous = stock[index];
+            BodyPartDefinition pick = null;
             int count = 0;
             foreach (var part in exploration.AnatomyCatalog)
-                if (part != null && part != previous && part.Rarity == PartRarity.Common &&
+                if (part != null && (previous == null || part.Family != previous.Family) && part.Rarity == PartRarity.Common &&
                     part.Slot == PartSlots[index] && Random.Range(0, ++count) == 0)
-                    stock[index] = part;
+                    pick = part;
+            if (pick != null) stock[index] = exploration.Definition(pick.DefinitionId + "#" + MerchantUpgrades.PartQuality(upgrades.Offers[index]));
         }
 
-        private void BuyPart(PartRarity quality)
+        private void BuyPart()
         {
-            if (!open || buying || !epic.gameObject.activeSelf || Time.unscaledTime - lastPurchaseAt < .62f) return;
+            if (!open || buying || stock[selected] == null || Time.unscaledTime - lastPurchaseAt < .62f) return;
             buying = true;
             try
             {
-                var result = upgrades.BuyPart(upgrades.Offers[selected], stock[selected], quality, quotedOrder);
+                var quality = stock[selected].Rarity;
+                var result = upgrades.BuyPart(upgrades.Offers[selected], stock[selected], quotedOrder);
                 if (result != MerchantUpgrades.Purchase.Success)
                 {
                     Refresh();
@@ -243,7 +296,7 @@ namespace MonsterDigger.Exploration
                 }
                 lastPurchaseAt = feedbackAt = Time.unscaledTime;
                 lastPurchasedCategory = selected;
-                epic.interactable = legendary.interactable = false;
+                buy.interactable = false;
                 comparison.text = quality.ToString().ToUpperInvariant() + "  +1";
                 comparison.color = quality == PartRarity.Epic ? new Color(.83f,.57f,1) : Gold;
                 SetStatus(checkIcon);
@@ -265,6 +318,7 @@ namespace MonsterDigger.Exploration
         private void OnDisable()
         {
             Close();
+            Highlight(false);
             if (vendor != null) vendor.enabled = false;
             if (sideFill != null) sideFill.enabled = false;
             presence = Presence.Away;
@@ -331,6 +385,7 @@ namespace MonsterDigger.Exploration
                     if (Time.realtimeSinceStartup - openedAt >= .32f && now >= sampleAt)
                     {
                         sampleAt = now + .12f;
+                        videoGold.interactable = laboratory.AdReady && upgrades.CanEarnGold;
                         TickVendor(true, now);
                     }
                     UpdateFeedback(now);
@@ -354,6 +409,7 @@ namespace MonsterDigger.Exploration
         private void TickVendor(bool available, float now)
         {
             if (vendor == null) return;
+            Highlight(HasAffordableOffer());
             if (!Near(greetRadius + .8f)) presence = Presence.Away;
             if (presence == Presence.Away && Near(greetRadius)) presence = Presence.Pending;
             bool visible = available && presence != Presence.Away && VendorVisible();
@@ -396,6 +452,7 @@ namespace MonsterDigger.Exploration
                 return;
             upgrades.DeliverPaidPart();
             open = true;
+            videoGold.interactable = laboratory.AdReady && upgrades.CanEarnGold;
             openedAt = Time.realtimeSinceStartup;
             previousPosition = view.transform.position;
             previousRotation = view.transform.rotation;
@@ -428,12 +485,15 @@ namespace MonsterDigger.Exploration
             catalogue.anchoredPosition = new Vector2(0, 150 * scale);
 
             // Frame the stall above the catalogue, with the vendor standing at its upper edge.
-            float lower = catalogue.TransformPoint(new Vector3(0, catalogue.rect.yMax, 0)).y / Screen.height;
-            float upper = wallet.TransformPoint(new Vector3(0, wallet.rect.yMin, 0)).y / Screen.height;
+            var canvas = panelCanvas.rootCanvas;
+            float Height(Vector3 world) => canvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? world.y / Screen.height : canvas.worldCamera.WorldToViewportPoint(world).y;
+            float lower = Height(catalogue.TransformPoint(new Vector3(0, catalogue.rect.yMax, 0)));
+            float upper = Height(wallet.TransformPoint(new Vector3(0, wallet.rect.yMin, 0)));
             float tangent = Mathf.Tan(ShopFov * .5f * Mathf.Deg2Rad);
             float bottomAngle = Mathf.Atan((2f * lower - 1f) * tangent);
             float topAngle = Mathf.Atan((2f * Mathf.Max(upper, lower + .22f) - 1f) * tangent);
-            const float halfHeight = 1.53f;
+            const float halfHeight = .91f;
             float distance = halfHeight / Mathf.Tan((topAngle - bottomAngle) * .5f);
             targetPosition = vendor.transform.position + Vector3.up * halfHeight + stall.forward * distance;
             targetRotation = Quaternion.LookRotation(-stall.forward) *
@@ -507,96 +567,74 @@ namespace MonsterDigger.Exploration
                 bool priced = tier != null && !reserved;
                 if (tier == null && stock[i] == null) RotatePart(i);
                 bool part = tier == null && stock[i] != null;
-                titles[i].text = part ? "PART" : item.english;
-                categoryIcons[i].sprite = part ? stock[i].Icon : item.icon;
+                bool command = item.equipment == MerchantUpgrades.Equipment.Command;
+                int cost = part ? MerchantUpgrades.PartPrice(item) : tier?.price ?? 0;
+                priced |= part;
                 var cell = cells[i];
-                categories[i].image.color = i == selected ? Color.white : new Color(.78f, .69f, .86f);
-                categoryIcons[i].color = i == selected ? Gold : Parchment;
-                if (part)
-                {
-                    categoryIcons[i].color = Color.white;
-                    cell.padlock.enabled = false;
-                    cell.coin.enabled = true;
-                    cell.price.rectTransform.anchoredPosition = new Vector2(22,-64);
-                    cell.price.text = "50+";
-                    cell.price.color = Gold;
-                    continue;
-                }
+                Color ink = new Color32(46,27,51,255);
+                var icon = categoryIcons[i];
+                icon.sprite = part ? stock[i].Icon : command ? commandIcon : item.icon;
+                icon.rectTransform.sizeDelta = Vector2.one * (part ? 122 : 148);
+                icon.rectTransform.anchoredPosition = new Vector2(command && !part ? -19 : 0, part ? 1 : 22);
+                icon.color = Color.white;
+                if (command) { extraAlly.enabled = !part; extraAlly.color = ink; }
+                titles[i].text = part ? stock[i].Rarity.ToString().ToUpperInvariant() : "";
+                titles[i].color = part && stock[i].Rarity == PartRarity.Legendary ? new Color(.58f,.26f,.01f) : new Color(.4f,.08f,.52f);
+                categories[i].image.color = part ? stock[i].RarityColor : i == selected ? Gold : Parchment;
+                insets[i].color = i == selected ? Color.white : new Color(.78f, .73f, .86f);
                 cell.padlock.enabled = !upgrades.IsAvailable(item);
                 cell.coin.enabled = priced;
-                cell.price.text = reserved ? wait + " min" : priced ? tier.price.ToString() : "MAX";
-                cell.price.rectTransform.anchoredPosition = new Vector2(priced ? 22 : 0, -64);
-                cell.price.color = priced && upgrades.Coins < tier.price ? new Color(1f, .53f, .48f) : Gold;
+                cell.price.text = reserved ? wait + " min" : priced ? cost.ToString() : "MAX";
+                cell.price.rectTransform.anchoredPosition = new Vector2(priced ? 24 : 0, -79);
+                cell.price.color = priced && upgrades.Coins < cost ? new Color(.72f, .05f, .12f) : ink;
             }
 
-            MerchantUpgrades.Offer offer = upgrades.Offers[selected];
+            var offer = upgrades.Offers[selected];
             displayedLevel = upgrades.Current(offer);
-            MerchantUpgrades.Level current = upgrades.Tier(offer, displayedLevel);
-            MerchantUpgrades.Level next = upgrades.Next(offer);
+            var current = upgrades.Tier(offer, displayedLevel);
+            var next = upgrades.Next(offer);
             bool available = upgrades.IsAvailable(offer);
-            bool parts = next == null && stock[selected] != null;
-            buy.gameObject.SetActive(!parts);
-            epic.gameObject.SetActive(parts);
-            legendary.gameObject.SetActive(parts);
+            var piece = stock[selected];
+            bool parts = next == null && piece != null;
+            int price = parts ? MerchantUpgrades.PartPrice(offer) : next?.price ?? 0;
             currentLevel.gameObject.SetActive(!parts);
             rarity.gameObject.SetActive(!parts);
+            currentIcon.sprite = categoryIcons[selected].sprite;
+            currentIcon.preserveAspect = true;
             comparison.color = Parchment;
-            comparison.rectTransform.anchoredPosition = new Vector2(0,parts ? -127 : -184);
             if (parts)
             {
-                var piece = stock[selected];
                 quotedOrder = upgrades.LastOrder;
-                currentIcon.sprite = piece.Icon;
-                currentIcon.preserveAspect = true;
-                currentIcon.rectTransform.anchoredPosition = new Vector2(-292,-126);
+                currentIcon.rectTransform.anchoredPosition = new Vector2(0,-137);
                 comparison.text = piece.Family + "  " + piece.Slot.ToString().Replace("Left","L. ").Replace("Right","R. ");
-                comparison.enableAutoSizing = true;
-                comparison.fontSizeMax = 36;
-                comparison.fontSizeMin = 22;
                 previewLabel.text = string.Empty;
-                bool canBuy = available && exploration.CanReceiveParts;
-                epic.interactable = canBuy && upgrades.Coins >= MerchantUpgrades.EpicPrice;
-                legendary.interactable = canBuy && upgrades.Coins >= MerchantUpgrades.LegendaryPrice;
-                if (!buying)
-                {
-                    if (upgrades.Coins < MerchantUpgrades.EpicPrice)
-                        SetStatus(goldIcon, "−" + (MerchantUpgrades.EpicPrice-upgrades.Coins));
-                    else SetStatus(null);
-                }
-                return;
             }
-            currentIcon.rectTransform.anchoredPosition = new Vector2(-178,-119);
-            currentIcon.sprite = offer.icon;
-            currentIcon.preserveAspect = true;
-            currentLevel.text = available ? LevelLabel(displayedLevel) : offer.english;
-            currentLevel.rectTransform.sizeDelta = new Vector2(available ? 148 : 300, 72);
-            currentLevel.rectTransform.anchoredPosition = new Vector2(available ? -64 : 30, -119);
-            var equippedRarity = current.RarityAt(displayedLevel);
-            rarity.text = available ? equippedRarity.ToString() : string.Empty;
-            rarity.color = RarityColor(equippedRarity);
-            string stat = upgrades.Stat(offer, current);
-            comparison.text = !unlocked ? "Open the guarded chest in Ossia" :
-                upgrades.WaitMinutes(offer) > 0 ? $"Play {upgrades.WaitMinutes(offer)} min • +1 ally" :
-                !available ? "Buy your first upgrade to unlock" :
-                EffectName(offer.equipment) + "   " + (next == null ? stat : stat + "  →  " + upgrades.Stat(offer, next));
-            comparison.enableAutoSizing = true;
-            comparison.fontSizeMin = 22;
-            comparison.fontSizeMax = 36;
-            bool purchasable = available && next != null;
+            else
+            {
+                currentIcon.rectTransform.anchoredPosition = new Vector2(-178,-137);
+                currentLevel.text = LevelLabel(displayedLevel);
+                currentLevel.rectTransform.anchoredPosition = new Vector2(-64,-137);
+                var equippedRarity = current.RarityAt(displayedLevel);
+                rarity.text = equippedRarity.ToString();
+                rarity.color = RarityColor(equippedRarity);
+                string stat = upgrades.Stat(offer, current);
+                comparison.text = !unlocked ? "Open the guarded chest in Ossia" :
+                    upgrades.WaitMinutes(offer) > 0 ? $"Play {upgrades.WaitMinutes(offer)} min • +1 ally" :
+                    !available ? "Buy your first upgrade to unlock" :
+                    EffectName(offer.equipment) + "   " + (next == null ? stat : stat + "  →  " + upgrades.Stat(offer, next));
+                SetPreviewLevel(available, next ?? current, next == null ? displayedLevel : displayedLevel + 1);
+            }
+            bool purchasable = available && (parts ? exploration.CanReceiveParts : next != null);
             buyCaption.enabled = purchasable;
-            buyLabel.text = purchasable ? next.price.ToString() : string.Empty;
-            buyIcon.sprite = !available ? lockIcon : next == null ? checkIcon : goldIcon;
+            buyLabel.text = purchasable ? price.ToString() : string.Empty;
+            buyIcon.sprite = purchasable ? goldIcon : lockIcon;
             buyIcon.rectTransform.anchoredPosition = new Vector2(purchasable ? 13f : 0f, 0f);
-            buy.interactable = purchasable && upgrades.Coins >= next.price;
+            buy.interactable = purchasable && upgrades.Coins >= price;
             if (!buying)
             {
-                if (purchasable && upgrades.Coins < next.price)
-                    SetStatus(goldIcon, "−" + (next.price - upgrades.Coins));
-                else
-                    SetStatus(null);
+                if (purchasable && upgrades.Coins < price) SetStatus(goldIcon, "−" + (price - upgrades.Coins));
+                else SetStatus(null);
             }
-
-            SetPreviewLevel(available, next ?? current, next == null ? displayedLevel : displayedLevel + 1);
         }
 
         private static string EffectName(MerchantUpgrades.Equipment item) => item switch
@@ -621,7 +659,7 @@ namespace MonsterDigger.Exploration
             status.text = quantity ?? string.Empty;
             statusIcon.sprite = icon;
             statusIcon.enabled = icon != null;
-            float y = epic.gameObject.activeSelf ? -201 : -243;
+            const float y = -301;
             status.rectTransform.anchoredPosition = new Vector2(35,y);
             statusIcon.rectTransform.anchoredPosition = new Vector2(quantity == null ? 0f : -50f,y);
         }
@@ -630,8 +668,9 @@ namespace MonsterDigger.Exploration
         {
             if (!open || buying || !buy.gameObject.activeSelf || (lastPurchasedCategory == selected && Time.unscaledTime - lastPurchaseAt < .24f))
                 return;
-            buying = true;
             MerchantUpgrades.Offer offer = upgrades.Offers[selected];
+            if (upgrades.Next(offer) == null) { BuyPart(); return; }
+            buying = true;
             try
             {
                 var result = upgrades.TryPurchase(offer, displayedLevel);

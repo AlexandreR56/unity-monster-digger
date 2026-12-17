@@ -29,6 +29,9 @@ namespace MonsterDigger.Exploration
         private SectorGate gate;
         private float openingDelay = -1f;
         private bool destinationInBuild;
+        private string bridgeReceipt;
+        private bool bridgeUsed;
+        private Vector3 previousFoot;
 
         internal MeshCollider BridgeSurface => bridgeSurface;
         internal string DestinationScene => destinationScene;
@@ -111,6 +114,9 @@ namespace MonsterDigger.Exploration
         private void RestoreProgress()
         {
             openingDelay = -1f;
+            bridgeReceipt = "bridge/" + RequiredDrop;
+            bridgeUsed = exploration.KnowsMapPoint(bridgeReceipt);
+            previousFoot = exploration.PlayerPosition;
             laboratory.CancelGateReveal(gate);
             // Old saves may already know the ruins, or have won before reaching the discovery radius.
             if (requirement == Lock.Ruins && exploration.HasCombatDrop(RequiredDrop))
@@ -128,7 +134,25 @@ namespace MonsterDigger.Exploration
 
         private void Update()
         {
-            if (openingDelay < 0f || Time.deltaTime <= 0f) return;
+            if (gate == null || Time.deltaTime <= 0f) return;
+            if (!bridgeUsed)
+            {
+                Vector3 foot = exploration.PlayerPosition;
+                Vector3 step = foot - previousFoot;
+                previousFoot = foot;
+                // Require a forward step onto the actual deck, never a teleport or a debug unlock.
+                if (!gate.Blocker.activeSelf && !exploration.Suspended && step.sqrMagnitude < 4f &&
+                    Vector3.Dot(step, gate.Outward) > 0f && Vector3.Dot(foot - gate.Position, gate.Outward) > .45f &&
+                    exploration.HasCombatDrop(RequiredDrop) &&
+                    bridgeSurface.Raycast(new Ray(foot + Vector3.up, Vector3.down), out _, 2f))
+                {
+                    bridgeUsed = true;
+                    exploration.LearnMapPoint(bridgeReceipt);
+                    exploration.SaveArmy();
+                    laboratory.OfferInterstitial(bridgeReceipt);
+                }
+            }
+            if (openingDelay < 0f) return;
             openingDelay = Mathf.Max(0f, openingDelay - Time.deltaTime);
             if (openingDelay == 0f && laboratory.TryRevealGate(gate))
                 openingDelay = -1f;

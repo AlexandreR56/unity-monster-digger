@@ -195,6 +195,14 @@ namespace MonsterDigger.Exploration
 
         private float armySaveAt;
         internal bool TrySaveArmy() => SaveSnapshot(inventory.Draft);
+        private long lastInterstitialUtc;
+        internal bool CanShowInterstitial => DateTime.UtcNow.Ticks - lastInterstitialUtc >= TimeSpan.TicksPerMinute;
+        internal void InterstitialShown()
+        {
+            lastInterstitialUtc = DateTime.UtcNow.Ticks;
+            Commit();
+        }
+
         internal void SaveArmy() => Commit();
         internal void MarkArmyDirty()
         {
@@ -347,6 +355,7 @@ namespace MonsterDigger.Exploration
             public string deliveredOrder;
             public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
             public string[] mapDiscoveries;
+            public long lastInterstitialUtc;
             public float activeSeconds;
         }
 
@@ -552,6 +561,43 @@ namespace MonsterDigger.Exploration
             return recovered;
         }
 
+        internal BodyPartDefinition[] CaptiveBody(string family)
+        {
+            var body = new BodyPartDefinition[BodyPartInventory.SlotCount];
+            foreach (var source in baseParts)
+                if (source != null && source.Rarity == PartRarity.Common && source.Family == family)
+                    body[(int)source.Slot] = Definition(source.DefinitionId + "#Epic");
+            return System.Array.Exists(body, part => part == null) ? null : body;
+        }
+
+        internal RevivedMonster ClaimCaptive(string receipt, BodyPartDefinition[] parts)
+        {
+            if (!CanReceiveParts || monsters.Count >= ArmyLimit || KnowsMapPoint(receipt) ||
+                parts == null || parts.Length != BodyPartInventory.SlotCount) return null;
+            var monster = new RevivedMonster
+            {
+                id = Guid.NewGuid().ToString("N"), parts = new string[parts.Length], sources = new string[parts.Length]
+            };
+            for (int i = 0; i < parts.Length; i++)
+            {
+                var part = parts[i];
+                if (part == null || (int)part.Slot != i || part.Rarity != PartRarity.Epic) return null;
+                monster.parts[i] = part.DefinitionId;
+                monster.power += part.Power;
+                monster.speed += part.Speed;
+                monster.health += part.Health;
+            }
+            // Stock, consumed sources and receipt belong to the same snapshot.
+            for (int i = 0; i < parts.Length; i++) monster.sources[i] = Stock(parts[i]);
+            inventory.RestoreMonster(monster);
+            monsters.Add(monster);
+            LearnMapPoint(receipt);
+            MarkArmyDirty();
+            Commit();
+            InventoryChanged?.Invoke();
+            return monster;
+        }
+
         internal void SupplyOptions(List<BodyPartDefinition> options)
         {
             options.Clear();
@@ -580,8 +626,8 @@ namespace MonsterDigger.Exploration
         internal BodyPartDefinition ClaimSupply(int index, BodyPartDefinition source)
         {
             if (source == null || SupplySeconds(index) > 0) return null;
-            var tier = ExcavationLoot.SafeQuality(UnityEngine.Random.value);
-            var part = tier == PartRarity.Common ? source : Definition(source.DefinitionId + "#" + tier);
+            var part = Definition(source.DefinitionId + "#Epic");
+            if (part == null) return null;
             Stock(part);
             supplyDeadlines[index] = DateTime.UtcNow.AddMinutes(supplyMinutes).Ticks;
             // Keep the confirmed reward in memory if the snapshot needs a retry.
@@ -1067,6 +1113,7 @@ namespace MonsterDigger.Exploration
             inNecropolis = inSwamp && load.Data.inNecropolis;
             inForest = inNecropolis && load.Data.inForest;
             firstRecoveryUsed = load.Data.firstRecoveryUsed;
+            lastInterstitialUtc = load.Data.lastInterstitialUtc;
             if (load.Data.mapDiscoveries != null)
                 mapDiscoveries.UnionWith(load.Data.mapDiscoveries);
             var byId = new Dictionary<string, ExcavationSite>();
@@ -1312,7 +1359,7 @@ namespace MonsterDigger.Exploration
                     deliveredOrder = DeliveredOrder,
                     draft = draft, monsters = collection, fallen = fallen.ToArray(), supplyDeadlines = supplyDeadlines, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
                     abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest,
-                    activeSeconds = ActiveSeconds, mapDiscoveries = discoveries
+                    activeSeconds = ActiveSeconds, mapDiscoveries = discoveries, lastInterstitialUtc = lastInterstitialUtc
                 };
                 SessionFileStore<Snapshot>.Write(savePath, snapshot, preservePrimary);
                 sequence = snapshot.sequence;

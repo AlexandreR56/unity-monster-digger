@@ -1,5 +1,8 @@
 # État courant
 
+- Le [marchand](../docs/MERCHANT_V1.md) signale les offres abordables en doré et vend directement les variantes affichées. Une vidéo rapporte 50 or. Les offres du [laboratoire](../docs/CREATURE_ASSEMBLY.md) sont EPIC et le montage reprend après deux secondes sur place après création.
+- Deux [cellules EPIC](../docs/ARMY_V1.md#cellules-aux-entrées) par entrée des zones 2 à 5 proposent des compagnons contre vidéo. Les [interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) partagent un délai réel de 60 secondes entre le début d’escorte et les premiers passages sur les ponts de boss. Recette effectuée avec les aperçus MAX de l’éditeur. Diffusion sur appareil à vérifier.
+
 - EverMaker démarre automatiquement sur mobile. Les clés Android sont hors Git. Voir le [dossier technique](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité). Les [boss](../docs/ARMY_V1.md) ont une jauge fixe dans le HUD et leur victoire déclenche la caméra de la porte. Les deux tombes de [Murka](../docs/MURKA.md) ont été déplacées avec leurs marqueurs.
 
 - Les menus du bas se déploient depuis leur bouton et s’y replient. Le [sac](../docs/EXPLORATION.md) affiche quatre colonnes de pièces détourées et son compteur plein pulse à 142 %. Au [laboratoire](../docs/CREATURE_ASSEMBLY.md), la jambe opposée apparaît en gris clair sur les cartes disponibles et REVIVE a un contour noir. La [carte](../docs/WORLD_MAP.md) affiche le nom suivi du pourcentage et un bouton vert TELEPORT.
