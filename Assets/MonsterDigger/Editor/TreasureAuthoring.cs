@@ -103,8 +103,8 @@ namespace MonsterDigger.Editor
                         Chest("Rushes",13,86,24);
                         Chest("Reed bank",-12,100,31,"murka-bank");
                         Chest("Cracked wall",14,115,34);
-                        Tomb("Marsh light",-17,109,25,3);
-                        Tomb("East shore",15,100,28,5);
+                        Tomb("Marsh light",-13.3f,104.7f,25,3);
+                        Tomb("East shore",18.65f,103.7f,28,5);
                         break;
                     case 4:
                         Chest("Hidden tribute",-15,145,38,"khepra-digger");

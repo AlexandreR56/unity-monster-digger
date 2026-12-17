@@ -57,7 +57,7 @@ namespace MonsterDigger.Exploration
         private MaterialPropertyBlock anatomyLight;
         private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
         internal const int VisibleCarryLimit = 3;
-        internal const float RewardViewportHeight = .74f, RewardViewportX = .415f;
+        internal const float RewardViewportHeight = .74f, RewardViewportX = .5f;
         private const float CarryScale = .41f;
         private const float PickupFlight = .30f;
         private const float ExtractionFlight = .18f;

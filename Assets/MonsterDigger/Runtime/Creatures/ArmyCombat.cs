@@ -51,6 +51,7 @@ namespace MonsterDigger.Creatures
         private readonly MonsterRigBinder template;
         private readonly CoinRewardFeedback coinFeedback;
         private readonly List<Enemy> enemies = new();
+        internal Enemy ArenaBoss { get; private set; }
         private readonly Queue<ParticleSystem> effects = new();
         private readonly StrikeEffects strikes;
         private int currentHealth;
@@ -180,7 +181,7 @@ namespace MonsterDigger.Creatures
                     enemy.Recommendation = new GroundPower(sector, sector.transform,
                         new Vector3(setup.position.x, 0f, setup.arena.yMin - .65f), target);
                 }
-                enemy.Gauge = new CombatGauge(enemy.Root,sector,setup.boss,false);
+                enemy.Gauge = CombatGauge.Create(enemy.Root,sector,setup.boss,false);
                 enemy.Root.gameObject.SetActive(false);
                 enemies.Add(enemy);
             }
@@ -311,13 +312,14 @@ namespace MonsterDigger.Creatures
             Vector3 position = player.transform.position;
             bool playerSafe = !sector.CanFightAt(position);
             // Once inside, finish the arena encounter without pulling in the approach patrol.
-            bool insideArena = false;
+            ArenaBoss = null;
             foreach (var boss in enemies)
                 if (boss.Setup.boss && !boss.Defeated && boss.Setup.arena.width > 0 && boss.Setup.InArena(position))
                 {
-                    insideArena = true;
+                    ArenaBoss = boss;
                     break;
                 }
+            bool insideArena = ArenaBoss != null;
             if (playerSafe)
                 currentHealth = sector.playerHealth * 2;
             bool scan = (scanTime -= dt) <= 0f;
@@ -650,7 +652,7 @@ namespace MonsterDigger.Creatures
             if (home || member.Target != null || groupEngaged) member.ShowHealthUntil = Time.time + .55f;
             if (member.ShowHealthUntil > Time.time)
             {
-                member.Gauge ??= new CombatGauge(member.Motion.creature,sector,false,true);
+                member.Gauge ??= CombatGauge.Create(member.Motion.creature,sector,false,true);
                 member.Gauge.Show(exploration.View,1f-(float)member.Record.damage / Mathf.Max(1,member.Record.health), healing: home && record.damage > 0);
             }
             else member.Gauge?.Hide();

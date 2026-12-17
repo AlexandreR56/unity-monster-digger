@@ -42,6 +42,7 @@ namespace MonsterDigger.Exploration
         };
         private string RequiredDrop => requirement switch
         {
+            Lock.Ruins => "encounter/murka-frankenstein",
             Lock.Alpha => WolfForest.Victory,
             Lock.Pharaoh => Necropolis.Victory,
             _ => BossDrop
@@ -110,40 +111,32 @@ namespace MonsterDigger.Exploration
         private void RestoreProgress()
         {
             openingDelay = -1f;
+            laboratory.CancelGateReveal(gate);
+            // Old saves may already know the ruins, or have won before reaching the discovery radius.
+            if (requirement == Lock.Ruins && exploration.HasCombatDrop(RequiredDrop))
+                exploration.LearnMapPoint(Necropolis.Ruins);
             gate.Restore(HasKey);
             streaming.InvalidateNavigation();
         }
 
         private void OnCombatDropSaved(string id)
         {
-            if (id == RequiredDrop && HasKey && gate.Blocker.activeSelf)
-                openingDelay = .55f;
+            if (id != RequiredDrop || !gate.Blocker.activeSelf) return;
+            if (requirement == Lock.Ruins) exploration.LearnMapPoint(Necropolis.Ruins);
+            if (HasKey) openingDelay = 2.2f;
         }
 
         private void Update()
         {
-            if (gate == null || Time.deltaTime <= 0f) return;
-            if (requirement == Lock.Ruins && gate.Blocker.activeSelf && !gate.Playing && HasKey)
-                gate.Begin();
-            if (openingDelay >= 0f)
-            {
-                openingDelay -= Time.deltaTime;
-                if (openingDelay <= 0f)
-                {
-                    openingDelay = -1f;
-                    gate.Begin();
-                }
-            }
-
-            if (!gate.Playing) return;
-            bool blocked = gate.Blocker.activeSelf;
-            gate.Tick(Time.deltaTime, laboratory.GateImpact);
-            if (blocked != gate.Blocker.activeSelf)
-                streaming.InvalidateNavigation();
+            if (openingDelay < 0f || Time.deltaTime <= 0f) return;
+            openingDelay = Mathf.Max(0f, openingDelay - Time.deltaTime);
+            if (openingDelay == 0f && laboratory.TryRevealGate(gate))
+                openingDelay = -1f;
         }
 
         private void OnDisable()
         {
+            if (laboratory != null) laboratory.CancelGateReveal(gate);
             if (exploration == null) return;
             exploration.CombatDropSaved -= OnCombatDropSaved;
             exploration.ProgressReset -= RestoreProgress;

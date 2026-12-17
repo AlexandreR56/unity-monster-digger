@@ -254,8 +254,11 @@ Le bandeau inférieur reprend les cadres et boutons GUI-TheStone. Quatre
 pictogrammes anatomiques remplacent les titres de catégories, avec un
 cadre doré pour la sélection. Les miniatures sont calculées dans
 Blender, centrées sur la silhouette principale puis importées en
-sprites de 256 px. Les cartes reprennent le fond du sac et une bordure de rareté. Le bouton vert occupe presque toute la
-largeur du panneau. L’état du torse est montré sur la table.
+sprites de 256 px. Les cartes reprennent le fond du sac et une bordure de
+rareté. Sur les cartes des jambes, la pièce en couleur est du même côté
+que sa cible sur la table. La silhouette gris clair en miroir indique
+l’autre jambe. Le bouton vert porte le libellé REVIVE à contour noir et
+occupe presque toute la largeur du panneau. L’état du torse est montré sur la table.
 
 L’import Unity a validé 160 échantillons du clip de marche. Le test
 Play Mode a contrôlé 40 maillages skinnés dans la pose réelle du lit sur

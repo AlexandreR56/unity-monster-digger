@@ -12,7 +12,7 @@ namespace MonsterDigger.Exploration
         private const float RowHeight = 252f;
         private readonly GravediggerExploration exploration;
         private readonly TMP_FontAsset font;
-        private readonly Sprite frame;
+        private readonly Sprite frame, sword;
         private readonly ScrollRect scroll;
         private readonly RectTransform content;
         private readonly TMP_Text empty;
@@ -26,11 +26,12 @@ namespace MonsterDigger.Exploration
         }
 
         internal CompanionList(RectTransform panel, GravediggerExploration exploration, TMP_FontAsset font,
-            Sprite frame, TMP_Text total, Button pay, Button video)
+            Sprite frame, Sprite sword, TMP_Text total, Button pay, Button video)
         {
             this.exploration = exploration;
             this.font = font;
             this.frame = frame;
+            this.sword = sword;
             // The close bar extends 120 units below the stone panel.
             panel.anchorMin = new Vector2(.5f, .05f);
             panel.anchorMax = new Vector2(.5f, .95f);
@@ -43,6 +44,7 @@ namespace MonsterDigger.Exploration
             total.enableAutoSizing = false;
             total.fontSize = 48;
             total.color = Gold;
+            PowerIcon(total.transform, sword, 68, new Vector2(-152, 0));
             AnchorRecovery(pay, -146);
             AnchorRecovery(video, 146);
 
@@ -107,7 +109,7 @@ namespace MonsterDigger.Exploration
                 row.name.text = $"#{i + 1}  {part?.Family}";
                 row.health.text = $"HP  {creature.health - creature.damage}/{creature.health}";
                 row.health.color = creature.damage > 0 ? new Color(1f, .57f, .45f) : new Color(.64f, 1f, .59f);
-                row.force.text = $"Force  {creature.power}";
+                row.force.SetText("{0}", creature.power);
                 row.speed.text = $"Speed  {creature.speed}";
             }
             for (int i = index; i < rows.Count; i++) rows[i].root.gameObject.SetActive(false);
@@ -123,6 +125,7 @@ namespace MonsterDigger.Exploration
             var root = Box(content, "Companion", new Vector2(726, RowHeight - 8));
             root.anchorMin = root.anchorMax = new Vector2(.5f, 1);
             root.anchoredPosition = Vector2.down * ((index + .5f) * RowHeight);
+            PowerIcon(root, sword, 54, new Vector2(-94, -29));
             var border = Picture(root, "Portrait frame", frame, Vector2.one * 214.5f, new Vector2(-252, 0));
             border.type = Image.Type.Sliced;
             border.preserveAspect = false;
@@ -133,7 +136,7 @@ namespace MonsterDigger.Exploration
                 portrait = Picture(border.transform, "Portrait", null, Vector2.one * 196.3f),
                 name = Label(root, font, "Name", 39, new Vector2(480, 56), new Vector2(118, 90)),
                 health = Label(root, font, "Health", 47.6f, new Vector2(480, 62), new Vector2(118, 30)),
-                force = Label(root, font, "Force", 43.4f, new Vector2(480, 56), new Vector2(118, -29)),
+                force = Label(root, font, "Power", 43.4f, new Vector2(416, 56), new Vector2(150, -29)),
                 speed = Label(root, font, "Speed", 43.4f, new Vector2(480, 56), new Vector2(118, -85))
             };
             row.portrait.preserveAspect = true;

@@ -36,6 +36,10 @@ namespace MonsterDigger.Exploration
         [SerializeField] private WorldMapProgress worldMap;
         [SerializeField] private Button mapButton;
         private WorldMapView mapView;
+        private CanvasGroup menuGroup;
+        private MenuZoom menuZoom;
+        private float menuProgress;
+        private bool closingMenu;
         private bool mapGateKnown, mapGateState;
 
         private int displayedActive = -1, displayedPower = -1;
@@ -57,7 +61,43 @@ namespace MonsterDigger.Exploration
         private Vector2 footerCanvasSize;
 
         private FieldMap compass;
-        private RectTransform bossTitle;
+        private RectTransform bossTitle, bossBar, bossLife;
+
+        private void UpdateBossBar(Transform parent, float fraction)
+        {
+            if (fraction < 0f)
+            {
+                if (bossBar != null && bossBar.gameObject.activeSelf) bossBar.gameObject.SetActive(false);
+                return;
+            }
+            if (bossBar == null)
+            {
+                bossBar = WorldMapUi.Box(parent, "Boss health", new Vector2(816, 78));
+                bossBar.anchorMin = bossBar.anchorMax = new Vector2(.5f, 1f);
+                bossBar.anchoredPosition = new Vector2(16, -90);
+                var frame = WorldMapUi.Picture(bossBar, "Brass", inventoryCell, bossBar.sizeDelta);
+                frame.type = Image.Type.Sliced;
+                frame.preserveAspect = false;
+                frame.color = WorldMapUi.Gold;
+                var inset = WorldMapUi.Picture(bossBar, "Inset", null, new Vector2(786, 50));
+                inset.color = new Color(.13f,.04f,.14f);
+                var life = WorldMapUi.Picture(inset.transform, "Life", null, default);
+                life.color = new Color(.94f,.09f,.26f);
+                bossLife = life.rectTransform;
+                WorldMapUi.Stretch(bossLife);
+                var shine = WorldMapUi.Picture(bossLife, "Reflection", null, default);
+                WorldMapUi.Stretch(shine.rectTransform);
+                shine.rectTransform.anchorMin = new Vector2(0, .74f);
+                shine.color = new Color(1,1,1,.34f);
+                for (int i = 1; i < 4; i++)
+                    WorldMapUi.Picture(inset.transform, "Quarter", null, new Vector2(5, 50),
+                        new Vector2((i - 2) * 196.5f, 0)).color = inset.color;
+                WorldMapUi.Picture(bossBar, "Crown", sector.bossIcon, Vector2.one * 115, new Vector2(-408, 0));
+            }
+            if (!bossBar.gameObject.activeSelf) bossBar.gameObject.SetActive(true);
+            bossLife.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1f);
+        }
+
         private TextMeshProUGUI titleText, mapHint;
         private float guidanceAt;
         private string currentBoss;
@@ -75,12 +115,16 @@ namespace MonsterDigger.Exploration
             if (worldMap == null || sector.Laboratory == null) return;
             var parent = (RectTransform)shortcuts[4].transform.parent.parent;
             string name = sector.Laboratory.BossName;
-            bool free = !modal.activeSelf && mapView?.IsShowing != true && pause.CanOpenMenu;
-            compass?.Tick(free && name == null);
+            bool menuVisible = modal.activeSelf || mapView?.IsShowing == true;
+            bool free = !menuVisible && pause.CanOpenMenu;
+            float health = sector.Laboratory.BossHealth;
+            UpdateBossBar(parent, menuVisible ? -1f : health);
+            bool standard = name == null && health < 0f;
+            compass?.Tick(free && standard);
+            if (Wallet.gameObject.activeSelf != standard) Wallet.gameObject.SetActive(standard);
             if (currentBoss != name)
             {
                 currentBoss = name;
-                Wallet.gameObject.SetActive(name == null);
                 if (name != null)
                 {
                     if (bossTitle == null)
@@ -149,6 +193,8 @@ namespace MonsterDigger.Exploration
                     -66f / scale, 0, 108f / scale);
                 panel.anchoredPosition += Vector2.up * 60f;
             }
+            if (!modal.TryGetComponent(out menuGroup))
+                menuGroup = modal.AddComponent<CanvasGroup>();
             WorldMapUi.CloseOnBackdrop(modal.transform.Find("ScreenDim").GetComponent<Image>(), Close);
             foreach (var counter in new[] { armyPower, armyReady, armyHurt, armyRecovering })
             {
@@ -229,8 +275,16 @@ namespace MonsterDigger.Exploration
                 if (modal.activeSelf && pages[0].activeSelf) bagView?.RefreshDead();
                 refreshArmyAfter = Time.unscaledTime + .2f;
             }
-            if (modal.activeSelf && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
-                Close();
+            if (modal.activeSelf)
+            {
+                if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Close();
+                if (closingMenu || menuProgress < 1f)
+                {
+                    float speed = closingMenu ? -5.5f : 4.4f;
+                    SetMenuProgress(Mathf.Clamp01(menuProgress + Time.unscaledDeltaTime * speed));
+                    if (closingMenu && menuProgress <= 0f) HideMenu();
+                }
+            }
         }
 
         [SerializeField] private Texture2D anatomyMask;
@@ -257,18 +311,20 @@ namespace MonsterDigger.Exploration
             {
                 discovery = WorldMapUi.Box(laboratoryDirection.transform.parent, "Part location", new Vector2(230, 300));
                 discovery.anchorMin = discovery.anchorMax = new Vector2(1f, ExcavationSite.RewardViewportHeight);
-                discovery.anchoredPosition = new Vector2(-133f, -12f);
+                discovery.anchoredPosition = new Vector2(-151f, -12f);
                 var card = WorldMapUi.Picture(discovery, "Inset", inventoryCell, new Vector2(215, 255));
                 card.type = Image.Type.Sliced;
                 card.preserveAspect = false;
                 card.color = new Color(.29f,.22f,.37f,.94f);
-                quality = WorldMapUi.Label(discovery.parent, gold.font, "Quality", 66, new Vector2(525, 94), Vector2.zero);
+                quality = WorldMapUi.Label(discovery.parent, gold.font, "Quality", 82.5f, new Vector2(656.25f, 118), Vector2.zero);
                 quality.rectTransform.anchorMin = quality.rectTransform.anchorMax =
                     new Vector2(ExcavationSite.RewardViewportX, ExcavationSite.RewardViewportHeight - .121f);
-                WorldMapUi.OutlineProgress(quality);
+                quality.fontMaterial.EnableKeyword("OUTLINE_ON");
+                quality.outlineColor = new Color32(255, 255, 255, 255);
+                quality.outlineWidth = .16f;
                 quality.enableAutoSizing = true;
-                quality.fontSizeMin = 43;
-                quality.fontSizeMax = 66;
+                quality.fontSizeMin = 53.75f;
+                quality.fontSizeMax = 82.5f;
                 for (int i = 0; i < diagram.Length; i++)
                 {
                     Vector2 center = i switch
@@ -302,11 +358,12 @@ namespace MonsterDigger.Exploration
             }
             revealAge += Time.deltaTime;
             float pop = Mathf.Clamp01(revealAge / .29f);
-            discovery.localScale = Vector3.one * (Mathf.SmoothStep(.6f,1f,pop) + .21f * Mathf.Sin(Mathf.PI * pop));
-            quality.rectTransform.localScale = discovery.localScale;
+            float reveal = Mathf.SmoothStep(.6f, 1f, pop) + .21f * Mathf.Sin(Mathf.PI * pop);
+            discovery.localScale = Vector3.one * (1.15f * reveal);
+            quality.rectTransform.localScale = Vector3.one * reveal;
             var selected = diagram[(int)site.Anatomy.Slot];
             selected.color = site.FindColor;
-            selected.transform.localScale = Vector3.one * (1.14f + .11f * Mathf.Sin(revealAge * 9f));
+            selected.transform.localScale = Vector3.one * (1.055f + .055f * Mathf.Sin(revealAge * 9f));
         }
 
         private void LateUpdate()
@@ -320,7 +377,7 @@ namespace MonsterDigger.Exploration
             {
                 bagHighlight = Mathf.Max(0f, bagHighlight - Time.deltaTime);
                 float amount = Mathf.Sin(Mathf.PI * Mathf.Clamp01(bagHighlight / .48f));
-                bag.rectTransform.localScale = bagScale * (1f + .27f * amount);
+                bag.rectTransform.localScale = bagScale * (1f + .42f * amount);
             }
             UpdateGroundGuide();
         }
@@ -427,7 +484,7 @@ namespace MonsterDigger.Exploration
 
         private void OpenMap()
         {
-            if (!worldMap.CanOpen || !pause.CanOpenMenu)
+            if (!isActiveAndEnabled || !worldMap.CanOpen || !pause.CanOpenMenu)
                 return;
             if (mapView == null)
                 mapView = WorldMapView.Create(transform, worldMap);
@@ -437,7 +494,7 @@ namespace MonsterDigger.Exploration
             joystick.CancelInput();
             try
             {
-                mapView.Open(() => pause.CloseMenu(this));
+                mapView.Open((RectTransform)mapButton.transform, () => pause.CloseMenu(this));
             }
             catch
             {
@@ -451,7 +508,7 @@ namespace MonsterDigger.Exploration
 
         private void Open(int page)
         {
-            if (!pause.TryOpenMenu(this))
+            if (!isActiveAndEnabled || exploration.Suspended || !pause.TryOpenMenu(this))
                 return;
             joystick.CancelInput();
             for (int i = 0; i < pages.Length; i++)
@@ -467,17 +524,35 @@ namespace MonsterDigger.Exploration
             else if (page == 1)
             {
                 companions ??= new CompanionList((RectTransform)pages[1].transform, exploration, gold.font,
-                    inventoryCell, armyPower, payRecovery, rewardedRecovery);
+                    inventoryCell, sector.forceSprite, armyPower, payRecovery, rewardedRecovery);
                 RefreshArmy();
                 companions.Refresh(true);
             }
+            closingMenu = false;
+            menuZoom = new MenuZoom((RectTransform)pages[page].transform, (RectTransform)shortcuts[page].transform);
+            SetMenuProgress(0f);
+        }
+
+        private void SetMenuProgress(float progress)
+        {
+            menuProgress = progress;
+            menuZoom.Apply(progress);
+            menuGroup.alpha = Mathf.Clamp01(progress * 2f);
+            menuGroup.interactable = !closingMenu && progress >= 1f;
         }
 
         private void Close()
         {
-            if (!modal.activeSelf)
-                return;
+            if (!modal.activeSelf || closingMenu) return;
+            closingMenu = true;
+            menuGroup.interactable = false;
+        }
+
+        private void HideMenu()
+        {
+            if (!modal.activeSelf) return;
             modal.SetActive(false);
+            menuZoom.Apply(1f);
             SaveAudio();
             pause.CloseMenu(this);
         }
@@ -516,7 +591,7 @@ namespace MonsterDigger.Exploration
             displayedActive = active;
             displayedPower = power;
             armyNumber.SetText("{0}/{1}", active, exploration.ArmyLimit);
-            armyPower.SetText("Total Force {0}", power);
+            armyPower.SetText("Total  {0}", power);
         }
 
         private void RefreshGold()
@@ -567,7 +642,7 @@ namespace MonsterDigger.Exploration
         private void OnDisable()
         {
             mapView?.HideImmediately();
-            Close();
+            HideMenu();
             bagHighlight = 0f;
             bag.rectTransform.localScale = bagScale;
             if (groundArrow != null) groundArrow.enabled = false;

@@ -872,7 +872,7 @@ namespace MonsterDigger.Editor
             previous.transform.Find("Icon").GetComponent<Image>().sprite = Picto("Arrow_Prev");
             next.transform.Find("Icon").GetComponent<Image>().sprite = Picto("Arrow_Next");
 
-            var power = Stat(lower, font, "Power", Item("Sword_A"), .178f, 32, new Color(1f, .58f, .32f));
+            var power = Stat(lower, font, "Power", PowerSword, .178f, 32, new Color(1f, .58f, .32f));
             var speed = Stat(lower, font, "Speed", Picto("Arrow_Next"), .5f, 22, new Color(.55f, .88f, 1f), true);
             var health = Stat(lower, font, "Health", Picto("Heart"), .822f, 70, new Color(.67f, 1f, .37f));
             var revive = LabelButton(lower, "REVIVE", "Green", new Vector2(.5f, .129f), new Vector2(790, 160), 61);

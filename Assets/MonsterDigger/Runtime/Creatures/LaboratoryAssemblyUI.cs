@@ -53,7 +53,7 @@ namespace MonsterDigger.Creatures
             var stat = Box(lower, "Power", new Vector2(240, 90));
             stat.anchorMin = stat.anchorMax = new Vector2(.5f,.322f);
             var sword = power.transform.Find("Power icon").GetComponent<Image>().sprite;
-            Picture(stat,"Power",sword,Vector2.one*94,new Vector2(-61,0));
+            PowerIcon(stat, sword, 94, new Vector2(-61, 0));
             forceText = Label(stat,font,"0",69,new Vector2(140,90),new Vector2(46,0));
             forceText.color = Gold;
             OutlineProgress(forceText);
@@ -99,6 +99,8 @@ namespace MonsterDigger.Creatures
             caption.margin = Vector4.zero;
             caption.fontSize = 63;
             caption.alignment = TextAlignmentOptions.Center;
+            caption.fontMaterial.EnableKeyword("OUTLINE_ON");
+            OutlineProgress(caption);
             var bolt = (RectTransform)face.Find("Revive lightning");
             bolt.sizeDelta = Vector2.one * 71;
             bolt.anchoredPosition = new Vector2(-128,-5);
@@ -339,13 +341,8 @@ namespace MonsterDigger.Creatures
                 revivalPowerGroup = root.GetComponent<CanvasGroup>();
                 revivalPowerGroup.ignoreParentGroups = true;
                 revivalPowerGroup.blocksRaycasts = revivalPowerGroup.interactable = false;
-                var sword = new GameObject("Power sword", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                sword.rectTransform.SetParent(rect, false);
-                sword.rectTransform.anchoredPosition = new Vector2(-70f, 0f);
-                sword.rectTransform.sizeDelta = new Vector2(108f, 108f);
-                sword.sprite = power.transform.Find("Power icon").GetComponent<Image>().sprite;
-                sword.preserveAspect = true;
-                sword.raycastTarget = false;
+                var sword = power.transform.Find("Power icon").GetComponent<Image>().sprite;
+                PowerIcon(rect, sword, 108, new Vector2(-70, 0));
                 var valueLabel = new GameObject("Power value", typeof(RectTransform), typeof(TextMeshProUGUI));
                 var valueRect = (RectTransform)valueLabel.transform;
                 valueRect.SetParent(rect, false);

@@ -73,7 +73,7 @@ namespace MonsterDigger.WorldMap
             var needle = WorldMapUi.Picture(root,"North star",null,new Vector2(12,12),new Vector2(0,145));
             needle.color = WorldMapUi.Gold;
             needle.transform.localRotation = Quaternion.Euler(0,0,45);
-            player = WorldMapUi.Picture(root,"Here",art.player,Vector2.one*54).rectTransform;
+            player = WorldMapUi.Picture(root,"Here",art.player,Vector2.one*67.5f).rectTransform;
         }
 
         internal void Dispose() { Object.Destroy(terrain); Object.Destroy(rim); }
@@ -115,8 +115,8 @@ namespace MonsterDigger.WorldMap
                 }
                 while (markers.Count < area.landmarks.Length)
                 {
-                    markers.Add(WorldMapUi.Picture(root,"Landmark",art.waystone,Vector2.one*37.2f));
-                    var label = WorldMapUi.Label(root,art.font,"Unexplored",32,new Vector2(36,41),default);
+                    markers.Add(WorldMapUi.Picture(root,"Landmark",art.waystone,Vector2.one*46.5f));
+                    var label = WorldMapUi.Label(root,art.font,"Unexplored",40,new Vector2(45,51.25f),default);
                     label.text = "?";
                     label.outlineWidth = .4f;
                     label.color = WorldMapUi.Gold;

@@ -1,12 +1,20 @@
 # État courant
 
+- EverMaker démarre automatiquement sur mobile. Les clés Android sont hors Git. Voir le [dossier technique](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité). Les [boss](../docs/ARMY_V1.md) ont une jauge fixe dans le HUD et leur victoire déclenche la caméra de la porte. Les deux tombes de [Murka](../docs/MURKA.md) ont été déplacées avec leurs marqueurs.
+
+- Les menus du bas se déploient depuis leur bouton et s’y replient. Le [sac](../docs/EXPLORATION.md) affiche quatre colonnes de pièces détourées et son compteur plein pulse à 142 %. Au [laboratoire](../docs/CREATURE_ASSEMBLY.md), la jambe opposée apparaît en gris clair sur les cartes disponibles et REVIVE a un contour noir. La [carte](../docs/WORLD_MAP.md) affiche le nom suivi du pourcentage et un bouton vert TELEPORT.
+
+- Les [tombes collectives](../docs/ARMY_V1.md) prêtes à ouvrir brillent en doré à proximité. Le laboratoire, les compagnons, les tombes et les arènes utilisent la même épée pour la puissance. La silhouette de collecte est agrandie de 15 % avec une pulsation plus légère du membre sélectionné.
+
+- La pièce ramassée et sa rareté sont centrées horizontalement. Le libellé à contour blanc utilise une taille maximale de 82,5. Les [repères des cartes](../docs/WORLD_MAP.md) ont grandi de 25 %. Le contour noir de l’alerte ennemie est réglé à 0,42.
+
 - [Fouilles et rives](../docs/WORLD_POLISH.md) dans Main et les quatre scènes additives. Après régénération, relancer **Tools / Monster Digger / Bake trail finds and rocky shores**. Les 95 sites incluent 22 fouilles en forêt.
 
 - La flèche jaune au sol pointe vers le laboratoire ou la première porte à 40 % d’opacité. Sa base se situe à 1,18 m du joueur et sa longueur varie de 0,80 à 0,98 m en pleine pulsation. La main du tutoriel utilise un contour noir commun au labo et à la carte. Les alertes de détection ont également un contour noir. Au labo, toucher une carte pose ou remplace la pièce. Le glisser-déposer reste disponible et toucher un membre sur le lit le rend à la réserve.
 
 - Dans Main, **GameManager → Gravedigger Exploration → World Testing → Unlock All Gates** permet de tester les cinq passages et les voyages dans l’éditeur. Voir [carte](../docs/WORLD_MAP.md). Le [fantôme de Luma](../docs/WORLD_POLISH.md) donne deux pièces avec une minute de délai enregistrée dans le portefeuille. Les deux flèches du laboratoire utilisent des rectangles de 114 unités, indépendants du rebond tactile.
 
-- [Laboratoire](../docs/CREATURE_ASSEMBLY.md) en vue rapprochée, cartes de rareté du sac, main de tutoriel et deux offres vidéo individuelles au maximum. Chaque carte donne le membre choisi et a son propre délai de dix minutes. Le [marchand](../docs/MERCHANT_V1.md) propose des membres épiques à 50 pièces et légendaires à 100 sur les cases au niveau maximal. La rareté apparaît sous le membre à la collecte. Le [sac des compagnons morts](../docs/ARMY_V1.md) passe par FullscreenAds. Les identifiants rewarded Android et iOS manquent dans EverMakerSettings. Les soins à Luma rendent 100 % des PV maximaux en 120 s de jeu. Les [coffres](../docs/WORLD_MAP.md) sont solides et accessibles en solo.
+- [Laboratoire](../docs/CREATURE_ASSEMBLY.md) en vue rapprochée, cartes de rareté du sac, main de tutoriel et deux offres vidéo individuelles au maximum. Chaque carte donne le membre choisi et a son propre délai de dix minutes. Le [marchand](../docs/MERCHANT_V1.md) propose des membres épiques à 50 pièces et légendaires à 100 sur les cases au niveau maximal. La rareté apparaît sous le membre à la collecte. Le [sac des compagnons morts](../docs/ARMY_V1.md) passe par FullscreenAds. Les unités Android sont configurées localement. Les unités iOS restent vides. Les soins à Luma rendent 100 % des PV maximaux en 120 s de jeu. Les [coffres](../docs/WORLD_MAP.md) sont solides et accessibles en solo.
 
 - Les [quatre arènes](../docs/ARMY_V1.md) utilisent la présentation commune de LaboratoryController et les attaques de BossPulse. Le bouton de carte garde le voyage. La boussole en haut à gauche s’agrandit au toucher. Les découvertes passent par les identifiants persistants de carte.
 - Chaque zone jouable contient trois coffres. Sept cercueils latéraux utilisent MonumentalTomb. Les nouveaux reçus commencent par `trails/`. Dans Unity, `ArenaAuthoring.Bake` réapplique les panneaux, le matériau des coffres, la cour de Murka et le catalogue Command puis appelle `TreasureAuthoring.Bake` pour les récompenses et les repères. Ces outils réécrivent les scènes enregistrées, à exécuter hors Play Mode sur des scènes sauvegardées.
@@ -325,8 +333,7 @@
   [Procédure du lot](../docs/PRODUCTION_3D.md#lot-séquentiel-du-cimetière)
 - Brototo héberge le joystick, la locomotion, les animations, le portefeuille,
   les réglages, le Daily Reward et l’adaptateur de publicités existant.
-- EverMaker et ses fournisseurs sont installés. Leur configuration de production
-  sera décidée séparément.
+- Voir la [configuration Android locale](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) pour EverMaker.
 - La [recette](../docs/DEV_HANDOFF.md), le [pipeline 3D](../docs/PRODUCTION_3D.md)
   et l’[inventaire du transfert](../docs/TECHNICAL_DESIGN.md) décrivent la base.
 - Compilation Unity et Android Player réussie. Recette Play Mode réussie pour

@@ -11,6 +11,8 @@ namespace MonsterDigger.Exploration
     {
         private readonly GravediggerExploration exploration;
         private readonly RectTransform panel;
+        private readonly ScrollRect grid;
+        private readonly float panelScale;
         private readonly Sprite frame, button, trash;
         private readonly TMP_Text hint, deadLabel, action;
         private readonly Image portrait, body, strip;
@@ -82,11 +84,25 @@ namespace MonsterDigger.Exploration
         {
             this.exploration = exploration;
             this.panel = panel;
+            panelScale = panel.localScale.x;
+            var viewport = Rect("Bag viewport", panel, 0, 0);
+            viewport.gameObject.AddComponent<Image>().color = Color.clear;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            grid = viewport.gameObject.AddComponent<ScrollRect>();
+            grid.horizontal = false;
+            grid.movementType = ScrollRect.MovementType.Clamped;
+            grid.scrollSensitivity = 55;
+            grid.viewport = viewport;
+            grid.content = Rect("Bag rows", viewport, 0, 0);
+            grid.content.anchorMin = Vector2.up;
+            grid.content.anchorMax = Vector2.one;
+            grid.content.pivot = new Vector2(.5f, 1f);
             this.frame = frame;
             this.button = button;
             this.trash = trash;
             hint = Rect("Discard hint", panel, 710, 72).gameObject.AddComponent<TextMeshProUGUI>();
-            hint.rectTransform.anchoredPosition = new Vector2(0, -323);
+            hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(.5f, 0);
+            hint.rectTransform.anchoredPosition = new Vector2(0, 46);
             hint.font = font;
             hint.fontSize = 32;
             hint.enableAutoSizing = true;
@@ -98,7 +114,8 @@ namespace MonsterDigger.Exploration
             strip = Picture("Fallen",panel,frame,0);
             strip.type = Image.Type.Sliced;
             strip.rectTransform.sizeDelta = new Vector2(780,144);
-            strip.rectTransform.anchoredPosition = new Vector2(0,-222);
+            strip.rectTransform.anchorMin = strip.rectTransform.anchorMax = new Vector2(.5f, 0);
+            strip.rectTransform.anchoredPosition = new Vector2(0, 151);
             strip.color = new Color(.17f,.09f,.23f);
             body = Picture("Body",strip.transform,null,88);
             portrait = Picture("Head",strip.transform,null,80);
@@ -151,13 +168,22 @@ namespace MonsterDigger.Exploration
             chosen = null;
             if (hasDead) RefreshDead();
             int capacity = Mathf.Max(exploration.BagCapacity, exploration.CarriedCount);
-            int columns = capacity <= 10 ? 5 : 6;
+            const int columns = 4;
             int rows = Mathf.CeilToInt(capacity / (float)columns);
-            float availableWidth = ((RectTransform)panel.parent).rect.width / panel.localScale.x - 78f;
-            float pitch = Mathf.Min(availableWidth / columns, (hasDead ? 425f : 550f) / rows, 185f);
-            float cellSize = pitch - 10f;
+            Vector2 available = ((RectTransform)panel.parent).rect.size / panelScale;
+            float pitch = Mathf.Min((available.x - 106f) / columns, 236f);
+            float cellSize = pitch - 12f;
             float pictureSize = cellSize - 2f * BorderThickness;
-            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(hasDead ? 816f : 0,columns * pitch + 44f));
+            float bottom = hasDead ? 236f : 82f;
+            const float top = 120f;
+            float height = Mathf.Min(rows * pitch + top + bottom, available.y - 330f);
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, columns * pitch + 58f);
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            Stretch(grid.viewport, new Vector2(22, bottom), new Vector2(-22, -top));
+            grid.StopMovement();
+            grid.content.sizeDelta = new Vector2(0, rows * pitch);
+            grid.content.anchoredPosition = Vector2.zero;
+            grid.vertical = rows * pitch > height - top - bottom + .1f;
             while (slots.Count < capacity) slots.Add(CreateSlot());
             for (int i = 0; i < slots.Count; i++)
             {
@@ -165,7 +191,7 @@ namespace MonsterDigger.Exploration
                 slot.cell.gameObject.SetActive(i < capacity);
                 if (i >= capacity) continue;
                 slot.cell.rectTransform.anchoredPosition = new Vector2(
-                    (i % columns - (columns - 1) * .5f) * pitch, (hasDead ? 79f : 12f) + ((rows - 1) * .5f - i / columns) * pitch);
+                    (i % columns - (columns - 1) * .5f) * pitch, -(i / columns + .5f) * pitch);
                 slot.cell.rectTransform.sizeDelta = Vector2.one * cellSize;
                 slot.picture.rectTransform.sizeDelta = Vector2.one * pictureSize;
                 slot.discard.image.rectTransform.anchoredPosition = new Vector2(cellSize * .36f, -cellSize * .36f);
@@ -176,7 +202,8 @@ namespace MonsterDigger.Exploration
         private Slot CreateSlot()
         {
             var slot = new Slot();
-            slot.cell = Picture("Part", panel, frame, 205);
+            slot.cell = Picture("Part", grid.content, frame, 205);
+            slot.cell.rectTransform.anchorMin = slot.cell.rectTransform.anchorMax = new Vector2(.5f, 1);
             slot.cell.type = Image.Type.Sliced;
             slot.background = Picture("Background", slot.cell.transform, frame, 0);
             slot.background.type = Image.Type.Sliced;
@@ -186,6 +213,7 @@ namespace MonsterDigger.Exploration
             slot.background.rectTransform.offsetMax = Vector2.one * -BorderThickness;
             slot.picture = Picture("Illustration", slot.cell.transform, null, 194);
             slot.picture.preserveAspect = true;
+            OutlinePart(slot.picture);
             var face = Picture("Discard", slot.cell.transform, button, 64);
             face.type = Image.Type.Sliced;
             face.color = new Color(1f, .48f, .46f);

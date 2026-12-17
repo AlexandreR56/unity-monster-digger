@@ -346,6 +346,23 @@ namespace MonsterDigger.Exploration
             shade.raycastTarget = false;
         }
 
+        internal void TreasureGlint(Bounds lid)
+        {
+            Vector3 point = lid.center + Vector3.up * lid.extents.y;
+            point.x += Random.Range(-.8f, .8f) * lid.extents.x;
+            point.z += Random.Range(-.8f, .8f) * lid.extents.z;
+            Emit(sparks, point, 3, new Color(1f, .72f, .06f), Vector3.up * .86f, 1.9f);
+            sparks.Emit(new ParticleSystem.EmitParams
+            {
+                position = point,
+                velocity = Vector3.up * 1.96f,
+                startColor = new Color(1f, .92f, .44f),
+                rotation = 45f,
+                startSize = .16f,
+                startLifetime = .52f
+            }, 1);
+        }
+
         internal void MapReveal() => Play(discoverySound, 1.15f, .52f);
 
         internal void ConfirmDestination() => Play(pickupSound, 1.22f, .24f);

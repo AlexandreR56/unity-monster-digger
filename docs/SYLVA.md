@@ -66,7 +66,7 @@ Windows 11, Unity 6000.5.3f1 en batch avec rendu. Scène de départ Main. Les es
 | Découverte | Éclaireur vaincu, tête Werewolf déterrée puis ramassée après reprise, dépôt au laboratoire et placement sur la table. Les six maillages du rig hybride tête de garou et corps squelette sont présents. |
 | Récompenses | Groupe faible refusé au reliquaire, ouverture avec trois compagnons rétablis et avec six. Deux gardiens vaincus, coffre de 115 pièces payé une seule fois. Retraite de l’arène, retour, défaite de Varko et pont praticable après ouverture. |
 | Reprise | Restauration de Sylva, du reliquaire, du boss, du coffre et du portail. Rejet de la seconde attribution pour le coffre et le boss. Deux déchargements et rechargements supplémentaires avec une seule forêt, un seul joueur et un effectif inchangé. |
-| Android | Compilation des scripts joueur réussie en configuration standard et avec BROTOTO_ENABLE_EVERMAKER dans la copie ciblant Android. Aucun APK produit. |
+| Android | Compilation des scripts joueur réussie dans la copie ciblant Android. Aucun APK produit. |
 | Console | Pas d’erreur C# finale de Sylva. Une exception de l’indexeur UnityEditor.Search.SearchInit.IndexationOnStartup se produit lors du passage en lecture dans la copie de recette. Elle est distincte des contrôles du jeu. Avertissements de dépréciation de packages et d’outils éditeur. |
 | Sources | Vérification des six SHA-256, du canal alpha de la planche, répétitions 2×2 et 4×4 et inspection de captures portrait. Les motifs de sol restent issus des originaux. |
 

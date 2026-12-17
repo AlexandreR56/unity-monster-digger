@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dependencies>
+    <androidPackages>
+        <!-- Ensure that Resolver doesn't inadvertently pull the latest Play Services Ads' SDK that we haven't certified against. -->
+        <androidPackage spec="com.applovin.mediation:google-adapter:[25.5.0.0]" />
+        <androidPackage spec="com.google.android.ump:user-messaging-platform:4.0.0" />
+    </androidPackages>
+</dependencies>

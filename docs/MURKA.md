@@ -91,3 +91,9 @@ disque de combat. Les arbres morts et les rochers qui prolongent les berges
 sont des variantes des modèles du cimetière. Les ouvertures des deux ponts
 restent dégagées. La cour, les nouveaux coffres et les deux cercueils sont
 installés par `ArenaAuthoring.Bake` après la génération du marécage.
+
+La défaite de Frankenstein révèle la porte en ruine sans exiger d’approche
+supplémentaire. Une ancienne sauvegarde qui connaissait déjà cette porte
+conserve son accès. Les tombes Marsh light et East shore sont placées
+respectivement en (−13,3 m, 104,7 m) et (18,65 m, 103,7 m) pour dégager
+les indications de puissance devant le couvercle.

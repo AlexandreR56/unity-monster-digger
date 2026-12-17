@@ -64,6 +64,7 @@ namespace MonsterDigger.Editor
             Reference(data, "hitBurst", effects[1]);
             Reference(data, "soulBurst", effects[2]);
             Reference(data, "dangerIcon", icons[1]);
+            Reference(data, "forceSprite", ExplorationHudAuthoring.PowerSword);
             Reference(data, "bossIcon", icons[4]);
             Reference(data, "tombLid", PlaceTomb(map));
             Reference(data, "tombReward", Part("Demon", AnatomicalSlot.Head));

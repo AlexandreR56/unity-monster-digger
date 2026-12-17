@@ -72,17 +72,8 @@ namespace MonsterDigger.Foundation
             ValidateAssets(scene.GetRootGameObjects());
             Require(EditorBuildSettings.scenes.Length > 0 && EditorBuildSettings.scenes[0].enabled
                 && EditorBuildSettings.scenes[0].path == MonsterDigger.Editor.CemeteryGroundAuthoring.ScenePath, "Exploration entry scene");
-            foreach (var setting in Resources.LoadAll<EverMakerSDK.EverMakerSettings>(""))
-            {
-                Require(string.IsNullOrEmpty(setting.androidBannerAdunit) &&
-                        string.IsNullOrEmpty(setting.androidInterstitialAdunit) &&
-                        string.IsNullOrEmpty(setting.androidRewardedAdunit) &&
-                        string.IsNullOrEmpty(setting.iosBannerAdunit) &&
-                        string.IsNullOrEmpty(setting.iosInterstitialAdunit) &&
-                        string.IsNullOrEmpty(setting.iosRewardedAdunit) &&
-                        string.IsNullOrEmpty(setting.androidMmpKey) &&
-                        string.IsNullOrEmpty(setting.iosMmpKey), "Publisher configuration is empty");
-            }
+            Require(Resources.Load<EverMakerSDK.EverMakerSettings>("EverMakerSettings") != null,
+                "EverMaker settings template");
             SessionState.SetBool(ActiveKey, true);
             SessionState.SetBool(ExitKey, Application.isBatchMode);
             SessionState.SetString(ResultKey, "Play Mode did not report a result.");
@@ -112,8 +103,6 @@ namespace MonsterDigger.Foundation
                 options = ScriptCompilationOptions.None
             };
             CompileAndroid(settings, "Library/FoundationAndroidScripts");
-            settings.extraScriptingDefines = new[] { "BROTOTO_ENABLE_EVERMAKER" };
-            CompileAndroid(settings, "Library/FoundationAndroidScriptsEverMaker");
         }
 
         private static void CompileAndroid(ScriptCompilationSettings settings, string folder)

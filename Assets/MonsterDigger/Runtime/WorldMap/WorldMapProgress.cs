@@ -51,12 +51,6 @@ namespace MonsterDigger.WorldMap
             (from.access == WorldMapCatalog.Access.NorthGate && to.id == CemeteryRoyalCrossing.DestinationId &&
                 CemeteryRoyalCrossing.Unlocked(exploration));
 
-        internal string UnlockHint(Territory territory) =>
-            territory.access == WorldMapCatalog.Access.Planned &&
-                territory.id == "infernal-lands" && exploration.HasCombatDrop(WolfForest.Victory)
-                ? "Path unlocked · Coming soon"
-                : territory.unlockHint;
-
         internal bool IsKnown(Territory territory)
         {
             if (territory.access is WorldMapCatalog.Access.StartingTerritory or WorldMapCatalog.Access.NorthGate ||

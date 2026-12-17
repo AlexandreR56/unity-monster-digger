@@ -16,6 +16,9 @@ namespace MonsterDigger.Creatures
         private readonly int requiredPower;
         private readonly float workerRadius;
         private readonly BodyPartDefinition[] rewards;
+        private readonly Renderer lidRenderer;
+        private readonly (Outline effect, Color rest)[] outlines;
+        private float sparkleDelay;
         private readonly Vector3 lidRest;
         private readonly float lidGroundOffset;
         private readonly List<CreatureArmy.Member> workers = new();
@@ -43,7 +46,12 @@ namespace MonsterDigger.Creatures
             display = new GroundPower(sector, lid.parent, spot,
                 requiredPower > 0 ? requiredPower : sector.requiredWorkers, requiredPower <= 0);
             lidRest = lid.localPosition;
-            float lowering = lid.parent.position.y + .018f - lid.GetComponent<Renderer>().bounds.min.y;
+            lidRenderer = lid.GetComponent<Renderer>();
+            var halves = lid.parent.GetComponentsInChildren<Outline>(true);
+            outlines = new (Outline, Color)[halves.Length];
+            for (int i = 0; i < halves.Length; i++)
+                outlines[i] = (halves[i], halves[i].OutlineColor);
+            float lowering = lid.parent.position.y + .018f - lidRenderer.bounds.min.y;
             lidGroundOffset = lid.parent.InverseTransformVector(Vector3.up * lowering).y;
             Reset();
         }
@@ -55,7 +63,7 @@ namespace MonsterDigger.Creatures
                 opened &= exploration.HasCombatDrop(DropId(i));
             progress = opened ? 1f : 0f;
             workers.Clear();
-            canPush = false;
+            SetPushReady(false);
             ShowPower(false, 0);
             MoveLid();
         }
@@ -79,9 +87,9 @@ namespace MonsterDigger.Creatures
                 }
             }
 
-            canPush = requiredPower > 0
+            SetPushReady(requiredPower > 0
                 ? workers.Count > 0 && power >= requiredPower
-                : workers.Count >= sector.requiredWorkers;
+                : workers.Count >= sector.requiredWorkers);
             ShowPower(near, requiredPower > 0 ? power : workers.Count);
             bool pushing = canPush;
             for (int i = 0; pushing && i < workers.Count; i++)
@@ -101,14 +109,33 @@ namespace MonsterDigger.Creatures
                     opened = false;
                     break;
                 }
-                if (opened) ShowPower(false, 0);
                 if (opened)
+                {
+                    SetPushReady(false);
+                    ShowPower(false, 0);
                     combat.Play(sector.gateBurst,
                         new Vector3(lid.position.x, root.position.y + .08f, lid.position.z), sector.gateClip);
+                }
                 else
                     progress = .92f;
             }
             MoveLid();
+            if (!canPush) return;
+            sparkleDelay -= dt;
+            if (sparkleDelay <= 0f)
+            {
+                exploration.TreasureGlint(lidRenderer.bounds);
+                sparkleDelay = .18f;
+            }
+        }
+
+        private void SetPushReady(bool ready)
+        {
+            if (canPush == ready) return;
+            canPush = ready;
+            sparkleDelay = 0f;
+            foreach (var (effect, rest) in outlines)
+                effect.OutlineColor = ready ? new Color(1f, .73f, .08f) : rest;
         }
 
         internal bool Assign(CreatureArmy.Member member, ref Vector3 goal, float dt, out bool pushing)

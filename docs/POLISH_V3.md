@@ -109,8 +109,7 @@ avec une réutilisation de MagicCombine pour la charge et la décharge.
   pièces et 160 échantillons de déformation. Le contrôle de réanimation
   vérifie la continuité du rig, l’unicité de la validation, la restauration
   du snapshot isolé et l’interruption pendant la décharge ou la sortie.
-- Unity a compilé les scripts Player Android avec la configuration par
-  défaut et avec `BROTOTO_ENABLE_EVERMAKER`.
+- Unity a compilé les scripts Player Android avec les deux configurations historiques.
 - La [vidéo de la boucle complète](../Temp-agent/PolishV3-Delivery/Gameplay-Polish-V3.mp4)
   dure 61,46 s. Le Gameplay Recorder Brototo a enregistré en continu les
   commandes simulées, six détections et fouilles, le dépôt, l’assemblage

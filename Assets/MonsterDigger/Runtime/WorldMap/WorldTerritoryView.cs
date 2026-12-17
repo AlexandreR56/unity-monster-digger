@@ -80,7 +80,7 @@ namespace MonsterDigger.WorldMap
                     _ => art.crown
                 };
                 if (icon == null) continue;
-                var image = WorldMapUi.Picture(markers, point.title, icon, Vector2.one * 62.4f,
+                var image = WorldMapUi.Picture(markers, point.title, icon, Vector2.one * 78f,
                     territory.Project(point.world) - territory.position);
                 points.Add((point, image));
             }

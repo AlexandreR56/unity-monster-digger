@@ -1,4 +1,5 @@
 using TMPro;
+using static MonsterDigger.WorldMap.WorldMapUi;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -12,7 +13,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] private TMP_Text count;
         private BodyPartDefinition definition;
         private bool available;
-        private Image rim, background;
+        private Image rim, background, otherLeg;
 
         internal void Layout(Sprite frame, float size)
         {
@@ -27,6 +28,7 @@ namespace MonsterDigger.Creatures
             background.preserveAspect = false;
             image.rectTransform.sizeDelta = Vector2.one * (size - 24);
             image.rectTransform.anchoredPosition = Vector2.zero;
+            OutlinePart(image);
             var badge = (RectTransform)count.transform.parent;
             badge.localScale = Vector3.one * 1.04f;
             count.color = Color.black;
@@ -45,11 +47,40 @@ namespace MonsterDigger.Creatures
             definition = part;
             available = unlimited || quantity > 0;
             image.sprite = part.Icon;
+            PositionLeg(part);
             rim.color = available ? part.RarityColor : new Color(.41f,.34f,.49f);
             background.color = available ? new Color32(248,248,248,255) : new Color32(66,50,80,255);
             image.color = available ? Color.white : new Color(.75f,.74f,.79f,.46f);
             count.transform.parent.gameObject.SetActive(unlimited || quantity > 1);
             count.text = unlimited ? (count.font.HasCharacter('∞', true) ? "∞" : "+") : $"x{quantity}";
+        }
+
+        private void PositionLeg(BodyPartDefinition part)
+        {
+            bool leg = available && part.Slot is (AnatomicalSlot.LeftLeg or AnatomicalSlot.RightLeg);
+            if (otherLeg != null) otherLeg.gameObject.SetActive(leg);
+            var rect = image.rectTransform;
+            if (!leg)
+            {
+                rect.anchoredPosition = Vector2.zero;
+                rect.localScale = Vector3.one;
+                return;
+            }
+
+            // Match the front-facing body on the table. The creature's left is on screen right.
+            if (otherLeg == null)
+            {
+                otherLeg = Picture(rect.parent, "Opposite leg", part.Icon, rect.sizeDelta);
+                otherLeg.transform.SetSiblingIndex(rect.GetSiblingIndex());
+                // Composite through the sprite alpha over the light inset, without a stencil mask.
+                otherLeg.color = new Color(0f, 0f, .08f, .21f);
+            }
+            float side = part.Slot == AnatomicalSlot.LeftLeg ? 1f : -1f;
+            rect.anchoredPosition = Vector2.right * (side * rect.sizeDelta.x * .195f);
+            rect.localScale = Vector3.one * .94f;
+            otherLeg.sprite = part.Icon;
+            otherLeg.rectTransform.anchoredPosition = -rect.anchoredPosition;
+            otherLeg.rectTransform.localScale = new Vector3(-.94f, .94f, 1f);
         }
 
         public void OnPointerClick(PointerEventData eventData)

@@ -273,14 +273,14 @@ MonoBehaviour:
       discoveryEncounter: trails/3/Marsh light
       kind: 3
       icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
-      world: {x: -17, y: 0, z: 109}
+      world: {x: -13.3, y: 0, z: 104.7}
       radius: 4.4
     - id: trails/3/East shore
       title: Tomb
       discoveryEncounter: trails/3/East shore
       kind: 3
       icon: {fileID: 21300000, guid: b1040937aeadb4cf390883fa5f29518a, type: 3}
-      world: {x: 15, y: 0, z: 100}
+      world: {x: 18.65, y: 0, z: 103.7}
       radius: 4.4
     objectives:
     - kind: 1

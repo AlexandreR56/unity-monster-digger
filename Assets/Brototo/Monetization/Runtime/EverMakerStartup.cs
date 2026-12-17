@@ -1,4 +1,4 @@
-#if BROTOTO_ENABLE_EVERMAKER && !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
+#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
 using EverMakerSDK;
 using UnityEngine;
 
@@ -13,7 +13,11 @@ namespace Brototo.Monetization
             var prefab = Resources.Load<GameObject>("EverMakerSDK");
             if (prefab == null || !prefab.TryGetComponent<EverMakerManager>(out var publisher) || publisher.settings == null) return;
 
-            // Use the same startup phase as the publisher bootstrapper in Idle Egg Tycoon.
+#if UNITY_ANDROID
+            // The local resource is separate from the SDK template and ready before AdsManager.Awake.
+            var android = Resources.Load<EverMakerSettings>("Android/EverMakerSettings");
+            if (android != null) publisher.settings = android;
+#endif
             // The game's ad callbacks can update scene objects and write the session.
             MaxSdk.InvokeEventsOnUnityMainThread = true;
             Object.DontDestroyOnLoad(Object.Instantiate(prefab));

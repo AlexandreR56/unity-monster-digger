@@ -30,14 +30,12 @@ namespace MonsterDigger.Creatures
             outward = Vector3.Dot(blocker.forward, blocker.position - safePoint) > 0f ? 1f : -1f;
         }
 
-        internal bool Playing { get; private set; }
         internal Vector3 Position => blocker.position;
         internal GameObject Blocker => blocker.gameObject;
         internal Vector3 Outward => blocker.forward * outward;
 
         internal void Restore(bool opened)
         {
-            Playing = false;
             open = opened;
             blocker.gameObject.SetActive(!open);
             lockModel.gameObject.SetActive(!open);
@@ -53,7 +51,7 @@ namespace MonsterDigger.Creatures
 
         internal void Begin(PlayerCameraFollow follow, GravediggerExploration exploration)
         {
-            Begin();
+            time = 0f;
             cameraRest = follow.transform.position;
             cameraGate = cameraRest + CreatureArmy.Horizontal(Position - exploration.PlayerPosition);
             follow.enabled = false;
@@ -68,13 +66,7 @@ namespace MonsterDigger.Creatures
             return finished;
         }
 
-        internal void Begin()
-        {
-            Playing = true;
-            time = 0f;
-        }
-
-        internal bool Tick(float dt, System.Action<Vector3> breakEffect)
+        private bool Tick(float dt, System.Action<Vector3> breakEffect)
         {
             float previous = time;
             time += dt;

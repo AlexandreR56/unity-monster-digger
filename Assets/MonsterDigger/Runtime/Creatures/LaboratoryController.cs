@@ -44,6 +44,8 @@ namespace MonsterDigger.Creatures
             _ => null
         };
         internal float IntroTime => revealTime;
+        internal float BossHealth => CanOpenWorldMap && combat?.ArenaBoss is { Defeated: false } boss && boss.Root != null
+            ? (float)boss.HealthPoints / boss.MaxHealth : -1f;
 
         private bool RevealBoss(float dt)
         {
@@ -94,7 +96,7 @@ namespace MonsterDigger.Creatures
         private float keyIntensity, revivalExitFov;
         private readonly CreatureArmy army = new();
         private RevivedMonster arriving;
-        private SectorGate gate;
+        private SectorGate gate, revealingGate;
         private ArmyCombat combat;
         private MonumentalTomb tomb, massiveTomb;
         private readonly System.Collections.Generic.List<MonumentalTomb> sideTombs = new();
@@ -252,7 +254,7 @@ namespace MonsterDigger.Creatures
             }
 
 #if UNITY_EDITOR
-            if (gate != null && !gate.Playing && exploration.ApplyGateTest(sector))
+            if (gate != null && revealingGate == null && exploration.ApplyGateTest(sector))
             {
                 gate.Restore(exploration.CanPassFirstGate);
                 territoryStreaming?.InvalidateNavigation();
@@ -274,13 +276,16 @@ namespace MonsterDigger.Creatures
                 }
                 return;
             }
-            if (gate?.Playing == true)
+            if (revealingGate != null)
             {
-                if (gate.Tick(follow, dt, GateImpact))
+                bool blocked = revealingGate.Blocker.activeSelf;
+                bool finished = revealingGate.Tick(follow, dt, GateImpact);
+                if (blocked != revealingGate.Blocker.activeSelf)
+                    territoryStreaming?.InvalidateNavigation();
+                if (finished)
                 {
-                    exploration.GateGuide = gate.Position;
-                    exploration.SuspendForLaboratory(false);
-                    player.SetInputSuppressed(false);
+                    if (revealingGate == gate) exploration.GateGuide = gate.Position;
+                    ReleaseGateCamera();
                 }
                 return;
             }
@@ -401,16 +406,44 @@ namespace MonsterDigger.Creatures
             gateDelay = -1f;
             exploration.MarkGateOpened();
             if (exploration.TestingGates) return false;
-            player.SetInputSuppressed(true);
-            exploration.SuspendForLaboratory(true);
-            gate.Begin(follow, exploration);
+            BeginGateReveal(gate);
             return true;
         }
 
-        internal void GateImpact(Vector3 position) => combat.Play(sector.gateBurst, position, sector.gateClip);
+        internal bool TryRevealGate(SectorGate next)
+        {
+            if (!isActiveAndEnabled || !CanOpenWorldMap || exploration.IsDigging ||
+                !follow.enabled || !pause.CanOpenMenu) return false;
+            BeginGateReveal(next);
+            return true;
+        }
+
+        private void BeginGateReveal(SectorGate next)
+        {
+            revealingGate = next;
+            player.SetInputSuppressed(true);
+            exploration.SuspendForLaboratory(true);
+            next.Begin(follow, exploration);
+        }
+
+        internal void CancelGateReveal(SectorGate target)
+        {
+            if (revealingGate == null || revealingGate != target) return;
+            revealingGate.Finish(follow);
+            ReleaseGateCamera();
+        }
+
+        private void ReleaseGateCamera()
+        {
+            revealingGate = null;
+            exploration.SuspendForLaboratory(false);
+            player.SetInputSuppressed(false);
+        }
+
+        private void GateImpact(Vector3 position) => combat.Play(sector.gateBurst, position, sector.gateClip);
 
         internal bool CanOpenWorldMap => mode == Mode.Exploration && !exploration.Suspended &&
-            gate?.Playing != true && combat?.PlayerFalling != true;
+            revealingGate == null && combat?.PlayerFalling != true;
         internal bool CanOpenMerchant => CanOpenWorldMap && !exploration.IsDigging &&
             combat?.IsEngaged != true && !PlayerInAbandonedCemetery;
 
@@ -484,12 +517,7 @@ namespace MonsterDigger.Creatures
             army.Dispose();
             combat.Dispose();
             gateDelay = -1f;
-            if (gate.Playing)
-            {
-                gate.Finish(follow);
-                exploration.SuspendForLaboratory(false);
-                player.SetInputSuppressed(false);
-            }
+            CancelGateReveal(revealingGate);
             gate.Restore(exploration.CanPassFirstGate);
             tomb?.Reset();
             massiveTomb?.Reset();
@@ -622,12 +650,7 @@ namespace MonsterDigger.Creatures
         {
             if (introducing != null && view != null && follow != null && player != null && exploration != null)
                 FinishBossReveal();
-            if (gate?.Playing == true)
-            {
-                gate.Finish(follow);
-                exploration.SuspendForLaboratory(false);
-                player.SetInputSuppressed(false);
-            }
+            CancelGateReveal(revealingGate);
             if (Application.isPlaying && mode != Mode.Exploration && view != null && follow != null &&
                 exploration != null && explorationEffects != null && player != null && canopy != null &&
                 table != null && assemblyUI != null && explorationHud != null)

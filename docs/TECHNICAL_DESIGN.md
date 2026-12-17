@@ -22,7 +22,7 @@ chemins et GUID des recettes. Cette cartographie a guidé le transfert.
 | --- | --- |
 | `Assets/Brototo/Movement` | Capture d’un doigt, moteur avec CharacterController, animation de locomotion, suivi horizontal et prefab du joystick |
 | `Assets/Brototo/Gameplay` | Portefeuille, calendrier, stockage atomique, survol et paiement en pièces, effet de stock, feedback UI, pause modale, mélange audio et contours |
-| `Assets/Brototo/Monetization` | Adaptateur d’interstitiel et de Rewarded, suivi du cycle d’affichage et démarrage optionnel d’EverMaker |
+| `Assets/Brototo/Monetization` | Adaptateur d’interstitiel et de Rewarded, suivi du cycle d’affichage et démarrage automatique d’EverMaker sur mobile |
 | `Assets/EverMakerSDK` | SDK du publisher, unités pub, cache MAX, consentement et attribution Tenjin |
 | `Assets/MaxSdk`, `Assets/Tenjin`, `Assets/Plugins`, `Assets/ExternalDependencyManager` | Fournisseurs et intégration native de monétisation |
 | `Assets/Brototo/ProjectTools`, `Assets/Brototo/GameplayRecorder`, `Assets/ByteBrewSDK` | Build, export, versionnement explicite, capture de jeu et instrumentation optionnelle |
@@ -118,13 +118,26 @@ les tests des 16 masques valides restent à établir au premier lot.
 
 ## Monétisation et identité
 
-L’identifiant technique provisoire est `com.brototo.monsterdigger` sur
-Android, iOS et Standalone, version `0.1.0`. Identité Unity et icônes
-de la copie ont été réinitialisées. La configuration de production demandera
-des unités, clés fournisseur et paramètres d’attribution propres à ce projet.
-Le démarrage automatique d’EverMaker sur mobile est conditionné par
-`BROTOTO_ENABLE_EVERMAKER`. L’assemblage actuel garde les fournisseurs en place
-avec des champs d’identification vides et une scène technique locale. ByteBrew
-lit sa configuration facultative dans le dossier ignoré `Assets/BrototoLocal`. Le connecteur Google MAX est transférable via
-`tools/monetization/max-google.dependencies.xml`. Son activation demandera
-l’identifiant AdMob du produit et une recette sur appareil.
+EverMaker démarre avant la première scène sur mobile. L’application Android
+`com.brototo.monsterdigger` charge les unités publicitaires et la clé MMP de
+`Assets/BrototoLocal/Resources/Android/EverMakerSettings.asset`. Ce fichier
+local reprend le modèle `Assets/EverMakerSDK/Resources/EverMakerSettings.asset`.
+Le modèle reste vierge pour les simulations de l’éditeur et les plateformes
+non configurées. Aucun identifiant iOS n’a été fourni.
+
+Sur chaque machine de build Android, restaurer cette ressource et
+`.signing/evermaker-android.json` depuis le stockage privé de l’équipe.
+Le JSON contient `sdkKey` et `adMobAndroidAppId`. Ces deux fichiers sont
+ignorés par Git. Les valeurs client sont nécessairement incluses dans
+l’application distribuée. `EverMakerAndroidBuild` contrôle les champs puis
+alimente les processeurs MAX avant la génération du manifeste et des
+réglages Android. L’adaptateur Google est dans `MaxSdk/Mediation/Google`.
+Le flux de consentement MAX utilise la politique du SDK EverMaker.
+Tenjin conserve son contrôle du consentement avant connexion.
+
+Les appels plein écran passent par `AdsManager` sur mobile. Le suivi MAX
+conserve la pause, les échecs et les confirmations tardives. Les récompenses
+restent volontaires. Les bannières conservent leur réglage désactivé.
+Aucun déclenchement automatique d’interstitiel n’a été ajouté.
+Le site développeur attendu dans Google Play Console est https://evmkapps.com.
+ByteBrew conserve sa configuration locale indépendante.

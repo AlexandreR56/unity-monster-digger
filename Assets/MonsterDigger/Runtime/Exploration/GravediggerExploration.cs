@@ -251,6 +251,8 @@ namespace MonsterDigger.Exploration
             InventoryChanged?.Invoke();
         }
 
+        internal void TreasureGlint(Bounds lid) => effects.TreasureGlint(lid);
+
         internal void ShowDanger() => effects.React(ExplorationEffects.Reaction.Surprise, .6f);
         internal void SandStep(Vector3 position, bool leader) => effects.SandStep(position, leader);
         internal void SandEruption(Vector3 point) => effects.SandEruption(point);

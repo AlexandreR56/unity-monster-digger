@@ -4,6 +4,32 @@ using UnityEngine.UI;
 
 namespace MonsterDigger.WorldMap
 {
+    // Keep the authored anchors and scale, including stretched full-screen maps.
+    internal readonly struct MenuZoom
+    {
+        private const float FoldedScale = .08f;
+        private readonly RectTransform panel;
+        private readonly Vector2 rest, offset;
+        private readonly Vector3 scale;
+
+        internal MenuZoom(RectTransform panel, RectTransform button)
+        {
+            this.panel = panel;
+            rest = panel.anchoredPosition;
+            scale = panel.localScale;
+            Vector3 source = button.TransformPoint(button.rect.center);
+            Vector3 center = panel.TransformPoint(panel.rect.center * FoldedScale);
+            offset = panel.parent.InverseTransformVector(source - center);
+        }
+
+        internal void Apply(float progress)
+        {
+            float remaining = 1f - Mathf.SmoothStep(0f, 1f, progress);
+            panel.anchoredPosition = rest + offset * remaining;
+            panel.localScale = scale * Mathf.Lerp(1f, FoldedScale, remaining);
+        }
+    }
+
     internal static class WorldMapUi
     {
         internal static readonly Color Gold = new(1f, .79f, .43f);
@@ -51,12 +77,18 @@ namespace MonsterDigger.WorldMap
         }
 
         internal static Image TutorialHand(Transform parent, Sprite sprite, float size)
+            => OutlinedIcon(parent, "Touch guide", sprite, size, Vector2.zero, 4f);
+
+        internal static Image PowerIcon(Transform parent, Sprite sprite, float size, Vector2 offset)
+            => OutlinedIcon(parent, "Power sword", sprite, size, offset, size * .032f);
+
+        private static Image OutlinedIcon(Transform parent, string name, Sprite sprite, float size, Vector2 offset, float width)
         {
-            var hand = Picture(parent, "Touch guide", sprite, Vector2.one * size);
-            var outline = hand.gameObject.AddComponent<UnityEngine.UI.Outline>();
+            var icon = Picture(parent, name, sprite, Vector2.one * size, offset);
+            var outline = icon.gameObject.AddComponent<UnityEngine.UI.Outline>();
             outline.effectColor = Color.black;
-            outline.effectDistance = new Vector2(4f, -4f);
-            return hand;
+            outline.effectDistance = new Vector2(width, -width);
+            return icon;
         }
 
         internal static void Point(ref Image hand, Transform target, Sprite sprite, float scale = 1)
@@ -76,6 +108,13 @@ namespace MonsterDigger.WorldMap
             button.transition = Selectable.Transition.None;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             button.onClick.AddListener(close);
+        }
+
+        internal static void OutlinePart(Image part)
+        {
+            var edge = part.gameObject.AddComponent<UnityEngine.UI.Outline>();
+            edge.effectColor = Color.black;
+            edge.effectDistance = new Vector2(2.6f, -2.6f);
         }
 
         internal static void OutlineProgress(TMP_Text label)

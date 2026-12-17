@@ -88,8 +88,7 @@ indépendant. Voir la [procédure 3D](PRODUCTION_3D.md).
 ## Vérifications locales
 
 - Unity 6000.5.3f1 a compilé la cible Editor et les scripts Player Android.
-  Les deux configurations Android, par défaut et avec
-  `BROTOTO_ENABLE_EVERMAKER`, ont réussi. Les SDK tiers émettent encore des
+  Les SDK tiers émettent encore des
   avertissements de compilation.
 - Unity a chargé la scène et les prefabs contrôlés du socle sans référence
   sérialisée manquante. Le scan de 2 081 fichiers sérialisés n’a trouvé aucun
@@ -123,11 +122,10 @@ journaux, réponses Meshy et identifiants locaux sont ignorés. Le CLI Brototo
 reste disponible pour la demande future de commit/push et le build Android.
 
 La recette sur un téléphone doit encore confirmer le confort tactile, la
-lisibilité portrait et le comportement sous Android ou iOS. Les clés MAX,
-Tenjin et ByteBrew sont propres à une intégration de production à décider
-ultérieurement. L’adaptateur Google a été retiré de la résolution automatique
-pour que le socle local reste indépendant d’un identifiant AdMob. Sa déclaration
-reste disponible dans `tools/monetization/max-google.dependencies.xml`.
+lisibilité portrait et le comportement sous Android ou iOS. Voir la
+[configuration Android locale](TECHNICAL_DESIGN.md#monétisation-et-identité)
+pour EverMaker, Tenjin et MAX. Contrôler le consentement et les unités
+publicitaires sur appareil avant publication.
 
 L’étape suivante est le lot 1 du [game design](GAME_DESIGN.md), après accord du
 développeur. Les objectifs de rythme et le rendu des membres modulaires seront

@@ -34,7 +34,7 @@ sans dégâts. La poussée vérifie les obstacles et le NavMesh.
 Une pièce lâchée par un ennemi reste au sol. Sa fiche apparaît lors du
 ramassage. Un sac plein ne consomme pas la pièce. Les PV des compagnons
 s’affichent pendant l’engagement. Après la première perte totale, la carte
-guide vers Luma puis Travel. La dérogation au verrou de combat est réservée
+guide vers Luma puis TELEPORT. La dérogation au verrou de combat est réservée
 au premier retour de secours vers la zone sûre.
 
 ## Fonctionnement
@@ -74,10 +74,25 @@ au premier retour de secours vers la zone sûre.
 - Les entrées des quatre arènes indiquent au sol la puissance disponible et
   la cible conseillée de 36, 42, 48 ou 52. Les tombeaux comparent les valeurs
   utilisées pour leur ouverture, en puissance ou en nombre de compagnons.
+  L’épée du laboratoire identifie la puissance au sol et dans la liste
+  des compagnons. Le premier tombeau monumental demande 24 de puissance.
+- À 4,1 m ou moins, si les compagnons vivants et hors combat atteignent
+  le seuil, les contours du socle et du couvercle passent au doré.
+  Les étincelles de découverte suivent le couvercle. Sortir du rayon,
+  perdre la puissance nécessaire ou ouvrir la tombe rétablit les contours
+  d’origine et arrête l’émission.
 - Le retour du fossoyeur près du laboratoire conserve le sac, les monnaies
-  et les créatures. Le tombeau monumental demande trois compagnons disponibles
-  par défaut. Son couvercle et le corps reprennent deux pièces séparées dans
+  et les créatures. Jusqu’à trois compagnons participent à la poussée.
+  Le couvercle et le corps du tombeau reprennent deux pièces séparées dans
   Blender à partir du sarcophage déjà intégré.
+
+Les jauges des PNJ s’orientent après les déplacements et rotations des
+combattants. La jauge de boss occupe le haut de la zone sûre tant que le
+joueur reste dans l’arène. À la victoire, le reçu du butin déclenche
+un délai de 2,2 secondes. La caméra rejoint la porte, le cadenas et les chaînes
+tombent, les battants pivotent, puis le suivi du joueur reprend. Pendant ces
+3,55 secondes, le contrôleur suspend les déplacements, les fouilles et le
+combat. Un rechargement restaure directement le portail ouvert.
 
 ## Réglages de départ
 
@@ -145,8 +160,7 @@ Une seconde notification pour la même fiche est ignorée. La consommation des
 anciennes sources et les objets au sol restent acquis. Les sauvegardes
 antérieures à cette liste ne permettent pas de retrouver les morts déjà effacés.
 
-Les identifiants de vidéo du fichier EverMakerSettings sont vides dans cette
-copie du projet. Contrôler sur appareil avec une unité configurée la publicité
+Les unités Android sont configurées localement. Contrôler sur appareil la publicité
 complète, la fermeture sans récompense, une interruption et le retour au sac.
 
 ## Ancienne recette de la mort définitive

@@ -222,6 +222,7 @@ namespace MonsterDigger.Editor
             artwork.skull = Load<Sprite>("Assets/MonsterDigger/Art/UI/Army/danger.png");
             artwork.crown = Load<Sprite>("Assets/MonsterDigger/Art/UI/Army/boss.png");
             artwork.font = font;
+            artwork.teleportButton = Load<GameObject>(Stone + "Prefabs/Prefabs_Component_Buttons/Button_TextType-MainButton_Green.prefab");
             artwork.actionButton = Load<GameObject>(Stone + "Prefabs/Prefabs_Component_Buttons/Button_TextType-MainButton_Purple.prefab");
             artwork.closeButton = Load<GameObject>(Stone + "Prefabs/Prefabs_Demo_UI/Button_Close.prefab");
 

@@ -20,6 +20,7 @@ namespace MonsterDigger.Editor
         private const string Art = "Assets/MonsterDigger/Art/UI/";
         private const string Demo = "Prefabs_Demo_UI/";
         private const string Frames = "Prefabs_Component_Frames/";
+        internal static Sprite PowerSword => Stone(Items + "Sword_A.Png");
         private const string Items = "Components/Icon_ItemIcons_(original)/Icon_ItemIcon_";
         private const string DemoIcons = "Demo/Demo_Icon/Icon_";
         private static readonly Vector2 Middle = Vector2.one * .5f;
@@ -145,7 +146,7 @@ namespace MonsterDigger.Editor
             Sprite inventory = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/UI/Backpack.png");
             Sprite companion = CompanionIcon;
             Sprite skull = Stone(Items + "Skull.Png");
-            Sprite sword = Stone(Items + "Sword_A.Png");
+            Sprite sword = PowerSword;
             Sprite energy = Stone(Items + "Energy.Png");
             Sprite gear = Stone(DemoIcons + "MenuIcon_Setting.Png");
 

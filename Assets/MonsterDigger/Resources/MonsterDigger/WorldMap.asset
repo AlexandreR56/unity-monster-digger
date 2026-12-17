@@ -65,4 +65,5 @@ MonoBehaviour:
   portraitFrame: {fileID: 21300000, guid: 5cb6685a207f43144b7591c3027642e4, type: 3}
   font: {fileID: 11400000, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}
   closeButton: {fileID: 5837543428093402800, guid: 12a46f265019e426ab7af5e1962a6c12, type: 3}
+  teleportButton: {fileID: 7338290750712921632, guid: 201cfb4fad2504fc3952fac130aa8718, type: 3}
   actionButton: {fileID: 8513460832762561123, guid: 60de93d485773488faaa8da3c88d1634, type: 3}

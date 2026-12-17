@@ -4,6 +4,9 @@ Dans **Main**, le troisième raccourci ouvre la carte en portrait.
 Glisser pour déplacer la carte, pincer
 pour zoomer, toucher un territoire pour afficher sa fiche. La molette
 fonctionne aussi dans l’éditeur. La carte suspend le jeu avec la pause Brototo.
+La fiche conserve le portrait, le nom doré et le pourcentage entre
+parenthèses. Le bouton vert **TELEPORT** sous le nom reste désactivé
+quand le voyage est indisponible. Le bandeau violet **CLOSE** ferme la carte.
 
 ## Tester les portes
 
@@ -21,7 +24,9 @@ La mini-carte circulaire en haut à gauche reste orientée au nord (+Z).
 Son diamètre au repos vaut 30 % du petit côté. Le fond est à 50 % d’opacité.
 La bordure indépendante de 768 px garde le contour lisse sans augmenter
 les échantillons de navigation. Le N blanc reprend la police du sac. Les
-repères et le joueur ont été agrandis de 20 % sur les deux cartes.
+repères et le joueur mesurent respectivement 46,5 et 67,5 unités sur la
+mini-carte et 78 et 135 unités sur la carte de voyage, avant mise à l’échelle.
+Les points d’interrogation utilisent une taille de police de 40.
 Un toucher agrandit ou replie la carte. Le terrain provient du NavMesh
 actif, échantillonné sur plusieurs images. Les cellules visitées sont
 enregistrées sous `field/<territoire>/<cellule>`. Un point d’interrogation
@@ -111,7 +116,7 @@ Les étoiles du ciel sont décoratives.
   de voyage active la destination. Le voyage est gratuit, indisponible
   en combat, et rassemble les compagnons actifs à l’arrivée. Le premier
   retour de secours vers Luma après perte de toute l’armée fait exception.
-  Le tutoriel guide le joueur vers la carte, la zone sûre puis Travel.
+  Le tutoriel guide le joueur vers la carte, la zone sûre puis TELEPORT.
   Il se termine après un déplacement réussi.
 - Brototo enregistre les découvertes et les animations vues dans le schéma
   5. Les ouvertures, les résultats des rencontres et les récompenses

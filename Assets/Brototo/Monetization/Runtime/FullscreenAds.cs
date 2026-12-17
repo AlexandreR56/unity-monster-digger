@@ -14,6 +14,7 @@ namespace Brototo.Monetization
         private bool previewInitialized;
 #else
         private AdsManager manager;
+        private bool rewardReported;
 #endif
         private string interstitialId, rewardedId, activeId;
         private string placement;
@@ -96,11 +97,17 @@ namespace Brototo.Monetization
         {
             if (Busy || !SdkInitialized || string.IsNullOrEmpty(interstitialId)
                 || !MaxSdk.IsInterstitialReady(interstitialId)) return false;
+#if !UNITY_EDITOR
+            if (manager._currentInterstitialDelay > 0f) return false;
+#endif
             Begin(interstitialId, false, location, closed);
             try
             {
-                // EverMaker still initializes, loads and reloads the unit. Pass the in-game placement to MAX.
+#if UNITY_EDITOR
                 MaxSdk.ShowInterstitial(interstitialId, location);
+#else
+                manager.ShowInterstitial();
+#endif
             }
             catch (Exception error) { Debug.LogException(error); Complete("exception"); }
             return true;
@@ -113,7 +120,12 @@ namespace Brototo.Monetization
             onEarned = reward;
             try
             {
+#if UNITY_EDITOR
                 MaxSdk.ShowRewardedAd(rewardedId, location);
+#else
+                rewardReported = false;
+                manager.ShowRewarded(ConfirmReward);
+#endif
             }
             catch (Exception error) { Debug.LogException(error); Complete("exception"); }
             return true;
@@ -161,6 +173,20 @@ namespace Brototo.Monetization
         private void RewardReceived(string id, MaxSdk.Reward _, MaxSdk.AdInfo info)
         {
             if (!Matches(id, true, info) || earned) return;
+#if !UNITY_EDITOR
+            // EverMaker calls ConfirmReward on close. A late MAX confirmation can arrive after it.
+            rewardReported = true;
+            if (rewardDeadline == 0d) return;
+#endif
+            ConfirmReward();
+        }
+
+        private void ConfirmReward()
+        {
+#if !UNITY_EDITOR
+            if (!rewardReported) return;
+#endif
+            if (!Busy || !rewarded || earned) return;
             MarkDisplayed();
             earned = true;
             try { onEarned?.Invoke(); }

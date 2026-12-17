@@ -12,7 +12,16 @@ fossoyeur plante la pelle, la ressort et projette la terre devant lui à
 chaque coup. L’arc au sol, les projections de terre et le léger rapprochement
 de la caméra accompagnent le geste. À la fin, l’objet jaillit avec des étincelles, puis rejoint
 automatiquement le sac si le joueur est encore proche. Une trouvaille non
-récupérée reste visible près du trou. Le sac peut contenir six objets.
+récupérée reste visible près du trou. Le sac contient dix objets au départ,
+puis 14, 18 ou 22 avec les améliorations. Le compteur plein pulse en rouge
+jusqu’à 142 % de sa taille. Le sac affiche quatre cases par ligne et défile
+verticalement quand la place manque. Les commandes de réanimation restent
+en dehors de la zone de défilement.
+
+Les fenêtres du bandeau inférieur s’ouvrent depuis le bouton sélectionné
+en 0,23 seconde et s’y replient en 0,18 seconde. La transition utilise
+le temps réel pour se poursuivre pendant la pause du jeu.
+
 S’approcher de l’emplacement du laboratoire dépose les objets transportés dans
 la réserve. Chaque objet a un identifiant stable et un état unique. Les
 objets déterrés, portés et déposés sont restaurés par la sauvegarde d’exploration.
