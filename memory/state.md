@@ -1,8 +1,10 @@
 # État courant
 
+- Les [aperçus MAX](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) sont actifs en Play Mode hors enregistrement automatique. Le [marchand](../docs/MERCHANT_V1.md#ouverture-or-et-migration) ouvre sa boutique une fois au retour en zone sûre après avoir affronté le roi squelette, même sans victoire ni coffre.
+
 - Dans Main, [Effacer la progression](../docs/EXPLORATION.md#réinitialiser-la-progression) réinitialise également l’économie. La commande arrête le Play Mode si la session est en cours.
 
-- Le [marchand](../docs/MERCHANT_V1.md) signale les offres abordables en doré et vend directement les variantes affichées. Une vidéo rapporte 50 or. Les offres du [laboratoire](../docs/CREATURE_ASSEMBLY.md) sont EPIC et le montage reprend après deux secondes sur place après création.
+- Le [marchand](../docs/MERCHANT_V1.md) signale les offres abordables en doré et vend directement les variantes affichées. Les cadenas restent visibles sans consigne sur le coffre d’Ossia. Une vidéo rapporte 50 or. Les offres du [laboratoire](../docs/CREATURE_ASSEMBLY.md) sont EPIC et le montage reprend après deux secondes sur place après création.
 - Deux [cellules EPIC](../docs/ARMY_V1.md#cellules-aux-entrées) par entrée des zones 2 à 5 proposent des compagnons contre vidéo. Les [interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) partagent un délai réel de 60 secondes entre le début d’escorte et les premiers passages sur les ponts de boss. Recette effectuée avec les aperçus MAX de l’éditeur. Diffusion sur appareil à vérifier.
 
 - EverMaker démarre automatiquement sur mobile. Les clés Android sont hors Git. Voir le [dossier technique](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité). Les [boss](../docs/ARMY_V1.md) ont une jauge fixe dans le HUD et leur victoire déclenche la caméra de la porte. Les deux tombes de [Murka](../docs/MURKA.md) ont été déplacées avec leurs marqueurs.

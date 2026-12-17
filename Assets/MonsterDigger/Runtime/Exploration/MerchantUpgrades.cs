@@ -11,6 +11,7 @@ namespace MonsterDigger.Exploration
     {
         public const string UnlockReceipt = "zone02/guarded-chest";
         public const int FirstChestCoins = 75;
+        private const string ReturnReceipt = "merchant/king-return";
         private const string IntroductionReceipt = "merchant/introduced";
 
         public enum Equipment { Detector, Shovel, Bag, Boots, RareFinds, Command }
@@ -87,7 +88,17 @@ namespace MonsterDigger.Exploration
 
         internal Offer[] Offers => offers;
         internal int Coins => wallet.Coins;
-        internal bool IsUnlocked => wallet.HasClaimedCoinReward(UnlockReceipt);
+        internal bool IsUnlocked => wallet.HasClaimedCoinReward(UnlockReceipt) || wallet.HasClaimedCoinReward(ReturnReceipt);
+        private bool returnShown;
+        internal bool AwaitingKingReturn => !returnShown && exploration.KnowsMapPoint(ArmyCombat.KingFight) &&
+            !wallet.HasClaimedCoinReward(ReturnReceipt);
+
+        internal void MarkKingReturn()
+        {
+            // A read-only wallet must never trap the player in a reopening modal.
+            returnShown = true;
+            wallet.TryRecordMilestone(ReturnReceipt);
+        }
         internal bool Introduced => wallet.HasClaimedCoinReward(IntroductionReceipt);
         internal bool MarkIntroduced() => wallet.TryRecordMilestone(IntroductionReceipt);
         private bool wasUnlocked;

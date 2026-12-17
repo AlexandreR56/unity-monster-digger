@@ -398,6 +398,11 @@ namespace MonsterDigger.Exploration
             bool available = pause.CanOpenMenu && laboratory.CanOpenMerchant;
             sideFill.enabled = Near(greetRadius + 1f);
             TickVendor(available, now);
+            if (available && upgrades.AwaitingKingReturn && laboratory.Sector.IsSafe(exploration.PlayerPosition))
+            {
+                Open();
+                return;
+            }
             if (waitForExit)
             {
                 if (!WithinReach(vendor.transform.position, reach + .25f)) waitForExit = false;
@@ -410,8 +415,8 @@ namespace MonsterDigger.Exploration
         {
             if (vendor == null) return;
             Highlight(HasAffordableOffer());
-            if (!Near(greetRadius + .8f)) presence = Presence.Away;
-            if (presence == Presence.Away && Near(greetRadius)) presence = Presence.Pending;
+            if (!open && !Near(greetRadius + .8f)) presence = Presence.Away;
+            if (presence == Presence.Away && (open || Near(greetRadius))) presence = Presence.Pending;
             bool visible = available && presence != Presence.Away && VendorVisible();
             vendor.enabled = visible;
             if (!visible || vendor.GetCurrentAnimatorStateInfo(0).shortNameHash != Idle) return;
@@ -450,8 +455,13 @@ namespace MonsterDigger.Exploration
         {
             if (!pause.TryOpenMenu(this))
                 return;
+            // Reserve the modal before consuming the visit. Travel and defeat can
+            // both return the player while another screen still owns the pause.
+            if (upgrades.AwaitingKingReturn && laboratory.Sector.IsSafe(exploration.PlayerPosition))
+                upgrades.MarkKingReturn();
             upgrades.DeliverPaidPart();
             open = true;
+            sideFill.enabled = true;
             videoGold.interactable = laboratory.AdReady && upgrades.CanEarnGold;
             openedAt = Time.realtimeSinceStartup;
             previousPosition = view.transform.position;
@@ -618,7 +628,7 @@ namespace MonsterDigger.Exploration
                 rarity.text = equippedRarity.ToString();
                 rarity.color = RarityColor(equippedRarity);
                 string stat = upgrades.Stat(offer, current);
-                comparison.text = !unlocked ? "Open the guarded chest in Ossia" :
+                comparison.text = !unlocked ? string.Empty :
                     upgrades.WaitMinutes(offer) > 0 ? $"Play {upgrades.WaitMinutes(offer)} min • +1 ally" :
                     !available ? "Buy your first upgrade to unlock" :
                     EffectName(offer.equipment) + "   " + (next == null ? stat : stat + "  →  " + upgrades.Stat(offer, next));

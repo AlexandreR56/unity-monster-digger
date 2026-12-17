@@ -122,8 +122,9 @@ EverMaker démarre avant la première scène sur mobile. L’application Android
 `com.brototo.monsterdigger` charge les unités publicitaires et la clé MMP de
 `Assets/BrototoLocal/Resources/Android/EverMakerSettings.asset`. Ce fichier
 local reprend le modèle `Assets/EverMakerSDK/Resources/EverMakerSettings.asset`.
-Le modèle reste vierge pour les simulations de l’éditeur et les plateformes
-non configurées. Aucun identifiant iOS n’a été fourni.
+Le modèle reste vierge. En Play Mode, FullscreenAds utilise les deux unités
+simulées du SDK MAX sans modifier les ressources mobiles. Le démarrage
+automatique du Gameplay Recorder désactive les aperçus pendant la capture. Aucun identifiant iOS n’a été fourni.
 
 Sur chaque machine de build Android, restaurer cette ressource et
 `.signing/evermaker-android.json` depuis le stockage privé de l’équipe.

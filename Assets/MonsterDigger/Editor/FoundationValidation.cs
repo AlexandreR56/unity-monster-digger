@@ -365,36 +365,14 @@ namespace MonsterDigger.Foundation
             Object.Destroy(backup.gameObject);
             Debug.Log("[Foundation validation] Wallet round trip and recovery of the previous complete snapshot.");
 
-            using (var inactive = new FullscreenAds(null, pause, null))
-                Require(!inactive.Busy && !inactive.RewardedReady &&
-                    !inactive.TryShowInterstitial("foundation", null) && !inactive.TryShowRewarded("foundation", null, null),
-                    "Unconfigured ad adapter stays inactive");
-
             var adCheck = PlayAdPreview(pause);
             while (adCheck.MoveNext()) yield return null;
-            Debug.Log("[Foundation validation] Unconfigured monetization stays inactive and both local MAX previews close correctly.");
+            Debug.Log("[Foundation validation] Both local MAX previews close correctly without mobile credentials.");
         }
 
         private static IEnumerator PlayAdPreview(BackgroundPause pause)
         {
-            var settings = Resources.Load<EverMakerSDK.EverMakerSettings>("EverMakerSettings");
-            string interstitial = settings.androidInterstitialAdunit;
-            string rewarded = settings.androidRewardedAdunit;
-            FullscreenAds preview;
-            try
-            {
-                // These identifiers are only used by MAX's local Unity Editor stub.
-                settings.androidInterstitialAdunit = "editor-stub-interstitial";
-                settings.androidRewardedAdunit = "editor-stub-rewarded";
-                preview = new FullscreenAds(null, pause, null);
-            }
-            finally
-            {
-                settings.androidInterstitialAdunit = interstitial;
-                settings.androidRewardedAdunit = rewarded;
-            }
-
-            using (preview)
+            using (var preview = new FullscreenAds(null, pause, null))
             {
                 double until = Now + 4;
                 while (!preview.RewardedReady && Now < until) yield return null;

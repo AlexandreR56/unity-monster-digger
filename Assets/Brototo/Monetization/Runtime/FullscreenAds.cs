@@ -49,12 +49,9 @@ namespace Brototo.Monetization
 #if UNITY_EDITOR
             // This is the same scene setting the recorder reads when entering Play Mode.
             if (recorder != null && recorder.RecordOnPlay) return;
-            var settings = Resources.Load<EverMakerSettings>("EverMakerSettings");
-            if (settings == null) return;
-            // The official MAX Editor preview also works when the active build target is desktop.
-            interstitialId = settings.androidInterstitialAdunit;
-            rewardedId = settings.androidRewardedAdunit;
-            if (string.IsNullOrWhiteSpace(interstitialId) && string.IsNullOrWhiteSpace(rewardedId)) return;
+            // The MAX Editor stub never needs the publisher's mobile ad units.
+            interstitialId = "editor-stub-interstitial";
+            rewardedId = "editor-stub-rewarded";
             MaxSdk.InvokeEventsOnUnityMainThread = true;
 #else
             var publisher = EverMakerManager.Instance;

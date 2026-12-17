@@ -460,6 +460,7 @@ namespace MonsterDigger.Creatures
                         strikes.Fire(enemy.Motion, goal, ImpactAt);
                     if (inRange && previous < impactAt && enemy.AttackTime >= impactAt)
                     {
+                        RecordKingFight(enemy);
                         if (enemy.Shooting) PlayShot(enemy.Position);
                         strikes.Impact(enemy.Motion, goal);
                         if (allyValid)
@@ -540,6 +541,7 @@ namespace MonsterDigger.Creatures
             enemy.Motion.StandGuard(player.transform.position, dt, true);
             if (enemy.Pulse.Tick(dt,exploration.View))
             {
+                RecordKingFight(enemy);
                 Play(sector.hitBurst,enemy.Position + Raised,sector.gateClip);
                 foreach (var ally in army.Members)
                 {
@@ -895,10 +897,21 @@ namespace MonsterDigger.Creatures
             enemy.AttackTime = 0f;
         }
 
+        internal const string KingFight = "encounter/skeleton-king/engaged";
+
+        private void RecordKingFight(Enemy enemy)
+        {
+            if (!enemy.Setup.boss || enemy.Setup.id != "skeleton-king" || exploration.KnowsMapPoint(KingFight)) return;
+            // Keep a retreat or defeat distinct from the victory drop that opens the gate.
+            exploration.LearnMapPoint(KingFight);
+            exploration.SaveArmy();
+        }
+
         private void HurtEnemy(Enemy enemy, int damage)
         {
             if (enemy.Defeated)
                 return;
+            RecordKingFight(enemy);
             float shield = enemy.Motion.ShieldReduction;
             enemy.HealthPoints = Mathf.Max(0, enemy.HealthPoints - Mathf.Max(1, Mathf.RoundToInt(damage * (1f - shield))));
             // Limit the whole party's burst, independent of formation size.

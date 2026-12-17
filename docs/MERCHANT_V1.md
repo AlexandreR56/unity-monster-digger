@@ -12,7 +12,7 @@ appui hors du panneau, il faut s’éloigner à plus de 1,40 m du vendeur
 pour réarmer cette ouverture. Un appui sur le
 gobelin ou l’échoppe permet de rouvrir immédiatement à proximité. De plus
 loin, le même geste dirige le joueur vers le comptoir via le NavMesh.
-Avant le déblocage, le catalogue indique le coffre gardé d’Ossia à ouvrir.
+Avant le déblocage, les cadenas signalent les articles verrouillés. La ligne de comparaison reste vide.
 
 Pendant la pause modale Brototo, la caméra principale cadre le gobelin en pied
 devant sa boutique. Le champ vertical entre la grille et le portefeuille
@@ -51,10 +51,18 @@ livraison interrompue. La commande suivante exige la confirmation de la précéd
 
 ## Ouverture, or et migration
 
-Le reçu `zone02/guarded-chest` fait foi. Le coffre crédite 75 or à portée,
-même sans compagnon et avec les gardes encore vivants. La boutique observe le portefeuille après ce
-paiement. Au lancement, un reçu existant ouvre la boutique et conserve le
-montant historique du coffre. Un reçu distinct mémorise la première
+Au premier retour en zone sûre après le combat contre le roi squelette
+d’Ossia, la boutique s’ouvre automatiquement. Le premier impact porté ou
+reçu, ou le déclenchement de l’attaque spéciale du roi, suffit. L’introduction
+de l’arène seule ne compte pas. Une retraite ou une défaite conserve la visite
+en attente. La commande attend que le joueur soit disponible en zone sûre.
+Le reçu `merchant/king-return` débloque les achats et évite une seconde
+ouverture automatique.
+
+Le coffre gardé conserve son déblocage indépendant et son reçu
+`zone02/guarded-chest`. Ses 75 or sont attribués une seule fois à portée,
+même sans compagnon et avec les gardes encore vivants. Les anciens reçus
+et les soldes historiques restent valables. Un reçu distinct mémorise la première
 présentation visible. Le coffre royal conserve son reçu, ses 38 or et sa
 récompense anatomique.
 
