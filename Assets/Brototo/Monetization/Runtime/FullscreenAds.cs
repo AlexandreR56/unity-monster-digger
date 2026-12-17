@@ -18,6 +18,8 @@ namespace Brototo.Monetization
 #endif
         private string interstitialId, rewardedId, activeId;
         private string placement;
+        private string pendingRewardRevenue, pendingInterstitialRevenue;
+        private readonly Action<string, string, bool, MaxSdk.AdInfo> report;
         private bool rewarded, displayed, earned, subscribed;
         private double requestedAt;
         private double rewardDeadline;
@@ -41,8 +43,10 @@ namespace Brototo.Monetization
             }
         }
 
-        public FullscreenAds(GameplayRecorder recorder, BackgroundPause pause, Action onRewardedDisplayed)
+        public FullscreenAds(GameplayRecorder recorder, BackgroundPause pause, Action onRewardedDisplayed,
+            Action<string, string, bool, MaxSdk.AdInfo> report = null)
         {
+            this.report = report;
             this.pause = pause != null ? pause : throw new ArgumentNullException(nameof(pause));
             this.onRewardedDisplayed = onRewardedDisplayed;
 #if UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS
@@ -66,9 +70,13 @@ namespace Brototo.Monetization
 #endif
 #endif
             MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent += InterstitialDisplayed;
+            MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent += RevenuePaid;
+            MaxSdkCallbacks.Interstitial.OnAdClickedEvent += AdClicked;
             MaxSdkCallbacks.Interstitial.OnAdHiddenEvent += InterstitialHidden;
             MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent += InterstitialFailed;
             MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent += RewardedDisplayed;
+            MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent += RevenuePaid;
+            MaxSdkCallbacks.Rewarded.OnAdClickedEvent += AdClicked;
             MaxSdkCallbacks.Rewarded.OnAdHiddenEvent += RewardedHidden;
             MaxSdkCallbacks.Rewarded.OnAdDisplayFailedEvent += RewardedFailed;
             MaxSdkCallbacks.Rewarded.OnAdReceivedRewardEvent += RewardReceived;
@@ -93,9 +101,17 @@ namespace Brototo.Monetization
         public bool TryShowInterstitial(string location, Action<bool> closed)
         {
             if (Busy || !SdkInitialized || string.IsNullOrEmpty(interstitialId)
-                || !MaxSdk.IsInterstitialReady(interstitialId)) return false;
+                || !MaxSdk.IsInterstitialReady(interstitialId))
+            {
+                report?.Invoke("unavailable", location, false, null);
+                return false;
+            }
 #if !UNITY_EDITOR
-            if (manager._currentInterstitialDelay > 0f) return false;
+            if (manager._currentInterstitialDelay > 0f)
+            {
+                report?.Invoke("cooldown", location, false, null);
+                return false;
+            }
 #endif
             Begin(interstitialId, false, location, closed);
             try
@@ -112,7 +128,11 @@ namespace Brototo.Monetization
 
         public bool TryShowRewarded(string location, Action reward, Action<bool> closed)
         {
-            if (!RewardedReady) return false;
+            if (!RewardedReady)
+            {
+                report?.Invoke("unavailable", location, true, null);
+                return false;
+            }
             Begin(rewardedId, true, location, closed);
             onEarned = reward;
             try
@@ -137,6 +157,9 @@ namespace Brototo.Monetization
             rewardDeadline = 0d;
             requestedAt = Time.realtimeSinceStartupAsDouble;
             onClosed = closed;
+            if (rewarded) pendingRewardRevenue = location;
+            else pendingInterstitialRevenue = location;
+            report?.Invoke("request", location, rewarded, null);
             pause.SetFullscreenAdPaused(true);
         }
 
@@ -149,6 +172,23 @@ namespace Brototo.Monetization
                 if (now >= rewardDeadline) Complete();
             }
             else if (!displayed && now - requestedAt > 10d) Complete("timeout");
+        }
+
+        // MAX may report revenue before display or after close. Consume it once per unit.
+        private void RevenuePaid(string id, MaxSdk.AdInfo info)
+        {
+            if (info == null || info.Revenue < 0 || (id != rewardedId && id != interstitialId)) return;
+            bool isReward = id == rewardedId;
+            string location = isReward ? pendingRewardRevenue : pendingInterstitialRevenue;
+            if (location == null || (!string.IsNullOrEmpty(info.Placement) && info.Placement != location)) return;
+            if (isReward) pendingRewardRevenue = null;
+            else pendingInterstitialRevenue = null;
+            report?.Invoke("revenue", location, isReward, info);
+        }
+
+        private void AdClicked(string id, MaxSdk.AdInfo info)
+        {
+            if (Matches(id, rewarded, info)) report?.Invoke("click", placement, rewarded, info);
         }
 
         private bool Matches(string id, bool isRewarded, MaxSdk.AdInfo info) => Busy && rewarded == isRewarded
@@ -186,6 +226,7 @@ namespace Brototo.Monetization
             if (!Busy || !rewarded || earned) return;
             MarkDisplayed();
             earned = true;
+            report?.Invoke("reward_confirmed", placement, true, null);
             try { onEarned?.Invoke(); }
             finally { if (rewardDeadline > 0d) Complete(); }
         }
@@ -194,12 +235,19 @@ namespace Brototo.Monetization
         {
             if (displayed) return;
             displayed = true;
+            report?.Invoke("impression", placement, rewarded, null);
             if (rewarded) onRewardedDisplayed?.Invoke();
         }
 
         private void Complete(string failure = null)
         {
             if (!Busy) return;
+            if (failure != null)
+            {
+                if (rewarded) pendingRewardRevenue = null;
+                else pendingInterstitialRevenue = null;
+            }
+            report?.Invoke(failure ?? "closed", placement, rewarded, null);
             var closed = onClosed;
             bool succeeded = rewarded ? earned : displayed && failure == null;
 #if UNITY_EDITOR
@@ -226,9 +274,13 @@ namespace Brototo.Monetization
             if (subscribed)
             {
                 MaxSdkCallbacks.Interstitial.OnAdDisplayedEvent -= InterstitialDisplayed;
+                MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent -= RevenuePaid;
+                MaxSdkCallbacks.Interstitial.OnAdClickedEvent -= AdClicked;
                 MaxSdkCallbacks.Interstitial.OnAdHiddenEvent -= InterstitialHidden;
                 MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent -= InterstitialFailed;
                 MaxSdkCallbacks.Rewarded.OnAdDisplayedEvent -= RewardedDisplayed;
+                MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent -= RevenuePaid;
+                MaxSdkCallbacks.Rewarded.OnAdClickedEvent -= AdClicked;
                 MaxSdkCallbacks.Rewarded.OnAdHiddenEvent -= RewardedHidden;
                 MaxSdkCallbacks.Rewarded.OnAdDisplayFailedEvent -= RewardedFailed;
                 MaxSdkCallbacks.Rewarded.OnAdReceivedRewardEvent -= RewardReceived;

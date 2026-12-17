@@ -29,7 +29,7 @@ namespace MonsterDigger.Creatures
         private readonly ArmySector sector;
         private float charge, opening, checkAfter;
         private bool videoReady;
-        private bool attempted, released;
+        private bool attempted, released, onPad;
 
         internal EpicCage(string id, Vector3 position, BodyPartDefinition[] body, Sprite video,
             GravediggerExploration progress, LaboratoryRevival machine, CreatureArmy team,
@@ -139,6 +139,8 @@ namespace MonsterDigger.Creatures
                 videoReady = ads?.RewardedReady == true;
             }
             bool ready = videoReady && exploration.CanReceiveParts;
+            if (inside && !onPad) exploration.Analytics?.Offer(receipt, ready && !full && !fighting);
+            onPad = inside;
             if (!inside) attempted = false;
             float next = inside && idle && !fighting && !full && ready && !attempted ? charge+dt : 0f;
             if (next != charge)

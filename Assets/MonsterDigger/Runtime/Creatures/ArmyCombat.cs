@@ -31,6 +31,7 @@ namespace MonsterDigger.Creatures
             internal bool Emerged, NeedsFloor;
             internal int TestedMeleeSlots, OpenMeleeSlots;
             internal bool Awakened;
+            internal float? FirstStrike;
             internal bool Shooting;
             internal bool ThreatensPlayer, Returning, Defeated, Dormant;
             internal Vector3 Position => Root.position;
@@ -257,6 +258,7 @@ namespace MonsterDigger.Creatures
             if (member == null || !member.Record.Defeated)
                 return;
             RestoreMember(member, 0);
+            exploration.Analytics?.Track("monster_recovered", ("source", "army"));
             RecoveryFeedback();
         }
 
@@ -396,6 +398,7 @@ namespace MonsterDigger.Creatures
                 if ((playerSafe && (!patrol || pursuing)) || exceedsLeash || !enemy.Setup.InArena(position) ||
                     (insideArena && enemy.Setup.arena.width <= 0))
                 {
+                    EndFight(enemy, "retreat");
                     Forget(enemy);
                     enemy.Returning = true;
                 }
@@ -460,7 +463,7 @@ namespace MonsterDigger.Creatures
                         strikes.Fire(enemy.Motion, goal, ImpactAt);
                     if (inRange && previous < impactAt && enemy.AttackTime >= impactAt)
                     {
-                        RecordKingFight(enemy);
+                        RecordFight(enemy);
                         if (enemy.Shooting) PlayShot(enemy.Position);
                         strikes.Impact(enemy.Motion, goal);
                         if (allyValid)
@@ -541,7 +544,7 @@ namespace MonsterDigger.Creatures
             enemy.Motion.StandGuard(player.transform.position, dt, true);
             if (enemy.Pulse.Tick(dt,exploration.View))
             {
-                RecordKingFight(enemy);
+                RecordFight(enemy);
                 Play(sector.hitBurst,enemy.Position + Raised,sector.gateClip);
                 foreach (var ally in army.Members)
                 {
@@ -899,8 +902,22 @@ namespace MonsterDigger.Creatures
 
         internal const string KingFight = "encounter/skeleton-king/engaged";
 
-        private void RecordKingFight(Enemy enemy)
+        private void EndFight(Enemy enemy, string result)
         {
+            if (!enemy.FirstStrike.HasValue) return;
+            int seconds = (int)(Time.time - enemy.FirstStrike.Value);
+            enemy.FirstStrike = null;
+            exploration.Analytics?.Track("combat_end", ("enemy", enemy.Setup.id), ("boss", enemy.Setup.boss ? 1 : 0),
+                ("result", result), ("duration_s", seconds));
+        }
+
+        private void RecordFight(Enemy enemy)
+        {
+            if (!enemy.FirstStrike.HasValue)
+            {
+                enemy.FirstStrike = Time.time;
+                exploration.Analytics?.Track("combat_start", ("enemy", enemy.Setup.id), ("boss", enemy.Setup.boss ? 1 : 0));
+            }
             if (!enemy.Setup.boss || enemy.Setup.id != "skeleton-king" || exploration.KnowsMapPoint(KingFight)) return;
             // Keep a retreat or defeat distinct from the victory drop that opens the gate.
             exploration.LearnMapPoint(KingFight);
@@ -911,7 +928,7 @@ namespace MonsterDigger.Creatures
         {
             if (enemy.Defeated)
                 return;
-            RecordKingFight(enemy);
+            RecordFight(enemy);
             float shield = enemy.Motion.ShieldReduction;
             enemy.HealthPoints = Mathf.Max(0, enemy.HealthPoints - Mathf.Max(1, Mathf.RoundToInt(damage * (1f - shield))));
             // Limit the whole party's burst, independent of formation size.
@@ -928,6 +945,7 @@ namespace MonsterDigger.Creatures
                 return;
             }
             enemy.Defeated = true;
+            EndFight(enemy, "win");
             enemy.FallTime = .48f;
             enemy.Gauge.Hide();
             enemy.Pulse?.Cancel();
@@ -987,10 +1005,12 @@ namespace MonsterDigger.Creatures
             defeatRotation = player.transform.rotation;
             player.StopMotion();
             exploration.ShowDefeat();
+            exploration.Analytics?.Track("player_defeated");
             player.SetInputSuppressed(true);
             exploration.SuspendForLaboratory(true);
             foreach (var enemy in enemies)
             {
+                EndFight(enemy, "defeat");
                 Forget(enemy);
                 if (!enemy.Setup.boss || enemy.Defeated) continue;
                 enemy.Pulse.Cancel();

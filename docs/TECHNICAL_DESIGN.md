@@ -147,3 +147,40 @@ Le délai commun de 60 secondes part de la fermeture confirmée et persiste
 dans la sauvegarde. Les délais propres à EverMaker restent prioritaires.
 Le site développeur attendu dans Google Play Console est https://evmkapps.com.
 ByteBrew conserve sa configuration locale indépendante.
+
+## Suivi ByteBrew
+
+Dans Main, GravediggerExploration crée GameplayAnalytics après restauration.
+L’éditeur journalise les événements sous `[MD Analytics]`. Android les transmet
+au SDK démarré par ByteBrewStartup. Les créations suivent la validation du
+laboratoire. Les libérations et les récupérations ont leurs propres événements.
+Le compteur de créations et le dernier contexte sont conservés dans PlayerPrefs
+et effacés avec la progression. Le point de reprise est enregistré au lancement,
+à la création, à la pause, à la reprise et toutes les 30 secondes.
+
+FullscreenAds distingue l’impression, la confirmation et la fermeture.
+Seul le callback de revenu MAX alimente TrackAdEvent, une fois par demande
+et par unité. Un revenu arrivé après la fermeture reste attribuable jusqu’à
+la demande suivante sur cette unité. Les pauses pendant la publicité sont
+marquées. Le guide de configuration local se trouve dans `temp-dev/ByteBrew.md`.
+
+## Signature Android sur un deuxième poste
+
+La clé d’envoi dédiée à Monster Digger et sa configuration sont archivées
+ensemble dans `tools/monetization/monster-digger-upload.tar.gpg`. Sauvegarder
+séparément la phrase secrète de `.signing/android-transfer.txt` dans le coffre
+privé de l’équipe, puis la transmettre au deuxième poste hors Git.
+Depuis la racine du dépôt sous WSL avec GnuPG, saisir cette phrase à l’invite.
+L’option `-k` préserve les fichiers déjà présents.
+
+```bash
+set -o pipefail
+gpg --decrypt tools/monetization/monster-digger-upload.tar.gpg | tar -xkf -
+```
+
+Le résultat attendu est `.signing/android/monster-digger.keystore` avec
+`.signing/android/signing.json`. Restaurer aussi les ressources privées
+EverMaker et MAX décrites plus haut ainsi que
+`Assets/BrototoLocal/Resources/ByteBrewSettings.asset` et son .meta.
+Les APK et AAB restent hors Git. Pour suivre la demande Unity en cours
+sur le poste qui l’a lancée, utiliser `python3 tools/build_android.py --resume`.

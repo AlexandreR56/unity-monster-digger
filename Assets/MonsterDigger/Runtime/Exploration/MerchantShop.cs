@@ -240,6 +240,7 @@ namespace MonsterDigger.Exploration
             laboratory.WatchForGold(() =>
             {
                 if (!upgrades.EarnGold()) { SetStatus(warningIcon); return; }
+                exploration.Analytics?.Track("merchant_gold_claimed", ("amount", MerchantUpgrades.VideoGold));
                 sound.PlayOneShot(purchaseSound);
                 feedbackAt = Time.unscaledTime;
                 SetStatus(checkIcon);
@@ -469,7 +470,9 @@ namespace MonsterDigger.Exploration
             }
             upgrades.DeliverPaidPart();
             open = true;
+            exploration.Analytics?.Screen("merchant");
             sideFill.enabled = true;
+            exploration.Analytics?.Offer("merchant_gold", laboratory.AdReady && upgrades.CanEarnGold);
             videoGold.interactable = laboratory.AdReady && upgrades.CanEarnGold;
             openedAt = Time.realtimeSinceStartup;
             previousPosition = view.transform.position;
@@ -541,6 +544,7 @@ namespace MonsterDigger.Exploration
         {
             if (!open) return;
             open = false;
+            exploration.Analytics?.Screen("world");
             waitForExit = true;
             if (walletParent != null && wallet != null)
             {
@@ -566,6 +570,12 @@ namespace MonsterDigger.Exploration
             SetStatus(null);
             feedbackAt = -10f;
             Refresh();
+            var offer = upgrades.Offers[selected];
+            var next = upgrades.Next(offer);
+            int price = next?.price ?? MerchantUpgrades.PartPrice(offer);
+            if (open && upgrades.IsAvailable(offer) && (next != null || stock[selected] != null))
+                exploration.Analytics?.Track("merchant_offer", ("item", offer.id), ("price", price),
+                    ("affordable", upgrades.Coins >= price ? 1 : 0));
         }
 
         private void Refresh()

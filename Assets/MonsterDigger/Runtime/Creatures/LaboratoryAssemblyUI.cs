@@ -164,6 +164,8 @@ namespace MonsterDigger.Creatures
             RefreshSupply();
         }
 
+        private bool supplyOffered;
+
         private void RefreshSupply()
         {
             exploration.SupplyOptions(choices);
@@ -182,6 +184,11 @@ namespace MonsterDigger.Creatures
                 card.button.interactable = part != null && !showing && seconds == 0 && laboratory.AdReady && exploration.CanReceiveParts;
                 if (part == null) continue;
                 bool offer = !showing && seconds == 0;
+                if (offer && !supplyOffered && group.interactable)
+                {
+                    supplyOffered = true;
+                    exploration.Analytics?.Offer("laboratory_parts", card.button.interactable);
+                }
                 bool unavailable = offer && !card.button.interactable;
                 card.video.enabled = offer;
                 card.video.color = unavailable ? Color.gray : Gold;
@@ -284,6 +291,7 @@ namespace MonsterDigger.Creatures
 
         internal void Show(Camera renderingCamera)
         {
+            supplyOffered = false;
             view = renderingCamera;
             lastScreenSize = default;
             gameObject.SetActive(true);

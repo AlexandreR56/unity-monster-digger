@@ -40,6 +40,7 @@ namespace MonsterDigger.Exploration
             if (chosen != dead)
             {
                 chosen = dead;
+                exploration.Analytics?.Offer("creature_recovery", exploration.CanRecover(chosen) && sector.Laboratory.AdReady);
                 var head = exploration.Definition(dead.parts[0]);
                 body.sprite = exploration.Definition(dead.parts[1])?.Icon;
                 portrait.enabled = head != null;

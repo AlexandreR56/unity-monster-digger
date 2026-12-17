@@ -192,8 +192,12 @@ namespace MonsterDigger.Creatures
 
         internal void OfferInterstitial(string location)
         {
-            if (!exploration.CanShowInterstitial) return;
-            recoveryAds?.TryShowInterstitial(location, shown =>
+            if (!exploration.CanShowInterstitial || recoveryAds == null)
+            {
+                exploration.Analytics?.Ad(recoveryAds == null ? "unavailable" : "cooldown", location, false, null);
+                return;
+            }
+            recoveryAds.TryShowInterstitial(location, shown =>
             {
                 if (shown) exploration.InterstitialShown();
             });
@@ -251,7 +255,7 @@ namespace MonsterDigger.Creatures
                 if (gate != null)
                 {
                     if (sector.offerRewardedRecovery)
-                        recoveryAds = new FullscreenAds(GetComponent<GameplayRecorder>(), pause, null);
+                        recoveryAds = new FullscreenAds(GetComponent<GameplayRecorder>(), pause, null, exploration.Analytics.Ad);
                     BindTreasures(sector.gameObject);
                     combat.ReconcileRecoveryPayments();
                     bool open = exploration.GateOpened || exploration.Monsters.Count > 0;
@@ -629,6 +633,7 @@ namespace MonsterDigger.Creatures
             canopy.SetAssemblyOpen(true);
             explorationHud.SetActive(false);
             table.gameObject.SetActive(true);
+            exploration.Analytics?.Screen("laboratory");
             assemblyUI.Show(view);
             elapsed = 0f;
             mode = Mode.Entering;
@@ -718,6 +723,7 @@ namespace MonsterDigger.Creatures
                 assemblyUI.gameObject.SetActive(false);
                 table.gameObject.SetActive(false);
             }
+            exploration.Analytics?.Screen("world");
             rebuildDelay = revivalExit ? 2f : -1f;
             armed = false;
             revivalExit = false;

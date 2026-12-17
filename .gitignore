@@ -5,6 +5,8 @@
 /[Ll]ogs/
 /[Bb]uild/
 /[Bb]uilds/
+*.apk
+*.aab
 /UserSettings/
 /MemoryCaptures/
 # Captured videos and their recording metadata

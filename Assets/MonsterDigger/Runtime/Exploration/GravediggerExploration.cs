@@ -98,6 +98,8 @@ namespace MonsterDigger.Exploration
         private bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
         private readonly List<ExcavationSite> activeSites = new();
         private ExcavationSite encounterTemplate;
+        internal GameplayAnalytics Analytics { get; private set; }
+        internal int ZoneNumber => inForest ? 5 : inNecropolis ? 4 : inSwamp ? 3 : abandonedCemetery ? 2 : 1;
         internal event Action ProgressReset;
         internal event Action<string> CombatDropSaved;
         internal bool GateOpened => gateOpened;
@@ -111,10 +113,12 @@ namespace MonsterDigger.Exploration
         {
             if (TestingGates) return;
             if (abandonedCemetery == abandoned && inSwamp == swamp && inNecropolis == necropolis && inForest == forest) return;
+            int previousZone = ZoneNumber;
             abandonedCemetery = abandoned;
             inSwamp = swamp;
             inNecropolis = necropolis;
             inForest = forest;
+            if (previousZone != ZoneNumber) Analytics?.Track("zone_enter", ("from_zone", previousZone));
             MarkArmyDirty();
         }
         internal bool NeedsRescue => monsters.Count == 0 && KnowsMapPoint("tutorial/army-lost") &&
@@ -178,6 +182,7 @@ namespace MonsterDigger.Exploration
 
         private void OnDestroy()
         {
+            Analytics?.Dispose();
             foreach (var variant in promoted) Destroy(variant);
         }
 
@@ -224,6 +229,7 @@ namespace MonsterDigger.Exploration
             monster.damage = Mathf.Max(1, monster.health);
             if (!monsters.Remove(monster)) return;
             fallen.Add(monster);
+            Analytics?.Track("monster_lost", ("power", monster.power));
             // Keep combat receipts, even when their part was consumed. Only introductory soil can refill.
             var salvage = new List<BodyPartDefinition>(6);
             for (int i = 0; i < monster.parts.Length; i++)
@@ -484,6 +490,8 @@ namespace MonsterDigger.Exploration
         {
             if (!inventory.ChangeDraft(slot, part, SaveSnapshot))
                 return false;
+            Analytics?.Track("assembly_changed", ("slot", slot), ("filled", inventory.Stats.Count),
+                ("rarity", part != null ? part.Rarity.ToString() : "removed"));
             InventoryChanged?.Invoke();
             return true;
         }
@@ -558,6 +566,7 @@ namespace MonsterDigger.Exploration
             MarkArmyDirty();
             Commit();
             InventoryChanged?.Invoke();
+            Analytics?.Track("monster_recovered", ("source", "bag"));
             return recovered;
         }
 
@@ -595,6 +604,7 @@ namespace MonsterDigger.Exploration
             MarkArmyDirty();
             Commit();
             InventoryChanged?.Invoke();
+            Analytics?.Track("captive_released", ("placement", receipt), ("power", monster.power));
             return monster;
         }
 
@@ -634,6 +644,7 @@ namespace MonsterDigger.Exploration
             MarkArmyDirty();
             Commit();
             InventoryChanged?.Invoke();
+            Analytics?.Track("supply_claimed", ("slot", part.Slot));
             return part;
         }
 
@@ -648,7 +659,17 @@ namespace MonsterDigger.Exploration
                     return false;
                 monsters.Add(monster);
             }
+            int count = 0;
+            var highest = PartRarity.Common;
+            for (int i = 0; i < BodyPartInventory.SlotCount; i++)
+            {
+                var part = inventory.At(i);
+                if (part == null) continue;
+                count++;
+                if (part.Rarity > highest) highest = part.Rarity;
+            }
             inventory.FinishRevival(monster);
+            Analytics?.Created(monster.power, count, highest.ToString());
             return true;
         }
 
@@ -700,6 +721,7 @@ namespace MonsterDigger.Exploration
                 site.PaintHole(holePalette);
             }
             Restore();
+            Analytics = new GameplayAnalytics(this, GetComponent<EconomyState>());
 #if UNITY_EDITOR
             milestoneStart = Time.timeAsDouble;
 #endif
@@ -714,6 +736,7 @@ namespace MonsterDigger.Exploration
         private float timeCheckpoint, idleTime;
         private void Update()
         {
+            Analytics.Tick(player.IsMoveRequested && player.Speed > .1f);
             if (player.IsMoveRequested || IsDigging || UnityEngine.InputSystem.Pointer.current?.press.isPressed == true)
                 idleTime = 0f;
             else idleTime += Time.deltaTime;
@@ -956,6 +979,7 @@ namespace MonsterDigger.Exploration
                 completed.SetStage(Stage.Unearthed, null, 0, true);
                 revealedReward = completed;
                 Commit();
+                Analytics?.Track("dig_complete");
                 effects.Unearth(completed, dug: true);
             }
         }
@@ -1068,6 +1092,9 @@ namespace MonsterDigger.Exploration
                 revealedReward = null;
             carried.Add(site);
             Commit();
+            if (site.Anatomy != null)
+                Analytics?.Track("part_collected", ("slot", site.Anatomy.Slot), ("rarity", site.Anatomy.Rarity),
+                    ("combat", site.IsCombatDrop ? 1 : 0));
             effects.Pickup(BagFull);
             RefreshSearchPresentation();
             InventoryChanged?.Invoke();
@@ -1268,6 +1295,7 @@ namespace MonsterDigger.Exploration
                 return;
             }
 
+            GameplayAnalytics.Reset();
             if (Application.isPlaying)
             {
 #if UNITY_EDITOR
@@ -1385,6 +1413,7 @@ namespace MonsterDigger.Exploration
 
         private void OnApplicationPause(bool paused)
         {
+            Analytics?.Pause(paused);
             if (paused)
             {
                 CancelDig();

@@ -500,7 +500,12 @@ namespace MonsterDigger.Exploration
             joystick.CancelInput();
             try
             {
-                mapView.Open((RectTransform)mapButton.transform, () => pause.CloseMenu(this));
+                mapView.Open((RectTransform)mapButton.transform, () =>
+                {
+                    exploration.Analytics?.Screen("world");
+                    pause.CloseMenu(this);
+                });
+                exploration.Analytics?.Screen("map");
             }
             catch
             {
@@ -521,6 +526,7 @@ namespace MonsterDigger.Exploration
                 pages[i].SetActive(i == page);
             // TMP needs its CanvasRenderer initialized before we apply the action button outline.
             modal.SetActive(true);
+            exploration.Analytics?.Screen(page == 0 ? "bag" : page == 1 ? "army" : "settings");
             if (page == 0)
             {
                 bagView ??= new BagView(exploration, (RectTransform)pages[0].transform, bagCell,
@@ -533,6 +539,7 @@ namespace MonsterDigger.Exploration
                     inventoryCell, sector.forceSprite, armyPower, payRecovery, rewardedRecovery);
                 RefreshArmy();
                 companions.Refresh(true);
+                if (sector.Laboratory?.CanShowRecoveryAd == true) exploration.Analytics?.Offer("creature_recovery", true);
             }
             closingMenu = false;
             menuZoom = new MenuZoom((RectTransform)pages[page].transform, (RectTransform)shortcuts[page].transform);
@@ -559,6 +566,7 @@ namespace MonsterDigger.Exploration
             if (!modal.activeSelf) return;
             modal.SetActive(false);
             menuZoom.Apply(1f);
+            exploration.Analytics?.Screen("world");
             SaveAudio();
             pause.CloseMenu(this);
         }

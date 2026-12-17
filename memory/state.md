@@ -1,5 +1,7 @@
 # État courant
 
+- [ByteBrew Android](../docs/TECHNICAL_DESIGN.md#suivi-bytebrew) suit exploration, laboratoire, combats, économie, pauses et pubs MAX. Guide local dans `temp-dev/ByteBrew.md`. Réception sur téléphone à vérifier. Icône fournie intégrée aux réglages Android. [Clé d’envoi chiffrée et deuxième poste](../docs/TECHNICAL_DESIGN.md#signature-android-sur-un-deuxième-poste). APK et AAB signés 1.0.0 (code 2) générés avec succès. Test téléphone à réaliser par le propriétaire. Les prises publicitaires et captures Play Store utilisent une copie de Main isolée sous Temp-agent et restent dans `temp-dev`, hors Git.
+
 - Les [aperçus MAX](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) sont actifs en Play Mode hors enregistrement automatique. Le [marchand](../docs/MERCHANT_V1.md#ouverture-or-et-migration) et son bâtiment apparaissent au premier retour en zone sûre après avoir affronté le roi squelette, même sans victoire ni coffre.
 
 - Dans Main, [Effacer la progression](../docs/EXPLORATION.md#réinitialiser-la-progression) réinitialise également l’économie. La commande arrête le Play Mode si la session est en cours.

@@ -168,7 +168,9 @@ namespace MonsterDigger.Exploration
             Level next = Next(offer);
             if (next == null) return Purchase.Maximum;
             if (Coins < next.price) return Purchase.Insufficient;
-            return wallet.TryPurchaseCoinUpgrade(offer.id, current - LegacyCredit(offer), next.price) ? Purchase.Success : Purchase.SaveFailed;
+            if (!wallet.TryPurchaseCoinUpgrade(offer.id, current - LegacyCredit(offer), next.price)) return Purchase.SaveFailed;
+            exploration.Analytics?.Track("merchant_purchase", ("item", offer.id), ("kind", "upgrade"), ("price", next.price));
+            return Purchase.Success;
         }
 
         internal const int EpicPrice = 50, LegendaryPrice = 100;
@@ -194,6 +196,8 @@ namespace MonsterDigger.Exploration
             string product = source.DefinitionId;
             if (exploration.Definition(product) == null ||
                 !wallet.TryBuyItem(product, price, exploration.DeliveredOrder)) return Purchase.SaveFailed;
+            exploration.Analytics?.Track("merchant_purchase", ("item", source.Slot), ("kind", "part"),
+                ("rarity", source.Rarity), ("price", price));
             return DeliverPaidPart() ? Purchase.Success : Purchase.SaveFailed;
         }
 
