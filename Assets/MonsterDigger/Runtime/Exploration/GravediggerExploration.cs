@@ -1259,7 +1259,8 @@ namespace MonsterDigger.Exploration
         {
             try
             {
-                SessionFileStore<Snapshot>.Delete(savePath ?? DefaultSavePath);
+                if (TryGetComponent<EconomyState>(out var economy)) economy.EraseProgress();
+                if (persist) SessionFileStore<Snapshot>.Delete(savePath ?? DefaultSavePath);
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
             {
@@ -1267,9 +1268,17 @@ namespace MonsterDigger.Exploration
                 return;
             }
 
-            if (Application.isPlaying && savePath != null)
-                ResetLiveProgress();
-            Debug.Log("[Monster Digger] Progression du cimetière effacée.", this);
+            if (Application.isPlaying)
+            {
+#if UNITY_EDITOR
+                // Discard pending world events and additive scenes along with the session.
+                // OnDisable would otherwise save the old snapshot during shutdown.
+                persist = false;
+                UnityEditor.EditorApplication.ExitPlaymode();
+#endif
+                if (savePath != null) ResetLiveProgress();
+            }
+            Debug.Log("[Monster Digger] Progression et économie effacées.", this);
         }
 
         private void ResetLiveProgress()
@@ -1287,6 +1296,7 @@ namespace MonsterDigger.Exploration
             labStock.Clear();
             Array.Clear(supplyDeadlines, 0, supplyDeadlines.Length);
             DeliveredOrder = null;
+            lastInterstitialUtc = 0;
             mapDiscoveries.Clear();
             gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = false;
             GateGuide = null;

@@ -64,9 +64,15 @@ Brototo. Un bip et un impact courts accompagnent le détecteur et la pelle.
 
 Dans la hiérarchie de `Main`, sélectionner **GameManager**. Dans l’Inspector,
 faire un clic droit sur l’en-tête du composant **Gravedigger Exploration**,
-puis choisir **Effacer la progression**. La commande efface les trouvailles,
-le sac et les dépôts du cimetière, ainsi que les copies de secours de cette
-sauvegarde. Les réglages audio et les données de Foundation sont conservés.
+puis choisir **Effacer la progression**. La commande supprime la sauvegarde
+d’exploration et le portefeuille configuré sur le même GameManager, avec
+leurs fichiers temporaires et copies de secours. Les trouvailles, créatures,
+découvertes, victoires, coffres, délais, achats et soldes repartent de zéro.
+Les réglages audio et les autres profils restent intacts.
+
+En Play Mode, la commande arrête la session. Relancer Play pour repartir dans
+la zone sûre. Pour reproduire une première partie, laisser les options de test
+`Unlock All Gates` et `Unlimited Assembly Parts` désactivées.
 
 ## Vérifications
 

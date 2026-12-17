@@ -48,23 +48,46 @@ namespace Brototo.Gameplay
         public static long TodayUtc => DateTime.UtcNow.Ticks / TimeSpan.TicksPerDay;
         public event Action Changed;
 
-        private void Awake()
+        private string SlotPath()
         {
-            state = new Snapshot { schemaVersion = SchemaVersion, coins = Mathf.Max(0, startingCoins) };
-            if (!persist) return;
             if (string.IsNullOrWhiteSpace(saveSlot) || saveSlot.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
                 || saveSlot.Contains('/') || saveSlot.Contains('\\') || saveSlot == "." || saveSlot == "..")
+                throw new IOException("Save slot must be a filename without a path.");
+            return Path.Combine(Application.persistentDataPath, "Brototo", saveSlot + ".json");
+        }
+
+        private Snapshot InitialState() => new() { schemaVersion = SchemaVersion, coins = Mathf.Max(0, startingCoins) };
+
+        private void Awake()
+        {
+            state = InitialState();
+            if (!persist) return;
+            try { path = SlotPath(); }
+            catch (IOException error)
             {
                 canWrite = false;
-                Debug.LogError("[Brototo] Save slot must be a filename without a path.", this);
+                Debug.LogError("[Brototo] " + error.Message, this);
                 return;
             }
-            path = Path.Combine(Application.persistentDataPath, "Brototo", saveSlot + ".json");
             var loaded = SessionFileStore<Snapshot>.Load(path, SchemaVersion, IsValid);
             canWrite = loaded.CanWrite;
             preservePrimary = loaded.PreservePrimary;
             if (loaded.Data != null) state = loaded.Data;
             if (!string.IsNullOrEmpty(loaded.Message)) Debug.LogWarning(loaded.Message, this);
+        }
+
+        internal void EraseProgress()
+        {
+            if (persist) SessionFileStore<Snapshot>.Delete(path ?? SlotPath());
+            if (!Application.isPlaying) return;
+            state = InitialState();
+            preservePrimary = false;
+            canWrite = true;
+#if UNITY_EDITOR
+            // The caller stops Play Mode. Late callbacks must not recreate this slot.
+            persist = false;
+#endif
+            NotifyChanged();
         }
 
         public void SetDailyRewardsEnabled(bool value)
