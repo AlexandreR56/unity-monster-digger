@@ -7,12 +7,13 @@ du sol au sommet du chapeau. Le côté du comptoir reprend la couleur du
 projecteur d’établi et le halo ambré du sol du laboratoire. Le projecteur
 local sans ombres s’active dans le voisinage du marchand.
 
-La boutique s’ouvre automatiquement à 1,15 m du gobelin. Après CLOSE ou un
+Sur une partie neuve, le bâtiment, le vendeur, l’éclairage, le panneau SHOP
+et les collisions sont absents. LABO reste visible. Une fois la boutique
+débloquée, elle s’ouvre automatiquement à 1,15 m du gobelin. Après CLOSE ou un
 appui hors du panneau, il faut s’éloigner à plus de 1,40 m du vendeur
 pour réarmer cette ouverture. Un appui sur le
 gobelin ou l’échoppe permet de rouvrir immédiatement à proximité. De plus
 loin, le même geste dirige le joueur vers le comptoir via le NavMesh.
-Avant le déblocage, les cadenas signalent les articles verrouillés. La ligne de comparaison reste vide.
 
 Pendant la pause modale Brototo, la caméra principale cadre le gobelin en pied
 devant sa boutique. Le champ vertical entre la grille et le portefeuille
@@ -52,18 +53,18 @@ livraison interrompue. La commande suivante exige la confirmation de la précéd
 ## Ouverture, or et migration
 
 Au premier retour en zone sûre après le combat contre le roi squelette
-d’Ossia, la boutique s’ouvre automatiquement. Le premier impact porté ou
+d’Ossia, l’échoppe apparaît et le catalogue s’ouvre automatiquement. Le premier impact porté ou
 reçu, ou le déclenchement de l’attaque spéciale du roi, suffit. L’introduction
 de l’arène seule ne compte pas. Une retraite ou une défaite conserve la visite
 en attente. La commande attend que le joueur soit disponible en zone sûre.
 Le reçu `merchant/king-return` débloque les achats et évite une seconde
 ouverture automatique.
 
-Le coffre gardé conserve son déblocage indépendant et son reçu
-`zone02/guarded-chest`. Ses 75 or sont attribués une seule fois à portée,
-même sans compagnon et avec les gardes encore vivants. Les anciens reçus
-et les soldes historiques restent valables. Un reçu distinct mémorise la première
-présentation visible. Le coffre royal conserve son reçu, ses 38 or et sa
+Le coffre gardé conserve ses 75 or et son reçu `zone02/guarded-chest`.
+Il ne fait plus apparaître la boutique. Une ancienne partie où le joueur
+avait déjà rencontré le vendeur ou acheté une amélioration conserve
+l’échoppe. Une victoire enregistrée avant l’ajout du marqueur de combat
+compte également comme une rencontre avec le roi. Le coffre royal conserve son reçu, ses 38 or et sa
 récompense anatomique.
 
 | Source unique | Or |
@@ -162,7 +163,7 @@ débité du côté web n’a été communiqué.
 Ouvrir `Main` et lancer **Tools / Monster Digger / Validate Merchant V1**.
 La recette utilise une copie temporaire de la scène et un portefeuille isolé.
 Elle vérifie le coffre réel dans la scène additive sans vaincre
-les gardes, le salut à la première visite, les prix et les niveaux,
+les gardes, l’absence du magasin avant le retour, le salut à la première visite, les prix et les niveaux,
 le double clic, le solde insuffisant, la fermeture, la réouverture tactile, le schéma 3 et le
 refus d’une transaction quand le fichier temporaire n’est pas accessible.
 Les injections servent à couvrir les paliers. Le rythme économique

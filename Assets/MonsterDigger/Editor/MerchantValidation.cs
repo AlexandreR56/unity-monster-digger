@@ -191,7 +191,10 @@ namespace MonsterDigger.Editor
             Require(chest.GetComponent<BoxCollider>() is { isTrigger: false }, "The chest blocks movement");
             // Run one chest tick explicitly so the assertion is independent of Game View focus.
             typeof(GuardedCemeteryChest).GetMethod("Tick", Instance).Invoke(chest, new object[] { .016f });
-            Require(Property<bool>(upgrade, "IsUnlocked"), "The chest opens in reach without defeating guards");
+            var stall = Field<Transform>(shop, "stall");
+            Require(!Property<bool>(upgrade, "IsUnlocked") && !stall.gameObject.activeSelf &&
+                !stall.Find("Shop footprint").gameObject.activeInHierarchy &&
+                !Field<Transform>(shop, "labSign").IsChildOf(stall), "The chest alone cannot reveal the shop");
             Require(wallet.Coins == 8 + MerchantUpgrades.FirstChestCoins &&
                 !wallet.TryClaimCoinReward(MerchantUpgrades.UnlockReceipt, MerchantUpgrades.FirstChestCoins),
                 $"The real chest opens once without combat. Balance {wallet.Coins}.");
@@ -201,6 +204,8 @@ namespace MonsterDigger.Editor
             Transform interaction = Field<Transform>(shop, "interaction");
             Require(Physics.Raycast(interaction.position + Vector3.up, Vector3.down, out var ground, 2f)
                 && Mathf.Abs(ground.point.y - interaction.position.y) < .35f, "Ground beneath the merchant");
+            typeof(GravediggerExploration).GetMethod("LearnMapPoint", Instance)
+                .Invoke(exploration, new object[] { "encounter/skeleton-king/engaged" });
             PlacePlayer(player, interaction.position);
             Object.FindFirstObjectByType<PlayerCameraFollow>().SnapToTarget();
             var unloading = SceneManager.UnloadSceneAsync(Zone);
@@ -216,7 +221,7 @@ namespace MonsterDigger.Editor
                 typeof(MerchantShop).GetField("sampleAt", Instance).SetValue(shop, 0f);
                 typeof(MerchantShop).GetMethod("Update", Instance).Invoke(shop, null);
             }
-            Require(panel.activeSelf && Mathf.Approximately(Time.timeScale, 0f),
+            Require(stall.gameObject.activeInHierarchy && panel.activeSelf && Mathf.Approximately(Time.timeScale, 0f),
                 $"One modal opens. Visible {panel.activeSelf}, time scale {Time.timeScale}, player {player.transform.position}, counter {interaction.position}.");
             var shopView = Field<Camera>(shop, "view");
             var target = Field<Vector3>(shop, "targetPosition");

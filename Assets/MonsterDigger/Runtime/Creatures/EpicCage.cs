@@ -12,11 +12,11 @@ namespace MonsterDigger.Creatures
     // this hierarchy before the entrance can be unloaded.
     internal sealed class EpicCage
     {
-        private const float Duration = 5f;
+        private const float Duration = 2f;
         private static readonly Color Gold = new Color32(255,199,66,255);
         private readonly Transform root, door;
         private readonly BoxCollider blocker;
-        private readonly RectTransform pad, fill;
+        private readonly RectTransform pad, fill, offer;
         private readonly TMP_Text status;
         private readonly Material metal;
         private readonly BodyPartDefinition[] parts;
@@ -97,9 +97,10 @@ namespace MonsterDigger.Creatures
             fill.pivot = new Vector2(0,.5f);
             fill.anchoredPosition = new Vector2(-190,0);
             fill.localScale = new Vector3(0,1,1);
-            UI.Picture(pad,"Video",video,Vector2.one*102,new Vector2(-114,35));
-            UI.Label(pad,area.forceFont,"EPIC",82,new Vector2(246,112),new Vector2(58,35)).color = Gold;
-            status = UI.Label(pad,area.forceFont,"5s",66,new Vector2(362,98),new Vector2(0,-62));
+            offer = UI.Box(pad,"Epic offer",new Vector2(380,112));
+            UI.Picture(offer,"Video",video,Vector2.one*102,new Vector2(-114,0));
+            UI.Label(offer,area.forceFont,"EPIC",82,new Vector2(246,112),new Vector2(58,0)).color = Gold;
+            status = UI.Label(pad,area.forceFont,string.Empty,66,new Vector2(362,98),new Vector2(0,-62));
         }
 
         private RectTransform Board(string name, Vector3 position, float angle, Vector2 size)
@@ -145,15 +146,16 @@ namespace MonsterDigger.Creatures
                 charge = next;
                 fill.localScale = new Vector3(Mathf.Clamp01(charge/Duration),1,1);
             }
-            var message = full ? "FULL" : fighting ? "FIGHT" : !ready ? "NO AD" : attempted ? "RETRY" :
-                charge > 0 ? Countdown[Mathf.Clamp((int)charge,0,4)] : "5s";
-            if (status.text != message) status.text = message;
+            string message = full ? "FULL" : fighting ? "FIGHT" : !ready ? "NO AD" : attempted ? "RETRY" : string.Empty;
+            if (status.text != message)
+            {
+                status.text = message;
+                offer.anchoredPosition = message.Length == 0 ? Vector2.zero : new Vector2(0,35);
+            }
             if (charge < Duration || ads == null) return;
             attempted = ads.TryShowRewarded(receipt,Release,null);
             checkAfter = 0f;
         }
-
-        private static readonly string[] Countdown = { "5s", "4s", "3s", "2s", "1s" };
 
         private void Release()
         {

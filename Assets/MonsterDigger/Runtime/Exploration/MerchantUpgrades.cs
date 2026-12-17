@@ -88,10 +88,11 @@ namespace MonsterDigger.Exploration
 
         internal Offer[] Offers => offers;
         internal int Coins => wallet.Coins;
-        internal bool IsUnlocked => wallet.HasClaimedCoinReward(UnlockReceipt) || wallet.HasClaimedCoinReward(ReturnReceipt);
+        // Preserve existing customers. The chest receipt alone only records its gold.
+        internal bool IsUnlocked => wallet.HasClaimedCoinReward(ReturnReceipt) || Introduced || HasFirstPurchase;
         private bool returnShown;
         internal bool AwaitingKingReturn => !returnShown && exploration.KnowsMapPoint(ArmyCombat.KingFight) &&
-            !wallet.HasClaimedCoinReward(ReturnReceipt);
+            !IsUnlocked;
 
         internal void MarkKingReturn()
         {

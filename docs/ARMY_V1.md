@@ -12,8 +12,9 @@ Le roi du cimetière garde l’accès au marécage.
 
 Deux cellules encadrent chaque arrivée des zones 2 à 5. Les paires sont
 squelette et golem, Frankenstein et squelette, momie et démon, loup et
-Frankenstein. Chaque corps comprend six pièces EPIC. Rester cinq secondes
-sur la dalle vidéo hors combat lance la vidéo. Un départ annule la charge.
+Frankenstein. Chaque corps comprend six pièces EPIC. Rester deux secondes
+sur la dalle hors combat lance la vidéo. La dalle se remplit sans décompte
+chiffré. Un départ annule la charge.
 Une armée pleine, une vidéo indisponible ou une fermeture sans confirmation
 laissent la cellule intacte. La récompense confirmée enregistre la cellule
 et les six sources consommées avec l’armée. Le même acteur rejoint l’escorte.

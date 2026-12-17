@@ -98,14 +98,19 @@ namespace MonsterDigger.Exploration
             _ => Color.white
         };
 
+        // Exclude the footprint before the first navigation bake.
+        private void Awake() => stall.gameObject.SetActive(false);
+
         private void Start()
         {
             view = exploration.View;
             shopSign = stall.Find("Sign");
-            labSign = Instantiate(shopSign, stall);
+            labSign = Instantiate(shopSign, stall.parent, true);
             labSign.name = "Lab sign";
             labRoof = laboratory.LaboratoryRoof;
-            shopTop = RoofTop(stall.Find("Stall").GetComponentInChildren<MeshRenderer>());
+            // Saves predating the fight marker can already have a king victory.
+            if (!upgrades.IsUnlocked && CemeteryRoyalCrossing.Unlocked(exploration))
+                exploration.LearnMapPoint(ArmyCombat.KingFight);
             labTop = RoofTop(labRoof);
             BuildSign(shopSign, "SHOP");
             BuildSign(labSign, "LABO");
@@ -130,12 +135,6 @@ namespace MonsterDigger.Exploration
             buy.onClick.AddListener(Buy);
             upgrades.Changed += Refresh;
             upgrades.Unlocked += ShowUnlock;
-            if (vendor != null)
-            {
-                vendorHead = vendor.GetBoneTransform(HumanBodyBones.Head);
-                vendor.applyRootMotion = false;
-                vendor.enabled = false;
-            }
             Refresh();
         }
 
@@ -340,7 +339,7 @@ namespace MonsterDigger.Exploration
         internal bool TryHandleTap(Ray ray, out Vector3? destination)
         {
             destination = null;
-            if (!isActiveAndEnabled || open || !pause.CanOpenMenu || !laboratory.CanOpenMerchant) return false;
+            if (!isActiveAndEnabled || !stall.gameObject.activeInHierarchy || open || !pause.CanOpenMenu || !laboratory.CanOpenMerchant) return false;
 
             // Local picking volumes include the roof and hat without adding obstacles to the NavMesh.
             var local = new Ray(stall.InverseTransformPoint(ray.origin), stall.InverseTransformDirection(ray.direction));
@@ -396,13 +395,14 @@ namespace MonsterDigger.Exploration
             if (now < sampleAt) return;
             sampleAt = now + .12f;
             bool available = pause.CanOpenMenu && laboratory.CanOpenMerchant;
-            sideFill.enabled = Near(greetRadius + 1f);
-            TickVendor(available, now);
-            if (available && upgrades.AwaitingKingReturn && laboratory.Sector.IsSafe(exploration.PlayerPosition))
+            if (!stall.gameObject.activeSelf)
             {
-                Open();
+                if (available && upgrades.AwaitingKingReturn && laboratory.Sector.IsSafe(exploration.PlayerPosition))
+                    Open();
                 return;
             }
+            sideFill.enabled = Near(greetRadius + 1f);
+            TickVendor(available, now);
             if (waitForExit)
             {
                 if (!WithinReach(vendor.transform.position, reach + .25f)) waitForExit = false;
@@ -457,8 +457,16 @@ namespace MonsterDigger.Exploration
                 return;
             // Reserve the modal before consuming the visit. Travel and defeat can
             // both return the player while another screen still owns the pause.
-            if (upgrades.AwaitingKingReturn && laboratory.Sector.IsSafe(exploration.PlayerPosition))
-                upgrades.MarkKingReturn();
+            if (!upgrades.IsUnlocked)
+            {
+                if (upgrades.AwaitingKingReturn && laboratory.Sector.IsSafe(exploration.PlayerPosition))
+                    upgrades.MarkKingReturn();
+                if (!upgrades.IsUnlocked)
+                {
+                    pause.CloseMenu(this);
+                    return;
+                }
+            }
             upgrades.DeliverPaidPart();
             open = true;
             sideFill.enabled = true;
@@ -523,7 +531,7 @@ namespace MonsterDigger.Exploration
             // Offset in the camera plane so the clearance stays legible from above.
             var cameraTransform = view.transform;
             Vector3 clearance = cameraTransform.up * .5f;
-            shopSign.SetPositionAndRotation(shopTop + clearance, cameraTransform.rotation);
+            if (stall.gameObject.activeSelf) shopSign.SetPositionAndRotation(shopTop + clearance, cameraTransform.rotation);
             bool showLab = !open && labRoof.enabled && labRoof.gameObject.activeInHierarchy;
             if (labSign.gameObject.activeSelf != showLab) labSign.gameObject.SetActive(showLab);
             if (showLab) labSign.SetPositionAndRotation(labTop + cameraTransform.up * .26f, cameraTransform.rotation);
@@ -563,8 +571,20 @@ namespace MonsterDigger.Exploration
         private void Refresh()
         {
             bool unlocked = upgrades.IsUnlocked;
-            unlockedLanterns.SetActive(unlocked);
-            sideFill.intensity = unlocked ? .9f : .45f;
+            if (stall.gameObject.activeSelf != unlocked)
+            {
+                stall.gameObject.SetActive(unlocked);
+                exploration.GetComponent<CemeteryTerritoryStreaming>()?.InvalidateNavigation();
+                if (unlocked)
+                {
+                    shopTop = RoofTop(stall.Find("Stall").GetComponentInChildren<MeshRenderer>());
+                    vendorHead = vendor.GetBoneTransform(HumanBodyBones.Head);
+                    vendor.applyRootMotion = false;
+                    vendor.enabled = false;
+                    unlockedLanterns.SetActive(true);
+                    sideFill.intensity = .9f;
+                }
+            }
             if (!open) return;
 
             for (int i = 0; i < cells.Length; i++)

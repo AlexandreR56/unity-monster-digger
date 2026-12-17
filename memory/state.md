@@ -1,11 +1,11 @@
 # État courant
 
-- Les [aperçus MAX](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) sont actifs en Play Mode hors enregistrement automatique. Le [marchand](../docs/MERCHANT_V1.md#ouverture-or-et-migration) ouvre sa boutique une fois au retour en zone sûre après avoir affronté le roi squelette, même sans victoire ni coffre.
+- Les [aperçus MAX](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) sont actifs en Play Mode hors enregistrement automatique. Le [marchand](../docs/MERCHANT_V1.md#ouverture-or-et-migration) et son bâtiment apparaissent au premier retour en zone sûre après avoir affronté le roi squelette, même sans victoire ni coffre.
 
 - Dans Main, [Effacer la progression](../docs/EXPLORATION.md#réinitialiser-la-progression) réinitialise également l’économie. La commande arrête le Play Mode si la session est en cours.
 
-- Le [marchand](../docs/MERCHANT_V1.md) signale les offres abordables en doré et vend directement les variantes affichées. Les cadenas restent visibles sans consigne sur le coffre d’Ossia. Une vidéo rapporte 50 or. Les offres du [laboratoire](../docs/CREATURE_ASSEMBLY.md) sont EPIC et le montage reprend après deux secondes sur place après création.
-- Deux [cellules EPIC](../docs/ARMY_V1.md#cellules-aux-entrées) par entrée des zones 2 à 5 proposent des compagnons contre vidéo. Les [interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) partagent un délai réel de 60 secondes entre le début d’escorte et les premiers passages sur les ponts de boss. Recette effectuée avec les aperçus MAX de l’éditeur. Diffusion sur appareil à vérifier.
+- Le [marchand](../docs/MERCHANT_V1.md) signale les offres abordables en doré et vend directement les variantes affichées. Une vidéo rapporte 50 or. Les offres du [laboratoire](../docs/CREATURE_ASSEMBLY.md) sont EPIC et le montage reprend après deux secondes sur place après création.
+- Deux [cellules EPIC](../docs/ARMY_V1.md#cellules-aux-entrées) par entrée des zones 2 à 5 proposent des compagnons contre vidéo. La dalle se remplit en deux secondes sans décompte chiffré. Les [interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) partagent un délai réel de 60 secondes entre le début d’escorte et les premiers passages sur les ponts de boss. Recette effectuée avec les aperçus MAX de l’éditeur. Diffusion sur appareil à vérifier.
 
 - EverMaker démarre automatiquement sur mobile. Les clés Android sont hors Git. Voir le [dossier technique](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité). Les [boss](../docs/ARMY_V1.md) ont une jauge fixe dans le HUD et leur victoire déclenche la caméra de la porte. Les deux tombes de [Murka](../docs/MURKA.md) ont été déplacées avec leurs marqueurs.
 
@@ -13,7 +13,7 @@
 
 - Les [tombes collectives](../docs/ARMY_V1.md) prêtes à ouvrir brillent en doré à proximité. Le laboratoire, les compagnons, les tombes et les arènes utilisent la même épée pour la puissance. La silhouette de collecte est agrandie de 15 % avec une pulsation plus légère du membre sélectionné.
 
-- La pièce ramassée et sa rareté sont centrées horizontalement. Le libellé à contour blanc utilise une taille maximale de 82,5. Les [repères des cartes](../docs/WORLD_MAP.md) ont grandi de 25 %. Le contour noir de l’alerte ennemie est réglé à 0,42.
+- La pièce ramassée et sa rareté sont centrées horizontalement. La rareté utilise une taille maximale de 165 et un contour noir de même épaisseur visuelle que précédemment. Les [repères des cartes](../docs/WORLD_MAP.md) ont grandi de 25 %. Le contour noir de l’alerte ennemie est réglé à 0,42.
 
 - [Fouilles et rives](../docs/WORLD_POLISH.md) dans Main et les quatre scènes additives. Après régénération, relancer **Tools / Monster Digger / Bake trail finds and rocky shores**. Les 95 sites incluent 22 fouilles en forêt.
 
@@ -133,7 +133,7 @@
   en orientant les segments du rig dans le repère du corps.
   [Mausolée](../docs/ROYAL_MAUSOLEUM.md) ·
   [Composition et recette](../docs/ZONE_02_NATURAL_LEVEL_DESIGN.md)
-- Le marchand est raccordé au reçu du coffre gardé de la zone 2. Le coffre
+- Le coffre gardé de la zone 2 est indépendant de l’arrivée du marchand. Le coffre
   fournit 75 or. Détecteur, pelle, sac, bottes et rareté utilisent les niveaux
   du portefeuille Brototo au schéma 4. Le commandement attend une sélection
   d’armée active. L’échoppe reprend la palette du laboratoire et le gobelin

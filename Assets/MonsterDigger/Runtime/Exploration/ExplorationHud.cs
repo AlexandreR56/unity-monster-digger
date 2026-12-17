@@ -319,15 +319,18 @@ namespace MonsterDigger.Exploration
                 card.type = Image.Type.Sliced;
                 card.preserveAspect = false;
                 card.color = new Color(.29f,.22f,.37f,.94f);
-                quality = WorldMapUi.Label(discovery.parent, gold.font, "Quality", 82.5f, new Vector2(656.25f, 118), Vector2.zero);
-                quality.rectTransform.anchorMin = quality.rectTransform.anchorMax =
-                    new Vector2(ExcavationSite.RewardViewportX, ExcavationSite.RewardViewportHeight - .121f);
+                const float raritySize = 165f;
+                quality = WorldMapUi.Label(discovery.parent, gold.font, "Quality", raritySize, new Vector2(0, 236), Vector2.zero);
+                const float labelHeight = ExcavationSite.RewardViewportHeight - .121f;
+                quality.rectTransform.anchorMin = new Vector2(.03f, labelHeight);
+                quality.rectTransform.anchorMax = new Vector2(.97f, labelHeight);
                 quality.fontMaterial.EnableKeyword("OUTLINE_ON");
-                quality.outlineColor = new Color32(255, 255, 255, 255);
-                quality.outlineWidth = .16f;
+                quality.outlineColor = Color.black;
+                // TMP scales the outline with the glyphs. Halve its ratio to keep the same stroke.
+                quality.outlineWidth = .08f;
                 quality.enableAutoSizing = true;
-                quality.fontSizeMin = 53.75f;
-                quality.fontSizeMax = 82.5f;
+                quality.fontSizeMin = 107.5f;
+                quality.fontSizeMax = raritySize;
                 for (int i = 0; i < diagram.Length; i++)
                 {
                     Vector2 center = i switch
