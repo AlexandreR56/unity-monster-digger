@@ -49,6 +49,13 @@ Le portail nord est la seule sortie de la zone sûre. Les anciennes
 ouvertures à l’est, à l’ouest et au sud sont fermées par un muret surmonté
 d’une grille fixe. Leurs colliders ont été conservés comme limites permanentes.
 
+Conserver **Terrain Holes** activé dans [Mobile_RPAsset](../Assets/Settings/Mobile_RPAsset.asset).
+Dans Main, `CloneSafeTerrain` découpe le terrain de la zone sûre avec
+`TerrainData.SetHoles`. Sans cette option, URP retire à la compilation les
+variantes de Terrain Lit qui appliquent le masque. Le sol déborde alors sous
+le pont et sur les plateaux chargés en additif. Sur Android, vérifier le vide
+des deux côtés du tablier et la texture du chemin après chaque arrivée.
+
 [Zone02_AbandonedCemetery](../Assets/MonsterDigger/Scenes/Zone02_AbandonedCemetery.unity)
 contient le plateau, les chemins et le décor provisoire. **Cemetery Territory
 Streaming** précharge cette scène à 13 unités de la rive si le portail nord
