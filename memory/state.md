@@ -2,7 +2,7 @@
 
 - [Carte du monde](../docs/WORLD_MAP.md) dans Main. Les appuis sur la croix, CLOSE et TELEPORT sont isolés du glissement de la carte. Le bouton affiche IN COMBAT quand le combat bloque le voyage. Recette tactile à faire devant Frankenstein.
 
-- Préparation 1.0.1 du 25 décembre. Les fichiers de signature, EverMaker, MAX et ByteBrew ont été rapatriés via Git. La clé d’envoi et sa configuration sont suivies dans le dépôt. Premier APK et AAB signés 1.0.1 (code 3) générés avant la correction tactile de la carte. Suivre la nouvelle génération à version identique avec `python3 tools/build_android.py --resume`.
+- Préparation **1.0.2 (code 4)** du 25 décembre avec la correction tactile de la carte. APK et AAB signés lancés avec `python3 tools/build_android.py --build both --version 1.0.2`. Suivre avec `python3 tools/build_android.py --resume`. Les fichiers de signature, EverMaker, MAX et ByteBrew ont été rapatriés via Git. La clé d’envoi et sa configuration sont suivies dans le dépôt.
 
 - Google Play le 25 décembre 2026. Le propriétaire confirme que la **1.0.0 (code 2)** de nuit est en production dans 178 pays et régions. La mise à jour de jour vise **1.0.1 (code 3)**. [Captures Google Play de jour](../temp-dev/GooglePlay-1.0.1/) hors Git, 18 vues distinctes réparties en 30 JPEG, quatre aperçus et ZIP vérifié. Rendus en Play Mode dans GroundQA avec sauvegardes isolées, cadrages adaptés et quelques prises sans HUD. Sources dans `Temp-agent/Store101`. Le propriétaire réalise les tests sur téléphone et la publication.
 
