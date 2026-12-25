@@ -6,7 +6,10 @@ pour zoomer, toucher un territoire pour afficher sa fiche. La molette
 fonctionne aussi dans l’éditeur. La carte suspend le jeu avec la pause Brototo.
 La fiche conserve le portrait, le nom doré et le pourcentage entre
 parenthèses. Le bouton vert **TELEPORT** sous le nom reste désactivé
-quand le voyage est indisponible. Le bandeau violet **CLOSE** ferme la carte.
+quand le voyage est indisponible. En combat, il affiche **IN COMBAT** sauf
+si le retour de secours est disponible. La croix et le bandeau violet
+**CLOSE** permettent de reprendre le combat. Un appui sur ces boutons ou
+sur **TELEPORT** reste valide si le doigt bouge et se relève sur le même bouton.
 
 ## Tester les portes
 
@@ -129,6 +132,14 @@ HUD dans Main. Les textes, positions et objectifs se règlent ensuite
 dans le catalogue. Le troisième secteur physique historique reste fermé.
 
 ## Vérifications
+
+Recette tactile à faire devant Frankenstein, avec un compagnon encore en combat.
+Ouvrir la carte, sélectionner la zone sûre et vérifier que **IN COMBAT** apparaît.
+Fermer avec **CLOSE** en décalant légèrement le doigt sur le bouton et vérifier
+que le combat reprend. Répéter avec la croix. Après avoir semé les ennemis,
+rouvrir la carte, déplacer et zoomer la vue, choisir la zone sûre et vérifier
+que **TELEPORT** accepte le même geste. Vérifier aussi le premier retour
+guidé après perte de toute l’armée.
 
 Dans l’éditeur, une sauvegarde isolée a servi à contrôler l’ouverture et la
 fermeture du menu, le pincement à deux pointeurs simulés, le retrait du

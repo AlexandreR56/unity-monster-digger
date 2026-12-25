@@ -29,6 +29,7 @@ namespace MonsterDigger.WorldMap
         private PortraitBackdrop portrait;
         private TextMeshProUGUI title;
         private Button travelButton;
+        private TMP_Text travelLabel;
         private TextMeshProUGUI hint;
         private bool homeSelected;
         private WorldMapProgress progress;
@@ -179,9 +180,9 @@ namespace MonsterDigger.WorldMap
             title.fontSizeMin = 52f;
             title.fontSizeMax = 86f;
             travelButton = WorldMapUi.StoneButton(details, art.teleportButton, "TELEPORT", new Vector2(590, 110), new Vector2(74, -56));
-            var text = travelButton.GetComponentInChildren<TMP_Text>(true);
-            text.text = "TELEPORT";
-            text.fontSize = 46;
+            travelLabel = travelButton.GetComponentInChildren<TMP_Text>(true);
+            travelLabel.rectTransform.sizeDelta = new Vector2(510, 80);
+            travelLabel.fontSize = 46;
             travelButton.onClick.AddListener(Travel);
             hint = WorldMapUi.Label(details,art.font,"Rescue",42,new Vector2(440,80),default);
             hint.color = WorldMapUi.Gold;
@@ -268,6 +269,7 @@ namespace MonsterDigger.WorldMap
             bool hasBoss = !string.IsNullOrEmpty(selected.boss) && pictures.portrait != null;
             portrait.Show(pictures, hasBoss);
             portrait.rectTransform.anchoredPosition = new Vector2(-361, hasBoss ? -11 : 9);
+            travelLabel.text = progress.TravelBlockedByCombat ? "IN COMBAT" : "TELEPORT";
             travelButton.interactable = progress.Destination(selected) != null && progress.CanTravel &&
                 (!progress.Rescue || selected.access == WorldMapCatalog.Access.StartingTerritory);
         }
@@ -398,7 +400,16 @@ namespace MonsterDigger.WorldMap
         private bool ViewportPoint(PointerEventData pointer, out Vector2 position) =>
             RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, pointer.position, pointer.pressEventCamera, out position);
 
-        public void OnInitializePotentialDrag(PointerEventData eventData) => eventData.useDragThreshold = false;
+        public void OnInitializePotentialDrag(PointerEventData eventData)
+        {
+            // uGUI also finds this drag handler above buttons. A drag would cancel their click.
+            if (eventData.pointerPress != gameObject)
+            {
+                eventData.pointerDrag = null;
+                return;
+            }
+            eventData.useDragThreshold = false;
+        }
 
         public void OnPointerDown(PointerEventData eventData)
         {

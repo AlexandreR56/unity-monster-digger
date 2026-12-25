@@ -155,6 +155,7 @@ namespace MonsterDigger.WorldMap
         }
 
         internal bool Rescue => exploration.NeedsRescue;
+        internal bool TravelBlockedByCombat => laboratory.InCombat && !laboratory.CanRescue;
         internal bool CanTravel => laboratory.CanTravelFromMap || laboratory.CanRescue;
         internal bool Travel(Territory territory)
         {

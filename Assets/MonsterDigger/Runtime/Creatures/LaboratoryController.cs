@@ -486,11 +486,12 @@ namespace MonsterDigger.Creatures
 
         internal bool CanOpenWorldMap => mode == Mode.Exploration && !exploration.Suspended &&
             revealingGate == null && combat?.PlayerFalling != true;
+        internal bool InCombat => combat?.IsEngaged == true;
         internal bool CanOpenMerchant => CanOpenWorldMap && !exploration.IsDigging &&
-            combat?.IsEngaged != true && !PlayerInAbandonedCemetery;
+            !InCombat && !PlayerInAbandonedCemetery;
 
         internal bool CanTravelFromMap => CanOpenWorldMap && !exploration.IsDigging &&
-            exploration.CanPassFirstGate && gate?.Blocker.activeSelf == false && combat?.IsEngaged != true;
+            exploration.CanPassFirstGate && gate?.Blocker.activeSelf == false && !InCombat;
 
         internal Vector3 MapReturnPosition
         {
