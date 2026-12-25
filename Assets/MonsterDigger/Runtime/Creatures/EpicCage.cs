@@ -18,6 +18,7 @@ namespace MonsterDigger.Creatures
         private readonly BoxCollider blocker;
         private readonly RectTransform pad, fill, offer;
         private readonly TMP_Text status;
+        private readonly CanvasGroup crest;
         private readonly Material metal;
         private readonly BodyPartDefinition[] parts;
         private readonly string receipt;
@@ -90,6 +91,7 @@ namespace MonsterDigger.Creatures
             }
             Beam(door,new Vector3(0,.28f,-.69f),new Vector3(1.6f,.13f,.12f),Gold);
             var sign = Board("Crest",new Vector3(0,1.94f,.57f),32,new Vector2(286,106));
+            crest = sign.gameObject.AddComponent<CanvasGroup>();
             UI.Label(sign,area.forceFont,"EPIC",78,sign.sizeDelta,default).color = Gold;
             pad = Board("Hold for video",new Vector3(0,.078f,-1.52f),90,new Vector2(400,248));
             fill = UI.Picture(pad,"Charge",null,new Vector2(380,228),default).rectTransform;
@@ -127,8 +129,15 @@ namespace MonsterDigger.Creatures
                 if (opening >= 1) root.gameObject.SetActive(false);
                 return;
             }
-            if ((player - root.position).sqrMagnitude < 64f)
+            Vector3 relative = player - root.position;
+            if (relative.sqrMagnitude < 64f)
                 captive.StandGuard(root.position+Vector3.back,dt);
+            // The crest projects over the far side of the cage in the overhead view.
+            // Keep the offer pad at full contrast on approach.
+            bool behind = relative.z > .6f && relative.z < 2.8f && Mathf.Abs(relative.x) < 1.18f;
+            float opacity = behind ? .08f : 1f;
+            if (crest.alpha != opacity)
+                crest.alpha = Mathf.MoveTowards(crest.alpha, opacity, dt * 7f);
             Vector3 offset = player - pad.position;
             bool inside = Mathf.Abs(offset.x) <= 1f && Mathf.Abs(offset.z) <= .62f;
             bool fighting = inside && combat.IsEngaged;
@@ -176,8 +185,12 @@ namespace MonsterDigger.Creatures
         internal void Dispose()
         {
             if (!released) captive.DestroyWalk();
-            root.gameObject.SetActive(false);
-            Object.Destroy(root.gameObject);
+            // Additive scene teardown can destroy the cage before the laboratory is disabled.
+            if (root != null)
+            {
+                root.gameObject.SetActive(false);
+                Object.Destroy(root.gameObject);
+            }
             Object.Destroy(metal);
         }
     }

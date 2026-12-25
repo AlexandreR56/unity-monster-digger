@@ -268,7 +268,7 @@ namespace MonsterDigger.Editor
             if (lanternMaterial == null || lighting == null || dirt == null || slabs == null)
                 throw new InvalidOperationException("Zone 02 dressing requires the existing cemetery textures and lighting.");
 
-            Material soil = SurfaceMaterial("Zone 02 soil", dirt, new Color(.71f, .68f, .83f));
+            Material soil = SurfaceMaterial("Zone 02 soil", dirt, new Color(1.57f, 1.61f, 1.41f));
             Material rock = SurfaceMaterial("Zone 02 cliff", dirt, new Color(.49f, .43f, .62f));
             ApplySurface(root, soil, 4.8f);
             DressPaving(root, slabs);
@@ -338,6 +338,7 @@ namespace MonsterDigger.Editor
             if (paving == null)
             {
                 paving = new Material(shader) { name = "Zone 02 paving" };
+                paving.SetVector("_DayTint", new Vector4(2.05f, 2.48f, 2.10f, 1f));
                 AssetDatabase.CreateAsset(paving, asset);
             }
             paving.shader = shader;

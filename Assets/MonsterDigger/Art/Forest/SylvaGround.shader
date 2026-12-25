@@ -2,6 +2,8 @@ Shader "Monster Digger/Sylva Ground"
 {
     Properties
     {
+        _Clearing("Clearing RGB (linear)", Vector) = (1.03,1.01,.92,1)
+        _Shade("Under canopy RGB (linear)", Vector) = (.73,.82,.86,1)
         _Meadow("Mixed moss and earth", 2D) = "white" {}
         _Track("Leaf litter and track", 2D) = "white" {}
         _Thicket("Understory vegetation", 2D) = "white" {}
@@ -19,6 +21,10 @@ Shader "Monster Digger/Sylva Ground"
             TEXTURE2D(_Track); SAMPLER(sampler_Track);
             TEXTURE2D(_Thicket); SAMPLER(sampler_Thicket);
 
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Clearing;
+                half4 _Shade;
+            CBUFFER_END
             struct Varyings
             {
                 float4 position : SV_POSITION;
@@ -40,12 +46,12 @@ Shader "Monster Digger/Sylva Ground"
                 half3 meadow=SAMPLE_TEXTURE2D(_Meadow,sampler_Meadow,MirrorTile(p/4.86)).rgb;
                 half3 trail=SAMPLE_TEXTURE2D(_Track,sampler_Track,MirrorTile(float2(.91*p.x-.42*p.y,.42*p.x+.91*p.y)/4.15)).rgb;
                 half3 thicket=SAMPLE_TEXTURE2D(_Thicket,sampler_Thicket,MirrorTile(float2(p.x+p.y*.23,p.y-p.x*.27)/4.21)).rgb;
-                half3 grass=lerp(meadow*half3(.45,.66,.63),thicket*half3(.33,.64,.59),i.fields.g);
+                half3 grass=lerp(meadow*half3(.57,.83,.68),thicket*half3(.39,.76,.62),i.fields.g);
                 half breakup=.84h+.16h*sin(p.x*3.1+sin(p.y*1.7))*sin(p.y*2.7+sin(p.x*1.5));
-                half3 soil=trail*half3(.81,.66,.59)+half3(.014,.007,.002);
+                half3 soil=trail*half3(.93,.81,.62)+half3(.014,.007,.002);
                 half3 c=lerp(grass,soil,saturate(i.fields.r*breakup));
-                c*=lerp(half3(.77,.85,1.03),half3(.37,.54,.67),i.fields.b);
-                c+=half3(.015,.018,.024)+i.fields.a*half3(.13,.060,.009);
+                c*=lerp(_Clearing.rgb,_Shade.rgb,i.fields.b);
+                c+=half3(.028,.039,.037)+i.fields.a*half3(.068,.036,.009);
                 return half4(c,1);
             }
             ENDHLSL

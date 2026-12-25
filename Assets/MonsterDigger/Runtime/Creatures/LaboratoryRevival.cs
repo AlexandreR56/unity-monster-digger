@@ -9,6 +9,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] private Transform cap, leftCoil, rightCoil, landing, gathering;
         [SerializeField] private Collider control;
         [SerializeField] private Light workLight;
+        [SerializeField, Min(0f)] private float benchIntensity = 1.45f;
         [SerializeField] private FakeLightSource[] coilCores;
         [SerializeField] private Renderer[] benchCoils = System.Array.Empty<Renderer>();
         [SerializeField] private LineRenderer arc;
@@ -125,7 +126,7 @@ namespace MonsterDigger.Creatures
         {
             lightLevel = blend;
             workLight.enabled = blend > .002f;
-            workLight.intensity = 2.65f * blend;
+            workLight.intensity = benchIntensity * blend;
         }
 
         internal void StartSequence(LaboratoryTable table)
@@ -353,7 +354,7 @@ namespace MonsterDigger.Creatures
                 renderer.SetPropertyBlock(glow, 0);
             }
             if (workLight.enabled)
-                workLight.intensity = (2.65f + 2.5f * power + .85f * display) * lightLevel;
+                workLight.intensity = (benchIntensity + 2.5f * power + .85f * display) * lightLevel;
             if (capsule != null)
             {
                 capsule.GetPropertyBlock(glow);

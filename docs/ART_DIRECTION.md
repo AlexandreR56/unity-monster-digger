@@ -8,15 +8,19 @@ assets correspondants.
 
 ## Style, couleurs et lisibilité
 
-- Cartoon gothique nocturne, silhouettes courtes et exagérées, formes simples,
+- Cartoon gothique fantastique de jour, silhouettes courtes et exagérées, formes simples,
   contours sombres prononcés, textures peintes et grain discret.
 - Les tracés noirs de silhouette et de séparation des volumes sont rendus
   à partir du maillage. La texture de couleur ne contient aucun trait de
   contour. Transmettre cette contrainte dans chaque requête Meshy et
   contrôler le modèle avec le rendu de contours activé puis désactivé.
-  Tous les modèles de Monster Digger reprennent l’épaisseur de silhouette
-  du fossoyeur, réglée à `1.5` dans QuickOutline.
-- Les lointains et les ombres installent l’ambiance bleue et violette. Les
+  Le fossoyeur et les décors gardent QuickOutline à `1.5`. Les créatures
+  assemblées emploient un contour de `1.8` sur leur silhouette et leur équipement.
+  Le trait noir des compagnons et le rouge des adversaires entourent des
+  couleurs plus vives dans les tons moyens. Garder les os ivoire et des accents
+  francs sur les peaux, les fourrures et les vêtements.
+- Le [jour voilé](LIGHTING.md) associe un soleil doux et chaud à un ciel frais.
+  Les lointains et les ombres gardent des reflets bleus et violets. Les
   lanternes, bougies et reflets orange localisent les zones habitées et les
   points d’intérêt. L’électricité est violette. Le vert acide signalise
   l’énergie surnaturelle, dont l’impulsion du détecteur et le liquide lumineux.
@@ -25,8 +29,9 @@ assets correspondants.
   et des commandes, particulièrement dans les zones sombres.
 - Nuancier indicatif échantillonné sur la planche : prune `#3F1E50`, mauve
   `#792F65`, peau `#EDBC92`, cuir `#934E38`, rouge `#DD503A`,
-  or `#F4A21A`, vert acide `#82DA06`. Les bleus nocturnes se lisent dans les
-  planches du cimetière et du laboratoire.
+  or `#F4A21A`, vert acide `#82DA06`. Les planches nocturnes restent des
+  références de formes et de matières. En jeu, conserver les détails dans les
+  ombres, les contours noirs des compagnons et le signal rouge des ennemis.
 
 ## Fossoyeur
 

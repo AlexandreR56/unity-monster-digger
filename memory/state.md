@@ -1,6 +1,20 @@
 # État courant
 
-- [Sol Android](../docs/ZONE_02_BLOCKOUT.md) corrigé avec **Terrain Holes** dans Mobile_RPAsset. Sur téléphone, 12 vues fixes avec les cinq scènes chargées montrent les rives et les ponts sans débordement de la zone sûre. Captures dans `Temp-agent/GroundQA/photos/grid.jpg`. APK de contrôle séparé sans publicité, version 1.0.0 (code 2). Test joueur en attente. Les anciens APK et AAB signés précèdent cette correction. Pour les régénérer sans incrément, restaurer [les fichiers privés](../docs/TECHNICAL_DESIGN.md#signature-android-sur-un-deuxième-poste) puis lancer `python3 tools/build_android.py --build both`.
+- Préparation 1.0.1 du 25 décembre. [Captures Google Play de jour](../temp-dev/GooglePlay-1.0.1/) hors Git, 18 vues distinctes réparties en 30 JPEG, quatre aperçus et ZIP vérifié. Rendus en Play Mode dans GroundQA avec sauvegardes isolées, cadrages adaptés et quelques prises sans HUD. Sources dans `Temp-agent/Store101`. Sur ce poste, la tentative de build s’est arrêtée avant lancement d’Unity faute de `.signing/android/signing.json`. Les dossiers privés `.signing/` et `Assets/BrototoLocal/` manquent. Aucune mise en ligne.
+
+- Google Play le 25 décembre 2026. Le propriétaire confirme que la **1.0.0 (code 2)** de nuit est en production dans 178 pays et régions. La mise à jour de jour vise **1.0.1 (code 3)**. Après [restauration des fichiers privés](../docs/TECHNICAL_DESIGN.md#signature-android-sur-un-deuxième-poste), lancer une seule fois `python3 tools/build_android.py --build both --version 1.0.1` depuis la 1.0.0. Suivi avec `python3 tools/build_android.py --resume`. Le propriétaire réalise les tests sur téléphone et la publication.
+
+- Reproduction publicitaire V2 dans la DA actuelle. Montage final de 27,30 s, version gameplay de 24,30 s, rushes et recette dans `temp-dev/MonsterDigger_UA_V2_NewDA/`. Tournage isolé dans `Temp-agent/UAV2NewDA` et la copie GroundQA. Deux fouilles et zoom du labo en prise continue, même hybride vérifié au combat, caméra sans vibration dans la capture et écran PLAY NOW recréé.
+
+
+- [Mixage et vidéo](audio.md) mis à jour. Musique à −20 dB et autres sons à −10 dB par rapport aux réglages de départ, avec les curseurs existants. Nouvelle vidéo portrait de 27,3 s dans `temp-dev/V3.mp4`, montée sur le modèle de V2 avec des prises Unity de jour.
+
+
+- [Jour fantastique et caméra](../docs/LIGHTING.md) dans Main et les quatre territoires additifs. Le profil Brototo conserve son chemin historique `CemeteryNight.asset`. Caméra en perspective à 48° et FOV 36°, couleurs renforcées sur les huit familles et contour à 1,8 en noir pour les compagnons et en rouge pour les ennemis. Les décors sont adoucis à l’import par `WorldTexturePalette`, avec des tons moyens éclaircis et des couleurs ravivées. La saturation des créatures reste légèrement réduite. Captures comparées et vidéo de la refonte dans `temp-dev/Daylight/` hors Git. Les anciens APK, AAB et visuels de boutique précèdent cette refonte. Recette sur téléphone en attente.
+
+- Captures Google Play du 20 décembre 2026 dans `temp-dev/GooglePlay/` hors Git. Le ZIP contient 18 vues distinctes réparties en 30 JPEG numérotés (8 téléphone, 6 pliables, 8 par taille de tablette). Rendus Unity en Play Mode dans `Temp-agent/GroundQA`, avec sauvegardes isolées, cadrages adaptés et quelques prises sans HUD. Sources de capture dans `Temp-agent/Store`. Dimensions, poids et archive vérifiés. Aucune mise en ligne.
+
+- [Sol Android](../docs/ZONE_02_BLOCKOUT.md) corrigé avec **Terrain Holes** dans Mobile_RPAsset. Sur téléphone, 12 vues fixes avec les cinq scènes chargées montrent les rives et les ponts sans débordement de la zone sûre. Captures dans `Temp-agent/GroundQA/photos/grid.jpg`. APK de contrôle séparé sans publicité, version 1.0.0 (code 2). Test joueur en attente. Les anciens APK et AAB signés du 17 décembre précèdent cette correction.
 
 - [ByteBrew Android](../docs/TECHNICAL_DESIGN.md#suivi-bytebrew) suit exploration, laboratoire, combats, économie, pauses et pubs MAX. Guide local dans `temp-dev/ByteBrew.md`. Réception sur téléphone à vérifier. Icône fournie intégrée aux réglages Android. [Clé d’envoi chiffrée et deuxième poste](../docs/TECHNICAL_DESIGN.md#signature-android-sur-un-deuxième-poste). APK et AAB signés 1.0.0 (code 2) générés avec succès. Test téléphone à réaliser par le propriétaire. Les prises publicitaires et captures Play Store utilisent une copie de Main isolée sous Temp-agent et restent dans `temp-dev`, hors Git.
 
@@ -36,7 +50,7 @@
 
 - HUD de Main avec quatre raccourcis en bas et paramètres TheStone à droite dans le menu du bas. Les zones 3 à 5 reprennent le panneau et le portrait de la zone 2 avec leur propre boss. Le reliquaire de Sylva utilise un matériau chêne sur le socle et le couvercle. Khepra reçoit 30 jarres 3D et 151 éléments de grès en bordure.
 
-- `ArmyCombat.Spawn` applique un contour rouge QuickOutline de 1,5 aux ennemis et aux boss visibles, accessoires compris. Les compagnons gardent leur apparence.
+- `ArmyCombat.Spawn` partage une variante rouge de `CreatureOutline` entre les ennemis et les boss. Les 50 pièces et leurs accessoires emploient le masque `CreatureMask` pour séparer les silhouettes du décor, y compris sur le pont.
 
 - Reprise de Sylva depuis eb203023. Scène et carte régénérées avec les deux atlas recréés. GUID de build corrigé. Contrôle Unity des panneaux, des références et du NavMesh, ratio 3,991×. Vidéo Play Mode avec trois compagnons dans Temp-agent/Sylva. Détail et distinction des essais antérieurs dans [SYLVA](../docs/SYLVA.md).
 
@@ -325,13 +339,6 @@
   Les trois vues source sont classées dans
   [la structure du laboratoire](../art-source/environments/laboratory/structure).
   [Production du laboratoire](../docs/PRODUCTION_3D.md#laboratoire-dexploration)
-- `Main` utilise un éclairage nocturne bleu-violet réglable dans
-  **CemeteryNight**, en qualité **Medium**. Les halos des lanternes et
-  repères statiques sont regroupés par zone. Ceux du joueur, du radar,
-  des fouilles et des portails suivent leurs sources. Il reste une
-  directionnelle active et six ponctuelles désactivées. La comparaison
-  en édition est réalisée. Les mesures sur téléphone restent à faire.
-  [Éclairage nocturne](../docs/LIGHTING.md)
 - La première pierre tombale classique est placée dans `Main`, sur la lisière
   droite de l’allée. Maillage Meshy décimé à 1 200 triangles, albédo Unity 1K,
   QuickOutline à `1.5` et collision latérale.
@@ -351,7 +358,7 @@
   l’entrée, le moteur, les fenêtres, le portefeuille, la sauvegarde et MAX local.
 - Pipeline ARP → FBX → Avatar Humanoid validé sur un modèle historique. Accès
   Meshy et téléchargement multivue confirmés. Contrôle physique sur mobile à faire.
-- Direction artistique validée. Cartoon gothique nocturne, contours sombres,
+- Direction artistique validée. Cartoon gothique de jour, contours sombres,
   textures peintes, électricité violette et énergie surnaturelle verte.
   Les 39 images et les deux briefs d’origine sont classés dans `art-source/`.
   Les contours noirs proviennent du maillage ou de son rendu. La texture de
@@ -363,7 +370,7 @@
 - Le fossoyeur Meshy/Auto-Rig Pro est intégré au prefab joueur de Foundation.
   Le sourire et les crocs sont encrés sur un sous-maillage skinné. QuickOutline
   trace la silhouette à partir du modèle avec une épaisseur de `1.5`, référence
-  commune à tous les modèles. Le rendu mobile reste à valider.
+  du fossoyeur et des décors. Le rendu mobile reste à valider.
   [Production du fossoyeur](../art-exports/meshy/gravedigger/README.md)
 - Le prefab du fossoyeur corrige le pivot horizontal des bottes à la marche
   et à la course après le retargeting Humanoid. La correction a été vérifiée

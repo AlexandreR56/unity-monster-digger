@@ -99,6 +99,7 @@ namespace MonsterDigger.Creatures
         private RevivedMonster arriving;
         private SectorGate gate, revealingGate;
         private ArmyCombat combat;
+        private ActorShadows shadows;
         private MonumentalTomb tomb, massiveTomb;
         private readonly System.Collections.Generic.List<MonumentalTomb> sideTombs = new();
 
@@ -178,6 +179,8 @@ namespace MonsterDigger.Creatures
             if (sector != null)
             {
                 sector.Laboratory = this;
+                if (sector.contactShade != null)
+                    shadows = new ActorShadows(sector.transform, sector.contactShade);
                 gate = new SectorGate(sector.firstGate, entrance.position);
                 combat = new ArmyCombat(sector, army, player, exploration, revival, sector.rigTemplate, ReturnToLaboratory);
             }
@@ -244,9 +247,17 @@ namespace MonsterDigger.Creatures
 
         private void LateUpdate()
         {
-            float dt = Time.deltaTime;
-            if (dt <= 0f)
+            if (Time.deltaTime <= 0f)
                 return;
+            TickWorld(Time.deltaTime);
+            if (mode == Mode.Exploration && shadows != null)
+                shadows.Draw(player.transform.position, army.Members, combat.Enemies);
+            else
+                shadows?.Hide();
+        }
+
+        private void TickWorld(float dt)
+        {
             if (!restored)
             {
                 restored = true;
@@ -736,6 +747,7 @@ namespace MonsterDigger.Creatures
         {
             if (exploration != null)
                 exploration.ProgressReset -= ResetArmy;
+            shadows?.Dispose();
             recoveryAds?.Dispose();
             combat?.Dispose();
             army.Dispose();
@@ -743,6 +755,7 @@ namespace MonsterDigger.Creatures
 
         private void OnDisable()
         {
+            shadows?.Hide();
             ClearEntrance();
             if (introducing != null && view != null && follow != null && player != null && exploration != null)
                 FinishBossReveal();

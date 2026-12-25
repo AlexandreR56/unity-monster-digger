@@ -104,10 +104,10 @@ namespace MonsterDigger.Editor
                 if (skins.Length == 0)
                     throw new InvalidOperationException("The shared export contains no anatomical skins.");
 
-                var mask = Resources.Load<Material>("Materials/OutlineMask");
-                var ink = SharedMaterial("CreatureOutline", Resources.Load<Material>("Materials/OutlineFill"));
-                ink.SetColor("_OutlineColor", new Color(.08f, .049f, .12f));
-                ink.SetFloat("_OutlineWidth", 1.5f);
+                var mask = SharedMaterial("CreatureMask", "Monster Digger/Creature Mask");
+                var ink = SharedMaterial("CreatureOutline", "Monster Digger/Creature Outline");
+                ink.SetColor("_OutlineColor", Color.black);
+                ink.SetFloat("_OutlineWidth", 1.8f);
                 EditorUtility.SetDirty(ink);
 
                 var palettes = new Dictionary<string, Material[]>();
@@ -123,7 +123,7 @@ namespace MonsterDigger.Editor
 
                     if (!palettes.TryGetValue(name[0], out Material[] materials))
                     {
-                        var surface = SharedMaterial(name[0], null);
+                        var surface = SharedMaterial(name[0], "Monster Digger/Creature Surface");
                         var color = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Folder}/{name[0]}BaseColor.png");
                         if (color == null)
                             throw new InvalidOperationException($"Missing albedo for {name[0]}.");
@@ -198,13 +198,13 @@ namespace MonsterDigger.Editor
             finally { EditorSceneManager.ClosePreviewScene(sandbox); }
         }
 
-        private static Material SharedMaterial(string name, Material template)
+        private static Material SharedMaterial(string name, string shaderName)
         {
             string path = $"{Folder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material != null)
                 return material;
-            material = template == null ? new Material(Shader.Find("Universal Render Pipeline/Lit")) : new Material(template);
+            material = new Material(Shader.Find(shaderName));
             AssetDatabase.CreateAsset(material, path);
             return material;
         }

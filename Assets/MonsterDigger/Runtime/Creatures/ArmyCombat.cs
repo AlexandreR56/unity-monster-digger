@@ -52,9 +52,11 @@ namespace MonsterDigger.Creatures
         private readonly MonsterRigBinder template;
         private readonly CoinRewardFeedback coinFeedback;
         private readonly List<Enemy> enemies = new();
+        internal IReadOnlyList<Enemy> Enemies => enemies;
         internal Enemy ArenaBoss { get; private set; }
         private readonly Queue<ParticleSystem> effects = new();
         private readonly StrikeEffects strikes;
+        private Material enemyInk;
         private int currentHealth;
         private float scanTime;
         private bool groupEngaged;
@@ -143,21 +145,23 @@ namespace MonsterDigger.Creatures
                 }
                 bool ready = setup.arrival is ArmySector.Arrival.Standing or ArmySector.Arrival.Patrol;
                 var heading = Quaternion.Euler(0f, setup.boss ? 180f : ready ? 0f : setup.arrivalHeading, 0f);
-                var rig = CreatureArmy.CreateRig(template, sector.transform, setup.position, heading, setup.parts);
+                var head = setup.parts[(int)AnatomicalSlot.Head];
+                if (enemyInk == null)
+                {
+                    enemyInk = new Material(head.Materials[2]);
+                    enemyInk.SetColor("_OutlineColor", Color.red);
+                }
+                var rig = CreatureArmy.CreateRig(template, sector.transform, setup.position, heading, setup.parts, enemyInk);
                 rig.name = setup.id;
                 rig.transform.localScale *= setup.scale * (setup.boss ? 1.24f : 1f);
                 var motion = revival.CreateActor(rig);
                 motion.BeginEscort(false);
-                if (setup.boss && setup.parts[(int)AnatomicalSlot.Head].RigidAccessory == null && sector.crown != null && motion.head.Bone != null)
+                if (setup.boss && head.RigidAccessory == null && sector.crown != null && motion.head.Bone != null)
                 {
                     var accessory = Object.Instantiate(sector.crown, motion.head.Bone);
                     accessory.transform.SetLocalPositionAndRotation(new Vector3(0f, .20f, 0f), Quaternion.identity);
+                    MonsterRigBinder.OutlineAccessory(accessory, head.Materials[1], enemyInk);
                 }
-                // QuickOutline caches renderers in Awake. Include equipment, but exclude the status bar.
-                var outline = rig.gameObject.AddComponent<Outline>();
-                outline.OutlineMode = Outline.Mode.OutlineVisible;
-                outline.OutlineColor = Color.red;
-                outline.OutlineWidth = 1.5f;
 
                 var enemy = new Enemy
                 {
@@ -1060,7 +1064,7 @@ namespace MonsterDigger.Creatures
                     instance.name = effect.name;
                     if (effect == sector.hitBurst || effect == sector.soulBurst)
                     {
-                        instance.transform.localScale *= effect == sector.hitBurst ? .62f : .52f;
+                        instance.transform.localScale *= effect == sector.hitBurst ? .46f : .52f;
                         foreach (var system in instance.GetComponentsInChildren<ParticleSystem>(true))
                         {
                             var main = system.main;
@@ -1099,6 +1103,7 @@ namespace MonsterDigger.Creatures
         internal void Dispose()
         {
             strikes.Dispose();
+            if (enemyInk != null) Object.Destroy(enemyInk);
             foreach (var enemy in enemies)
             {
                 if (enemy.Recommendation != null) Object.Destroy(enemy.Recommendation.Root.gameObject);

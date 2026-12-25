@@ -5,6 +5,8 @@ Shader "Monster Digger/Desert Ground"
         _Sand ("Sand", 2D) = "white" {}
         _Packed ("Packed sand", 2D) = "white" {}
         _Soil ("Soil", 2D) = "white" {}
+        _DayTint ("Daylight RGB (linear)", Vector) = (.82,.85,.82,1)
+        _SkyFill ("Sky fill RGB (linear)", Vector) = (.024,.022,.021,0)
         _TileSize ("Tile width in metres", Float) = 3.4
     }
     SubShader
@@ -20,6 +22,8 @@ Shader "Monster Digger/Desert Ground"
             TEXTURE2D(_Packed); SAMPLER(sampler_Packed);
             TEXTURE2D(_Soil); SAMPLER(sampler_Soil);
             CBUFFER_START(UnityPerMaterial)
+                half4 _DayTint;
+                half4 _SkyFill;
                 float _TileSize;
             CBUFFER_END
 
@@ -48,9 +52,9 @@ Shader "Monster Digger/Desert Ground"
                 half3 ground = lerp(sand, packed, input.blend.r);
                 ground = lerp(ground, soil, input.blend.g);
                 ground *= lerp(.75h, 1.05h, input.blend.b);
-                half3 night = ground * half3(.58, .69, .94) + half3(.028, .023, .056);
-                half3 lantern = ground * half3(1.13, .86, .59) + half3(.10, .040, .008);
-                return half4(lerp(night, lantern, input.blend.a), 1);
+                // Vertex alpha marks pools of lantern light painted into the ground mesh.
+                half3 daylight = ground * _DayTint.rgb + _SkyFill.rgb;
+                return half4(daylight + input.blend.a * half3(.067,.041,.013), 1);
             }
             ENDHLSL
         }

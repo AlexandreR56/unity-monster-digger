@@ -48,8 +48,8 @@ Shader "Monster Digger/Swamp Surface"
                 float rim = 1 - smoothstep(.002,.006,abs(radius - size - pop * .08));
                 float dome = (1 - smoothstep(size-.005,size,radius)) * (1 - smoothstep(.22,.24,age));
                 float gleam = 1 - smoothstep(.003,.012,length(p - size * float2(-.35,.38)));
-                water = lerp(water, half3(.15,.31,.045) + gleam * half3(.6,.65,.27), dome * growth);
-                return water + half3(.22,.31,.085) * rim * growth * (1-pop);
+                water = lerp(water, half3(.08,.37,.27) + gleam * half3(.6,.65,.27), dome * growth);
+                return water + half3(.16,.3,.22) * rim * growth * (1-pop);
             }
             #endif
 
@@ -62,11 +62,11 @@ Shader "Monster Digger/Swamp Surface"
                 half streak = smoothstep(.62, .99, wave) * saturate(chop + .42);
                 #if defined(_MARSH)
                 float swell = sin(worldXZ.y * 6.4 + wave + _Time.y * 1.14);
-                half3 color = lerp(half3(.066,.162,.048), half3(.16,.29,.07), .42 + .16 * swell + .18 * chop + .24 * streak);
-                color += half3(.052,.073,.018) * smoothstep(.9,1.,swell) * saturate(wave);
+                half3 color = lerp(half3(.035,.21,.19), half3(.09,.40,.34), .42 + .16 * swell + .18 * chop + .24 * streak);
+                color += half3(.072,.1,.085) * smoothstep(.9,1.,swell) * saturate(wave);
                 color = GasPocket(color, worldXZ, _Time.y);
                 #else
-                half3 color = lerp(half3(.055,.20,.18), half3(.083,.31,.23), streak + .14 * chop);
+                half3 color = lerp(half3(.033,.24,.25), half3(.081,.4,.36), streak + .14 * chop);
                 #endif
                 color += half3(.45,.22,.025) * input.color.r * (.39 + .32 * wave);
                 color += half3(.13,.25,.08) * (smoothstep(.06,.22,shore) - smoothstep(.22,.62,shore));

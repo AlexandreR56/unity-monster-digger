@@ -7,10 +7,12 @@ CoinCollect, CollectPop, Discovery, MagicCombine, StarChime et StarChimeFinish.
 Les morceaux attachés à la mise en scène de Monster Kitchen restent dans le
 projet de référence.
 
-Dans `Main`, `GameManager/Exploration Music` enchaîne `background-1`
-et `background-2` en boucle sur le groupe `Music`. Les deux MP3 sont
-dans `Assets/MonsterDigger/Art/Audio/Music`. Le réglage de musique existant
-agit sur cette sortie.
+Dans `Main`, `GameManager/Exploration Music` joue `background-2` en
+boucle sur le groupe `Music`. Les deux morceaux disponibles sont dans
+`Assets/MonsterDigger/Art/Audio/Music`. Le volume global du projet est à
+0,31622776 (−10 dB), et la source musicale applique 0,31622776 en plus
+(−20 dB cumulés). Les curseurs Brototo agissent sur les deux groupes
+et continuent de lire les préférences enregistrées.
 
 Pour une prise, cocher **Record On Play** sur **Gameplay Recorder** dans
 `Main > GameManager`. La capture inclut l’audio stéréo et la main de

@@ -37,8 +37,8 @@ Shader "Monster Digger/Sylva Canopy"
 
                 float threshold=frac(52.9829189*frac(dot(floor(i.position.xy),float2(.06711056,.00583715))));
                 clip(_BaseColor.a-threshold);
-                half sun=dot(normalize(i.normal),half3(-.44,.76,-.48))*.5h+.5h;
-                half3 tint=lerp(half3(.57,.71,.86),half3(.97,.93,.72),sun);
+                half sun=dot(normalize(i.normal),half3(-.30,.79,-.54))*.5h+.5h;
+                half3 tint=lerp(half3(.73,.87,.96),half3(1.31,1.24,.94),sun);
                 return half4(paint.rgb*tint*_BaseColor.rgb+half3(.008,.013,.021),1);
             }
             ENDHLSL

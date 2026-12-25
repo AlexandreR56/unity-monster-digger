@@ -6,6 +6,8 @@ Shader "Monster Digger/Swamp Ground"
         _WetBank ("Wet bank", 2D) = "white" {}
         _Reeds ("Overgrown ground", 2D) = "white" {}
         _Stones ("Stones and wood", 2D) = "white" {}
+        _DayTint ("Daylight RGB (linear)", Vector) = (.96,1.08,.90,1)
+        _SkyFill ("Sky fill RGB (linear)", Vector) = (.068,.086,.077,0)
         _TileSize ("Tile width in metres", Float) = 3.4
     }
     SubShader
@@ -22,6 +24,8 @@ Shader "Monster Digger/Swamp Ground"
             TEXTURE2D(_Reeds); SAMPLER(sampler_Reeds);
             TEXTURE2D(_Stones); SAMPLER(sampler_Stones);
             CBUFFER_START(UnityPerMaterial)
+                half4 _DayTint;
+                half4 _SkyFill;
                 float _TileSize;
             CBUFFER_END
 
@@ -51,9 +55,9 @@ Shader "Monster Digger/Swamp Ground"
                 half3 ground = lerp(mud, wet, input.blend.r);
                 ground = lerp(ground, growth, input.blend.g);
                 ground = lerp(ground, stone, input.blend.b);
-                half3 night = ground * half3(.61, .65, .76) + half3(.022, .018, .035);
-                half3 lantern = ground * half3(1.13, .86, .59) + half3(.10, .040, .008);
-                return half4(lerp(night, lantern, input.blend.a), 1);
+                // Vertex alpha marks pools of lantern light painted into the ground mesh.
+                half3 daylight = ground * _DayTint.rgb + _SkyFill.rgb;
+                return half4(daylight + input.blend.a * half3(.072,.037,.009), 1);
             }
             ENDHLSL
         }

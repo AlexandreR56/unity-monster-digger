@@ -26,7 +26,7 @@ MonoBehaviour:
   mesh: {fileID: 7115923905764238125, guid: 48a80792633f38547bc5ea04b9594504, type: 3}
   materials:
   - {fileID: 2100000, guid: 1ffe64ac14b9ea9498c98f5b7f8c4c50, type: 2}
-  - {fileID: 2100000, guid: 106f3ff43a17d4967a2b64c7a92e49ec, type: 2}
+  - {fileID: 2100000, guid: f1d8bc64ef09424786ffbd3f2afbac41, type: 2}
   - {fileID: 2100000, guid: e3142e5c8e4c277408f572e2b40558e5, type: 2}
   bonePaths:
   - root/c_traj

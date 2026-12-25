@@ -10,6 +10,7 @@ namespace MonsterDigger.Editor
     public static class CemeteryGroundAuthoring
     {
         public const string ScenePath = "Assets/MonsterDigger/Scenes/Main.unity";
+        internal static readonly Color SkyColor = new(.49f, .62f, .795f);
         private const string SourceFolder = "art-source/environments/cemetery/2d";
         private const string GroundFolder = "Assets/MonsterDigger/Art/Cemetery/Ground";
         private const string GroundDataPath = GroundFolder + "/CemeteryGround.asset";
@@ -116,6 +117,8 @@ namespace MonsterDigger.Editor
                 tileOffset = offset,
                 smoothness = 0f
             };
+            if (name == "Grass")
+                layer.diffuseRemapMax = new Vector4(1.26f, 1.23f, 1.32f, 1f);
             AssetDatabase.CreateAsset(layer, layerPath);
             return layer;
         }
@@ -199,12 +202,12 @@ namespace MonsterDigger.Editor
             Camera camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
             camera.tag = "MainCamera";
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(.12f, .13f, .18f);
-            camera.fieldOfView = 40f;
+            camera.backgroundColor = SkyColor;
+            camera.fieldOfView = 36f;
             camera.nearClipPlane = .15f;
             camera.farClipPlane = 65f;
-            camera.transform.rotation = Quaternion.Euler(52f, 0f, 0f);
-            camera.transform.position = new Vector3(0f, 0f, .65f) - camera.transform.forward * 17.5f;
+            camera.transform.rotation = Quaternion.Euler(48f, 0f, 0f);
+            camera.transform.position = new Vector3(0f, 10.825643f, -8.766433f);
         }
     }
 }

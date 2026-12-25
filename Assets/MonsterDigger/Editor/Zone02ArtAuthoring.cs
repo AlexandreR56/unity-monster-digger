@@ -152,7 +152,7 @@ namespace MonsterDigger.Editor
             Material bottom = AssetDatabase.LoadAssetAtPath<Material>(Art + "Void Blue.mat");
             if (bottom == null)
             {
-                bottom = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(.09f, .075f, .165f) };
+                bottom = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = CemeteryGroundAuthoring.SkyColor };
                 AssetDatabase.CreateAsset(bottom, Art + "Void Blue.mat");
             }
             var plane = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -278,7 +278,8 @@ namespace MonsterDigger.Editor
                 AssetDatabase.CreateAsset(material, Art + name + ".mat");
             }
             material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
-            material.color = texture == null ? untexturedColor.Value : Color.white;
+            material.color = texture == null ? untexturedColor.Value :
+                name == "GothicFootbridge" ? new Color(1.16f, 1.18f, 1.15f) : Color.white;
             EditorUtility.SetDirty(material);
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
             var view = new GameObject(name);

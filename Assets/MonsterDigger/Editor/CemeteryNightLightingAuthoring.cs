@@ -34,14 +34,8 @@ namespace MonsterDigger.Editor
             var player = roots.Single(node => node.name == "Gravedigger").transform;
             var root = roots.Single(node => node.name == RootName).transform;
             var map = roots.Single(node => node.name == "Cemetery Layout").transform;
-            var settings = AssetDatabase.LoadAssetAtPath<LightingSettings>($"{Art}/CemeteryNight.asset");
-            Undo.RecordObject(settings, "Refine moonlight");
-            settings.ambient = new Color(.39f, .43f, .51f);
-            settings.directionColor = new Color(.79f, .87f, 1f);
-            settings.directionIntensity = .77f;
-            settings.shadowStrength = .30f;
+            // The shared profile is the source of truth, including artist adjustments.
             root.GetComponent<AmbientLightingController>().Apply();
-            EditorUtility.SetDirty(settings);
 
             var fixture = player.Find("Character key");
             if (fixture == null)
@@ -52,7 +46,7 @@ namespace MonsterDigger.Editor
                 key = Undo.AddComponent<Light>(fixture.gameObject);
             key.type = LightType.Point;
             key.color = new Color(1f, .81f, .63f);
-            key.intensity = 3.2f;
+            key.intensity = 1.05f;
             key.range = 2.9f;
             key.shadows = LightShadows.None;
             key.renderMode = LightRenderMode.Auto;
@@ -70,7 +64,7 @@ namespace MonsterDigger.Editor
             EditorSceneManager.SaveScene(scene);
         }
 
-        [MenuItem("Tools/Monster Digger/Install cemetery night lighting")]
+        [MenuItem("Tools/Monster Digger/Install cemetery daylight")]
         private static void Install()
         {
             Scene scene = SceneManager.GetActiveScene();
@@ -90,7 +84,7 @@ namespace MonsterDigger.Editor
             Undo.RegisterCreatedObjectUndo(root, "Install cemetery lighting");
             var ambient = root.AddComponent<AmbientLightingController>();
             ambient.Configure(settings, primary);
-            Undo.RecordObject(primary, "Set moonlight");
+            Undo.RecordObject(primary, "Set daylight");
             ambient.Apply();
 
             foreach (Light lantern in map.GetComponentsInChildren<Light>(true))
@@ -117,8 +111,9 @@ namespace MonsterDigger.Editor
                 FakeLightSource.PrepareRenderer(renderer);
             }
 
-            var walkingHalo = NewLight(player, "Warm footsteps", new Vector3(0f, .036f, 0f), settings, Warm, 2.50f, .38f);
+            var walkingHalo = NewLight(player, "Warm footsteps", new Vector3(0f, .036f, 0f), settings, Warm, 1.12f, .065f);
             var playerLighting = Undo.AddComponent<PlayerLightController>(player.gameObject);
+            ConfigureFootsteps(playerLighting);
             playerLighting.Configure(settings, walkingHalo);
             DressPlayerSurface(player);
             Undo.RegisterCreatedObjectUndo(walkingHalo.gameObject, "Put lantern glow on the player");
@@ -160,7 +155,7 @@ namespace MonsterDigger.Editor
             if (!EditorSceneManager.SaveScene(scene))
                 throw new IOException("Could not save cemetery lighting.");
             Selection.activeGameObject = root;
-            Debug.Log($"Night lighting installed with {tiles.Count} static halo tiles, {gates} gated light accents, and no extra real-time light in Medium.");
+            Debug.Log($"Daylight installed with {tiles.Count} static halo tiles, {gates} gated light accents, and no extra real-time light in Medium.");
         }
 
         private static void DressPlayerSurface(Transform player)
@@ -172,7 +167,7 @@ namespace MonsterDigger.Editor
             if (variant == null)
             {
                 variant = new Material(source);
-                ConfigureMaskedEmission(variant, source.GetTexture("_BaseMap"), new Color(.13f, .12f, .16f));
+                ConfigureMaskedEmission(variant, source.GetTexture("_BaseMap"), new Color(.16f, .135f, .15f));
                 AssetDatabase.CreateAsset(variant, variantPath);
             }
 
@@ -181,7 +176,7 @@ namespace MonsterDigger.Editor
                 Material[] materials = renderer.sharedMaterials;
                 if (Array.IndexOf(materials, source) < 0)
                     continue;
-                Undo.RecordObject(renderer, "Add gentle night fill to the gravedigger");
+                Undo.RecordObject(renderer, "Add gentle fill to the gravedigger");
                 for (int i = 0; i < materials.Length; i++)
                 {
                     if (materials[i] == source)
@@ -192,6 +187,15 @@ namespace MonsterDigger.Editor
             }
         }
 
+        private static void ConfigureFootsteps(PlayerLightController controller)
+        {
+            using var ground = new SerializedObject(controller);
+            ground.FindProperty("radius").floatValue = 1.12f;
+            ground.FindProperty("intensity").floatValue = .065f;
+            ground.FindProperty("color").colorValue = new Color(1f, .66f, .31f);
+            ground.ApplyModifiedProperties();
+        }
+
         private static LightingSettings PrepareSettings()
         {
             string path = $"{Art}/CemeteryNight.asset";
@@ -199,6 +203,10 @@ namespace MonsterDigger.Editor
             if (settings == null)
             {
                 settings = ScriptableObject.CreateInstance<LightingSettings>();
+                settings.ambient = new Color(.68f, .735f, .825f);
+                settings.directionColor = new Color(1f, .95f, .865f);
+                settings.directionIntensity = 1.18f;
+                settings.shadowStrength = .48f;
                 AssetDatabase.CreateAsset(settings, path);
             }
 
@@ -210,6 +218,7 @@ namespace MonsterDigger.Editor
             if (material == null)
             {
                 material = new Material(shader) { name = "Soft Halo" };
+                material.SetVector("_HaloTint", new Vector4(1f, 1f, 1f, .48f));
                 AssetDatabase.CreateAsset(material, $"{Art}/SoftHalo.mat");
             }
             material.SetTexture("_Radial", radial);
@@ -297,15 +306,11 @@ namespace MonsterDigger.Editor
                 FakeLightSource.PrepareRenderer(renderer);
             }
 
-            using var ground = new SerializedObject(player.GetComponent<PlayerLightController>());
-            ground.FindProperty("radius").floatValue = 1.55f;
-            ground.FindProperty("intensity").floatValue = .32f;
-            ground.FindProperty("color").colorValue = new Color(1f, .66f, .31f);
-            ground.ApplyModifiedProperties();
+            ConfigureFootsteps(player.GetComponent<PlayerLightController>());
             var fill = AssetDatabase.LoadAssetAtPath<Material>($"{Art}/GravediggerNight.mat");
             if (fill != null)
             {
-                ConfigureMaskedEmission(fill, fill.GetTexture("_BaseMap"), new Color(.035f, .030f, .026f));
+                ConfigureMaskedEmission(fill, fill.GetTexture("_BaseMap"), new Color(.16f, .135f, .15f));
             }
         }
 
