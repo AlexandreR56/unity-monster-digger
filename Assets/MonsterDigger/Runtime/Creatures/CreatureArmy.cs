@@ -58,12 +58,12 @@ namespace MonsterDigger.Creatures
         }
 
         internal static MonsterRigBinder CreateRig(MonsterRigBinder template, Transform parent, Vector3 position,
-            Quaternion rotation, IReadOnlyList<BodyPartDefinition> parts)
+            Quaternion rotation, IReadOnlyList<BodyPartDefinition> parts, Material outline = null)
         {
             var rig = Object.Instantiate(template, position, rotation, parent);
             rig.transform.localScale = Vector3.one * 1.2f;
             for (int i = 0; i < BodyPartInventory.SlotCount; i++)
-                rig.SetPart((AnatomicalSlot)i, parts[i]);
+                rig.SetPart((AnatomicalSlot)i, parts[i], outline);
             rig.gameObject.SetActive(true);
             return rig;
         }

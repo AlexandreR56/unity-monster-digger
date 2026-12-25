@@ -28,13 +28,12 @@
 *.VC.db
 
 # Local credentials and signing
-/.signing/
-/Assets/BrototoLocal/
-/Assets/BrototoLocal.meta
+/.signing/android-transfer.txt
 .env
 .env.*
 !.env.example
 *.keystore
+!/.signing/android/monster-digger.keystore
 *.jks
 *.p12
 *.mobileprovision

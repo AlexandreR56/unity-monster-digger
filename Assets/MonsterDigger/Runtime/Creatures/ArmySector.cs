@@ -97,6 +97,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal MonsterRigBinder rigTemplate;
         [SerializeField] internal EconomyState economy;
         [SerializeField] internal Material strikeMaterial;
+        [SerializeField] internal Material contactShade;
         [SerializeField] internal Sprite boneSprite, forceSprite;
         [SerializeField] internal TMPro.TMP_FontAsset forceFont;
         [SerializeField] internal Sprite dangerIcon, bossIcon;

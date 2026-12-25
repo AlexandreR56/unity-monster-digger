@@ -19,12 +19,12 @@ namespace MonsterDigger.Creatures
 
         public SkinnedMeshRenderer GetRenderer(AnatomicalSlot slot) => slots[(int)slot];
 
-        public void SetPart(AnatomicalSlot slot, BodyPartDefinition part)
+        public void SetPart(AnatomicalSlot slot, BodyPartDefinition part, Material outline = null)
         {
             SkinnedMeshRenderer renderer = GetRenderer(slot);
             if (part == null)
             {
-                UpdateAccessory(slot, null);
+                UpdateAccessory(slot, null, null);
                 renderer.enabled = false;
                 renderer.sharedMesh = null;
                 parts[(int)slot] = null;
@@ -45,15 +45,19 @@ namespace MonsterDigger.Creatures
             renderer.sharedMesh = null;
             renderer.rootBone = root;
             renderer.bones = skinBones;
-            renderer.sharedMaterials = part.Materials;
+            // Keep the authored surface and mask. Enemies substitute one shared red line.
+            Material[] palette = part.Materials;
+            if (outline != null)
+                palette = new[] { palette[0], palette[1], outline };
+            renderer.sharedMaterials = palette;
             renderer.sharedMesh = part.Mesh;
             renderer.localBounds = part.LocalBounds;
             renderer.enabled = true;
             parts[(int)slot] = part;
-            UpdateAccessory(slot, part);
+            UpdateAccessory(slot, part, palette);
         }
 
-        private void UpdateAccessory(AnatomicalSlot slot, BodyPartDefinition part)
+        private void UpdateAccessory(AnatomicalSlot slot, BodyPartDefinition part, Material[] palette)
         {
             int index = (int)slot;
             if (accessories[index] != null)
@@ -77,7 +81,17 @@ namespace MonsterDigger.Creatures
             var instance = Instantiate(part.RigidAccessory, bone, false);
             instance.transform.SetLocalPositionAndRotation(part.AccessoryOffset, Quaternion.Euler(part.AccessoryAngles));
             instance.transform.localScale *= part.AccessoryScale;
+            OutlineAccessory(instance, palette[1], palette[2]);
             accessories[index] = instance;
+        }
+
+        internal static void OutlineAccessory(GameObject instance, Material mask, Material outline)
+        {
+            // Equipped props use the body stencil. Keep QuickOutline intact on the standalone prefabs.
+            var standalone = instance.GetComponentInChildren<Outline>(true);
+            if (standalone != null) standalone.enabled = false;
+            foreach (var mesh in instance.GetComponentsInChildren<MeshRenderer>(true))
+                mesh.sharedMaterials = new[] { mesh.sharedMaterial, mask, outline };
         }
 
         private Transform ResolveBone(string path)

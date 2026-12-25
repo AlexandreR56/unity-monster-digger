@@ -1,0 +1,6 @@
+{
+  "keystorePath": ".signing/android/monster-digger.keystore",
+  "keyAlias": "monster-digger-upload",
+  "storePassword": "39ca379d8dfdda58bd5c805ea5195653bf81cd7bbd82f7ccfdaf5d492f9e0c81",
+  "keyPassword": "39ca379d8dfdda58bd5c805ea5195653bf81cd7bbd82f7ccfdaf5d492f9e0c81"
+}

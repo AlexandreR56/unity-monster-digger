@@ -29,6 +29,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats: []
-    m_Colors: []
+    m_Colors:
+    - _DayTint: {r: 2.25, g: 2.7, b: 2.35, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

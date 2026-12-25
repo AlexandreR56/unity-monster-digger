@@ -525,6 +525,7 @@ namespace MonsterDigger.Editor
             if (material == null)
             {
                 material = new Material(Shader.Find("Monster Digger/Cemetery Ground Details"));
+                material.SetVector("_DayTint", new Vector4(2.25f, 2.70f, 2.35f, 1f));
                 AssetDatabase.CreateAsset(material, path);
             }
             material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(
@@ -545,7 +546,7 @@ namespace MonsterDigger.Editor
             var stone = AssetDatabase.LoadAssetAtPath<Texture2D>(
                 "Assets/MonsterDigger/Art/Cemetery/Ground/stone-and-grass.png");
             material.SetTexture("_BaseMap", stone);
-            material.color = new Color(.46f, .42f, .55f);
+            material.color = new Color(.74f, .70f, .84f);
             material.SetTexture("_EmissionMap", stone);
             material.SetColor("_EmissionColor", new Color(.19f, .15f, .24f));
             material.EnableKeyword("_EMISSION");

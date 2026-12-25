@@ -31,6 +31,6 @@ Material:
     m_Floats:
     - _HaloFlicker: 0
     m_Colors:
-    - _HaloTint: {r: 1, g: 1, b: 1, a: 1}
+    - _HaloTint: {r: 1, g: 1, b: 1, a: 0.48}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

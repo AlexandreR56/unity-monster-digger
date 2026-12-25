@@ -62,6 +62,7 @@ namespace MonsterDigger.Editor
                 "Cemetery/Props/cemetery-ghost/cemetery-ghost.prefab"));
             Reference(data, "gateBurst", effects[0]);
             Reference(data, "hitBurst", effects[1]);
+            Reference(data, "contactShade", AssetDatabase.LoadAssetAtPath<Material>(Art + "Forest/Woodland shade.mat"));
             Reference(data, "soulBurst", effects[2]);
             Reference(data, "dangerIcon", icons[1]);
             Reference(data, "forceSprite", ExplorationHudAuthoring.PowerSword);

@@ -1,28 +1,20 @@
 # État courant
 
-- [Variante continue avec musique de Main et combat recentré](../temp-dev/UA/MonsterDigger_Gameplay_ContinuousVariant_Final.mp4), 1080 × 1920, 30 i/s, 27,3 s. Musique `background-2.mp3`, vérifiée par sa référence sérialisée dans Main, ajoutée en une seule piste continue. Note audio corrigée pour refléter cette configuration. Parcours, fouilles dégagées et assemblage repris de `ContinuousClean10`. Combat repris dans `ContinuousBattle11`, cadrage décalé vers la créature avec suivi doux et joueur entièrement visible, angle et champ de vision du jeu conservés. Images 120 à 259 du combat retenues. PLAY NOW animé conservé. Effets natifs isolés de la musique, décodage complet et contrôles visuel et audio effectués. Sources locales dans `temp-dev/UA/Capture/CenteredBattleTake.cs` et `continuous-final-export.py`.
+- Préparation 1.0.1 du 25 décembre. [Captures Google Play de jour](../temp-dev/GooglePlay-1.0.1/) hors Git, 18 vues distinctes réparties en 30 JPEG, quatre aperçus et ZIP vérifié. Rendus en Play Mode dans GroundQA avec sauvegardes isolées, cadrages adaptés et quelques prises sans HUD. Sources dans `Temp-agent/Store101`. Sur ce poste, la tentative de build s’est arrêtée avant lancement d’Unity faute de `.signing/android/signing.json`. Les dossiers privés `.signing/` et `Assets/BrototoLocal/` manquent. Aucune mise en ligne.
 
-- [Variante continue avec fouilles dégagées et musique continue](../temp-dev/UA/MonsterDigger_Gameplay_ContinuousVariant_Clean.mp4), 1080 × 1920, 30 i/s, 27,3 s. Prise `ContinuousClean10` dans AdStudio. Décors qui chevauchaient les deux fouilles masqués pour cette capture, avec retrait local des ombres de contact et halos dans des copies des maillages groupés. Parcours continu de 14,43 s jusqu’à la pose de la tête et du bras, vitesse native. Première coupe vers la dernière jambe, puis réanimation, combat enregistré avec la créature créée et PLAY NOW animé. Musique coupée uniquement dans la capture Unity pour isoler les effets, puis `background-1.mp3` du projet ajouté une seule fois sur les 27,3 s du montage, indépendamment des coupes vidéo. Effets du jeu conservés et fondu sonore final. Décodage complet et contrôles visuel et audio effectués. Sources locales dans `temp-dev/UA/Capture/ContinuousCleanTake.cs` et `continuous-clean-export.py`.
+- Google Play le 25 décembre 2026. Le propriétaire confirme que la **1.0.0 (code 2)** de nuit est en production dans 178 pays et régions. La mise à jour de jour vise **1.0.1 (code 3)**. Après [restauration des fichiers privés](../docs/TECHNICAL_DESIGN.md#signature-android-sur-un-deuxième-poste), lancer une seule fois `python3 tools/build_android.py --build both --version 1.0.1` depuis la 1.0.0. Suivi avec `python3 tools/build_android.py --resume`. Le propriétaire réalise les tests sur téléphone et la publication.
 
-- [Variante avec parcours continu](../temp-dev/UA/MonsterDigger_Gameplay_ContinuousVariant.mp4), 1080 × 1920, 30 i/s, 27,3 s. Prise `Continuous08` avec deux fouilles déplacées près du labo dans AdStudio. Descente, découverte de la tête rare, déplacement à droite, découverte du bras, trajet au labo, dépôt réel des deux trouvailles et pose de la tête puis du bras. Les 433 premières images, soit 14,43 s, sont consécutives. Vitesse native de 3 m/s, multiplicateur 1 et Time.timeScale 1 contrôlés. Première coupe après la pose du bras, puis dernière jambe, réanimation, combat et PLAY NOW animé. Les quatre autres pièces étaient préparées en réserve. Audio du jeu capturé dans Unity, décodage complet et contrôles visuel et audio effectués. Sources locales dans `temp-dev/UA/Capture/ContinuousTake.cs` et `continuous-export.py`.
+- Reproduction publicitaire V2 dans la DA actuelle. Montage final de 27,30 s, version gameplay de 24,30 s, rushes et recette dans `temp-dev/MonsterDigger_UA_V2_NewDA/`. Tournage isolé dans `Temp-agent/UAV2NewDA` et la copie GroundQA. Deux fouilles et zoom du labo en prise continue, même hybride vérifié au combat, caméra sans vibration dans la capture et écran PLAY NOW recréé.
 
-- [Montage final avec caméra du joueur](../temp-dev/UA/MonsterDigger_Gameplay_Final_PlayerCamera.mp4), 1080 × 1920, 30 i/s, 28,57 s. Nouvelle ouverture `NormalPlayerCamera07` utilisant la caméra et le suivi natifs de Main. Le personnage aborde le site depuis le côté opposé à la caméra et creuse en lui faisant face. Main masquée pendant la recherche et la fouille. Découverte préparée de la tête rare de loup-garou, puis reprise de l’assemblage fluide, de la réanimation, du combat et du PLAY NOW animé approuvés. Audio du jeu capturé dans Unity. Décodage complet et contrôle visuel effectués. Sources locales dans `temp-dev/UA/Capture/PlayerCameraTake.cs` et `player-camera-export.py`.
 
-- [Montage final en caméra fixe](../temp-dev/UA/MonsterDigger_Gameplay_Final_FixedCamera.mp4), 1080 × 1920, 30 i/s, 29,23 s. Nouvelle ouverture `NormalFixed05` avec recherche et creusage face caméra et main masquée. Position, rotation et champ de vision constants pendant les 212 images de l’ouverture, vérifiés dans la prise. Assemblage, réanimation, combat et PLAY NOW repris du montage approuvé après cette ouverture. Audio du jeu capturé dans Unity. Décodage complet et contrôle visuel effectués. Sources locales dans `temp-dev/UA/Capture/FixedCameraTake.cs` et `fixed-camera-export.py`.
+- [Mixage et vidéo](audio.md) mis à jour. Musique à −20 dB et autres sons à −10 dB par rapport aux réglages de départ, avec les curseurs existants. Nouvelle vidéo portrait de 27,3 s dans `temp-dev/V3.mp4`, montée sur le modèle de V2 avec des prises Unity de jour.
 
-- [Montage final avec fouille face caméra](../temp-dev/UA/MonsterDigger_Gameplay_Final_FaceCamera.mp4), 1080 × 1920, 30 i/s, 29,23 s. À la dernière demande, reprise de l’ouverture `NormalPolish04` avec recherche et creusage face caméra et main masquée pendant cette phase. Assemblage fluide, réanimation, combat et CTA PLAY NOW animé dans la continuité du montage approuvé. Ce fichier reprend le contenu de `MonsterDigger_Gameplay_FaceCamera_PlayNow.mp4`. Copie vérifiée et décodage complet effectués.
 
-- [Montage gameplay retenu](../temp-dev/UA/MonsterDigger_Gameplay_Final.mp4), 1080 × 1920, 30 i/s, 28,17 s. Les six premières secondes de `MonsterDigger_Gameplay_Normal.mp4` reprennent la recherche et la fouille en caméra habituelle avec la main. La suite reprend l’assemblage fluide, la réanimation, le combat et le CTA PLAY NOW animé de `MonsterDigger_Gameplay_FaceCamera_PlayNow.mp4`, à partir de son image 212. Audio des deux montages conservé aux mêmes points de coupe. Décodage complet et comparaison d’images avec les sources effectués.
+- [Jour fantastique et caméra](../docs/LIGHTING.md) dans Main et les quatre territoires additifs. Le profil Brototo conserve son chemin historique `CemeteryNight.asset`. Caméra en perspective à 48° et FOV 36°, couleurs renforcées sur les huit familles et contour à 1,8 en noir pour les compagnons et en rouge pour les ennemis. Les décors sont adoucis à l’import par `WorldTexturePalette`, avec des tons moyens éclaircis et des couleurs ravivées. La saturation des créatures reste légèrement réduite. Captures comparées et vidéo de la refonte dans `temp-dev/Daylight/` hors Git. Les anciens APK, AAB et visuels de boutique précèdent cette refonte. Recette sur téléphone en attente.
 
-- [Gameplay face caméra avec PLAY NOW](../temp-dev/UA/MonsterDigger_Gameplay_FaceCamera_PlayNow.mp4), 1080 × 1920, 30 i/s, 29,23 s. Prise `NormalPolish04` dans AdStudio. Recherche au détecteur face caméra, rapprochement sur les trois coups de pelle et découverte de la tête rare. Main du recorder masquée pendant la recherche et la fouille. Assemblage entièrement repris avec déplacements continus de la main entre onglets, cartes, emplacements et REVIVE. Combat repris de `NormalBattle03`. Écran final de trois secondes avec bouton PLAY NOW et trois animations de punch scale. Audio du jeu capturé dans Unity, gain constant à l’export. Réserve de pièces préparée et coupes entre phases. Cadrage et prise de pelle dédiés à la copie de capture. Décodage complet, contrôle visuel et niveau audio vérifiés. Sources de capture et montage dans `temp-dev/UA/Capture/PolishedTake.cs` et `polished-export.py`.
+- Captures Google Play du 20 décembre 2026 dans `temp-dev/GooglePlay/` hors Git. Le ZIP contient 18 vues distinctes réparties en 30 JPEG numérotés (8 téléphone, 6 pliables, 8 par taille de tablette). Rendus Unity en Play Mode dans `Temp-agent/GroundQA`, avec sauvegardes isolées, cadrages adaptés et quelques prises sans HUD. Sources de capture dans `Temp-agent/Store`. Dimensions, poids et archive vérifiés. Aucune mise en ligne.
 
-- [Gameplay normal avec main](../temp-dev/UA/MonsterDigger_Gameplay_Normal.mp4) exporté en MP4 vertical 1080 × 1920, 30 i/s, 29,23 s. Déplacement, fouille, arrivée au labo, assemblage des six pièces, réanimation et combat sur une allée dégagée. Caméra habituelle et vitesse normale, coupes entre les phases, réserve de pièces préparée. La main reprend le sprite et les dimensions du recorder et suit les actions de la prise automatisée. Audio stéréo capturé dans Unity avec la musique et les effets du jeu, gain global constant à l’export. Prises `Normal01` et `NormalBattle03` dans la copie isolée AdStudio, vérification visuelle et décodage complet effectués.
-
-- [Vidéo publicitaire V2](../temp-dev/UA/MonsterDigger_DigBuildBattle_V2.mp4) exportée en MP4 vertical 1080 × 1920, 30 i/s, 28,97 s. La prise `Cinematic03` dans la copie `Temp-agent/AdStudio` montre l’approche au détecteur, trois coups de pelle avec les deux mains sur le manche et la tête rare de loup-garou en plein écran pendant 2,47 s. L’assemblage, la réanimation et le combat du premier montage sont repris. Les réglages de prise en main de la pelle concernent cette capture isolée.
-
-- [Vidéo publicitaire de gameplay](../temp-dev/UA/MonsterDigger_DigBuildBattle_29s.mp4) exportée en MP4 vertical 1080 × 1920, 30 i/s, 29,2 s. Deux fouilles face caméra capturées dans la copie isolée `Temp-agent/AdStudio`, puis montage de l’assemblage, de la réanimation et du combat contre le Roi squelette. Accroche et appel à installer en anglais. La performance publicitaire reste à mesurer.
-
-- [Sol Android](../docs/ZONE_02_BLOCKOUT.md) corrigé avec **Terrain Holes** dans Mobile_RPAsset. Sur téléphone, 12 vues fixes avec les cinq scènes chargées montrent les rives et les ponts sans débordement de la zone sûre. Captures dans `Temp-agent/GroundQA/photos/grid.jpg`. APK de contrôle séparé sans publicité, version 1.0.0 (code 2). Test joueur en attente. Les anciens APK et AAB signés précèdent cette correction. Pour les régénérer sans incrément, restaurer [les fichiers privés](../docs/TECHNICAL_DESIGN.md#signature-android-sur-un-deuxième-poste) puis lancer `python3 tools/build_android.py --build both`.
+- [Sol Android](../docs/ZONE_02_BLOCKOUT.md) corrigé avec **Terrain Holes** dans Mobile_RPAsset. Sur téléphone, 12 vues fixes avec les cinq scènes chargées montrent les rives et les ponts sans débordement de la zone sûre. Captures dans `Temp-agent/GroundQA/photos/grid.jpg`. APK de contrôle séparé sans publicité, version 1.0.0 (code 2). Test joueur en attente. Les anciens APK et AAB signés du 17 décembre précèdent cette correction.
 
 - [ByteBrew Android](../docs/TECHNICAL_DESIGN.md#suivi-bytebrew) suit exploration, laboratoire, combats, économie, pauses et pubs MAX. Guide local dans `temp-dev/ByteBrew.md`. Réception sur téléphone à vérifier. Icône fournie intégrée aux réglages Android. [Clé d’envoi chiffrée et deuxième poste](../docs/TECHNICAL_DESIGN.md#signature-android-sur-un-deuxième-poste). APK et AAB signés 1.0.0 (code 2) générés avec succès. Test téléphone à réaliser par le propriétaire. Les prises publicitaires et captures Play Store utilisent une copie de Main isolée sous Temp-agent et restent dans `temp-dev`, hors Git.
 
@@ -58,7 +50,7 @@
 
 - HUD de Main avec quatre raccourcis en bas et paramètres TheStone à droite dans le menu du bas. Les zones 3 à 5 reprennent le panneau et le portrait de la zone 2 avec leur propre boss. Le reliquaire de Sylva utilise un matériau chêne sur le socle et le couvercle. Khepra reçoit 30 jarres 3D et 151 éléments de grès en bordure.
 
-- `ArmyCombat.Spawn` applique un contour rouge QuickOutline de 1,5 aux ennemis et aux boss visibles, accessoires compris. Les compagnons gardent leur apparence.
+- `ArmyCombat.Spawn` partage une variante rouge de `CreatureOutline` entre les ennemis et les boss. Les 50 pièces et leurs accessoires emploient le masque `CreatureMask` pour séparer les silhouettes du décor, y compris sur le pont.
 
 - Reprise de Sylva depuis eb203023. Scène et carte régénérées avec les deux atlas recréés. GUID de build corrigé. Contrôle Unity des panneaux, des références et du NavMesh, ratio 3,991×. Vidéo Play Mode avec trois compagnons dans Temp-agent/Sylva. Détail et distinction des essais antérieurs dans [SYLVA](../docs/SYLVA.md).
 
@@ -347,13 +339,6 @@
   Les trois vues source sont classées dans
   [la structure du laboratoire](../art-source/environments/laboratory/structure).
   [Production du laboratoire](../docs/PRODUCTION_3D.md#laboratoire-dexploration)
-- `Main` utilise un éclairage nocturne bleu-violet réglable dans
-  **CemeteryNight**, en qualité **Medium**. Les halos des lanternes et
-  repères statiques sont regroupés par zone. Ceux du joueur, du radar,
-  des fouilles et des portails suivent leurs sources. Il reste une
-  directionnelle active et six ponctuelles désactivées. La comparaison
-  en édition est réalisée. Les mesures sur téléphone restent à faire.
-  [Éclairage nocturne](../docs/LIGHTING.md)
 - La première pierre tombale classique est placée dans `Main`, sur la lisière
   droite de l’allée. Maillage Meshy décimé à 1 200 triangles, albédo Unity 1K,
   QuickOutline à `1.5` et collision latérale.
@@ -373,7 +358,7 @@
   l’entrée, le moteur, les fenêtres, le portefeuille, la sauvegarde et MAX local.
 - Pipeline ARP → FBX → Avatar Humanoid validé sur un modèle historique. Accès
   Meshy et téléchargement multivue confirmés. Contrôle physique sur mobile à faire.
-- Direction artistique validée. Cartoon gothique nocturne, contours sombres,
+- Direction artistique validée. Cartoon gothique de jour, contours sombres,
   textures peintes, électricité violette et énergie surnaturelle verte.
   Les 39 images et les deux briefs d’origine sont classés dans `art-source/`.
   Les contours noirs proviennent du maillage ou de son rendu. La texture de
@@ -385,7 +370,7 @@
 - Le fossoyeur Meshy/Auto-Rig Pro est intégré au prefab joueur de Foundation.
   Le sourire et les crocs sont encrés sur un sous-maillage skinné. QuickOutline
   trace la silhouette à partir du modèle avec une épaisseur de `1.5`, référence
-  commune à tous les modèles. Le rendu mobile reste à valider.
+  du fossoyeur et des décors. Le rendu mobile reste à valider.
   [Production du fossoyeur](../art-exports/meshy/gravedigger/README.md)
 - Le prefab du fossoyeur corrige le pivot horizontal des bottes à la marche
   et à la course après le retargeting Humanoid. La correction a été vérifiée
