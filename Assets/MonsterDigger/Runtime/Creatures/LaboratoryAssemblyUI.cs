@@ -79,7 +79,13 @@ namespace MonsterDigger.Creatures
             forceText = Label(powerPlate, font, "0", 69, new Vector2(140, 90), new Vector2(46, 0));
             forceText.color = Gold;
             OutlineProgress(forceText);
-            back.transform.Find("Icon").GetComponent<Image>().sprite = closeIcon;
+            var exit = (RectTransform)back.transform;
+            exit.anchorMin = exit.anchorMax = Vector2.one;
+            exit.anchoredPosition = new Vector2(-102, -104);
+            exit.sizeDelta = Vector2.one * 180f;
+            var cross = exit.Find("Icon").GetComponent<Image>();
+            cross.sprite = closeIcon;
+            cross.rectTransform.sizeDelta = exit.sizeDelta * .58f;
             for (int i = 0; i < tabs.Length; i++)
             {
                 var tabRect = (RectTransform)tabs[i].transform;
@@ -409,7 +415,6 @@ namespace MonsterDigger.Creatures
                 title.alignment = TextAlignmentOptions.Center;
             }
             exit.SetAsLastSibling();
-            exit.anchoredPosition = new Vector2(94, -104);
             exit.localScale = Vector3.one;
         }
 

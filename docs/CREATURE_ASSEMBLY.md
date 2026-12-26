@@ -273,7 +273,8 @@ deux éclairs. L’état du torse est montré sur la table.
 du HUD ajustés en Play Mode. Le bandeau s’ancre de (0, 0) à (1, 0,375)
 dans la zone sûre et déborde en bas pour prolonger le décor. Le bouton
 REVIVE mesure 744 × 174,8 unités et se place 112 unités au-dessus de son
-ancre. Le bouton de fermeture conserve son échelle de 1 à chaque ouverture.
+ancre. En haut à droite de la zone sûre, le bouton de fermeture mesure
+180 × 180 unités, avec une croix de 104,4 × 104,4 et une marge de 12 unités à droite.
 
 Sous les quatre onglets de 170 × 170, chaque page affiche jusqu’à huit
 pièces sur deux rangées de quatre, de gauche à droite. Les deux rangées
