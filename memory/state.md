@@ -10,7 +10,7 @@
 
 - Les [interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) sont proposés à chaque traversée des cinq ponts dans les deux sens et au début de l’escorte après REVIVE au laboratoire. Plus de 60 s doivent s’être écoulées depuis la fermeture de la dernière publicité plein écran, vidéo récompensée comprise. Les traversées répétées et le retour de vidéo restent à valider sur appareil.
 
-- Les halos des deux citrouilles déplacées à droite de la tente du laboratoire suivent leur nouvelle pose dans la tuile `Halo tile -1 0` de Main. Alignement contrôlé dans les données du maillage, rendu à vérifier en jeu.
+- Dans Main, les deux citrouilles à droite de la tente du laboratoire ont leurs halos dans `Halo tile -1 0` et leurs ombres de contact dans `Safe Ground -1 0`. Après déplacement, recaler les deux maillages séparément. Alignement contrôlé dans les données, rendu à vérifier en jeu.
 
 - Le [fossoyeur](../docs/ARMY_V1.md#fonctionnement) frappe automatiquement à la pelle devant lui, même en mouvement. Portée 1,5 m, intervalle 2 s, dégâts de base 3, sans recul. Une cible à portée interrompt la fouille et la bloque entre les coups. Animation, impact et reprise des fouilles à vérifier en jeu.
 
