@@ -34,6 +34,7 @@ namespace MonsterDigger.WorldMap
     {
         internal static readonly Color Gold = new(1f, .79f, .43f);
         internal static readonly Color Paper = new(1f, .94f, .81f);
+        internal static readonly Color RewardedGold = new Color32(255, 199, 66, 255);
 
         internal static RectTransform Box(Transform parent, string name, Vector2 size = default, Vector2 position = default)
         {
@@ -43,6 +44,18 @@ namespace MonsterDigger.WorldMap
             rect.sizeDelta = size;
             rect.anchoredPosition = position;
             return rect;
+        }
+
+        internal static RectTransform RewardedBoard(Transform parent, string name, Vector3 position, float angle, Vector2 size)
+        {
+            var board = Box(parent, name, size);
+            var canvas = board.gameObject.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            board.SetLocalPositionAndRotation(position, Quaternion.Euler(angle, 0f, 0f));
+            board.localScale = Vector3.one * .005f;
+            Picture(board, "Trim", null, size).color = RewardedGold;
+            Picture(board, "Enamel", null, size - Vector2.one * 16).color = new Color32(53, 26, 71, 255);
+            return board;
         }
 
         internal static void Stretch(RectTransform rect, Vector2 min = default, Vector2 max = default)

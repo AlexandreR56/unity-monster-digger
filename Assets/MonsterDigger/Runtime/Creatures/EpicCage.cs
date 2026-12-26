@@ -13,7 +13,7 @@ namespace MonsterDigger.Creatures
     internal sealed class EpicCage
     {
         private const float Duration = 2f;
-        private static readonly Color Gold = new Color32(255,199,66,255);
+        private static readonly Color Gold = UI.RewardedGold;
         private readonly Transform root, door;
         private readonly BoxCollider blocker;
         private readonly RectTransform pad, fill, offer;
@@ -90,10 +90,10 @@ namespace MonsterDigger.Creatures
                 if (i!=0) Beam(door,new Vector3(i*.31f,1.04f,-.68f),new Vector3(.052f,1.96f,.052f),iron);
             }
             Beam(door,new Vector3(0,.28f,-.69f),new Vector3(1.6f,.13f,.12f),Gold);
-            var sign = Board("Crest",new Vector3(0,1.94f,.57f),32,new Vector2(286,106));
+            var sign = UI.RewardedBoard(root,"Crest",new Vector3(0,1.94f,.57f),32,new Vector2(286,106));
             crest = sign.gameObject.AddComponent<CanvasGroup>();
             UI.Label(sign,area.forceFont,"EPIC",78,sign.sizeDelta,default).color = Gold;
-            pad = Board("Hold for video",new Vector3(0,.078f,-1.52f),90,new Vector2(400,248));
+            pad = UI.RewardedBoard(root,"Hold for video",new Vector3(0,.078f,-1.52f),90,new Vector2(400,248));
             fill = UI.Picture(pad,"Charge",null,new Vector2(380,228),default).rectTransform;
             fill.GetComponent<Image>().color = new Color32(165,88,11,255);
             fill.pivot = new Vector2(0,.5f);
@@ -103,20 +103,6 @@ namespace MonsterDigger.Creatures
             UI.Picture(offer,"Video",video,Vector2.one*102,new Vector2(-114,0));
             UI.Label(offer,area.forceFont,"EPIC",82,new Vector2(246,112),new Vector2(58,0)).color = Gold;
             status = UI.Label(pad,area.forceFont,string.Empty,66,new Vector2(362,98),new Vector2(0,-62));
-        }
-
-        private RectTransform Board(string name, Vector3 position, float angle, Vector2 size)
-        {
-            var board = new GameObject(name,typeof(RectTransform),typeof(Canvas)).GetComponent<RectTransform>();
-            board.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-            board.SetParent(root,false);
-            board.sizeDelta = size;
-            board.localPosition = position;
-            board.localRotation = Quaternion.Euler(angle,0,0);
-            board.localScale = Vector3.one*.005f;
-            UI.Picture(board,"Trim",null,size).color = Gold;
-            UI.Picture(board,"Enamel",null,size-Vector2.one*16).color = new Color32(53,26,71,255);
-            return board;
         }
 
         internal void Tick(Vector3 player, bool idle, FullscreenAds ads, float dt)

@@ -2,7 +2,6 @@ using Brototo.Gameplay;
 using MonsterDigger.Creatures;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using UI = MonsterDigger.WorldMap.WorldMapUi;
 
 namespace MonsterDigger.Exploration
@@ -19,40 +18,40 @@ namespace MonsterDigger.Exploration
         [SerializeField] private ExplorationHud hud;
         [SerializeField] private Sprite soil, discovery;
 
-        private RectTransform ground, patch, panel;
+        private Transform ground;
+        private RectTransform patch, panel;
         private TMP_Text prompt;
 
         private bool Available => ground != null && isActiveAndEnabled && !exploration.LegendaryDigClaimed &&
             pause.CanOpenMenu && laboratory.CanOpenWorldMap && !laboratory.InCombat && !exploration.IsDigging;
 
-        private bool CanStart => Available && exploration.CanReceiveParts && laboratory.AdReady;
+        private bool CanStart => Available && exploration.CanReceiveParts &&
+            (!exploration.LegendaryDigReadyToClaim || laboratory.AdReady);
 
         private void Start()
         {
             var part = exploration.PrepareLegendaryDig(transform.position, laboratory);
             if (part == null) return;
 
-            ground = UI.Box(transform, "Legendary ground marker", new Vector2(406, 440));
-            ground.SetLocalPositionAndRotation(Vector3.up * .045f, Quaternion.Euler(90f, 0f, 0f));
-            ground.localScale = Vector3.one * .006f;
-            var canvas = ground.gameObject.AddComponent<Canvas>();
+            ground = new GameObject("Legendary ground marker").transform;
+            ground.SetParent(transform, false);
+            ground.localPosition = Vector3.up * .045f;
+            var soilBoard = UI.Box(ground, "Dig patch", new Vector2(220, 180));
+            soilBoard.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            soilBoard.localScale = Vector3.one * .006f;
+            var canvas = soilBoard.gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.sortingOrder = 4;
 
-            patch = UI.Picture(ground, "Disturbed soil", soil, new Vector2(220, 180)).rectTransform;
-            UI.Picture(ground, "Gold dig marker", discovery, Vector2.one * 165).color = part.RarityColor;
+            patch = UI.Picture(soilBoard, "Disturbed soil", soil, soilBoard.sizeDelta).rectTransform;
+            UI.Picture(soilBoard, "Gold dig marker", discovery, Vector2.one * 165).color = part.RarityColor;
 
-            var plaque = UI.Picture(ground, "Black panel", hud.BagFrame, new Vector2(406, 132), new Vector2(0, -154));
-            plaque.type = Image.Type.Sliced;
-            plaque.color = Color.black;
-            panel = plaque.rectTransform;
-            var title = UI.Label(panel, hud.LabelFont, "LEGENDARY", 44,
-                new Vector2(262, 56), new Vector2(30, 26));
-            title.color = part.RarityColor;
-            prompt = UI.Label(panel, hud.LabelFont, "DIG FOR REWARD", 23,
-                new Vector2(245, 42), new Vector2(15, -29));
-            UI.Picture(panel, "Rewarded video", hud.AdIcon, Vector2.one * 45, new Vector2(164, -29));
-            UI.Picture(panel, "Legendary item", part.Icon, Vector2.one * 94, new Vector2(-146, 0));
+            // Both the patch and the cage-style offer lie on the same picking plane.
+            panel = UI.RewardedBoard(ground, "Dig for video", new Vector3(.22f, 0f, -1.09f), 90f, new Vector2(420, 218));
+            var font = laboratory.Sector.forceFont;
+            UI.Picture(panel, "Video", hud.AdIcon, Vector2.one * 80, new Vector2(-145, 39));
+            UI.Label(panel, font, "LEGENDARY", 48, new Vector2(290, 92), new Vector2(46, 39)).color = UI.RewardedGold;
+            prompt = UI.Label(panel, font, "TAP TO DIG", 43, new Vector2(350, 78), new Vector2(0, -51));
             Refresh();
         }
 
@@ -70,9 +69,9 @@ namespace MonsterDigger.Exploration
             if (ground.gameObject.activeSelf != visible) ground.gameObject.SetActive(visible);
             if (visible)
             {
-                string text = !exploration.CanReceiveParts ? "UNAVAILABLE" :
-                    !laboratory.AdReady ? "VIDEO UNAVAILABLE" :
-                    exploration.LegendaryDigReadyToClaim ? "WATCH VIDEO" : "DIG FOR REWARD";
+                string text = "TAP TO DIG";
+                if (!exploration.CanReceiveParts) text = "UNAVAILABLE";
+                else if (exploration.LegendaryDigReadyToClaim) text = laboratory.AdReady ? "WATCH VIDEO" : "NO AD";
                 if (prompt.text != text) prompt.text = text;
             }
         }

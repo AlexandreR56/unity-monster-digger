@@ -228,7 +228,6 @@ namespace MonsterDigger.Exploration
         internal FieldMap Compass => compass;
         internal Sprite AdIcon => video;
         internal Sprite BagFrame => bagCell;
-        internal TMP_FontAsset LabelFont => gold.font;
         internal RectTransform Wallet => (RectTransform)gold.transform.parent.parent;
 
         private void Start()

@@ -22,19 +22,18 @@ Quand un objet laissé au sol entre dans la portée de collecte avec le sac
 plein, il vibre pendant une seconde et affiche **FULL** dans un cartouche noir
 posé au sol. Le retour audio existant du sac plein accompagne ce signal.
 
-Au nord-est de la tente du laboratoire, au-delà du pilier et des deux citrouilles,
-une parcelle de terre avec un marqueur doré indique la fouille **LEGENDARY**.
-Le cartouche doré sur fond noir
-est à plat et suit la perspective de la caméra. Le repère **Legendary Dig Point**
+Au nord-est de la tente du laboratoire, une parcelle de terre avec un marqueur
+doré indique la fouille **LEGENDARY**. La dalle posée à plat reprend le fond
+violet, le cadre doré et l’icône vidéo des cages. Le repère **Legendary Dig Point**
 dans **Laboratory Terrace** fixe l’emplacement. La fouille est visible dès le
-début de l’exploration, indépendamment du marchand. Toucher la parcelle ou le
-cartouche fait approcher le fossoyeur et lance la fouille à l’arrêt. Le cartouche
-affiche **VIDEO UNAVAILABLE** tant que la vidéo n’est pas prête. La pièce
-apparaît avant la vidéo puis rejoint la réserve du laboratoire après confirmation
-de la récompense. Si la vidéo devient indisponible après la fouille, le joueur
-peut toucher de nouveau le cartouche lorsqu’il indique **WATCH VIDEO**. L’offre
-revient après une sortie de la zone sûre suivie d’un retour. L’état est sauvegardé
-pour éviter une attribution en double après une interruption.
+début de l’exploration, indépendamment du marchand. Toucher la parcelle ou la
+dalle **TAP TO DIG** fait approcher le fossoyeur et lance la fouille à l’arrêt,
+même si la vidéo est indisponible. La pièce apparaît avant la vidéo puis rejoint
+la réserve du laboratoire après confirmation de la récompense. Après la fouille,
+la dalle affiche **NO AD** tant que la vidéo est indisponible puis **WATCH VIDEO**
+pour la relancer au toucher. L’offre revient après une sortie de la zone sûre
+suivie d’un retour. L’état est sauvegardé pour éviter une attribution en double
+après une interruption.
 
 Les présentations de fouille et de combat passent à l’écran dans l’ordre
 d’arrivée. Si un sarcophage s’ouvre pendant une fouille, la seconde pièce
