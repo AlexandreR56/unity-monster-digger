@@ -30,6 +30,9 @@ les échantillons de navigation. Le N blanc reprend la police du sac. Les
 repères et le joueur mesurent respectivement 46,5 et 67,5 unités sur la
 mini-carte et 78 et 135 unités sur la carte de voyage, avant mise à l’échelle.
 Les points d’interrogation utilisent une taille de police de 40.
+Dans Luma, le libellé doré **SHOP** (taille 30, contour noir de 0,50) apparaît
+dès que l’échoppe est débloquée. Il suit la position du bâtiment en vue réduite et
+agrandie, y compris si le joueur n’a pas encore visité le comptoir.
 Un toucher agrandit ou replie la carte. Le terrain provient du NavMesh
 actif, échantillonné sur plusieurs images. Les cellules visitées sont
 enregistrées sous `field/<territoire>/<cellule>`. Un point d’interrogation

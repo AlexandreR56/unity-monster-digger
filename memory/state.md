@@ -1,5 +1,7 @@
 # État courant
 
+- La [mini-carte de Luma](../docs/WORLD_MAP.md#boussole-et-trésors) affiche **SHOP** en doré, taille 30 avec contour noir de 0,50, dès que l’échoppe apparaît. Lisibilité à vérifier sur téléphone dans les deux tailles de la carte.
+
 - Dans [Army](../docs/ARMY_V1.md#soin-et-réanimation), une fiche sous les vivants permet de parcourir les dix derniers morts. Le bandeau DEAD X/X chevauche le haut du portrait. Épée et puissance agrandies, bouton REVIVE vert élargi. Affichage et retour de vidéo à vérifier en jeu.
 
 - Les [quatre arènes](../docs/ARMY_V1.md#fonctionnement) affichent la puissance de l’armée et la cible au format X / Y, avec EASY, NORMAL, HARD ou VERY HARD en dessous. Lisibilité à vérifier sur téléphone.

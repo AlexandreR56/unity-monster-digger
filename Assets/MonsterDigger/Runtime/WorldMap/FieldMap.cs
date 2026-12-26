@@ -14,6 +14,8 @@ namespace MonsterDigger.WorldMap
         private readonly CemeteryTapMovement navigation;
         private readonly WorldMapArt art;
         private readonly RectTransform root, player;
+        private readonly TMPro.TextMeshProUGUI shopLabel;
+        private Transform shop;
         private readonly Texture2D terrain, rim;
         // Keep the frame smooth even when expanded, without increasing NavMesh sample count.
         private static Texture2D MakeRim()
@@ -73,8 +75,15 @@ namespace MonsterDigger.WorldMap
             var needle = WorldMapUi.Picture(root,"North star",null,new Vector2(12,12),new Vector2(0,145));
             needle.color = WorldMapUi.Gold;
             needle.transform.localRotation = Quaternion.Euler(0,0,45);
+            shopLabel = WorldMapUi.Label(root, font, "SHOP", 30, new Vector2(106, 44), default);
+            shopLabel.color = WorldMapUi.Gold;
+            shopLabel.outlineColor = Color.black;
+            shopLabel.outlineWidth = .50f;
+            shopLabel.gameObject.SetActive(false);
             player = WorldMapUi.Picture(root,"Here",art.player,Vector2.one*67.5f).rectTransform;
         }
+
+        internal void TrackShop(Transform stall) => shop = stall;
 
         internal void Dispose() { Object.Destroy(terrain); Object.Destroy(rim); }
 
@@ -127,6 +136,16 @@ namespace MonsterDigger.WorldMap
                 player.SetAsLastSibling();
             }
             nextSample = Time.time + (row < Size ? .025f : .12f);
+            bool showShop = area.access == WorldMapCatalog.Access.StartingTerritory &&
+                shop != null && shop.gameObject.activeInHierarchy;
+            if (shopLabel.gameObject.activeSelf != showShop) shopLabel.gameObject.SetActive(showShop);
+            if (showShop)
+            {
+                // Leave the north gate and the chest just south of the stall visible.
+                float scale = expanded ? .64f : 1f;
+                shopLabel.rectTransform.anchoredPosition = Offset(shop.position) * 320 + new Vector2(22, 21) * scale;
+                shopLabel.rectTransform.localScale = Vector3.one * scale;
+            }
             Vector2 pos = Offset(progress.PlayerPosition);
             player.anchoredPosition = Vector2.ClampMagnitude(pos,.44f)*320;
             int cell = Cell(pos);

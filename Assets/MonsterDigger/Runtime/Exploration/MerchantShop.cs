@@ -115,6 +115,7 @@ namespace MonsterDigger.Exploration
             BuildSign(shopSign, "SHOP");
             BuildSign(labSign, "LABO");
             var hud = worldHud.GetComponent<ExplorationHud>();
+            hud.Compass?.TrackShop(stall);
             wallet = hud.Wallet;
             commandIcon = hud.CommandIcon;
             inventoryCell = hud.BagFrame;
