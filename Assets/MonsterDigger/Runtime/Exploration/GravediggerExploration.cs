@@ -101,9 +101,12 @@ namespace MonsterDigger.Exploration
         private bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
         private readonly List<ExcavationSite> activeSites = new();
         private ExcavationSite encounterTemplate;
+        private const string LegendaryDigId = "legendary/offer";
         private ExcavationSite legendaryDig;
+        private BodyPartDefinition restoredLegendaryPart;
         private LaboratoryController legendaryLaboratory;
         private bool legendaryDigClaimed, leftSafeSinceLegendaryClaim, legendaryAdPending;
+        private bool watchAfterLegendaryDig;
         internal GameplayAnalytics Analytics { get; private set; }
         internal int ZoneNumber => inForest ? 5 : inNecropolis ? 4 : inSwamp ? 3 : abandonedCemetery ? 2 : 1;
         internal event Action ProgressReset;
@@ -366,39 +369,53 @@ namespace MonsterDigger.Exploration
 
         internal bool LegendaryDigClaimed => legendaryDigClaimed;
         internal bool LegendaryDigReadyToClaim => legendaryDig != null && legendaryDig.ReadyToCollect;
+        internal bool CanStartLegendaryDigOnFoot => legendaryDig != null && legendaryDig.State < Stage.Unearthed &&
+            requestedDig != legendaryDig && CanReceiveParts && CanOpenLegendaryDig();
 
         internal BodyPartDefinition PrepareLegendaryDig(Vector3 position, LaboratoryController controller)
         {
             legendaryLaboratory = controller;
             if (baseParts == null) baseParts = anatomyCatalog;
             if (legendaryDig == null)
-                legendaryDig = activeSites.Find(site => site != null && site.SiteId == "legendary/offer");
-            if (legendaryDig == null)
             {
-                BodyPartDefinition source = null;
-                foreach (var part in baseParts)
-                    if (part != null && part.Rarity == PartRarity.Common)
-                    {
-                        source = part;
-                        break;
-                    }
-                if (source == null) return null;
-                legendaryDig = CreateEncounterFind("legendary/offer", WithQuality(source, PartRarity.Legendary), position, false, null);
+                var part = restoredLegendaryPart ?? DrawLegendaryPart();
+                if (part == null) return null;
+                legendaryDig = CreateEncounterFind(LegendaryDigId, part, position, false, null);
                 legendaryDig.LootZone = -1;
+                if (restoredLegendaryPart != null)
+                {
+                    legendaryDig.SetStage(Stage.Unearthed, null, 0, false);
+                    restoredLegendaryPart = null;
+                }
             }
             return legendaryDig.Anatomy;
         }
 
-        internal void StartLegendaryDig()
+        private BodyPartDefinition DrawLegendaryPart()
+        {
+            BodyPartDefinition choice = null;
+            int candidates = 0;
+            foreach (var part in baseParts)
+                if (part != null && UnityEngine.Random.Range(0, ++candidates) == 0)
+                    choice = part;
+            return choice != null ? WithQuality(choice, PartRarity.Legendary) : null;
+        }
+
+        internal void StartLegendaryDig(bool watchAfterDig)
         {
             if (legendaryDig == null || legendaryDigClaimed || suspended || !CanReceiveParts) return;
             if (LegendaryDigReadyToClaim)
             {
-                WatchForLegendaryDig(legendaryDig);
+                if (watchAfterDig) WatchForLegendaryDig(legendaryDig);
                 return;
             }
-            if (digging != null || !CanOpenLegendaryDig()) return;
-            if (legendaryDig.State == Stage.Stored) legendaryDig.SetStage(Stage.Buried, null, 0, false);
+            if (requestedDig == legendaryDig)
+            {
+                watchAfterLegendaryDig |= watchAfterDig;
+                return;
+            }
+            if (digging != null || legendaryDig.State >= Stage.Unearthed || !CanOpenLegendaryDig()) return;
+            watchAfterLegendaryDig = watchAfterDig;
             if (legendaryDig.State == Stage.Buried)
             {
                 legendaryDig.SetStage(Stage.Revealed, null, 0, false);
@@ -410,14 +427,18 @@ namespace MonsterDigger.Exploration
         }
 
         private bool CanOpenLegendaryDig() => !suspended && !shovelReservedForCombat && !tools.Swinging &&
-            !player.IsMoveRequested && player.Speed <= .09f && CanExcavateAt(player.transform.position);
+            !player.IsMoveRequested && !player.HasRoute && player.Speed <= .09f && CanExcavateAt(player.transform.position);
 
         internal void RearmLegendaryDig()
         {
             if (!legendaryDigClaimed) return;
             legendaryDigClaimed = false;
             leftSafeSinceLegendaryClaim = false;
-            if (legendaryDig != null) legendaryDig.SetStage(Stage.Buried, null, 0, false);
+            if (legendaryDig != null)
+            {
+                legendaryDig.RestoreAnatomy(DrawLegendaryPart());
+                legendaryDig.SetStage(Stage.Buried, null, 0, false);
+            }
             Commit();
         }
 
@@ -455,7 +476,7 @@ namespace MonsterDigger.Exploration
                         legendaryAdPending = false;
                         if (!earned && !legendaryDigClaimed && site != null)
                         {
-                            site.SetStage(Stage.Buried, null, 0, false);
+                            site.SetStage(Stage.Unearthed, null, 0, false);
                             if (revealedReward == site) revealedReward = null;
                             effects.DismissReaction();
                             effects.DismissRewardPresentation();
@@ -1208,10 +1229,11 @@ namespace MonsterDigger.Exploration
             if (site == legendaryDig)
             {
                 revealedReward = null;
-                if (site.ReadyToCollect)
-                    WatchForLegendaryDig(site);
-                else
+                if (!site.ReadyToCollect)
                     site.SetStage(Stage.Unearthed, null, 0, false);
+                else if (watchAfterLegendaryDig)
+                    WatchForLegendaryDig(site);
+                watchAfterLegendaryDig = false;
                 return;
             }
             if (!BagFull && site.Accessible && DistanceSquared(player.transform.position, site.Surface) <= PickupRangeSquared)
@@ -1341,6 +1363,12 @@ namespace MonsterDigger.Exploration
             foreach (StoredFind find in load.Data.finds)
             {
                 var definition = Definition(find.definition);
+                if (find.id == LegendaryDigId)
+                {
+                    if (!legendaryDigClaimed && find.stage == (int)Stage.Unearthed && definition?.Rarity == PartRarity.Legendary)
+                        restoredLegendaryPart = definition;
+                    continue;
+                }
                 if (find.id.StartsWith("lab/", StringComparison.Ordinal))
                 {
                     if (definition == null) canWrite = false;
@@ -1570,7 +1598,7 @@ namespace MonsterDigger.Exploration
                 return false;
             var finds = new List<StoredFind>(labStock);
             foreach (ExcavationSite site in activeSites)
-                if (site.State >= Stage.Unearthed)
+                if (site.State >= Stage.Unearthed && (site != legendaryDig || !legendaryDigClaimed))
                     finds.Add(new StoredFind { id = site.SiteId, stage = (int)site.State,
                         combatDrop = site.IsCombatDrop,
                         discardPosition = site.DiscardPosition,

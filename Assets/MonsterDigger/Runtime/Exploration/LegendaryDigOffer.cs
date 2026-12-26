@@ -11,6 +11,7 @@ namespace MonsterDigger.Exploration
     {
         private const float TapReach = .78f;
         private const float ApproachDistance = .55f;
+        private const float StandToDigDelay = .45f;
 
         [SerializeField] private GravediggerExploration exploration;
         [SerializeField] private LaboratoryController laboratory;
@@ -21,6 +22,7 @@ namespace MonsterDigger.Exploration
         private Transform ground;
         private RectTransform patch, panel;
         private TMP_Text prompt;
+        private float timeInReach;
 
         private bool Available => ground != null && isActiveAndEnabled && !exploration.LegendaryDigClaimed &&
             pause.CanOpenMenu && laboratory.CanOpenWorldMap && !laboratory.InCombat && !exploration.IsDigging;
@@ -51,14 +53,29 @@ namespace MonsterDigger.Exploration
             var font = laboratory.Sector.forceFont;
             UI.Picture(panel, "Video", hud.AdIcon, Vector2.one * 80, new Vector2(-145, 39));
             UI.Label(panel, font, "LEGENDARY", 48, new Vector2(290, 92), new Vector2(46, 39)).color = UI.RewardedGold;
-            prompt = UI.Label(panel, font, "TAP TO DIG", 43, new Vector2(350, 78), new Vector2(0, -51));
+            prompt = UI.Label(panel, font, "STAND TO DIG", 43, new Vector2(350, 78), new Vector2(0, -51));
             Refresh();
         }
 
-        private void Update() => Refresh();
+        private void Update()
+        {
+            Refresh();
+            if (!Available || PlayerOffset.sqrMagnitude > TapReach * TapReach || !exploration.CanStartLegendaryDigOnFoot)
+            {
+                timeInReach = 0f;
+                return;
+            }
+            timeInReach += Time.deltaTime;
+            if (timeInReach >= StandToDigDelay)
+            {
+                timeInReach = 0f;
+                exploration.StartLegendaryDig(watchAfterDig: false);
+            }
+        }
 
         private void OnDisable()
         {
+            timeInReach = 0f;
             if (ground != null) ground.gameObject.SetActive(false);
         }
 
@@ -69,7 +86,7 @@ namespace MonsterDigger.Exploration
             if (ground.gameObject.activeSelf != visible) ground.gameObject.SetActive(visible);
             if (visible)
             {
-                string text = "TAP TO DIG";
+                string text = "STAND TO DIG";
                 if (!exploration.CanReceiveParts) text = "UNAVAILABLE";
                 else if (exploration.LegendaryDigReadyToClaim) text = laboratory.AdReady ? "WATCH VIDEO" : "NO AD";
                 if (prompt.text != text) prompt.text = text;
@@ -89,8 +106,7 @@ namespace MonsterDigger.Exploration
         {
             destination = null;
             if (!CanStart) return false;
-            Vector3 offset = exploration.PlayerPosition - transform.position;
-            offset.y = 0f;
+            Vector3 offset = PlayerOffset;
             if (offset.sqrMagnitude > TapReach * TapReach)
                 destination = transform.position + offset.normalized * ApproachDistance;
             return true;
@@ -99,7 +115,9 @@ namespace MonsterDigger.Exploration
         internal void DigAtArrival()
         {
             if (TryGetApproach(out var remaining) && !remaining.HasValue)
-                exploration.StartLegendaryDig();
+                exploration.StartLegendaryDig(watchAfterDig: true);
         }
+
+        private Vector3 PlayerOffset => Vector3.ProjectOnPlane(exploration.PlayerPosition - transform.position, Vector3.up);
     }
 }

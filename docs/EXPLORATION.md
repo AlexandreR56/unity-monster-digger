@@ -26,14 +26,18 @@ Au nord-est de la tente du laboratoire, une parcelle de terre avec un marqueur
 doré indique la fouille **LEGENDARY**. La dalle posée à plat reprend le fond
 violet, le cadre doré et l’icône vidéo des cages. Le repère **Legendary Dig Point**
 dans **Laboratory Terrace** fixe l’emplacement. La fouille est visible dès le
-début de l’exploration, indépendamment du marchand. Toucher la parcelle ou la
-dalle **TAP TO DIG** fait approcher le fossoyeur et lance la fouille à l’arrêt,
-même si la vidéo est indisponible. La pièce apparaît avant la vidéo puis rejoint
-la réserve du laboratoire après confirmation de la récompense. Après la fouille,
-la dalle affiche **NO AD** tant que la vidéo est indisponible puis **WATCH VIDEO**
-pour la relancer au toucher. L’offre revient après une sortie de la zone sûre
-suivie d’un retour. L’état est sauvegardé pour éviter une attribution en double
-après une interruption.
+début de l’exploration, indépendamment du marchand. Le fossoyeur creuse s’il
+s’arrête près de la parcelle **STAND TO DIG**, même sans appui et même si la vidéo
+est indisponible. Toucher la parcelle ou la dalle fait aussi approcher le
+fossoyeur et lance la fouille à l’arrêt. À chaque nouvelle offre, la pièce est
+tirée dans l’ensemble du catalogue et passe en rareté **Legendary**.
+
+La pièce apparaît avant la vidéo. Si la fouille a démarré par proximité, le
+joueur choisit **WATCH VIDEO** pour la réclamer. La dalle affiche **NO AD** tant
+que la vidéo est indisponible. La pièce déterrée est conservée après fermeture
+de la vidéo ou relance du jeu. Elle rejoint la réserve du laboratoire après
+confirmation de la récompense. L’offre se réarme après une sortie de la zone
+sûre suivie d’un retour.
 
 Les présentations de fouille et de combat passent à l’écran dans l’ordre
 d’arrivée. Si un sarcophage s’ouvre pendant une fouille, la seconde pièce
