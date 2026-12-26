@@ -1,5 +1,7 @@
 # État courant
 
+- Le [HUD du laboratoire](../docs/CREATURE_ASSEMBLY.md) affiche huit cartes par page sur deux rangées de quatre. Aux pieds du monstre, le cadre de puissance sur fond noir à 50 % rebondit pendant 0,24 s à chaque changement de valeur. La main du premier montage suit tête → torse → bras → jambe → REVIVE. Rendu, rebond, glisser-déposer de la deuxième rangée et guidage à vérifier dans Main.
+
 - La [jauge du fossoyeur](../docs/ARMY_V1.md#soin-et-réanimation) apparaît après une blessure et clignote dès 15 PV ou moins dans Main. Récupération hors combat de 6 PV/s jusqu’à 60 PV, y compris en zone sûre. Seuil, retour au combat et lisibilité sur appareil à vérifier.
 
 - La [mini-carte de Luma](../docs/WORLD_MAP.md#boussole-et-trésors) affiche **SHOP** en doré, taille 30 avec contour noir de 0,50, dès que l’échoppe apparaît. Lisibilité à vérifier sur téléphone dans les deux tailles de la carte.

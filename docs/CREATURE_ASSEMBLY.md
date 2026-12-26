@@ -5,8 +5,12 @@
 Le cadrage de montage vise le centre des emplacements avec un décalage
 horizontal de 0,15 m. La caméra est en retrait de 2,85 m, à 3,34 m au-dessus
 du plan, avec un champ vertical de 45°. La zone aimantée utilise les dimensions
-en pixels de cette caméra. La main indique la première carte à toucher puis le bouton
-REVIVE dès que la recette est valide. Le torse et trois autres pièces suffisent.
+en pixels de cette caméra. Au premier montage, la main guide le joueur dans
+l’ordre **tête → torse → bras → jambe**. Elle saute les catégories déjà
+montées ou sans pièce disponible et privilégie une jambe après le premier
+bras. Elle indique l’onglet, la flèche précédente ou suivante si nécessaire,
+puis une carte utilisable. Dès que la recette est valide, elle désigne REVIVE.
+Le torse et trois autres pièces suffisent.
 Le récapitulatif montre uniquement l’icône de puissance et le total des pièces.
 La majorité anatomique détermine toujours le pouvoir en combat.
 Les cartes indiquent la quantité en noir à partir de deux exemplaires.
@@ -262,8 +266,28 @@ Blender, centrées sur la silhouette principale puis importées en
 sprites de 256 px. Les cartes reprennent le fond du sac et une bordure de
 rareté. Sur les cartes des jambes, la pièce en couleur est du même côté
 que sa cible sur la table. La silhouette gris clair en miroir indique
-l’autre jambe. Le bouton vert porte le libellé REVIVE à contour noir et
-occupe presque toute la largeur du panneau. L’état du torse est montré sur la table.
+l’autre jambe. Le bouton vert porte le libellé REVIVE à contour noir entre
+deux éclairs. L’état du torse est montré sur la table.
+
+`LaboratoryAssemblyUI.Layout()` applique à l’ouverture initiale les réglages
+du HUD ajustés en Play Mode. Le bandeau s’ancre de (0, 0) à (1, 0,375)
+dans la zone sûre et déborde en bas pour prolonger le décor. Le bouton
+REVIVE mesure 744 × 174,8 unités et se place 112 unités au-dessus de son
+ancre. Le bouton de fermeture conserve son échelle de 1 à chaque ouverture.
+
+Sous les quatre onglets de 170 × 170, chaque page affiche jusqu’à huit
+pièces sur deux rangées de quatre, de gauche à droite. Les deux rangées
+acceptent le toucher et le glisser-déposer. Les flèches se centrent entre
+les rangées et conservent une zone tactile de 114 × 114 dans la zone sûre.
+Les cartes s’adaptent à la hauteur disponible au-dessus de REVIVE, même
+au maximum de sa pulsation.
+
+Pendant le montage, la puissance s’affiche sur un fond noir à 50 % d’opacité.
+Le haut du cadre suit le bord inférieur des deux silhouettes de jambes
+projetées à l’écran, même quand les jambes manquent. Le cadre laisse
+passer les gestes sur la table. Chaque hausse ou baisse de puissance pendant
+le montage fait rebondir le cadre pendant 0,24 s. Le bord supérieur reste
+fixé aux pieds pendant le rebond.
 
 L’import Unity a validé 160 échantillons du clip de marche. Le test
 Play Mode a contrôlé 40 maillages skinnés dans la pose réelle du lit sur

@@ -33,6 +33,8 @@ namespace MonsterDigger.Creatures
         internal Sprite PageArrow(bool forward) =>
             (forward ? next : previous).transform.Find("Icon").GetComponent<Image>().sprite;
         [SerializeField] private Sprite bagCell, closeIcon, hand, video;
+        private RectTransform powerPlate;
+        private float powerPunch;
         private TMP_Text forceText;
         private Image pointer, readyLight;
         private readonly List<BodyPartDefinition> choices = new();
@@ -48,37 +50,66 @@ namespace MonsterDigger.Creatures
         private int lastSecond;
         private Vector3 readyScale;
         private bool firstBuild;
+        private Transform buildTarget;
+        private const float TabAnchorY = .91f;
+        private const float TabSize = 170f;
+        private const int CardColumns = 4;
+        private const float CardSize = 188f;
+        private const float RevivePulse = .095f;
+        private float inventoryHeight;
 
         private void Layout()
         {
             var font = revive.GetComponentInChildren<TMP_Text>(true).font;
             var lower = (RectTransform)power.transform.parent;
+            lower.anchorMin = Vector2.zero;
+            lower.anchorMax = new Vector2(1f, .375f);
+            lower.anchoredPosition = new Vector2(1.7150269f, -39.35022f);
+            lower.sizeDelta = new Vector2(115.969894f, 78.69956f);
+
             foreach (var gauge in new[] { power, speed, health }) gauge.gameObject.SetActive(false);
-            var stat = Box(lower, "Power", new Vector2(240, 90));
-            stat.anchorMin = stat.anchorMax = new Vector2(.5f,.322f);
+            var plate = Picture(worldMarkers, "Assembly power", bagCell, new Vector2(260, 104));
+            plate.type = Image.Type.Sliced;
+            plate.preserveAspect = false;
+            plate.color = new Color(0f, 0f, 0f, .5f);
+            powerPlate = plate.rectTransform;
+            powerPlate.pivot = new Vector2(.5f, 1f);
             var sword = power.transform.Find("Power icon").GetComponent<Image>().sprite;
-            PowerIcon(stat, sword, 94, new Vector2(-61, 0));
-            forceText = Label(stat,font,"0",69,new Vector2(140,90),new Vector2(46,0));
+            PowerIcon(powerPlate, sword, 94, new Vector2(-61, 0));
+            forceText = Label(powerPlate, font, "0", 69, new Vector2(140, 90), new Vector2(46, 0));
             forceText.color = Gold;
             OutlineProgress(forceText);
             back.transform.Find("Icon").GetComponent<Image>().sprite = closeIcon;
             for (int i = 0; i < tabs.Length; i++)
             {
                 var tabRect = (RectTransform)tabs[i].transform;
-                tabRect.anchorMin = tabRect.anchorMax = new Vector2(.14f+.24f*i,.91f);
-                tabRect.sizeDelta = Vector2.one * 151;
+                tabRect.anchorMin = tabRect.anchorMax = new Vector2(.14f + .24f * i, TabAnchorY);
+                // Mirror the two offsets from the Play Mode layout.
+                float offset = i switch { 0 => 61f, 1 => -55f, 2 => 55f, _ => -61f };
+                tabRect.anchoredPosition = new Vector2(offset, 0);
+                tabRect.sizeDelta = Vector2.one * TabSize;
                 ((RectTransform)tabRect.Find("Icon")).sizeDelta = Vector2.one * 133;
+            }
+            // Main stores one row. Clone it before Layout adds the runtime art to each card.
+            if (cards.Length == CardColumns)
+            {
+                System.Array.Resize(ref cards, CardColumns * 2);
+                for (int i = CardColumns; i < cards.Length; i++)
+                {
+                    cards[i] = Instantiate(cards[i - CardColumns], lower, false);
+                    cards[i].name = $"Part {i + 1}";
+                }
             }
             for (int i = 0; i < cards.Length; i++)
             {
                 var card = (RectTransform)cards[i].transform;
-                card.anchorMin = card.anchorMax = new Vector2(.208f+.195f*i,.605f);
-                cards[i].Layout(bagCell,188);
+                card.anchorMin = card.anchorMax = new Vector2(.2375f + .175f * (i % CardColumns), TabAnchorY);
+                cards[i].Layout(bagCell, CardSize);
             }
             foreach (var button in new[] {previous,next})
             {
                 var rect = (RectTransform)button.transform;
-                rect.anchoredPosition = new Vector2(button == previous ? 49 : -49, 0);
+                rect.anchorMin = rect.anchorMax = new Vector2(button == previous ? .105f : .895f, TabAnchorY);
                 // Press feedback restores the scale captured in Awake when a page button hides.
                 // Keep both touch targets full size regardless of activation order.
                 rect.localScale = Vector3.one;
@@ -89,25 +120,27 @@ namespace MonsterDigger.Creatures
                 icon.sizeDelta = Vector2.one * 84f;
             }
             var face = (RectTransform)revive.transform;
-            face.sizeDelta = new Vector2(744,146);
-            face.anchoredPosition = new Vector2(0,6);
+            face.sizeDelta = new Vector2(744, 174.8f);
+            face.anchoredPosition = new Vector2(0, 112);
             face.localScale = Vector3.one;
             readyScale = face.localScale;
+            PositionCards(face);
             var caption = revive.GetComponentInChildren<TMP_Text>(true);
             caption.rectTransform.SetParent(face,false);
             caption.rectTransform.anchorMin = caption.rectTransform.anchorMax = Vector2.one*.5f;
             caption.rectTransform.pivot = Vector2.one*.5f;
             caption.rectTransform.localScale = Vector3.one;
-            caption.rectTransform.anchoredPosition = new Vector2(42,-3);
+            caption.rectTransform.anchoredPosition = new Vector2(2, -11);
             caption.rectTransform.sizeDelta = new Vector2(340,92);
             caption.margin = Vector4.zero;
             caption.fontSize = 63;
             caption.alignment = TextAlignmentOptions.Center;
             caption.fontMaterial.EnableKeyword("OUTLINE_ON");
             OutlineProgress(caption);
-            var bolt = (RectTransform)face.Find("Revive lightning");
-            bolt.sizeDelta = Vector2.one * 71;
-            bolt.anchoredPosition = new Vector2(-128,-5);
+            var bolt = face.Find("Revive lightning").GetComponent<Image>();
+            bolt.rectTransform.sizeDelta = Vector2.one * 71;
+            bolt.rectTransform.anchoredPosition = new Vector2(-170, -16);
+            Picture(face, "Revive lightning (1)", bolt.sprite, bolt.rectTransform.sizeDelta, new Vector2(181, -16));
             readyLight = Picture(face,"Charge",bagCell,new Vector2(583,83));
             readyLight.type = Image.Type.Sliced;
             readyLight.preserveAspect = false;
@@ -145,6 +178,31 @@ namespace MonsterDigger.Creatures
             }
             pointer = TutorialHand(transform, hand, 124f);
             pointer.gameObject.SetActive(false);
+        }
+
+        private void PositionCards(RectTransform face)
+        {
+            float height = ((RectTransform)face.parent).rect.height;
+            if (height == inventoryHeight) return;
+            inventoryHeight = height;
+
+            // Keep both rows clear of the button even at the peak of its pulse.
+            const float gap = 12f;
+            float top = height * TabAnchorY - TabSize * .5f - gap;
+            float buttonTop = height * face.anchorMax.y + face.anchoredPosition.y +
+                face.rect.height * (1f - face.pivot.y) * (1f + RevivePulse);
+            float size = Mathf.Clamp((top - buttonTop - 2f * gap) * .5f, 1f, CardSize);
+            float firstRow = TabSize * .5f + gap + size * .5f;
+            float stride = size + gap;
+            for (int i = 0; i < cards.Length; i++)
+            {
+                var rect = (RectTransform)cards[i].transform;
+                rect.anchoredPosition = Vector2.down * (firstRow + (i / CardColumns) * stride);
+                rect.localScale = Vector3.one * (size / CardSize);
+            }
+            var arrowOffset = Vector2.down * (firstRow + stride * .5f);
+            ((RectTransform)previous.transform).anchoredPosition = arrowOffset;
+            ((RectTransform)next.transform).anchoredPosition = arrowOffset;
         }
 
         private void Claim(int index)
@@ -209,6 +267,52 @@ namespace MonsterDigger.Creatures
                 ((RectTransform)supplies[i].button.transform).anchoredPosition = new Vector2(97, pair ? 123-i*246 : 0);
         }
 
+        private int FirstBuildCategory()
+        {
+            var inventory = exploration.Anatomy;
+            int stock = inventory.FreeSlots();
+            int equipped = 0;
+            int available = 0;
+            for (int slot = 0; slot < BodyPartInventory.SlotCount; slot++)
+            {
+                int category = 1 << Category((AnatomicalSlot)slot);
+                if (inventory.At(slot) != null)
+                    equipped |= category;
+                else if (inventory.Unlimited || (stock & (1 << slot)) != 0)
+                    available |= category;
+            }
+
+            // Follow the tabs left to right, using one limb per category before suggesting a pair.
+            int needed = available & ~equipped;
+            if (needed == 0) needed = available;
+            for (int i = 0; i < tabs.Length; i++)
+                if ((needed & (1 << i)) != 0) return i;
+            return -1;
+        }
+
+        private Transform FirstBuildTarget()
+        {
+            if (revive.interactable) return revive.transform;
+            int category = FirstBuildCategory();
+            if (category < 0) return null;
+            if (category != tab) return tabs[category].transform;
+
+            var inventory = exploration.Anatomy;
+            foreach (var card in cards)
+                if (card.gameObject.activeSelf && card.Available && inventory.At((int)card.Part.Slot) == null)
+                    return card.transform;
+
+            // The player can browse past the usable piece or restore a partially built monster.
+            for (int i = 0; i < filtered.Count; i++)
+            {
+                var part = filtered[i];
+                if (inventory.At((int)part.Slot) != null) continue;
+                if (inventory.Unlimited || inventory.Available(part) > 0)
+                    return i < page * cards.Length ? previous.transform : next.transform;
+            }
+            return null;
+        }
+
         private void Guide()
         {
             if (!firstBuild || !group.interactable || dragged != null)
@@ -216,23 +320,7 @@ namespace MonsterDigger.Creatures
                 if (pointer.gameObject.activeSelf) pointer.gameObject.SetActive(false);
                 return;
             }
-            Transform target = revive.interactable ? revive.transform : null;
-            if (!revive.interactable)
-            {
-                foreach (var card in cards)
-                    if (card.gameObject.activeSelf && card.Available && exploration.Anatomy.At((int)card.Part.Slot) == null)
-                    {
-                        target = card.transform;
-                        break;
-                    }
-                if (target == null)
-                    foreach (var part in exploration.AnatomyCatalog)
-                        if (exploration.Anatomy.At((int)part.Slot) == null && exploration.Anatomy.Available(part) > 0)
-                        {
-                            target = Category(part.Slot) == tab ? next.transform : tabs[Category(part.Slot)].transform;
-                            break;
-                        }
-            }
+            Transform target = buildTarget;
             if (!target)
                 foreach (var card in supplies)
                     if (card.button.interactable && card.button.gameObject.activeSelf)
@@ -298,6 +386,7 @@ namespace MonsterDigger.Creatures
             view = renderingCamera;
             lastScreenSize = default;
             gameObject.SetActive(true);
+            Fade(0, false);
             firstBuild = exploration.Monsters.Count == 0 && exploration.Fallen.Count == 0;
             SelectTab(0);
             coins.transform.parent.parent.gameObject.SetActive(false);
@@ -321,8 +410,7 @@ namespace MonsterDigger.Creatures
             }
             exit.SetAsLastSibling();
             exit.anchoredPosition = new Vector2(94, -104);
-            exit.localScale = Vector3.one * (138f / Mathf.Max(exit.rect.width, 1f));
-            Fade(0, false);
+            exit.localScale = Vector3.one;
         }
 
         internal void Fade(float opacity, bool interactable)
@@ -395,6 +483,8 @@ namespace MonsterDigger.Creatures
         private void OnDisable()
         {
             exploration.InventoryChanged -= Refresh;
+            powerPunch = 0f;
+            powerPlate.localScale = Vector3.one;
             ShowRevivalPower(0f);
             CancelDrag();
         }
@@ -411,7 +501,14 @@ namespace MonsterDigger.Creatures
                 laboratory.Leave();
             bool lit = group.interactable && revive.interactable;
             float pulse = lit ? Mathf.Pow(Mathf.Max(0, Mathf.Sin(Time.time*6)),3) : 0;
-            revive.transform.localScale = readyScale * (1 + .095f * pulse);
+            PositionCards((RectTransform)revive.transform);
+            if (powerPunch > 0f)
+            {
+                powerPunch = Mathf.Max(0f, powerPunch - Time.deltaTime / .24f);
+                float bounce = Mathf.Sin((1f - powerPunch) * Mathf.PI * 2f) * powerPunch;
+                powerPlate.localScale = Vector3.one * (1f + .24f * bounce);
+            }
+            revive.transform.localScale = readyScale * (1 + RevivePulse * pulse);
             readyLight.color = new Color(.76f,1,.38f, lit ? .08f + .18f*pulse : 0);
             if (group.interactable && lastSecond != (int)Time.unscaledTime)
             {
@@ -446,6 +543,13 @@ namespace MonsterDigger.Creatures
                     hitArea.sizeDelta = max - min;
                 }
             }
+
+            // Align the top edge of the plate with the feet, even before either leg is mounted.
+            Rect left = screenSlots[(int)AnatomicalSlot.LeftLeg];
+            Rect right = screenSlots[(int)AnatomicalSlot.RightLeg];
+            var feet = new Vector2((left.center.x + right.center.x) * .5f, Mathf.Min(left.yMin, right.yMin));
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(worldMarkers, feet, null, out Vector2 position);
+            powerPlate.anchoredPosition = position;
         }
 
         private bool CanPlace(BodyPartDefinition part)
@@ -567,11 +671,14 @@ namespace MonsterDigger.Creatures
             next.gameObject.SetActive(start + cards.Length < filtered.Count);
             for (int i = 0; i < tabs.Length; i++)
                 tabSelection[i].enabled = i == tab;
+            int previousPower = stats.Power;
             stats = inventory.Stats;
+            if (group.interactable && stats.Power != previousPower)
+                powerPunch = 1f;
             forceText.SetText("{0}",stats.Power);
             reviveFace.alpha = Ready ? 1f : .47f;
-            if (revive != null)
-                revive.interactable = Ready;
+            revive.interactable = Ready;
+            buildTarget = firstBuild ? FirstBuildTarget() : null;
             UpdateMarkers();
         }
 
