@@ -66,8 +66,9 @@ au premier retour de secours vers la zone sûre.
   et la santé des alliés. L’impact de mêlée intervient à 0,27 s, avec
   vérification de la portée et de la ligne de vue. Les poses utilisent les
   membres présents. Les ennemis affichent leur jauge pendant l’engagement.
-- Les récompenses d’ennemis humanoïdes reprennent exactement une pièce de
-  la composition affichée. La récompense passe par la révélation habituelle,
+- Les ennemis humanoïdes donnent une pièce de la composition affichée.
+  Chaque boss garantit la variante **Legendary** de sa pièce, avec ses accessoires.
+  La récompense passe par la révélation habituelle,
   puis par le sac et le dépôt au laboratoire. Un sac plein laisse la pièce
   sur place, y compris au rechargement. Un identifiant par rencontre lie
   le résultat, la récompense et la source consommée.

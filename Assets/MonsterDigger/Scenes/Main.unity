@@ -8044,7 +8044,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d7f7c6fb0def8642b9af77c07de2a11, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.GuardedCemeteryChest
   rewardId: trails/1/Old fence
   coins: 12
@@ -15397,7 +15397,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 350dd281ba17fc64cad94ba960ce93cf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Creatures.SideTomb
   contents:
     id: trails/1/Apprentice
@@ -16486,7 +16486,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_Sprite
-      value:
+      value: 
       objectReference: {fileID: 21300000, guid: e4725379a3754ab59219bcbc4157e213, type: 3}
     - target: {fileID: 1322762404155001474, guid: 25e6c532551364d73bda1998e5c167fc, type: 3}
       propertyPath: m_PreserveAspect
@@ -20997,7 +20997,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d7f7c6fb0def8642b9af77c07de2a11, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.GuardedCemeteryChest
   rewardId: trails/1/Cairn
   coins: 10
@@ -21231,8 +21231,8 @@ MonoBehaviour:
   snapRadius: 0.15
   bagCell: {fileID: 21300000, guid: 49084f5d97e6347428504c9bbd216abf, type: 3}
   closeIcon: {fileID: 21300000, guid: b8b989f3e09bf4a00bf053c4a44bb82e, type: 3}
-  video: {fileID: 21300000, guid: b3514029bed3a404a8213f81c54d30d5, type: 3}
   hand: {fileID: 21300000, guid: 47671dc58d2ca4f79b6ab876bbe9f7b5, type: 3}
+  video: {fileID: 21300000, guid: b3514029bed3a404a8213f81c54d30d5, type: 3}
 --- !u!224 &340209360
 RectTransform:
   m_ObjectHideFlags: 0
@@ -34654,6 +34654,10 @@ MonoBehaviour:
   drift: {x: 1.4, y: 0.19, z: 0.56}
   phase: 2.8
   speed: 0.54
+  exploration: {fileID: 0}
+  pickupRadius: 1.65
+  coins: 2
+  cooldownSeconds: 60
 --- !u!1001 &460403099
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -43536,7 +43540,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Outline
   outlineMode: 1
   outlineColor: {r: 0.101960786, g: 0.0627451, b: 0.11372549, a: 1}
@@ -51250,32 +51254,44 @@ PrefabInstance:
       value: PumpkinPair
       objectReference: {fileID: 0}
     - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.6187
+      objectReference: {fileID: 0}
+    - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.6187
+      objectReference: {fileID: 0}
+    - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.6187
+      objectReference: {fileID: 0}
+    - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.7
+      value: -1.5601
       objectReference: {fileID: 0}
     - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0.019
       objectReference: {fileID: 0}
     - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.15
+      value: 11.293
       objectReference: {fileID: 0}
     - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.94832367
+      value: 0.10204272
       objectReference: {fileID: 0}
     - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0.000000026583265
       objectReference: {fileID: 0}
     - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.31730464
+      value: 0.99478006
       objectReference: {fileID: 0}
     - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: -0.0000002753941
       objectReference: {fileID: 0}
     - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -51283,7 +51299,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 168.286
       objectReference: {fileID: 0}
     - target: {fileID: 6820220948545099432, guid: 90227d7c678ce7345981a236b177f2ac, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -63541,7 +63557,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7d7f7c6fb0def8642b9af77c07de2a11, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.GuardedCemeteryChest
   rewardId: trails/1/Hollow
   coins: 8
@@ -71079,6 +71095,10 @@ MonoBehaviour:
   drift: {x: 1.4, y: 0.19, z: 0.56}
   phase: 5.6
   speed: 0.54
+  exploration: {fileID: 0}
+  pickupRadius: 1.65
+  coins: 2
+  cooldownSeconds: 60
 --- !u!1 &946197100
 GameObject:
   m_ObjectHideFlags: 0
@@ -74737,7 +74757,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Outline
   outlineMode: 1
   outlineColor: {r: 0.101960786, g: 0.0627451, b: 0.11372549, a: 1}
@@ -88653,6 +88673,7 @@ MonoBehaviour:
   gathering: {fileID: 192852008}
   control: {fileID: 827975401}
   workLight: {fileID: 133515877}
+  benchIntensity: 1.45
   coilCores:
   - {fileID: 1987899956}
   - {fileID: 2046049588}
@@ -99555,8 +99576,11 @@ MonoBehaviour:
   viewer: {fileID: 1800000548}
   drift: {x: 1.4, y: 0.19, z: 0.56}
   phase: 0
-  exploration: {fileID: 1899811109}
   speed: 0.54
+  exploration: {fileID: 1899811109}
+  pickupRadius: 1.65
+  coins: 2
+  cooldownSeconds: 60
 --- !u!1001 &1379819676
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -100728,7 +100752,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Outline
   outlineMode: 1
   outlineColor: {r: 0.101960786, g: 0.0627451, b: 0.11372549, a: 1}
@@ -105388,7 +105412,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9541d86e2fd84c1d9990edf0852d74ab, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshPro
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -105398,7 +105422,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text:
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}
   m_sharedMaterial: {fileID: 6447333859754382329, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}
@@ -121058,7 +121082,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Outline
   outlineMode: 1
   outlineColor: {r: 0.101960786, g: 0.0627451, b: 0.11372549, a: 1}
@@ -136149,6 +136173,8 @@ MonoBehaviour:
   depositRange: 1.55
   persist: 1
   unlimitedAssemblyParts: 0
+  unlockAllGates: 0
+  supplyMinutes: 10
   equipmentRenderer: {fileID: 1690008680}
 --- !u!114 &1899811110
 MonoBehaviour:
@@ -137044,8 +137070,8 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4aba7a8dd2fbc434587280f3c4530107, type: 2}
   rigTemplate: {fileID: 9103761375542188547, guid: 5d1bdb13e41f26843b76922a57331291, type: 3}
   economy: {fileID: 1899811114}
-  contactShade: {fileID: 2100000, guid: cfcc8ead000148e4e8882abbba649091, type: 2}
   strikeMaterial: {fileID: 2100000, guid: 82b63f1f50e905440851848fe0671067, type: 2}
+  contactShade: {fileID: 2100000, guid: cfcc8ead000148e4e8882abbba649091, type: 2}
   boneSprite: {fileID: 21300000, guid: 8fa9ce84dcd41264c91bf88b9a18004e, type: 3}
   forceSprite: {fileID: 21300000, guid: 0bb9dda66f02346938e16c8fe9d6b054, type: 3}
   forceFont: {fileID: 11400000, guid: aa2f3c655b3634b2b852b64fd197fd58, type: 2}
@@ -159097,7 +159123,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5fea29bb7c508c244a1f805a5fd3fc4d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Outline
   outlineMode: 1
   outlineColor: {r: 0.101960786, g: 0.0627451, b: 0.11372549, a: 1}

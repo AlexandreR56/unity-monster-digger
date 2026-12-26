@@ -943,6 +943,8 @@ namespace MonsterDigger.Creatures
             if (enemy.HealthPoints > 0)
                 return;
             var reward = enemy.Setup.parts[(int)enemy.Setup.reward];
+            if (enemy.Setup.boss && reward.Rarity < PartRarity.Legendary)
+                reward = exploration.Definition(reward.DefinitionId + "#" + PartRarity.Legendary);
             if (!exploration.CreateCombatDrop(enemy.DropId, reward, enemy.Position, present: false))
             {
                 enemy.HealthPoints = 1;

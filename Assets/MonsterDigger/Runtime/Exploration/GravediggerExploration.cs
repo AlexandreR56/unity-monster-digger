@@ -172,7 +172,7 @@ namespace MonsterDigger.Exploration
                 tier < PartRarity.Rare || tier > PartRarity.Legendary) return null;
             string key = id.Substring(0, separator);
             var source = Array.Find(baseParts, part => part != null && part.DefinitionId == key);
-            if (source == null || source.Rarity != PartRarity.Common) return null;
+            if (source == null || source.Rarity >= tier) return null;
             var variant = source.Promote(tier);
             promoted.Add(variant);
             Array.Resize(ref anatomyCatalog, anatomyCatalog.Length + 1);

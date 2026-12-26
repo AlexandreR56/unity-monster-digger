@@ -1,5 +1,7 @@
 # État courant
 
+- Les [quatre boss](../docs/ARMY_V1.md) donnent chacun une pièce **Legendary** à la victoire, y compris la couronne de Setek. Ramassage et reprise à vérifier en jeu.
+
 - [Carte du monde](../docs/WORLD_MAP.md) dans Main. Les appuis sur la croix, CLOSE et TELEPORT sont isolés du glissement de la carte. Le bouton affiche IN COMBAT quand le combat bloque le voyage. Recette tactile à faire devant Frankenstein.
 
 - Préparation **1.0.2 (code 4)** du 25 décembre avec la correction tactile de la carte. APK et AAB signés lancés avec `python3 tools/build_android.py --build both --version 1.0.2`. Suivre avec `python3 tools/build_android.py --resume`. Les fichiers de signature, EverMaker, MAX et ByteBrew ont été rapatriés via Git. La clé d’envoi et sa configuration sont suivies dans le dépôt.

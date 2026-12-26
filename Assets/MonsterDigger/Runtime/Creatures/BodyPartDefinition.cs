@@ -52,7 +52,8 @@ namespace MonsterDigger.Creatures
             var copy = Instantiate(this);
             copy.definitionId = definitionId + "#" + quality;
             copy.rarity = quality;
-            int bonus = (int)quality - (int)PartRarity.Uncommon;
+            // Common and Uncommon share the base stats. Higher tiers already include their bonuses.
+            int bonus = (int)quality - Mathf.Max((int)rarity, (int)PartRarity.Uncommon);
             copy.power += bonus;
             copy.health += bonus * 2;
             return copy;
