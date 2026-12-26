@@ -22,13 +22,16 @@ Quand un objet laissé au sol entre dans la portée de collecte avec le sac
 plein, il vibre pendant une seconde et affiche **FULL** dans un cartouche noir
 posé au sol. Le retour audio existant du sac plein accompagne ce signal.
 
-À gauche du SHOP, un panneau noir et or présente une pièce Legendary et la
-récompense vidéo. Le joueur rejoint le panneau puis le touche pour lancer la
-fouille. La pièce apparaît dans la présentation habituelle ; la vidéo Rewarded
-est ensuite proposée. Elle est déposée directement dans la réserve du
-laboratoire seulement après confirmation de la récompense. L’offre ne revient
-qu’après une sortie de la zone sûre suivie d’un retour. L’état est sauvegardé
-pour éviter une attribution en double après une interruption.
+À gauche de la tente du laboratoire, le cartouche **LEGENDARY** présente la
+pièce et la récompense vidéo en doré sur fond noir. Le cartouche est horizontal
+au niveau du sol et suit la perspective de la caméra. Le repère **Legendary Dig
+Point** dans **Laboratory Terrace** fixe à la fois la fouille et le cartouche.
+L’offre se débloque avec le marchand. Le joueur rejoint le cartouche puis le
+touche pour lancer la fouille. La pièce apparaît dans la présentation habituelle
+avant la vidéo Rewarded. Elle rejoint directement la réserve du laboratoire
+après confirmation de la récompense. L’offre revient après une sortie de la zone
+sûre suivie d’un retour. L’état est sauvegardé pour éviter une attribution en
+double après une interruption.
 
 Les présentations de fouille et de combat passent à l’écran dans l’ordre
 d’arrivée. Si un sarcophage s’ouvre pendant une fouille, la seconde pièce

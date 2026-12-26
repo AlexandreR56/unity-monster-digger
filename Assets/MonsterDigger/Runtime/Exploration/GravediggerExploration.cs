@@ -976,6 +976,9 @@ namespace MonsterDigger.Exploration
             foreach (ExcavationSite site in activeSites)
             {
                 site.RefreshVisibility();
+                // The ad offer starts from its ground panel and only pays out through ClaimLegendaryDig.
+                if (site == legendaryDig)
+                    continue;
                 if (site.State == Stage.Dropped)
                 {
                     float distanceToDrop = DistanceSquared(position, site.DiscardPosition);
@@ -1018,7 +1021,7 @@ namespace MonsterDigger.Exploration
             float nearest = range;
             foreach (ExcavationSite site in activeSites)
             {
-                if (site.State >= Stage.Unearthed || !site.Accessible)
+                if (site == legendaryDig || site.State >= Stage.Unearthed || !site.Accessible)
                     continue;
                 float distance = Mathf.Sqrt(DistanceSquared(waveCenter, site.Surface));
                 if (distance > range || !CanExcavateAt(site.Surface))
@@ -1204,8 +1207,11 @@ namespace MonsterDigger.Exploration
             }
             if (site == legendaryDig)
             {
-                if (site.ReadyToCollect && legendaryLaboratory?.AdReady == true)
+                revealedReward = null;
+                if (site.ReadyToCollect)
                     WatchForLegendaryDig(site);
+                else
+                    site.SetStage(Stage.Unearthed, null, 0, false);
                 return;
             }
             if (!BagFull && site.Accessible && DistanceSquared(player.transform.position, site.Surface) <= PickupRangeSquared)

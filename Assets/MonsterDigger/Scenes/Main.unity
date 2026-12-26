@@ -128794,7 +128794,39 @@ Transform:
   - {fileID: 1755575360}
   - {fileID: 904659389}
   - {fileID: 1205140103}
+  - {fileID: 1785722392}
   m_Father: {fileID: 1466536088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1785722391
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1785722392}
+  m_Layer: 0
+  m_Name: Legendary Dig Point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1785722392
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1785722391}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -11.7, y: 0, z: 9.65}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1785722390}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1786531975
 GameObject:
@@ -140476,6 +140508,7 @@ MonoBehaviour:
   worldHudInput: {fileID: 2132153224}
   stall: {fileID: 1646766619}
   interaction: {fileID: 1646766622}
+  legendaryDigPoint: {fileID: 1785722392}
   unlockedLanterns: {fileID: 1646766624}
   vendor: {fileID: 1646766620}
   sideFill: {fileID: 1646766623}
