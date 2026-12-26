@@ -175,6 +175,17 @@ Les combats avec huit compagnons et le coût sur téléphone restent à mesurer.
 
 ## Soin et réanimation
 
+La jauge du fossoyeur apparaît au-dessus de lui dès la première blessure
+et disparaît à pleine vie ou à la défaite. À trois coups au plafond de dégâts
+ou moins, elle clignote deux fois par seconde. Dans Main, 30 PV de base donnent
+60 PV maximum et des coups limités à 5 PV, soit une alerte à 15 PV inclus.
+
+Hors combat, le fossoyeur récupère 10 % de ses PV maximaux par seconde de jeu
+en exploration, soit 6 PV par seconde dans Main. La même règle vaut en zone
+sûre, sur le pont protégé et en territoire hostile. Un engagement de l’armée
+ou un coup de pelle suspend le soin. La réapparition au laboratoire rend
+immédiatement tous les PV.
+
 Dans le périmètre sûr de Luma, les alliés vivants gardent leur jauge verte.
 Ils récupèrent chaque seconde 1/120 de leurs PV maximaux. Les fractions
 s’accumulent pendant la session. Les croix disparaissent une fois la jauge pleine.

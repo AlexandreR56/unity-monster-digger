@@ -58,6 +58,10 @@ namespace MonsterDigger.Creatures
         private readonly StrikeEffects strikes;
         private Material enemyInk;
         private int currentHealth;
+        private float playerHealing;
+        private CombatGauge playerGauge;
+        private int MaxPlayerHealth => sector.playerHealth * 2;
+        private int PlayerHitCap => Mathf.Max(1, sector.playerHealth / 6);
         private Enemy shovelTarget;
         private float nextShovelStrike;
         private float scanTime;
@@ -82,7 +86,7 @@ namespace MonsterDigger.Creatures
             this.template = template;
             coinFeedback = sector.economy != null ? sector.economy.GetComponent<CoinRewardFeedback>() : null;
             this.respawn = respawn;
-            currentHealth = sector.playerHealth * 2;
+            currentHealth = MaxPlayerHealth;
         }
 
         internal bool PlayerFalling => defeatTime > 0f;
@@ -207,7 +211,8 @@ namespace MonsterDigger.Creatures
             if (defeatTime > 0f)
                 return true;
             defeatTime = 0f;
-            currentHealth = sector.playerHealth * 2;
+            currentHealth = MaxPlayerHealth;
+            playerHealing = 0f;
             if (rescueGhost != null)
                 Object.Destroy(rescueGhost.gameObject);
             respawn();
@@ -332,8 +337,6 @@ namespace MonsterDigger.Creatures
                     break;
                 }
             bool insideArena = ArenaBoss != null;
-            if (playerSafe)
-                currentHealth = sector.playerHealth * 2;
             bool scan = (scanTime -= dt) <= 0f;
             if (scan)
                 scanTime = .16f;
@@ -1055,11 +1058,44 @@ namespace MonsterDigger.Creatures
                 member.Motion.creature.gameObject.SetActive(false);
         }
 
+        internal void TickPlayerHealth(float dt, bool exploring)
+        {
+            if (!exploring || PlayerFalling || currentHealth >= MaxPlayerHealth)
+            {
+                playerGauge?.Hide();
+                return;
+            }
+
+            bool healing = !IsEngaged && !exploration.SwingingShovel;
+            if (healing)
+            {
+                // Carry fractional healing across frames, keeping combat damage in whole HP.
+                playerHealing += dt * MaxPlayerHealth / 10f;
+                int restored = Mathf.FloorToInt(playerHealing);
+                playerHealing -= restored;
+                currentHealth = Mathf.Min(MaxPlayerHealth, currentHealth + restored);
+                if (currentHealth == MaxPlayerHealth)
+                {
+                    playerHealing = 0f;
+                    playerGauge?.Hide();
+                    return;
+                }
+            }
+
+            if (playerGauge == null)
+            {
+                playerGauge = CombatGauge.Create(player.transform, sector, false, true);
+                playerGauge.transform.localScale = Vector3.one * 1.35f;
+            }
+            playerGauge.Show(exploration.View, (float)currentHealth / MaxPlayerHealth,
+                healing: healing, critical: currentHealth <= 3 * PlayerHitCap);
+        }
+
         private void HurtPlayer(int damage)
         {
             if (PlayerFalling || sector.IsSafe(player.transform.position))
                 return;
-            currentHealth -= Mathf.Min(damage, Mathf.Max(1, sector.playerHealth / 6));
+            currentHealth -= Mathf.Min(damage, PlayerHitCap);
             Play(sector.hitBurst, player.transform.position + Raised, sector.hitClip);
             if (currentHealth > 0)
                 return;
@@ -1161,6 +1197,10 @@ namespace MonsterDigger.Creatures
 
         internal void Dispose()
         {
+            if (playerGauge != null) Object.Destroy(playerGauge.gameObject);
+            playerGauge = null;
+            currentHealth = MaxPlayerHealth;
+            playerHealing = 0f;
             shovelTarget = null;
             nextShovelStrike = 0f;
             if (exploration != null) exploration.ReserveShovelForCombat(false);

@@ -113,11 +113,18 @@ namespace MonsterDigger.Creatures
             Hide();
         }
 
-        internal void Hide() => root.gameObject.SetActive(false);
-
-        internal void Show(Camera camera, float fraction, float alert = 0, bool healing = false)
+        internal void Hide()
         {
-            if (fill == null && alert <= 0f) { Hide(); return; }
+            if (root.gameObject.activeSelf) root.gameObject.SetActive(false);
+        }
+
+        internal void Show(Camera camera, float fraction, float alert = 0, bool healing = false, bool critical = false)
+        {
+            if ((fill == null && alert <= 0f) || (critical && Mathf.Repeat(Time.time, .5f) >= .34f))
+            {
+                Hide();
+                return;
+            }
             cameraTransform = camera.transform;
             if (!root.gameObject.activeSelf) root.gameObject.SetActive(true);
             if (fill != null)

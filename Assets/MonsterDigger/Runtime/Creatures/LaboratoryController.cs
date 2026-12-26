@@ -255,6 +255,7 @@ namespace MonsterDigger.Creatures
             if (Time.deltaTime <= 0f)
                 return;
             TickWorld(Time.deltaTime);
+            combat?.TickPlayerHealth(Time.deltaTime, mode == Mode.Exploration && !exploration.Suspended);
             if (mode == Mode.Exploration && shadows != null)
                 shadows.Draw(player.transform.position, army.Members, combat.Enemies);
             else

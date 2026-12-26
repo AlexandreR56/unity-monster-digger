@@ -1,5 +1,7 @@
 # État courant
 
+- La [jauge du fossoyeur](../docs/ARMY_V1.md#soin-et-réanimation) apparaît après une blessure et clignote dès 15 PV ou moins dans Main. Récupération hors combat de 6 PV/s jusqu’à 60 PV, y compris en zone sûre. Seuil, retour au combat et lisibilité sur appareil à vérifier.
+
 - La [mini-carte de Luma](../docs/WORLD_MAP.md#boussole-et-trésors) affiche **SHOP** en doré, taille 30 avec contour noir de 0,50, dès que l’échoppe apparaît. Lisibilité à vérifier sur téléphone dans les deux tailles de la carte.
 
 - Dans [Army](../docs/ARMY_V1.md#soin-et-réanimation), une fiche sous les vivants permet de parcourir les dix derniers morts. Le bandeau DEAD X/X chevauche le haut du portrait. Épée et puissance agrandies, bouton REVIVE vert élargi. Affichage et retour de vidéo à vérifier en jeu.
