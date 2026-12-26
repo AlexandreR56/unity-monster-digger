@@ -85,6 +85,7 @@ namespace MonsterDigger.Exploration
         private const int Schema = 7;
         private readonly HashSet<string> mapDiscoveries = new(StringComparer.Ordinal);
         // A fallen recipe owns no inventory slots. Its sources may already have respawned.
+        private const int FallenLimit = 10;
         private readonly List<RevivedMonster> fallen = new();
         private readonly List<StoredFind> labStock = new();
         internal IReadOnlyList<RevivedMonster> Fallen => fallen;
@@ -201,11 +202,11 @@ namespace MonsterDigger.Exploration
 
         private float armySaveAt;
         internal bool TrySaveArmy() => SaveSnapshot(inventory.Draft);
-        private long lastInterstitialUtc;
-        internal bool CanShowInterstitial => DateTime.UtcNow.Ticks - lastInterstitialUtc >= TimeSpan.TicksPerMinute;
-        internal void InterstitialShown()
+        private long lastFullscreenAdUtc;
+        internal bool CanShowInterstitial => DateTime.UtcNow.Ticks - lastFullscreenAdUtc > TimeSpan.TicksPerMinute;
+        internal void FullscreenAdClosed()
         {
-            lastInterstitialUtc = DateTime.UtcNow.Ticks;
+            lastFullscreenAdUtc = DateTime.UtcNow.Ticks;
             Commit();
         }
 
@@ -225,11 +226,17 @@ namespace MonsterDigger.Exploration
             Commit();
         }
 
+        private void RememberFallen(RevivedMonster monster)
+        {
+            if (fallen.Count == FallenLimit) fallen.RemoveAt(0);
+            fallen.Add(monster);
+        }
+
         internal void LoseMonster(RevivedMonster monster, Vector3 position)
         {
             monster.damage = Mathf.Max(1, monster.health);
             if (!monsters.Remove(monster)) return;
-            fallen.Add(monster);
+            RememberFallen(monster);
             Analytics?.Track("monster_lost", ("power", monster.power));
             // Keep combat receipts, even when their part was consumed. Only introductory soil can refill.
             var salvage = new List<BodyPartDefinition>(6);
@@ -373,7 +380,7 @@ namespace MonsterDigger.Exploration
             public string deliveredOrder;
             public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
             public string[] mapDiscoveries;
-            public long lastInterstitialUtc;
+            public long lastInterstitialUtc; // Keep the existing save key for the shared fullscreen cooldown.
             public float activeSeconds;
         }
 
@@ -553,8 +560,7 @@ namespace MonsterDigger.Exploration
 
         internal RevivedMonster RecoverFallen(RevivedMonster dead)
         {
-            int index = fallen.IndexOf(dead);
-            if (index < 0 || monsters.Count >= ArmyLimit) return null;
+            if (!CanRecover(dead)) return null;
             var recovered = new RevivedMonster
             {
                 id = Guid.NewGuid().ToString("N"), parts = dead.parts, sources = new string[BodyPartInventory.SlotCount],
@@ -572,7 +578,7 @@ namespace MonsterDigger.Exploration
                 }
                 recovered.sources[i] = Stock(part);
             }
-            fallen.RemoveAt(index);
+            fallen.Remove(dead);
             // The ad has already paid. As for death, keep the change dirty on
             // transient storage failure instead of asking the player to watch it twice.
             inventory.RestoreMonster(recovered);
@@ -580,7 +586,7 @@ namespace MonsterDigger.Exploration
             MarkArmyDirty();
             Commit();
             InventoryChanged?.Invoke();
-            Analytics?.Track("monster_recovered", ("source", "bag"));
+            Analytics?.Track("monster_recovered", ("source", "army"));
             return recovered;
         }
 
@@ -1154,7 +1160,7 @@ namespace MonsterDigger.Exploration
             inNecropolis = inSwamp && load.Data.inNecropolis;
             inForest = inNecropolis && load.Data.inForest;
             firstRecoveryUsed = load.Data.firstRecoveryUsed;
-            lastInterstitialUtc = load.Data.lastInterstitialUtc;
+            lastFullscreenAdUtc = load.Data.lastInterstitialUtc;
             if (load.Data.mapDiscoveries != null)
                 mapDiscoveries.UnionWith(load.Data.mapDiscoveries);
             var byId = new Dictionary<string, ExcavationSite>();
@@ -1206,7 +1212,9 @@ namespace MonsterDigger.Exploration
                 supplyDeadlines[i] = load.Data.supplyDeadlines is { Length: 2 } deadlines
                     ? deadlines[i] : load.Data.supplyUtc;
             DeliveredOrder = load.Data.deliveredOrder;
-            if (load.Data.fallen != null) fallen.AddRange(load.Data.fallen);
+            if (load.Data.fallen != null)
+                foreach (var dead in load.Data.fallen)
+                    RememberFallen(dead);
             if (load.Data.monsters != null)
                 foreach (var monster in load.Data.monsters)
                 {
@@ -1338,7 +1346,7 @@ namespace MonsterDigger.Exploration
             labStock.Clear();
             Array.Clear(supplyDeadlines, 0, supplyDeadlines.Length);
             DeliveredOrder = null;
-            lastInterstitialUtc = 0;
+            lastFullscreenAdUtc = 0;
             mapDiscoveries.Clear();
             gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = false;
             GateGuide = null;
@@ -1411,7 +1419,7 @@ namespace MonsterDigger.Exploration
                     deliveredOrder = DeliveredOrder,
                     draft = draft, monsters = collection, fallen = fallen.ToArray(), supplyDeadlines = supplyDeadlines, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
                     abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest,
-                    activeSeconds = ActiveSeconds, mapDiscoveries = discoveries, lastInterstitialUtc = lastInterstitialUtc
+                    activeSeconds = ActiveSeconds, mapDiscoveries = discoveries, lastInterstitialUtc = lastFullscreenAdUtc
                 };
                 SessionFileStore<Snapshot>.Write(savePath, snapshot, preservePrimary);
                 sequence = snapshot.sequence;

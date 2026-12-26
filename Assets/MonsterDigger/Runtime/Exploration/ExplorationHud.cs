@@ -42,7 +42,7 @@ namespace MonsterDigger.Exploration
         private bool closingMenu;
         private bool mapGateKnown, mapGateState;
 
-        private int displayedActive = -1, displayedPower = -1;
+        private int displayedActive = -1, displayedPower = -1, displayedLimit = -1;
         private float refreshArmyAfter;
         private bool preferencesChanged;
         private float footerHeight;
@@ -275,7 +275,6 @@ namespace MonsterDigger.Exploration
             if (Time.unscaledTime >= refreshArmyAfter)
             {
                 RefreshArmy();
-                if (modal.activeSelf && pages[0].activeSelf) bagView?.RefreshDead();
                 refreshArmyAfter = Time.unscaledTime + .2f;
             }
             if (modal.activeSelf)
@@ -530,16 +529,14 @@ namespace MonsterDigger.Exploration
             if (page == 0)
             {
                 bagView ??= new BagView(exploration, (RectTransform)pages[0].transform, bagCell,
-                    payRecovery.image.sprite, trash, gold.font, sector, skull, video);
+                    payRecovery.image.sprite, trash, gold.font);
                 bagView.Open();
             }
             else if (page == 1)
             {
                 companions ??= new CompanionList((RectTransform)pages[1].transform, exploration, gold.font,
-                    inventoryCell, sector.forceSprite, armyPower, payRecovery, rewardedRecovery);
-                RefreshArmy();
-                companions.Refresh(true);
-                if (sector.Laboratory?.CanShowRecoveryAd == true) exploration.Analytics?.Offer("creature_recovery", true);
+                    inventoryCell, sector, armyPower, payRecovery, rewardedRecovery, skull, video);
+                RefreshArmy(true);
             }
             closingMenu = false;
             menuZoom = new MenuZoom((RectTransform)pages[page].transform, (RectTransform)shortcuts[page].transform);
@@ -571,7 +568,7 @@ namespace MonsterDigger.Exploration
             pause.CloseMenu(this);
         }
 
-        private void RefreshArmy()
+        private void RefreshArmy(bool opening = false)
         {
             if (sector == null)
                 return;
@@ -598,12 +595,13 @@ namespace MonsterDigger.Exploration
                     power >= 22 ? new Color(1f, .74f, .37f) : new Color(1f, .50f, .50f);
             }
 
-            if (active == displayedActive && power == displayedPower)
-                return;
             if (modal.activeSelf && pages[1].activeSelf)
-                companions?.Refresh(false);
+                companions?.Refresh(opening);
+            if (active == displayedActive && power == displayedPower && displayedLimit == exploration.ArmyLimit)
+                return;
             displayedActive = active;
             displayedPower = power;
+            displayedLimit = exploration.ArmyLimit;
             armyNumber.SetText("{0}/{1}", active, exploration.ArmyLimit);
             armyPower.SetText("Total  {0}", power);
         }

@@ -5,13 +5,18 @@ namespace MonsterDigger.Creatures
 {
     internal sealed class GroundPower
     {
+        internal enum Purpose { Boss, TombPower, TombWorkers }
+
         internal readonly Transform Root;
         private readonly TextMeshPro label;
         private int last = -1;
         private readonly int target;
-        internal GroundPower(ArmySector sector, Transform parent, Vector3 position, int required, bool workers = false)
+        private readonly bool recommendation;
+
+        internal GroundPower(ArmySector sector, Transform parent, Vector3 position, int target, Purpose purpose)
         {
-            target = required;
+            this.target = target;
+            recommendation = purpose == Purpose.Boss;
             Root = new GameObject("Power • party / goal").transform;
             Root.SetPositionAndRotation(position + Vector3.up * .075f, Quaternion.Euler(90, 0, 0));
             Root.SetParent(parent, true);
@@ -27,24 +32,26 @@ namespace MonsterDigger.Creatures
                 r.transform.localPosition = new Vector3(x, y, depth);
                 r.transform.localScale = new Vector3(size.x / art.bounds.size.x, size.y / art.bounds.size.y, 1);
             }
-            Sprite("Trim", ArmyCombat.SpriteUtility.White, new Vector2(2.44f, .85f), 0, .016f, new Color(.86f,.57f,.24f,.94f));
-            Sprite("Inlay", ArmyCombat.SpriteUtility.White, new Vector2(2.38f, .78f), 0, 0, new Color(.12f,.09f,.18f,.98f));
-            var icon = workers ? sector.dangerIcon : sector.forceSprite;
-            var size = Vector2.one * .62f;
+            var panel = recommendation ? new Vector2(4.5f, 1.36f) : new Vector2(2.44f, .85f);
+            Sprite("Trim", ArmyCombat.SpriteUtility.White, panel, 0, .016f, new Color(.86f,.57f,.24f,.94f));
+            Sprite("Inlay", ArmyCombat.SpriteUtility.White, panel - new Vector2(.06f,.07f), 0, 0, new Color(.12f,.09f,.18f,.98f));
+            var icon = purpose == Purpose.TombWorkers ? sector.dangerIcon : sector.forceSprite;
+            var size = Vector2.one * (recommendation ? .83f : .62f);
+            float iconX = recommendation ? -1.68f : -.83f;
             const float edge = .022f;
             for (int i = 0; i < 4; i++)
-                Sprite("Icon outline", icon, size, -.83f + ((i & 1) == 0 ? -edge : edge),
+                Sprite("Icon outline", icon, size, iconX + ((i & 1) == 0 ? -edge : edge),
                     -.01f, Color.black, (i & 2) == 0 ? -edge : edge);
-            Sprite("Goal", icon, size, -.83f, -.02f, Color.white, order: 3);
-            label = new GameObject("Your power / required power").AddComponent<TextMeshPro>();
+            Sprite("Goal", icon, size, iconX, -.02f, Color.white, order: 3);
+            label = new GameObject(recommendation ? "Recommended power" : "Tomb requirement").AddComponent<TextMeshPro>();
             label.transform.SetParent(Root, false);
-            label.transform.localPosition = new Vector3(.31f, 0, -.025f);
-            label.rectTransform.sizeDelta = new Vector2(1.70f,.75f);
+            label.transform.localPosition = new Vector3(recommendation ? .45f : .31f, 0, -.025f);
+            label.rectTransform.sizeDelta = recommendation ? new Vector2(3.43f, 1.20f) : new Vector2(1.70f,.75f);
             if (sector.forceFont != null) label.font = sector.forceFont;
             label.sortingOrder = 3;
             label.alignment = TextAlignmentOptions.Center;
             label.enableAutoSizing = true;
-            label.fontSizeMin = 2.4f;
+            label.fontSizeMin = recommendation ? 1.8f : 2.4f;
             label.fontSizeMax = 5.2f;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             Root.gameObject.SetActive(false);
@@ -55,7 +62,13 @@ namespace MonsterDigger.Creatures
             if (Root.gameObject.activeSelf != visible) Root.gameObject.SetActive(visible);
             if (!visible || last == power) return;
             last = power;
-            label.text = $"<color=#{(power >= target ? "84FF99" : "FF8976")}>{power}</color> / {target}";
+            if (recommendation)
+            {
+                string color = power >= target ? "84FF99" : "FFD575";
+                label.text = $"YOUR POWER  <color=#{color}>{power}</color>\nRECOMMENDED  {target}";
+            }
+            else
+                label.text = $"<color=#{(power >= target ? "84FF99" : "FF8976")}>{power}</color> / {target}";
         }
     }
 }

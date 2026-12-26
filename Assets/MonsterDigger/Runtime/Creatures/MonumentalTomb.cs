@@ -44,7 +44,8 @@ namespace MonsterDigger.Creatures
             Vector3 spot = lid.parent.position + Vector3.back * 1.65f;
             spot.y = 0;
             display = new GroundPower(sector, lid.parent, spot,
-                requiredPower > 0 ? requiredPower : sector.requiredWorkers, requiredPower <= 0);
+                requiredPower > 0 ? requiredPower : sector.requiredWorkers,
+                requiredPower > 0 ? GroundPower.Purpose.TombPower : GroundPower.Purpose.TombWorkers);
             lidRest = lid.localPosition;
             lidRenderer = lid.GetComponent<Renderer>();
             var halves = lid.parent.GetComponentsInChildren<Outline>(true);

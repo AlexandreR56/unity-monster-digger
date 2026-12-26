@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Brototo.Gameplay;
 using MonsterDigger.Creatures;
 using TMPro;
 using UnityEngine;
@@ -12,26 +13,37 @@ namespace MonsterDigger.Exploration
         private const float RowHeight = 252f;
         private readonly GravediggerExploration exploration;
         private readonly TMP_FontAsset font;
-        private readonly Sprite frame, sword;
+        private readonly ArmySector sector;
+        private readonly Sprite frame, sword, button, skull, adIcon;
         private readonly ScrollRect scroll;
         private readonly RectTransform content;
         private readonly TMP_Text empty;
         private readonly List<Row> rows = new();
+        private Row recovery;
+        private Button previous, next, revive;
+        private TMP_Text caption;
+        private Image videoIcon;
+        private int selected;
 
         private sealed class Row
         {
             internal RectTransform root;
+            internal RevivedMonster creature;
             internal Image portrait;
             internal TMP_Text name, health, force, speed;
         }
 
         internal CompanionList(RectTransform panel, GravediggerExploration exploration, TMP_FontAsset font,
-            Sprite frame, Sprite sword, TMP_Text total, Button pay, Button video)
+            Sprite frame, ArmySector sector, TMP_Text total, Button pay, Button video, Sprite skull, Sprite adIcon)
         {
             this.exploration = exploration;
             this.font = font;
             this.frame = frame;
-            this.sword = sword;
+            this.sector = sector;
+            sword = sector.forceSprite;
+            button = pay.image.sprite;
+            this.skull = skull;
+            this.adIcon = adIcon;
             // The close bar extends 120 units below the stone panel.
             panel.anchorMin = new Vector2(.5f, .05f);
             panel.anchorMax = new Vector2(.5f, .95f);
@@ -97,22 +109,28 @@ namespace MonsterDigger.Exploration
             int index = 0;
             for (int i = 0; i < exploration.Monsters.Count; i++)
             {
-                RevivedMonster creature = exploration.Monsters[i];
+                var creature = exploration.Monsters[i];
                 if (creature.Defeated) continue;
                 if (index == rows.Count) rows.Add(CreateRow(index));
-                Row row = rows[index++];
-                row.root.gameObject.SetActive(true);
-                var part = exploration.Definition(creature.parts[(int)AnatomicalSlot.Head]) ??
-                    exploration.Definition(creature.parts[(int)AnatomicalSlot.Torso]);
-                row.portrait.sprite = part?.Icon;
-                row.portrait.enabled = row.portrait.sprite != null;
-                row.name.text = $"#{i + 1}  {part?.Family}";
-                row.health.text = $"HP  {creature.health - creature.damage}/{creature.health}";
-                row.health.color = creature.damage > 0 ? new Color(1f, .57f, .45f) : new Color(.64f, 1f, .59f);
-                row.force.SetText("{0}", creature.power);
-                row.speed.text = $"Speed  {creature.speed}";
+                Bind(rows[index], index, creature, reset);
+                index++;
             }
             for (int i = index; i < rows.Count; i++) rows[i].root.gameObject.SetActive(false);
+            int count = exploration.Fallen.Count;
+            if (count > 0)
+            {
+                if (recovery == null) CreateRecovery(index);
+                selected = reset ? 0 : Mathf.Min(selected, count - 1);
+                recovery.root.anchoredPosition = Vector2.down * ((index + .5f) * RowHeight);
+                ShowSelected(reset);
+                index++;
+            }
+            else if (recovery != null)
+                recovery.root.gameObject.SetActive(false);
+            if (reset && sector.Laboratory?.CanShowRecoveryAd == true)
+                exploration.Analytics?.Offer("creature_recovery", true);
+            else if (reset && count > 0 && exploration.Monsters.Count < exploration.ArmyLimit)
+                exploration.Analytics?.Offer("creature_recovery", revive.interactable);
             empty.gameObject.SetActive(index == 0);
             content.sizeDelta = new Vector2(0, index * RowHeight);
             if (!reset) return;
@@ -120,12 +138,135 @@ namespace MonsterDigger.Exploration
             content.anchoredPosition = Vector2.zero;
         }
 
-        private Row CreateRow(int index)
+        private void Step(int delta)
+        {
+            int count = exploration.Fallen.Count;
+            if (count < 2) return;
+            selected = (selected + delta + count) % count;
+            ShowSelected(false);
+        }
+
+        private void ShowSelected(bool reset)
+        {
+            int count = exploration.Fallen.Count;
+            var dead = exploration.Fallen[count - 1 - selected];
+            Bind(recovery, 0, dead, reset);
+            previous.gameObject.SetActive(count > 1);
+            next.gameObject.SetActive(count > 1);
+            recovery.health.SetText("DEAD {0}/{1}", selected + 1, count);
+            bool full = exploration.Monsters.Count >= exploration.ArmyLimit;
+            bool available = exploration.CanRecover(dead) && sector.Laboratory?.AdReady == true;
+            ShowRecovery(full, available);
+        }
+
+        private void Bind(Row row, int index, RevivedMonster creature, bool reset)
+        {
+            row.root.gameObject.SetActive(true);
+            if (!reset && row.creature == creature) return;
+            bool dead = row == recovery;
+            row.creature = creature;
+            var part = exploration.Definition(creature.parts[(int)AnatomicalSlot.Head]) ??
+                exploration.Definition(creature.parts[(int)AnatomicalSlot.Torso]);
+            row.portrait.sprite = part?.Icon;
+            row.portrait.enabled = row.portrait.sprite != null;
+            row.portrait.color = dead ? new Color(.76f, .67f, .79f) : Color.white;
+            row.name.text = dead ? part?.Family : $"#{index + 1}  {part?.Family}";
+            row.force.SetText("{0}", creature.power);
+            if (dead) return;
+            row.health.color = creature.damage > 0 ? new Color(1f, .57f, .45f) : new Color(.64f, 1f, .59f);
+            row.health.text = $"HP  {creature.health - creature.damage}/{creature.health}";
+            row.speed.text = $"Speed  {creature.speed}";
+        }
+
+        private void ShowRecovery(bool full, bool available)
+        {
+            string message = full ? "army full, buy upgrade to shop" :
+                available ? "REVIVE" : "REVIVE\n<size=70%>NO AD</size>";
+            if (caption.text == message) return;
+            revive.interactable = available;
+            revive.image.sprite = full ? button : sector.Laboratory.AssemblyUI.ReviveSprite;
+            revive.image.type = full ? Image.Type.Sliced : Image.Type.Simple;
+            revive.image.color = full ? Gold : available ? new Color(.50f, 1f, .66f) : new Color(.55f, .92f, .62f);
+            videoIcon.gameObject.SetActive(!full);
+            caption.rectTransform.sizeDelta = new Vector2(full ? 284 : 180, 104);
+            caption.rectTransform.anchoredPosition = full ? Vector2.zero : new Vector2(34, -4);
+            caption.text = message;
+        }
+
+        private Button PageButton(string title, float x, int delta)
+        {
+            var face = Picture(recovery.root, title, button, Vector2.one * 90, new Vector2(x, 74));
+            face.type = Image.Type.Sliced;
+            face.preserveAspect = false;
+            face.raycastTarget = true;
+            face.color = Gold;
+            var control = face.gameObject.AddComponent<Button>();
+            control.targetGraphic = face;
+            control.navigation = new Navigation { mode = Navigation.Mode.None };
+            face.gameObject.AddComponent<ButtonPressBounce>();
+            Picture(face.transform, "Arrow", sector.Laboratory.AssemblyUI.PageArrow(delta > 0), Vector2.one * 66);
+            control.onClick.AddListener(() => Step(delta));
+            return control;
+        }
+
+        private void CreateRecovery(int index)
+        {
+            recovery = CreateRow(index, true);
+            recovery.speed.gameObject.SetActive(false);
+            recovery.name.alignment = TextAlignmentOptions.Center;
+            recovery.name.rectTransform.sizeDelta = new Vector2(288, 62);
+            recovery.name.rectTransform.anchoredPosition = new Vector2(115, 74);
+            recovery.name.enableAutoSizing = true;
+            recovery.name.fontSizeMin = 24;
+            recovery.name.fontSizeMax = 39;
+            // Straddle the portrait's top edge while keeping the badge inside the scroll mask.
+            var ribbon = Picture(recovery.root, "Dead counter", button, new Vector2(222, 52), new Vector2(-252, 97));
+            ribbon.type = Image.Type.Sliced;
+            ribbon.preserveAspect = false;
+            ribbon.color = new Color(.84f, .13f, .17f);
+            recovery.health.rectTransform.SetParent(ribbon.transform, false);
+            Stretch(recovery.health.rectTransform, new Vector2(6, 0), new Vector2(-6, 0));
+            recovery.health.alignment = TextAlignmentOptions.Center;
+            recovery.health.color = Color.white;
+            recovery.health.enableAutoSizing = true;
+            recovery.health.fontSizeMin = 32;
+            recovery.health.fontSizeMax = 39;
+            OutlineProgress(recovery.health);
+            recovery.force.alignment = TextAlignmentOptions.Center;
+            recovery.force.rectTransform.sizeDelta = new Vector2(138, 64);
+            recovery.force.rectTransform.anchoredPosition = new Vector2(-56, -87);
+            recovery.force.fontSize = 60;
+            previous = PageButton("Previous fallen", -78, -1);
+            next = PageButton("Next fallen", 308, 1);
+            var badge = Picture(recovery.root, "Fallen", skull, Vector2.one * 64, new Vector2(-175, -74));
+            badge.color = new Color(1f, .24f, .20f);
+            var face = Picture(recovery.root, "Revive", button, new Vector2(332, 136), new Vector2(186, -43));
+            face.preserveAspect = false;
+            face.raycastTarget = true;
+            revive = face.gameObject.AddComponent<Button>();
+            revive.targetGraphic = face;
+            revive.transition = Selectable.Transition.None;
+            revive.navigation = new Navigation { mode = Navigation.Mode.None };
+            face.gameObject.AddComponent<ButtonPressBounce>();
+            videoIcon = Picture(face.transform, "Video", adIcon, Vector2.one * 54, new Vector2(-88, -4));
+            caption = Label(face.transform, font, "Recovery", 38, default, default);
+            caption.enableAutoSizing = true;
+            caption.fontSizeMin = 22;
+            caption.fontSizeMax = 38;
+            caption.textWrappingMode = TextWrappingModes.Normal;
+            OutlineProgress(caption);
+            revive.onClick.AddListener(() => sector.Laboratory.WatchFor(recovery.creature));
+        }
+
+        private Row CreateRow(int index, bool fallen = false)
         {
             var root = Box(content, "Companion", new Vector2(726, RowHeight - 8));
             root.anchorMin = root.anchorMax = new Vector2(.5f, 1);
             root.anchoredPosition = Vector2.down * ((index + .5f) * RowHeight);
-            PowerIcon(root, sword, 54, new Vector2(-94, -29));
+            if (fallen)
+                PowerIcon(root, sword, 82, new Vector2(-56, -14));
+            else
+                PowerIcon(root, sword, 54, new Vector2(-94, -29));
             var border = Picture(root, "Portrait frame", frame, Vector2.one * 214.5f, new Vector2(-252, 0));
             border.type = Image.Type.Sliced;
             border.preserveAspect = false;

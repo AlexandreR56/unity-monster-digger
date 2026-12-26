@@ -5,6 +5,33 @@ using UnityEngine.SceneManagement;
 
 namespace MonsterDigger.Exploration
 {
+    // The five bridges run along world Z. Their navigation meshes overlap the banks.
+    internal struct BridgePassage
+    {
+        private Vector3 previousFoot;
+        private int bank;
+
+        internal bool Crossed(Vector3 foot, MeshCollider deck, float gateZ, float shoreZ)
+        {
+            Vector3 step = foot - previousFoot;
+            previousFoot = foot;
+            if (foot.z < gateZ || foot.z > shoreZ ||
+                !deck.Raycast(new Ray(foot + Vector3.up, Vector3.down), out _, 2f))
+            {
+                bank = 0;
+                return false;
+            }
+
+            // Ignore jumps and require both ends, including the stop before the last shore.
+            if (step.sqrMagnitude >= 4f) bank = 0;
+            int side = foot.z <= gateZ + 1f ? -1 : foot.z >= shoreZ - 1f ? 1 : 0;
+            if (side == 0 || side == bank) return false;
+            bool crossed = bank != 0;
+            bank = side;
+            return crossed;
+        }
+    }
+
     [DisallowMultipleComponent]
     public sealed class CemeteryRoyalCrossing : MonoBehaviour
     {
@@ -29,9 +56,8 @@ namespace MonsterDigger.Exploration
         private SectorGate gate;
         private float openingDelay = -1f;
         private bool destinationInBuild;
-        private string bridgeReceipt;
-        private bool bridgeUsed;
-        private Vector3 previousFoot;
+        private BridgePassage passage;
+        private string bridgePlacement;
 
         internal MeshCollider BridgeSurface => bridgeSurface;
         internal string DestinationScene => destinationScene;
@@ -114,9 +140,8 @@ namespace MonsterDigger.Exploration
         private void RestoreProgress()
         {
             openingDelay = -1f;
-            bridgeReceipt = "bridge/" + RequiredDrop;
-            bridgeUsed = exploration.KnowsMapPoint(bridgeReceipt);
-            previousFoot = exploration.PlayerPosition;
+            bridgePlacement = "bridge/" + RequiredDrop;
+            passage = default;
             laboratory.CancelGateReveal(gate);
             // Old saves may already know the ruins, or have won before reaching the discovery radius.
             if (requirement == Lock.Ruins && exploration.HasCombatDrop(RequiredDrop))
@@ -135,23 +160,11 @@ namespace MonsterDigger.Exploration
         private void Update()
         {
             if (gate == null || Time.deltaTime <= 0f) return;
-            if (!bridgeUsed)
-            {
-                Vector3 foot = exploration.PlayerPosition;
-                Vector3 step = foot - previousFoot;
-                previousFoot = foot;
-                // Require a forward step onto the actual deck, never a teleport or a debug unlock.
-                if (!gate.Blocker.activeSelf && !exploration.Suspended && step.sqrMagnitude < 4f &&
-                    Vector3.Dot(step, gate.Outward) > 0f && Vector3.Dot(foot - gate.Position, gate.Outward) > .45f &&
-                    exploration.HasCombatDrop(RequiredDrop) &&
-                    bridgeSurface.Raycast(new Ray(foot + Vector3.up, Vector3.down), out _, 2f))
-                {
-                    bridgeUsed = true;
-                    exploration.LearnMapPoint(bridgeReceipt);
-                    exploration.SaveArmy();
-                    laboratory.OfferInterstitial(bridgeReceipt);
-                }
-            }
+            if (gate.Blocker.activeSelf || exploration.Suspended)
+                passage = default;
+            else if (passage.Crossed(exploration.PlayerPosition, bridgeSurface, gate.Position.z, Shore) &&
+                exploration.HasCombatDrop(RequiredDrop))
+                laboratory.OfferInterstitial(bridgePlacement);
             if (openingDelay < 0f) return;
             openingDelay = Mathf.Max(0f, openingDelay - Time.deltaTime);
             if (openingDelay == 0f && laboratory.TryRevealGate(gate))

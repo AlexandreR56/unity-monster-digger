@@ -83,7 +83,7 @@ au premier retour de secours vers la zone sûre.
   puis par le sac et le dépôt au laboratoire. Un sac plein laisse la pièce
   sur place, y compris au rechargement. Un identifiant par rencontre lie
   le résultat, la récompense et la source consommée.
-- À zéro PV, un compagnon quitte l’armée et apparaît dans le sac. Un seul instantané
+- À zéro PV, un compagnon quitte l’armée active et rejoint les morts de l’onglet Army. Un seul instantané
   conserve son retrait, la consommation de ses sources et les objets au sol.
   Tirer sans remise parmi les pièces équipées avec 25 % de chances de ne rien
   laisser, 50 % pour une et 25 % pour deux. La récupération au laboratoire
@@ -95,8 +95,10 @@ au premier retour de secours vers la zone sûre.
   attaque, le squelette lance un os, Frankenstein saute et étourdit, la momie
   immobilise. Le plafond de dégâts par frappe vise au moins dix secondes en
   duel à pleine santé. Plusieurs attaquants peuvent conclure plus vite.
-- Les entrées des quatre arènes indiquent au sol la puissance disponible et
-  la cible conseillée de 36, 42, 48 ou 52. Les tombeaux comparent les valeurs
+- Les entrées des quatre arènes affichent sur deux lignes **YOUR POWER** et
+  **RECOMMENDED** (36, 42, 48 ou 52). La puissance des compagnons vivants
+  apparaît en doré en dessous de la recommandation et en vert dès qu’elle
+  est atteinte. L’accès aux boss reste libre. Les tombeaux comparent les valeurs
   utilisées pour leur ouverture, en puissance ou en nombre de compagnons.
   L’épée du laboratoire identifie la puissance au sol et dans la liste
   des compagnons. Le premier tombeau monumental demande 24 de puissance.
@@ -175,9 +177,20 @@ Dans le périmètre sûr de Luma, les alliés vivants gardent leur jauge verte.
 Ils récupèrent chaque seconde 1/120 de leurs PV maximaux. Les fractions
 s’accumulent pendant la session. Les croix disparaissent une fois la jauge pleine.
 
-La liste `fallen` du fichier de progression conserve les recettes perdues
-sans occuper de place dans le sac ou dans l’armée. Chaque fiche DEAD du sac
-propose une vidéo volontaire si une place est disponible et que MAX est prêt.
+La liste `fallen` conserve les dix derniers compagnons morts, sans occuper de
+place dans le sac ou dans l’armée active. Au onzième décès, la fiche la plus
+ancienne sort de la liste. Une sauvegarde antérieure plus longue conserve ses
+dix dernières entrées au chargement. Réanimer un compagnon libère sa fiche.
+
+Dans **Army**, une seule fiche **DEAD** suit les vivants et présente le dernier
+mort à l’ouverture. Deux flèches permettent de parcourir les dix derniers morts
+en boucle, avec un compteur de position. Elles disparaissent pour un seul mort.
+Le bandeau rouge **DEAD X/X** chevauche le haut du portrait. L’épée et la
+puissance du compagnon sélectionné occupent la colonne à côté du portrait.
+Le total de puissance compte uniquement les vivants.
+**REVIVE** propose une vidéo volontaire si une place est disponible et que
+MAX est prêt. Quand l’armée est pleine, le bouton désactivé affiche
+« army full, buy upgrade to shop » et masque le pictogramme vidéo.
 Le rappel de récompense retire cette fiche, rétablit les pièces avec de
 nouvelles sources réservées et crée un compagnon vivant à côté du joueur.
 Une seconde notification pour la même fiche est ignorée. La consommation des
@@ -185,7 +198,8 @@ anciennes sources et les objets au sol restent acquis. Les sauvegardes
 antérieures à cette liste ne permettent pas de retrouver les morts déjà effacés.
 
 Les unités Android sont configurées localement. Contrôler sur appareil la publicité
-complète, la fermeture sans récompense, une interruption et le retour au sac.
+complète, la fermeture sans récompense, une interruption et le retour dans Army.
+Vérifier aussi le onzième décès, la reprise et la dernière place disponible.
 
 ## Ancienne recette de la mort définitive
 

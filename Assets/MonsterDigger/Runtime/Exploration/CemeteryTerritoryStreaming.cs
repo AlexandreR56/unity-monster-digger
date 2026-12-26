@@ -21,6 +21,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Vector3 resumeCheckpoint = new Vector3(2.6f, .02f, 26.1f);
 
         private Scene territory;
+        private BridgePassage firstBridge;
         private MeshCollider territorySurface;
         private Scene swamp, desert;
         private CemeteryRoyalCrossing ruins, temple;
@@ -139,6 +140,11 @@ namespace MonsterDigger.Exploration
                     return;
                 }
             }
+            if (exploration.Suspended || !exploration.GateOpened)
+                firstBridge = default;
+            else if (firstBridge.Crossed(exploration.PlayerPosition, permanentSurfaces[1],
+                laboratory.Sector.GatePosition.z, farShore))
+                laboratory.OfferInterstitial("bridge/cemetery");
             if (operation != null)
                 return;
             exploration.RememberTerritory(PlayerOnDestination, PlayerInSwamp, PlayerInNecropolis, PlayerInForest);

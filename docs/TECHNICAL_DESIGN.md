@@ -139,12 +139,15 @@ Tenjin conserve son contrôle du consentement avant connexion.
 Les appels plein écran passent par `AdsManager` sur mobile. Le suivi MAX
 conserve la pause, les échecs et les confirmations tardives. Les récompenses
 restent volontaires. Les bannières conservent leur réglage désactivé.
-Deux événements demandent un interstitiel au même adaptateur. Le premier
-est le début de l’escorte après REVIVE. Le second est le premier passage
-vers l’avant sur chacun des quatre ponts après la victoire correspondante.
-Le reçu de passage est consommé même si la publicité est indisponible.
-Le délai commun de 60 secondes part de la fermeture confirmée et persiste
-dans la sauvegarde. Les délais propres à EverMaker restent prioritaires.
+Le début de l’escorte après REVIVE au laboratoire et chaque traversée à pied
+d’un pont, dans les deux sens, peuvent déclencher un interstitiel. Le pont
+du cimetière et les quatre ponts de boss utilisent les mêmes règles. Il faut
+atteindre les deux extrémités du tablier. Les demi-tours à mi-chemin et les
+téléportations sont exclus. Les anciens reçus de passage restent lisibles.
+La fermeture d’une publicité plein écran, vidéo récompensée comprise, relance
+le délai commun enregistré dans la sauvegarde. Un interstitiel exige plus de
+60 secondes écoulées. Une tentative échouée laisse le délai en cours.
+Les délais propres à EverMaker restent prioritaires.
 Le site développeur attendu dans Google Play Console est https://evmkapps.com.
 ByteBrew conserve sa configuration locale indépendante.
 

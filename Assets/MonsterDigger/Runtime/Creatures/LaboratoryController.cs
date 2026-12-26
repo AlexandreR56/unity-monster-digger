@@ -157,6 +157,7 @@ namespace MonsterDigger.Creatures
         internal bool PlayerInSwamp => territoryStreaming != null && territoryStreaming.PlayerInSwamp;
         internal Renderer LaboratoryRoof => canopy.Roof;
         internal ArmySector Sector => sector;
+        internal LaboratoryAssemblyUI AssemblyUI => assemblyUI;
         internal PlayerMovement ExplorationMotor => player;
         internal PlayerCameraFollow ExplorationFollow => follow;
 
@@ -200,10 +201,14 @@ namespace MonsterDigger.Creatures
                 exploration.Analytics?.Ad(recoveryAds == null ? "unavailable" : "cooldown", location, false, null);
                 return;
             }
-            recoveryAds.TryShowInterstitial(location, shown =>
-            {
-                if (shown) exploration.InterstitialShown();
-            });
+            recoveryAds.TryShowInterstitial(location, null);
+        }
+
+        private void ReportAd(string stage, string placement, bool rewarded, MaxSdk.AdInfo info)
+        {
+            // A rewarded video can close without earning its reward and still counts as an ad.
+            if (stage == "closed") exploration.FullscreenAdClosed();
+            exploration.Analytics.Ad(stage, placement, rewarded, info);
         }
 
         internal bool AdReady => recoveryAds?.RewardedReady == true;
@@ -266,7 +271,7 @@ namespace MonsterDigger.Creatures
                 if (gate != null)
                 {
                     if (sector.offerRewardedRecovery)
-                        recoveryAds = new FullscreenAds(GetComponent<GameplayRecorder>(), pause, null, exploration.Analytics.Ad);
+                        recoveryAds = new FullscreenAds(GetComponent<GameplayRecorder>(), pause, null, ReportAd);
                     BindTreasures(sector.gameObject);
                     combat.ReconcileRecoveryPayments();
                     bool open = exploration.GateOpened || exploration.Monsters.Count > 0;

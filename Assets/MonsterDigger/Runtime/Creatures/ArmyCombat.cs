@@ -187,7 +187,7 @@ namespace MonsterDigger.Creatures
                         "skeleton-king" => 36, "murka-frankenstein" => 42, "khepra-setek" => 48, _ => 52
                     };
                     enemy.Recommendation = new GroundPower(sector, sector.transform,
-                        new Vector3(setup.position.x, 0f, setup.arena.yMin - .65f), target);
+                        new Vector3(setup.position.x, 0f, setup.arena.yMin - .65f), target, GroundPower.Purpose.Boss);
                 }
                 enemy.Gauge = CombatGauge.Create(enemy.Root,sector,setup.boss,false);
                 enemy.Root.gameObject.SetActive(false);

@@ -29,6 +29,9 @@ namespace MonsterDigger.Creatures
         [SerializeField, Range(.04f, .2f)] private float snapRadius = .125f;
 
         internal Sprite AdIcon => video;
+        internal Sprite ReviveSprite => revive.image.sprite;
+        internal Sprite PageArrow(bool forward) =>
+            (forward ? next : previous).transform.Find("Icon").GetComponent<Image>().sprite;
         [SerializeField] private Sprite bagCell, closeIcon, hand, video;
         private TMP_Text forceText;
         private Image pointer, readyLight;

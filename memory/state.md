@@ -1,5 +1,13 @@
 # État courant
 
+- Dans [Army](../docs/ARMY_V1.md#soin-et-réanimation), une fiche sous les vivants permet de parcourir les dix derniers morts. Le bandeau DEAD X/X chevauche le haut du portrait. Épée et puissance agrandies, bouton REVIVE vert élargi. Affichage et retour de vidéo à vérifier en jeu.
+
+- Les [quatre arènes](../docs/ARMY_V1.md#fonctionnement) affichent YOUR POWER et RECOMMENDED pour distinguer la puissance conseillée d’une condition d’entrée. Lecture sur téléphone à vérifier.
+
+- Les [interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) sont proposés à chaque traversée des cinq ponts dans les deux sens et au début de l’escorte après REVIVE au laboratoire. Plus de 60 s doivent s’être écoulées depuis la fermeture de la dernière publicité plein écran, vidéo récompensée comprise. Les traversées répétées et le retour de vidéo restent à valider sur appareil.
+
+- Les halos des deux citrouilles déplacées à droite de la tente du laboratoire suivent leur nouvelle pose dans la tuile `Halo tile -1 0` de Main. Alignement contrôlé dans les données du maillage, rendu à vérifier en jeu.
+
 - Le [fossoyeur](../docs/ARMY_V1.md#fonctionnement) frappe automatiquement à la pelle devant lui, même en mouvement. Portée 1,5 m, intervalle 2 s, dégâts de base 3, sans recul. Une cible à portée interrompt la fouille et la bloque entre les coups. Animation, impact et reprise des fouilles à vérifier en jeu.
 
 - Les [quatre boss](../docs/ARMY_V1.md) donnent chacun une pièce **Legendary** à la victoire, y compris la couronne de Setek. Ramassage et reprise à vérifier en jeu.
@@ -29,7 +37,7 @@
 - Dans Main, [Effacer la progression](../docs/EXPLORATION.md#réinitialiser-la-progression) réinitialise également l’économie. La commande arrête le Play Mode si la session est en cours.
 
 - Le [marchand](../docs/MERCHANT_V1.md) signale les offres abordables en doré et vend directement les variantes affichées. Une vidéo rapporte 50 or. Les offres du [laboratoire](../docs/CREATURE_ASSEMBLY.md) sont EPIC et le montage reprend après deux secondes sur place après création.
-- Deux [cellules EPIC](../docs/ARMY_V1.md#cellules-aux-entrées) par entrée des zones 2 à 5 proposent des compagnons contre vidéo. La dalle se remplit en deux secondes sans décompte chiffré. Les [interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) partagent un délai réel de 60 secondes entre le début d’escorte et les premiers passages sur les ponts de boss. Recette effectuée avec les aperçus MAX de l’éditeur. Diffusion sur appareil à vérifier.
+- Deux [cellules EPIC](../docs/ARMY_V1.md#cellules-aux-entrées) par entrée des zones 2 à 5 proposent des compagnons contre vidéo. La dalle se remplit en deux secondes sans décompte chiffré. Recette effectuée avec les aperçus MAX de l’éditeur. Diffusion sur appareil à vérifier.
 
 - EverMaker démarre automatiquement sur mobile. Les clés Android sont hors Git. Voir le [dossier technique](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité). Les [boss](../docs/ARMY_V1.md) ont une jauge fixe dans le HUD et leur victoire déclenche la caméra de la porte. Les deux tombes de [Murka](../docs/MURKA.md) ont été déplacées avec leurs marqueurs.
 
@@ -45,7 +53,7 @@
 
 - Dans Main, **GameManager → Gravedigger Exploration → World Testing → Unlock All Gates** permet de tester les cinq passages et les voyages dans l’éditeur. Voir [carte](../docs/WORLD_MAP.md). Le [fantôme de Luma](../docs/WORLD_POLISH.md) donne deux pièces avec une minute de délai enregistrée dans le portefeuille. Les deux flèches du laboratoire utilisent des rectangles de 114 unités, indépendants du rebond tactile.
 
-- [Laboratoire](../docs/CREATURE_ASSEMBLY.md) en vue rapprochée, cartes de rareté du sac, main de tutoriel et deux offres vidéo individuelles au maximum. Chaque carte donne le membre choisi et a son propre délai de dix minutes. Le [marchand](../docs/MERCHANT_V1.md) propose des membres épiques à 50 pièces et légendaires à 100 sur les cases au niveau maximal. La rareté apparaît sous le membre à la collecte. Le [sac des compagnons morts](../docs/ARMY_V1.md) passe par FullscreenAds. Les unités Android sont configurées localement. Les unités iOS restent vides. Les soins à Luma rendent 100 % des PV maximaux en 120 s de jeu. Les [coffres](../docs/WORLD_MAP.md) sont solides et accessibles en solo.
+- [Laboratoire](../docs/CREATURE_ASSEMBLY.md) en vue rapprochée, cartes de rareté du sac, main de tutoriel et deux offres vidéo individuelles au maximum. Chaque carte donne le membre choisi et a son propre délai de dix minutes. Le [marchand](../docs/MERCHANT_V1.md) propose des membres épiques à 50 pièces et légendaires à 100 sur les cases au niveau maximal. La rareté apparaît sous le membre à la collecte. Le [menu Army](../docs/ARMY_V1.md#soin-et-réanimation) passe par FullscreenAds. Les unités Android sont configurées localement. Les unités iOS restent vides. Les soins à Luma rendent 100 % des PV maximaux en 120 s de jeu. Les [coffres](../docs/WORLD_MAP.md) sont solides et accessibles en solo.
 
 - Les [quatre arènes](../docs/ARMY_V1.md) utilisent la présentation commune de LaboratoryController et les attaques de BossPulse. Le bouton de carte garde le voyage. La boussole en haut à gauche s’agrandit au toucher. Les découvertes passent par les identifiants persistants de carte.
 - Chaque zone jouable contient trois coffres. Sept cercueils latéraux utilisent MonumentalTomb. Les nouveaux reçus commencent par `trails/`. Dans Unity, `ArenaAuthoring.Bake` réapplique les panneaux, le matériau des coffres, la cour de Murka et le catalogue Command puis appelle `TreasureAuthoring.Bake` pour les récompenses et les repères. Ces outils réécrivent les scènes enregistrées, à exécuter hors Play Mode sur des scènes sauvegardées.

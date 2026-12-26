@@ -32,7 +32,6 @@ namespace MonsterDigger.Creatures
 
         internal Vector3 Position => blocker.position;
         internal GameObject Blocker => blocker.gameObject;
-        internal Vector3 Outward => blocker.forward * outward;
 
         internal void Restore(bool opened)
         {
