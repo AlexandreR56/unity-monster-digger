@@ -103,6 +103,9 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal Sprite dangerIcon, bossIcon;
         [SerializeField, Min(0f)] internal float freeRecoverySeconds = 12f;
         [SerializeField, Min(1)] internal int playerHealth = 30;
+        [SerializeField, Min(.1f)] internal float shovelReach = 1.5f;
+        [SerializeField, Min(.6f)] internal float shovelInterval = 2f;
+        [SerializeField, Min(1)] internal int shovelDamage = 3;
         [SerializeField, Min(0)] internal int recoveryPrice = 8;
         [SerializeField] internal bool offerRewardedRecovery = true;
         [SerializeField] internal bool protectBridgeFromCombat;

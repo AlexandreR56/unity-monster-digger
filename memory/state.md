@@ -1,5 +1,7 @@
 # État courant
 
+- Le [fossoyeur](../docs/ARMY_V1.md#fonctionnement) frappe automatiquement à la pelle devant lui, même en mouvement. Portée 1,5 m, intervalle 2 s, dégâts de base 3, sans recul. Une cible à portée interrompt la fouille et la bloque entre les coups. Animation, impact et reprise des fouilles à vérifier en jeu.
+
 - Les [quatre boss](../docs/ARMY_V1.md) donnent chacun une pièce **Legendary** à la victoire, y compris la couronne de Setek. Ramassage et reprise à vérifier en jeu.
 
 - [Carte du monde](../docs/WORLD_MAP.md) dans Main. Les appuis sur la croix, CLOSE et TELEPORT sont isolés du glissement de la carte. Le bouton affiche IN COMBAT quand le combat bloque le voyage. Recette tactile à faire devant Frankenstein.

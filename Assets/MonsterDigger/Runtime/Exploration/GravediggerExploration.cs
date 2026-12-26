@@ -63,6 +63,7 @@ namespace MonsterDigger.Exploration
         private ExcavationSite nearby;
         private ExcavationSite digging, revealedReward;
         private float digTime;
+        private bool shovelReservedForCombat;
         private CharacterController digMotor;
         private Vector3 digStance;
         private float stillTime;
@@ -269,6 +270,17 @@ namespace MonsterDigger.Exploration
 
         internal void ShowDanger() => effects.React(ExplorationEffects.Reaction.Surprise, .6f);
         internal void SandStep(Vector3 position, bool leader) => effects.SandStep(position, leader);
+        internal void ReserveShovelForCombat(bool reserve)
+        {
+            if (shovelReservedForCombat == reserve) return;
+            shovelReservedForCombat = reserve;
+            if (reserve) CancelDig();
+        }
+
+        internal void SwingShovel(Transform enemy) => tools.Swing(enemy);
+        internal bool SwingingShovel => tools.Swinging;
+        internal bool ShovelWindingUp => tools.WindingUp;
+        internal void ShovelHit(Vector3 point) => effects.ShovelHit(point);
         internal void SandEruption(Vector3 point) => effects.SandEruption(point);
         internal void DisturbGrave(Vector3 position, bool erupting) => effects.DisturbGrave(position, erupting);
         internal void ShowDefeat() => effects.React(ExplorationEffects.Reaction.Surprise, 1.1f);
@@ -468,7 +480,9 @@ namespace MonsterDigger.Exploration
             suspended = value;
             if (value)
             {
+                shovelReservedForCombat = false;
                 CancelDig();
+                tools.Search();
                 effects.DismissReaction();
             }
             RefreshSearchPresentation();
@@ -772,7 +786,7 @@ namespace MonsterDigger.Exploration
             if (searchVisible)
             {
                 AdvanceWave(dt);
-                if ((pulseTimer -= dt) <= 0)
+                if (!tools.Swinging && (pulseTimer -= dt) <= 0)
                     StartWave();
             }
             if (!BagFull)
@@ -915,7 +929,7 @@ namespace MonsterDigger.Exploration
 
         private void AdvanceDig(float dt)
         {
-            if (player.IsMoveRequested || player.Speed > .09f)
+            if (shovelReservedForCombat || tools.Swinging || player.IsMoveRequested || player.Speed > .09f)
             {
                 CancelDig();
                 return;

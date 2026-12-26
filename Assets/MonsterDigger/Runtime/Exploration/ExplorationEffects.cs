@@ -239,6 +239,14 @@ namespace MonsterDigger.Exploration
 
         internal void EquipShovel() => Play(pickupSound, .80f, .25f);
 
+        internal void ShovelHit(Vector3 point)
+        {
+            Emit(dust, point + Vector3.up * .14f, 9, new Color(.73f, .48f, .28f), Vector3.up * .48f);
+            // Layer a short, higher ring over the shovel's low thud.
+            Play(strikeSound, 1.52f, .82f);
+            audioSource.PlayOneShot(pulseSound, .23f);
+        }
+
         internal void ThrowDirt(Vector3 point, Vector3 forward, bool last, Color soil)
         {
             var side = Vector3.Cross(Vector3.up, forward) * 1.12f;

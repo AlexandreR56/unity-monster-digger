@@ -66,6 +66,17 @@ au premier retour de secours vers la zone sûre.
   et la santé des alliés. L’impact de mêlée intervient à 0,27 s, avec
   vérification de la portée et de la ligne de vue. Les poses utilisent les
   membres présents. Les ennemis affichent leur jauge pendant l’engagement.
+- En zone de combat, le fossoyeur attaque automatiquement avec sa pelle,
+  même en mouvement ou seul. Il vise l’ennemi visible le plus proche dans un
+  arc de 120° devant lui, à 1,5 m au maximum. Il vérifie de nouveau la portée,
+  l’angle et les obstacles à l’impact, 0,26 s après le début du geste.
+  Le coup inflige 3 dégâts de base toutes les 2 s, sans recul, y compris
+  contre les boss. Les boucliers et le plafond des boss s’appliquent.
+  Dès qu’une cible est à portée dans cet arc, le fossoyeur interrompt la fouille
+  et réserve la pelle au combat, même entre deux coups. La fouille redémarre
+  automatiquement une fois le geste terminé et l’arc dégagé si le fossoyeur
+  reste immobile près du site. La portée, les dégâts et l’intervalle
+  se règlent dans **Army Sector**.
 - Les ennemis humanoïdes donnent une pièce de la composition affichée.
   Chaque boss garantit la variante **Legendary** de sa pièce, avec ses accessoires.
   La récompense passe par la révélation habituelle,

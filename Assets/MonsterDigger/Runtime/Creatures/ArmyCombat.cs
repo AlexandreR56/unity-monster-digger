@@ -58,6 +58,8 @@ namespace MonsterDigger.Creatures
         private readonly StrikeEffects strikes;
         private Material enemyInk;
         private int currentHealth;
+        private Enemy shovelTarget;
+        private float nextShovelStrike;
         private float scanTime;
         private bool groupEngaged;
         private float defeatTime;
@@ -125,6 +127,7 @@ namespace MonsterDigger.Creatures
             {
                 var enemy = enemies[i];
                 if (!enemy.Setup.id.StartsWith(prefix, System.StringComparison.Ordinal)) continue;
+                if (shovelTarget == enemy) shovelTarget = null;
                 foreach (var member in army.Members)
                     if (member.Target == enemy) member.Target = null;
                 if (enemy.Recommendation != null) Object.Destroy(enemy.Recommendation.Root.gameObject);
@@ -314,7 +317,10 @@ namespace MonsterDigger.Creatures
             strikes.Tick(dt);
             groupEngaged = allowed && IsEngaged;
             if (!allowed || PlayerFalling)
+            {
+                shovelTarget = null;
                 return;
+            }
             Vector3 position = player.transform.position;
             bool playerSafe = !sector.CanFightAt(position);
             // Once inside, finish the arena encounter without pulling in the approach patrol.
@@ -502,6 +508,56 @@ namespace MonsterDigger.Creatures
                 else
                     enemy.Motion.UpdateEscort(step, 1.2f, 2.45f, dt);
             }
+            if (playerSafe || PlayerFalling)
+            {
+                shovelTarget = null;
+                exploration.ReserveShovelForCombat(false);
+            }
+            else if (shovelTarget != null || groupEngaged || scan)
+                TickShovel(position, insideArena);
+        }
+
+        private void TickShovel(Vector3 position, bool insideArena)
+        {
+            if (shovelTarget != null)
+            {
+                if (exploration.ShovelWindingUp) return;
+                var target = shovelTarget;
+                shovelTarget = null;
+                // The player can turn or leave melee range during the backswing.
+                if (exploration.SwingingShovel && CanHitWithShovel(target, position, insideArena, sector.shovelReach))
+                {
+                    exploration.ShovelHit(target.Position);
+                    HurtEnemy(target, sector.shovelDamage);
+                }
+                return;
+            }
+
+            if (exploration.SwingingShovel) return;
+            // Recheck the front arc between strikes so the cooldown never starts a dig.
+            Enemy nearestEnemy = null;
+            float nearest = sector.shovelReach;
+            foreach (var enemy in enemies)
+            {
+                if (!CanHitWithShovel(enemy, position, insideArena, nearest)) continue;
+                nearest = Distance(position, enemy.Position);
+                nearestEnemy = enemy;
+            }
+            exploration.ReserveShovelForCombat(nearestEnemy != null);
+            if (nearestEnemy == null || Time.time < nextShovelStrike) return;
+            shovelTarget = nearestEnemy;
+            exploration.SwingShovel(shovelTarget.Root);
+            nextShovelStrike = Time.time + sector.shovelInterval;
+        }
+
+        private bool CanHitWithShovel(Enemy enemy, Vector3 position, bool insideArena, float reach)
+        {
+            if (!CanEngage(enemy, position, reach) || (insideArena && enemy.Setup.arena.width <= 0f))
+                return false;
+            Vector3 offset = CreatureArmy.Horizontal(enemy.Position - position);
+            // 60 degrees to either side of the player's heading.
+            return Vector3.Dot(player.transform.forward, offset) >= .5f * offset.magnitude &&
+                ClearStrike(position, enemy.Position);
         }
 
         private Vector3 IdleGoal(Enemy enemy, bool scan)
@@ -866,9 +922,9 @@ namespace MonsterDigger.Creatures
             return chosen;
         }
 
-        private static bool CanEngage(Enemy enemy, Vector3 leader) =>
+        private static bool CanEngage(Enemy enemy, Vector3 leader, float range = EngageRange) =>
             !enemy.Defeated && !enemy.Returning && !enemy.Dormant && enemy.Awakened &&
-            enemy.Setup.InArena(leader) && Distance(enemy.Position, leader) <= EngageRange;
+            enemy.Setup.InArena(leader) && Distance(enemy.Position, leader) <= range;
 
         private void ChooseTarget(Enemy enemy, Vector3 playerPosition, float distance)
         {
@@ -1008,6 +1064,7 @@ namespace MonsterDigger.Creatures
             if (currentHealth > 0)
                 return;
             defeatTime = 1.15f;
+            shovelTarget = null;
             defeatRotation = player.transform.rotation;
             player.StopMotion();
             exploration.ShowDefeat();
@@ -1104,6 +1161,9 @@ namespace MonsterDigger.Creatures
 
         internal void Dispose()
         {
+            shovelTarget = null;
+            nextShovelStrike = 0f;
+            if (exploration != null) exploration.ReserveShovelForCombat(false);
             strikes.Dispose();
             if (enemyInk != null) Object.Destroy(enemyInk);
             foreach (var enemy in enemies)
