@@ -194,6 +194,13 @@ namespace MonsterDigger.Creatures
             if (AdReady) recoveryAds.TryShowRewarded("merchant_gold", earned, null);
         }
 
+        internal bool WatchForLegendaryDig(System.Action earned, System.Action<bool> closed)
+        {
+            if (!AdReady || recoveryAds == null || !exploration.CanReceiveParts) return false;
+            exploration.Analytics?.Offer("legendary_dig", true);
+            return recoveryAds.TryShowRewarded("legendary_dig", earned, closed);
+        }
+
         internal void OfferInterstitial(string location)
         {
             if (!exploration.CanShowInterstitial || recoveryAds == null)

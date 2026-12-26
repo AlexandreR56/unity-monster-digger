@@ -50,19 +50,18 @@ namespace MonsterDigger.Creatures
             }
         }
 
-        internal static CombatGauge Create(Transform actor, ArmySector sector, bool boss, bool ally)
+        internal static CombatGauge Create(Transform actor, ArmySector sector, bool boss, bool ally, bool player = false)
         {
             var gauge = new GameObject("Vitality").AddComponent<CombatGauge>();
-            gauge.Build(actor, sector, boss, ally);
+            gauge.Build(actor, sector, boss, ally, player);
             return gauge;
         }
 
-        private void Build(Transform actor, ArmySector sector, bool boss, bool ally)
+        private void Build(Transform actor, ArmySector sector, bool boss, bool ally, bool player)
         {
             root = transform;
             root.SetParent(actor, false);
             root.localPosition = Vector3.up * (boss ? 1.44f : 1.56f);
-            var brass = new Color(1f, .72f, .31f);
             var dark = new Color(.115f, .052f, .13f);
             var color = ally ? new Color(.24f,.94f,.59f) : new Color(.95f,.29f,.19f);
             Transform Layer(string name, float w, float h, Color tint, int order)
@@ -86,11 +85,15 @@ namespace MonsterDigger.Creatures
                 shine.SetParent(fill,false);
                 shine.localScale = new Vector3(1,.23f,1);
                 shine.localPosition = Vector3.up*.31f;
-                for (int i = -1; i <= 1; i += 2)
+                if (player)
                 {
-                    var stud = Layer("Finial",.105f,.105f,brass,5);
-                    stud.localPosition = Vector3.right * (i*(width*.5f+.045f));
-                    stud.localRotation = Quaternion.Euler(0,0,45);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        var edge = Layer("Diamond outline", .133f, .133f, Color.black, 5);
+                        var stud = Layer("Finial", .105f, .105f, new Color(1f, .72f, .31f), 6);
+                        edge.localPosition = stud.localPosition = Vector3.right * (side * (width * .5f + .045f));
+                        edge.localRotation = stud.localRotation = Quaternion.Euler(0, 0, 45);
+                    }
                 }
             }
             if (!ally)

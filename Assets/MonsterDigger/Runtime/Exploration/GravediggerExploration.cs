@@ -60,7 +60,7 @@ namespace MonsterDigger.Exploration
         private const float DiscardLifetime = 120f;
         internal IReadOnlyList<ExcavationSite> Discarded => discarded;
         internal IReadOnlyList<ExcavationSite> Carried => carried;
-        private ExcavationSite nearby;
+        private ExcavationSite nearby, requestedDig;
         private ExcavationSite digging, revealedReward;
         private readonly Queue<ExcavationSite> pendingRewards = new();
         private float digTime;
@@ -101,6 +101,9 @@ namespace MonsterDigger.Exploration
         private bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
         private readonly List<ExcavationSite> activeSites = new();
         private ExcavationSite encounterTemplate;
+        private ExcavationSite legendaryDig;
+        private LaboratoryController legendaryLaboratory;
+        private bool legendaryDigClaimed, leftSafeSinceLegendaryClaim, legendaryAdPending;
         internal GameplayAnalytics Analytics { get; private set; }
         internal int ZoneNumber => inForest ? 5 : inNecropolis ? 4 : inSwamp ? 3 : abandonedCemetery ? 2 : 1;
         internal event Action ProgressReset;
@@ -360,6 +363,107 @@ namespace MonsterDigger.Exploration
             activeSites.Add(site);
             return site;
         }
+
+        internal bool LegendaryDigClaimed => legendaryDigClaimed;
+
+        internal void BindLegendaryLaboratory(LaboratoryController controller) => legendaryLaboratory = controller;
+
+        internal BodyPartDefinition PrepareLegendaryDig(Vector3 position)
+        {
+            if (baseParts == null) baseParts = anatomyCatalog;
+            if (legendaryDig == null)
+                legendaryDig = activeSites.Find(site => site != null && site.SiteId == "legendary/offer");
+            if (legendaryDig == null)
+            {
+                BodyPartDefinition source = null;
+                foreach (var part in baseParts)
+                    if (part != null && part.Rarity == PartRarity.Common)
+                    {
+                        source = part;
+                        break;
+                    }
+                if (source == null) return null;
+                legendaryDig = CreateEncounterFind("legendary/offer", WithQuality(source, PartRarity.Legendary), position, false, null);
+                legendaryDig.LootZone = -1;
+            }
+            return legendaryDig.Anatomy;
+        }
+
+        internal void StartLegendaryDig()
+        {
+            if (legendaryDig == null || legendaryDigClaimed || suspended || !CanReceiveParts) return;
+            if (legendaryDig.State == Stage.Unearthed && legendaryDig.ReadyToCollect)
+            {
+                WatchForLegendaryDig(legendaryDig);
+                return;
+            }
+            if (digging != null || !CanOpenLegendaryDig()) return;
+            if (legendaryDig.State == Stage.Stored) legendaryDig.SetStage(Stage.Buried, null, 0, false);
+            if (legendaryDig.State == Stage.Buried)
+            {
+                legendaryDig.SetStage(Stage.Revealed, null, 0, false);
+                effects.Reveal(legendaryDig, true);
+            }
+            nearby = legendaryDig;
+            requestedDig = legendaryDig;
+            stillTime = .2f;
+        }
+
+        private bool CanOpenLegendaryDig() => !suspended && !shovelReservedForCombat && !tools.Swinging &&
+            !player.IsMoveRequested && player.Speed <= .09f && CanExcavateAt(player.transform.position);
+
+        internal void RearmLegendaryDig()
+        {
+            if (!legendaryDigClaimed) return;
+            legendaryDigClaimed = false;
+            leftSafeSinceLegendaryClaim = false;
+            if (legendaryDig != null) legendaryDig.SetStage(Stage.Buried, null, 0, false);
+            Commit();
+        }
+
+        private void ClaimLegendaryDig(ExcavationSite site)
+        {
+            if (site != legendaryDig || legendaryDigClaimed || !CanReceiveParts || site.Anatomy?.Rarity != PartRarity.Legendary)
+                return;
+            int previous = labStock.Count;
+            Stock(site.Anatomy);
+            legendaryDigClaimed = true;
+            site.SetStage(Stage.Expired, null, 0, false);
+            if (!TrySaveArmy())
+            {
+                legendaryDigClaimed = false;
+                RollbackStock(previous);
+                site.SetStage(Stage.Unearthed, null, 0, false);
+                return;
+            }
+            if (revealedReward == site) revealedReward = null;
+            RefreshSearchPresentation();
+            effects.DismissReaction();
+            effects.DismissRewardPresentation();
+            InventoryChanged?.Invoke();
+            Analytics?.Track("legendary_dig_claimed", ("slot", site.Anatomy.Slot));
+        }
+
+        private void WatchForLegendaryDig(ExcavationSite site)
+        {
+            if (legendaryAdPending || legendaryDigClaimed || !CanReceiveParts ||
+                legendaryLaboratory?.AdReady != true) return;
+            legendaryAdPending = true;
+            if (!legendaryLaboratory.WatchForLegendaryDig(
+                    () => ClaimLegendaryDig(site), earned =>
+                    {
+                        legendaryAdPending = false;
+                        if (!earned && !legendaryDigClaimed && site != null)
+                        {
+                            site.SetStage(Stage.Buried, null, 0, false);
+                            if (revealedReward == site) revealedReward = null;
+                            effects.DismissReaction();
+                            effects.DismissRewardPresentation();
+                            RefreshSearchPresentation();
+                        }
+                    }))
+                legendaryAdPending = false;
+        }
         private readonly BodyPartInventory inventory = new();
         private bool AllowUnlimitedAssembly
         {
@@ -388,6 +492,7 @@ namespace MonsterDigger.Exploration
         {
             public StoredFind[] finds;
             public int starterProgress;
+            public bool legendaryDigClaimed;
             public string[] draft;
             public RevivedMonster[] monsters, fallen;
             public long supplyUtc; // Legacy shared cooldown.
@@ -787,6 +892,13 @@ namespace MonsterDigger.Exploration
                 armySaveAt = 0f;
                 SaveIfDirty();
             }
+            if (legendaryDigClaimed)
+            {
+                if (!legendaryLaboratory.Sector.IsSafe(PlayerPosition))
+                    leftSafeSinceLegendaryClaim = true;
+                else if (leftSafeSinceLegendaryClaim)
+                    RearmLegendaryDig();
+            }
             if (inventory.SetUnlimited(AllowUnlimitedAssembly))
                 InventoryChanged?.Invoke();
             float dt = Time.deltaTime;
@@ -817,7 +929,7 @@ namespace MonsterDigger.Exploration
                 if (!tools.Swinging && (pulseTimer -= dt) <= 0)
                     StartWave();
             }
-            if (!BagFull)
+            if (!BagFull || digging == legendaryDig || requestedDig == legendaryDig)
                 AdvanceDig(dt);
             else
                 CancelDig();
@@ -873,6 +985,10 @@ namespace MonsterDigger.Exploration
                     {
                         discarded.Remove(site);
                         Collect(site);
+                    }
+                    else if (site.LeftPickupRange && BagFull && distanceToDrop <= .72f * .72f)
+                    {
+                        if (site.ShowFullFeedback()) effects.Pickup(true);
                     }
                     continue;
                 }
@@ -965,9 +1081,11 @@ namespace MonsterDigger.Exploration
             if (digging == null)
             {
                 stillTime += dt;
-                if (nearby == null || stillTime < .15f || !CanDig(nearby))
+                var target = requestedDig != null ? requestedDig : nearby;
+                if (target == null || stillTime < .15f || !CanDig(target))
                     return;
-                digging = nearby;
+                digging = target;
+                requestedDig = null;
                 FavorMissingPart(digging);
                 digTime = 0;
                 digMotor ??= player.GetComponent<CharacterController>();
@@ -1053,6 +1171,7 @@ namespace MonsterDigger.Exploration
         private void CancelDig()
         {
             stillTime = 0f;
+            requestedDig = null;
             if (digging == null)
                 return;
             digging.ResetDig();
@@ -1082,6 +1201,12 @@ namespace MonsterDigger.Exploration
             {
                 effects.DismissReaction();
                 effects.DismissRewardPresentation();
+            }
+            if (site == legendaryDig)
+            {
+                if (site.ReadyToCollect && legendaryLaboratory?.AdReady == true)
+                    WatchForLegendaryDig(site);
+                return;
             }
             if (!BagFull && site.Accessible && DistanceSquared(player.transform.position, site.Surface) <= PickupRangeSquared)
             {
@@ -1194,6 +1319,7 @@ namespace MonsterDigger.Exploration
             ActiveSeconds = timeCheckpoint = Mathf.Clamp(load.Data.activeSeconds, 0f, 10800f);
             sequence = load.Data.sequence;
             starterProgress = Mathf.Clamp(load.Data.starterProgress, 0, StarterGuarantee);
+            legendaryDigClaimed = load.Data.legendaryDigClaimed;
             gateOpened = load.Data.gateOpened;
             abandonedCemetery = gateOpened && load.Data.abandonedCemetery;
             inSwamp = abandonedCemetery && load.Data.inSwamp;
@@ -1462,6 +1588,7 @@ namespace MonsterDigger.Exploration
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
                     starterProgress = starterProgress,
+                    legendaryDigClaimed = legendaryDigClaimed,
                     deliveredOrder = DeliveredOrder,
                     draft = draft, monsters = collection, fallen = fallen.ToArray(), supplyDeadlines = supplyDeadlines, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
                     abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest,

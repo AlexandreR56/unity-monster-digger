@@ -1,5 +1,7 @@
 # État courant
 
+- À gauche du SHOP dans Main, une fouille de pièce Legendary demande une Rewarded volontaire. La pièce est montrée avant la pub et créditée une seule fois à la réserve du laboratoire après confirmation. L’offre se réarme au retour en zone sûre après une sortie. Les objets laissés au sol vibrent une seconde et affichent FULL au passage quand le sac est plein. Boss enragés sous 25 % : rouge pulsé et attaques accélérées de 25 %. Les losanges de jauge alliés/ennemis sont retirés ; celui du joueur garde un contour noir. Modifications code et docs prêtes pour validation Unity. Aucun APK/AAB généré ; le build n’a pas été relancé.
+
 - Dans Main, [fouille et sarcophage](../docs/EXPLORATION.md) partagent une file de présentation. Les [compagnons affectés au tombeau](../docs/ARMY_V1.md) peuvent rejoindre leur place sans se repousser. Le [laboratoire](../docs/CREATURE_ASSEMBLY.md) remet les pièces disponibles en tête après chaque pose ou retrait. À vérifier en Play Mode avec des gains simultanés, un sac plein, un départ en cours de présentation et un retour de pièce depuis la table.
 
 - Dans le [laboratoire](../docs/CREATURE_ASSEMBLY.md), la croix et sa zone tactile ont doublé de taille. Le bouton se place en haut à droite de la zone sûre. Espacement avec le titre à vérifier dans Main.

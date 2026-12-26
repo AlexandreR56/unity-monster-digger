@@ -123,7 +123,12 @@ joueur reste dans l’arène. À la victoire, le reçu du butin déclenche
 un délai de 2,2 secondes. La caméra rejoint la porte, le cadenas et les chaînes
 tombent, les battants pivotent, puis le suivi du joueur reprend. Pendant ces
 3,55 secondes, le contrôleur suspend les déplacements, les fouilles et le
-combat. Un rechargement restaure directement le portail ouvert.
+combat. Sous 25 % de vie, le boss alterne progressivement entre son apparence
+normale et un rouge vif. Ses attaques se résolvent 25 % plus vite pendant
+cette phase. Un rechargement restaure directement le portail ouvert.
+
+Les losanges de fin de jauge sont retirés des alliés et des ennemis. Celui du
+fossoyeur reste visible avec un contour noir.
 
 ## Réglages de départ
 

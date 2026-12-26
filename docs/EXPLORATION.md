@@ -18,6 +18,18 @@ jusqu’à 142 % de sa taille. Le sac affiche quatre cases par ligne et défile
 verticalement quand la place manque. Les commandes de réanimation restent
 en dehors de la zone de défilement.
 
+Quand un objet laissé au sol entre dans la portée de collecte avec le sac
+plein, il vibre pendant une seconde et affiche **FULL** dans un cartouche noir
+posé au sol. Le retour audio existant du sac plein accompagne ce signal.
+
+À gauche du SHOP, un panneau noir et or présente une pièce Legendary et la
+récompense vidéo. Le joueur rejoint le panneau puis le touche pour lancer la
+fouille. La pièce apparaît dans la présentation habituelle ; la vidéo Rewarded
+est ensuite proposée. Elle est déposée directement dans la réserve du
+laboratoire seulement après confirmation de la récompense. L’offre ne revient
+qu’après une sortie de la zone sûre suivie d’un retour. L’état est sauvegardé
+pour éviter une attribution en double après une interruption.
+
 Les présentations de fouille et de combat passent à l’écran dans l’ordre
 d’arrivée. Si un sarcophage s’ouvre pendant une fouille, la seconde pièce
 attend son tour sans être visible ni ramassable. Chacune rejoint le sac

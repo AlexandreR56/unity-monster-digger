@@ -56,6 +56,9 @@ namespace MonsterDigger.Exploration
         private Camera view;
         private Transform vendorHead;
         private Transform shopSign, labSign;
+        private Transform legendaryOffer;
+        private RectTransform legendaryRoot;
+        private Image legendaryIcon;
         private Renderer labRoof;
         private Vector3 shopTop, labTop;
         private Vector3 previousPosition, targetPosition;
@@ -119,6 +122,10 @@ namespace MonsterDigger.Exploration
             wallet = hud.Wallet;
             commandIcon = hud.CommandIcon;
             inventoryCell = hud.BagFrame;
+            BuildLegendaryOffer(hud.AdIcon);
+            exploration.BindLegendaryLaboratory(laboratory);
+            var legendaryPart = exploration.PrepareLegendaryDig(LegendaryDigPosition);
+            if (legendaryPart != null) legendaryIcon.sprite = legendaryPart.Icon;
             vendorEdges = vendor.GetComponentsInChildren<global::Outline>(true);
             edgeColors = System.Array.ConvertAll(vendorEdges, edge => edge.OutlineColor);
             walletParent = wallet.parent;
@@ -163,6 +170,53 @@ namespace MonsterDigger.Exploration
             label.fontSizeMin = 1f;
             label.fontSizeMax = 4f;
             label.enableAutoSizing = true;
+        }
+
+        private void BuildLegendaryOffer(Sprite adIcon)
+        {
+            var root = new GameObject("Legendary reward offer", typeof(RectTransform), typeof(Canvas));
+            legendaryRoot = root.GetComponent<RectTransform>();
+            legendaryRoot.SetParent(stall.parent, false);
+            legendaryRoot.sizeDelta = new Vector2(360, 126);
+            legendaryRoot.localScale = Vector3.one * .005f;
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.sortingOrder = 4;
+            var panel = UI.Picture(legendaryRoot, "Black and gold panel", inventoryCell, new Vector2(360, 126), default);
+            panel.type = Image.Type.Sliced;
+            panel.color = new Color(.025f, .018f, .03f, .96f);
+            var title = UI.Label(legendaryRoot, buyLabel.font, "LEGENDARY", 44,
+                new Vector2(255, 58), new Vector2(28, 27));
+            title.color = new Color32(255, 197, 54, 255);
+            var reward = UI.Label(legendaryRoot, buyLabel.font, "REWARD", 32,
+                new Vector2(205, 43), new Vector2(22, -30));
+            reward.color = Color.white;
+            UI.Picture(legendaryRoot, "Rewarded video", adIcon, new Vector2(52, 52), new Vector2(136, -28));
+            legendaryIcon = UI.Picture(legendaryRoot, "Legendary item", null, new Vector2(118, 118), new Vector2(-137, 8));
+            legendaryIcon.preserveAspect = true;
+            legendaryOffer = root.transform;
+            legendaryOffer.gameObject.SetActive(false);
+        }
+
+        private Vector3 LegendaryDigPosition => stall.position - stall.right * 2.45f + stall.forward * .1f;
+
+        private bool TryTapLegendary(Ray ray, out Vector3? destination)
+        {
+            destination = null;
+            if (legendaryOffer == null || !legendaryOffer.gameObject.activeInHierarchy) return false;
+            var localRay = new Ray(legendaryOffer.InverseTransformPoint(ray.origin),
+                legendaryOffer.InverseTransformDirection(ray.direction));
+            if (!new Bounds(new Vector3(0, 15, 0), new Vector3(400, 280, 30)).IntersectRay(localRay)) return false;
+            waitForExit = false;
+            Vector3 point = LegendaryDigPosition;
+            if (WithinReach(point, .78f)) exploration.StartLegendaryDig();
+            else
+            {
+                Vector3 approach = point - exploration.PlayerPosition;
+                approach.y = 0;
+                destination = point - approach.normalized * .62f;
+            }
+            return true;
         }
 
         private void BuildInventory(RectTransform catalogue)
@@ -342,6 +396,7 @@ namespace MonsterDigger.Exploration
         {
             destination = null;
             if (!isActiveAndEnabled || !stall.gameObject.activeInHierarchy || open || !pause.CanOpenMenu || !laboratory.CanOpenMerchant) return false;
+            if (TryTapLegendary(ray, out destination)) return true;
 
             // Local picking volumes include the roof and hat without adding obstacles to the NavMesh.
             var local = new Ray(stall.InverseTransformPoint(ray.origin), stall.InverseTransformDirection(ray.direction));
@@ -380,6 +435,7 @@ namespace MonsterDigger.Exploration
 
             if (open)
             {
+                if (legendaryOffer.gameObject.activeSelf) legendaryOffer.gameObject.SetActive(false);
                 if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Close();
                 else
                 {
@@ -399,10 +455,14 @@ namespace MonsterDigger.Exploration
             bool available = pause.CanOpenMenu && laboratory.CanOpenMerchant;
             if (!stall.gameObject.activeSelf)
             {
+                if (legendaryOffer.gameObject.activeSelf) legendaryOffer.gameObject.SetActive(false);
                 if (available && upgrades.AwaitingKingReturn && laboratory.Sector.IsSafe(exploration.PlayerPosition))
                     Open();
                 return;
             }
+            bool showLegendary = available && upgrades.IsUnlocked && !exploration.LegendaryDigClaimed;
+            if (legendaryOffer.gameObject.activeSelf != showLegendary)
+                legendaryOffer.gameObject.SetActive(showLegendary);
             sideFill.enabled = Near(greetRadius + 1f);
             TickVendor(available, now);
             if (waitForExit)
@@ -524,6 +584,10 @@ namespace MonsterDigger.Exploration
 
         private void LateUpdate()
         {
+            if (legendaryOffer != null && legendaryOffer.gameObject.activeSelf)
+            {
+                legendaryOffer.SetPositionAndRotation(LegendaryDigPosition + Vector3.up * .72f, view.transform.rotation);
+            }
             if (open)
             {
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.realtimeSinceStartup - openedAt) / .32f));

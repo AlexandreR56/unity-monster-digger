@@ -17,7 +17,7 @@ namespace MonsterDigger.Creatures
             internal Transform Root;
             internal CombatGauge Gauge;
             internal BossPulse Pulse;
-            internal float Alert, Fight, CastAt = 3.6f, Frenzy;
+            internal float Alert, Fight, CastDelay = 3.6f, Frenzy;
             internal string Intro;
             internal GroundPower Recommendation;
             internal CreatureArmy.Member Target;
@@ -427,11 +427,14 @@ namespace MonsterDigger.Creatures
                     {
                         enemy.HealthPoints = enemy.MaxHealth;
                         enemy.Fight = 0;
-                        enemy.CastAt = 3.6f;
+                        enemy.CastDelay = 3.6f;
                     }
                 }
 
-                enemy.Cooldown -= dt;
+                bool enraged = enemy.Setup.boss && enemy.HealthPoints * 4 <= enemy.MaxHealth;
+                float attackRate = enraged ? 1.25f : 1f;
+                float attackDt = dt * attackRate;
+                enemy.Cooldown -= attackDt;
                 enemy.ForgetTime -= dt;
                 enemy.HitTime -= dt;
                 if (scan && !enemy.Returning && enemy.ForgetTime <= 0f)
@@ -450,8 +453,8 @@ namespace MonsterDigger.Creatures
                 float stop = engaged ? (enemy.Shooting ? ranged : melee) : .32f;
                 bool inRange = engaged && delta.sqrMagnitude <= stop * stop &&
                     ClearStrike(enemy.Position, goal, allyValid ? null : playerCollider);
-                UpdateDisplay(enemy, engaged);
-                if (enemy.Setup.boss && engaged && Cast(enemy,dt)) continue;
+                UpdateDisplay(enemy, engaged, enraged);
+                if (enemy.Setup.boss && engaged && Cast(enemy, dt, attackDt)) continue;
                 if (inRange && enemy.AttackTime <= 0f && enemy.Cooldown <= 0f)
                 {
                     enemy.AttackTime = .001f;
@@ -466,14 +469,14 @@ namespace MonsterDigger.Creatures
                 if (enemy.AttackTime > 0f && engaged)
                 {
                     float previous = enemy.AttackTime;
-                    enemy.AttackTime += dt;
+                    enemy.AttackTime += attackDt;
                     float windup = enemy.Setup.attackWindup;
                     float impactAt = ImpactAt + windup;
                     float duration = StrikeDuration + windup;
                     enemy.Motion.Attack(goal, Mathf.Clamp01((enemy.AttackTime - windup) / StrikeDuration), dt,
                         enemy.Shooting, royalPose: enemy.Setup.boss);
                     if (enemy.Shooting && previous <= windup + .001f && enemy.AttackTime > windup + .001f)
-                        strikes.Fire(enemy.Motion, goal, ImpactAt);
+                        strikes.Fire(enemy.Motion, goal, ImpactAt / attackRate);
                     if (inRange && previous < impactAt && enemy.AttackTime >= impactAt)
                     {
                         RecordFight(enemy);
@@ -600,12 +603,17 @@ namespace MonsterDigger.Creatures
             return null;
         }
 
-        private bool Cast(Enemy enemy, float dt)
+        private bool Cast(Enemy enemy, float dt, float attackDt)
         {
+            // The damage cap uses real engagement time, independently of attack speed.
             enemy.Fight += dt;
-            if (!enemy.Pulse.Active && (enemy.Fight < enemy.CastAt || enemy.AttackTime > 0)) return false;
+            if (!enemy.Pulse.Active)
+            {
+                enemy.CastDelay -= attackDt;
+                if (enemy.CastDelay > 0f || enemy.AttackTime > 0) return false;
+            }
             enemy.Motion.StandGuard(player.transform.position, dt, true);
-            if (enemy.Pulse.Tick(dt,exploration.View))
+            if (enemy.Pulse.Tick(attackDt, exploration.View))
             {
                 RecordFight(enemy);
                 Play(sector.hitBurst,enemy.Position + Raised,sector.gateClip);
@@ -622,7 +630,7 @@ namespace MonsterDigger.Creatures
                 }
                 if (enemy.Setup.id == "sylva-varko") enemy.Frenzy = 3.5f;
             }
-            if (!enemy.Pulse.Active) enemy.CastAt = enemy.Fight + 5.2f;
+            if (!enemy.Pulse.Active) enemy.CastDelay = 5.2f;
             return true;
         }
 
@@ -1084,7 +1092,7 @@ namespace MonsterDigger.Creatures
 
             if (playerGauge == null)
             {
-                playerGauge = CombatGauge.Create(player.transform, sector, false, true);
+                playerGauge = CombatGauge.Create(player.transform, sector, false, true, player: true);
                 playerGauge.transform.localScale = Vector3.one * 1.35f;
             }
             playerGauge.Show(exploration.View, (float)currentHealth / MaxPlayerHealth,
@@ -1114,7 +1122,7 @@ namespace MonsterDigger.Creatures
                 if (!enemy.Setup.boss || enemy.Defeated) continue;
                 enemy.Pulse.Cancel();
                 enemy.Fight = enemy.Frenzy = 0;
-                enemy.CastAt = 3.6f;
+                enemy.CastDelay = 3.6f;
                 enemy.HealthPoints = enemy.MaxHealth;
                 enemy.Returning = true;
             }
@@ -1124,12 +1132,17 @@ namespace MonsterDigger.Creatures
             Play(sector.soulBurst, player.transform.position + Raised, sector.defeatClip);
         }
 
-        private void UpdateDisplay(Enemy enemy, bool engaged)
+        private void UpdateDisplay(Enemy enemy, bool engaged, bool enraged)
         {
             bool preparing = enemy.Setup.attackWindup > 0f && enemy.AttackTime > 0f &&
                 enemy.AttackTime < ImpactAt + enemy.Setup.attackWindup;
-            enemy.Motion.SetFill(enemy.HitTime > 0f ? new Color(.92f, .29f, .27f) :
-                preparing ? new Color(.83f, .26f, .91f) : new Color(.20f, .12f, .15f));
+            Color fill = preparing ? new Color(.83f, .26f, .91f) : new Color(.20f, .12f, .15f);
+            if (enraged)
+            {
+                float pulse = .5f - .5f * Mathf.Cos(Time.time * Mathf.PI * 2.5f);
+                fill = Color.Lerp(fill, new Color(.86f, .035f, .025f), .8f * pulse);
+            }
+            enemy.Motion.SetFill(enemy.HitTime > 0f ? new Color(.92f, .29f, .27f) : fill);
             bool visible = engaged || enemy.Setup.boss;
             if (visible) enemy.Gauge.Show(exploration.View, (float)enemy.HealthPoints / enemy.MaxHealth, enemy.Alert);
             else enemy.Gauge.Hide();

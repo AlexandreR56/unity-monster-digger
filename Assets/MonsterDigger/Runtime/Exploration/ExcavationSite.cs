@@ -1,4 +1,5 @@
 using MonsterDigger.Creatures;
+using TMPro;
 using UnityEngine;
 
 namespace MonsterDigger.Exploration
@@ -55,6 +56,8 @@ namespace MonsterDigger.Exploration
         private Quaternion airRotation;
         private Camera view;
         private MaterialPropertyBlock anatomyLight;
+        private TextMeshPro fullNotice;
+        private float fullNoticeUntil;
         private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
         internal const int VisibleCarryLimit = 3;
         internal const float RewardViewportHeight = .74f, RewardViewportX = .5f;
@@ -73,6 +76,29 @@ namespace MonsterDigger.Exploration
         internal Vector3 DiscardPosition { get; private set; }
         internal float SecondsLeft { get; set; }
         internal bool LeftPickupRange { get; set; }
+
+        internal bool ShowFullFeedback()
+        {
+            if (Time.time < fullNoticeUntil || stage != Stage.Dropped) return false;
+            fullNoticeUntil = Time.time + 1f;
+            if (fullNotice == null)
+            {
+                var label = new GameObject("Inventory full", typeof(TextMeshPro));
+                label.transform.SetParent(transform, false);
+                fullNotice = label.GetComponent<TextMeshPro>();
+                fullNotice.font = TMP_Settings.defaultFontAsset;
+                fullNotice.text = "<mark=#000000F0>  FULL  </mark>";
+                fullNotice.fontSize = 3.8f;
+                fullNotice.alignment = TextAlignmentOptions.Center;
+                fullNotice.textWrappingMode = TextWrappingModes.NoWrap;
+                fullNotice.color = Color.white;
+                fullNotice.rectTransform.sizeDelta = new Vector2(4, 1);
+                fullNotice.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                fullNotice.transform.localScale = Vector3.one * .075f;
+            }
+            fullNotice.gameObject.SetActive(true);
+            return true;
+        }
 
         internal void PlaceDiscard(Vector3 position, float remaining, bool leftRange)
         {
@@ -186,6 +212,11 @@ namespace MonsterDigger.Exploration
 
         internal void SetStage(Stage next, Transform bag, int slot, bool animate, bool queued = false)
         {
+            if (next != Stage.Dropped && fullNotice != null)
+            {
+                fullNoticeUntil = 0f;
+                fullNotice.gameObject.SetActive(false);
+            }
             flightStart = find.position;
             pickupRotation = find.rotation;
             pickupScale = find.localScale;
@@ -474,6 +505,14 @@ namespace MonsterDigger.Exploration
             {
                 find.position = DiscardPosition + Vector3.up * (.65f + .06f * Mathf.Sin(Time.time * 4f));
                 find.rotation = Quaternion.Euler(0, Time.time * 50f, 0);
+                if (Time.time < fullNoticeUntil)
+                {
+                    float shake = Mathf.Sin(Time.time * 115f) * .045f;
+                    find.position += view.transform.right * shake;
+                    fullNotice.transform.position = DiscardPosition + Vector3.up * .035f;
+                }
+                else if (fullNotice != null && fullNotice.gameObject.activeSelf)
+                    fullNotice.gameObject.SetActive(false);
             }
             // A second reveal hides the bag. Finish the pickup so it cannot replay from the old camera position.
             else if (stage == Stage.Carried && (carryVisible || flightTime < PickupFlight))
