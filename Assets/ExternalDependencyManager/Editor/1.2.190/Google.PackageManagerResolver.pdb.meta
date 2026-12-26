@@ -1,6 +1,8 @@
 fileFormatVersion: 2
-guid: 7aad3dd498b399c46806856ac51e0f41
-TextScriptImporter:
+guid: 831fffa1ce0b48b997a2bca69806c1d2
+labels:
+- gvh
+DefaultImporter:
   externalObjects: {}
   userData: 
   assetBundleName: 
