@@ -22,16 +22,18 @@ Quand un objet laissé au sol entre dans la portée de collecte avec le sac
 plein, il vibre pendant une seconde et affiche **FULL** dans un cartouche noir
 posé au sol. Le retour audio existant du sac plein accompagne ce signal.
 
-À gauche de la tente du laboratoire, le cartouche **LEGENDARY** présente la
-pièce et la récompense vidéo en doré sur fond noir. Le cartouche est horizontal
-au niveau du sol et suit la perspective de la caméra. Le repère **Legendary Dig
-Point** dans **Laboratory Terrace** fixe à la fois la fouille et le cartouche.
-L’offre se débloque avec le marchand. Le joueur rejoint le cartouche puis le
-touche pour lancer la fouille. La pièce apparaît dans la présentation habituelle
-avant la vidéo Rewarded. Elle rejoint directement la réserve du laboratoire
-après confirmation de la récompense. L’offre revient après une sortie de la zone
-sûre suivie d’un retour. L’état est sauvegardé pour éviter une attribution en
-double après une interruption.
+Au nord-nord-est de la tente du laboratoire, une parcelle de terre avec un
+marqueur doré indique la fouille **LEGENDARY**. Le cartouche doré sur fond noir
+est à plat et suit la perspective de la caméra. Le repère **Legendary Dig Point**
+dans **Laboratory Terrace** fixe l’emplacement. La fouille est visible dès le
+début de l’exploration, indépendamment du marchand. Toucher la parcelle ou le
+cartouche fait approcher le fossoyeur et lance la fouille à l’arrêt. Le cartouche
+affiche **VIDEO UNAVAILABLE** tant que la vidéo n’est pas prête. La pièce
+apparaît avant la vidéo puis rejoint la réserve du laboratoire après confirmation
+de la récompense. Si la vidéo devient indisponible après la fouille, le joueur
+peut toucher de nouveau le cartouche lorsqu’il indique **WATCH VIDEO**. L’offre
+revient après une sortie de la zone sûre suivie d’un retour. L’état est sauvegardé
+pour éviter une attribution en double après une interruption.
 
 Les présentations de fouille et de combat passent à l’écran dans l’ordre
 d’arrivée. Si un sarcophage s’ouvre pendant une fouille, la seconde pièce

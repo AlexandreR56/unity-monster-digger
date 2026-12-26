@@ -365,11 +365,11 @@ namespace MonsterDigger.Exploration
         }
 
         internal bool LegendaryDigClaimed => legendaryDigClaimed;
+        internal bool LegendaryDigReadyToClaim => legendaryDig != null && legendaryDig.ReadyToCollect;
 
-        internal void BindLegendaryLaboratory(LaboratoryController controller) => legendaryLaboratory = controller;
-
-        internal BodyPartDefinition PrepareLegendaryDig(Vector3 position)
+        internal BodyPartDefinition PrepareLegendaryDig(Vector3 position, LaboratoryController controller)
         {
+            legendaryLaboratory = controller;
             if (baseParts == null) baseParts = anatomyCatalog;
             if (legendaryDig == null)
                 legendaryDig = activeSites.Find(site => site != null && site.SiteId == "legendary/offer");
@@ -392,7 +392,7 @@ namespace MonsterDigger.Exploration
         internal void StartLegendaryDig()
         {
             if (legendaryDig == null || legendaryDigClaimed || suspended || !CanReceiveParts) return;
-            if (legendaryDig.State == Stage.Unearthed && legendaryDig.ReadyToCollect)
+            if (LegendaryDigReadyToClaim)
             {
                 WatchForLegendaryDig(legendaryDig);
                 return;
@@ -892,7 +892,7 @@ namespace MonsterDigger.Exploration
                 armySaveAt = 0f;
                 SaveIfDirty();
             }
-            if (legendaryDigClaimed)
+            if (legendaryDigClaimed && legendaryLaboratory != null)
             {
                 if (!legendaryLaboratory.Sector.IsSafe(PlayerPosition))
                     leftSafeSinceLegendaryClaim = true;

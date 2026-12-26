@@ -128806,6 +128806,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1785722392}
+  - component: {fileID: 1785722393}
   m_Layer: 0
   m_Name: Legendary Dig Point
   m_TagString: Untagged
@@ -128822,12 +128823,30 @@ Transform:
   m_GameObject: {fileID: 1785722391}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -11.7, y: 0, z: 9.65}
+  m_LocalPosition: {x: -2.35, y: 0, z: 14.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1785722390}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1785722393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1785722391}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27e6713deb224c9fa64277689543f33c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.LegendaryDigOffer
+  exploration: {fileID: 1899811109}
+  laboratory: {fileID: 1899811116}
+  pause: {fileID: 1899811113}
+  hud: {fileID: 2132153223}
+  soil: {fileID: 21300000, guid: ec4346af6872e5d43b7c823ac97054cb, type: 3}
+  discovery: {fileID: 21300000, guid: f552f1422a3c0954ea053a7530582eab, type: 3}
 --- !u!1 &1786531975
 GameObject:
   m_ObjectHideFlags: 0
@@ -137149,6 +137168,7 @@ MonoBehaviour:
   joystick: {fileID: 432386756}
   ground: {fileID: 1423287562}
   merchant: {fileID: 1938062912}
+  legendaryDig: {fileID: 1785722393}
   territoryStreaming: {fileID: 1899811121}
   gateBlockers:
   - {fileID: 336137803}
@@ -140508,7 +140528,6 @@ MonoBehaviour:
   worldHudInput: {fileID: 2132153224}
   stall: {fileID: 1646766619}
   interaction: {fileID: 1646766622}
-  legendaryDigPoint: {fileID: 1785722392}
   unlockedLanterns: {fileID: 1646766624}
   vendor: {fileID: 1646766620}
   sideFill: {fileID: 1646766623}

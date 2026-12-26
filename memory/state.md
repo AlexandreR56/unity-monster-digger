@@ -1,6 +1,6 @@
 # État courant
 
-- À gauche de la tente du laboratoire dans Main, le [cartouche LEGENDARY](../docs/EXPLORATION.md) est doré sur fond noir et posé horizontalement sur le point de fouille. L’offre se déclenche au toucher du cartouche. La pièce est montrée avant la vidéo puis créditée une fois à la réserve du laboratoire après confirmation. L’offre se réarme au retour en zone sûre après une sortie. Emplacement et orientation vérifiés dans les données de scène, rendu à vérifier en Play Mode.
+- Au nord-nord-est de la tente du laboratoire dans Main, la [fouille LEGENDARY](../docs/EXPLORATION.md) a une parcelle et un cartouche doré sur fond noir au sol, visibles dès le début de l’exploration. Un appui lance le trajet puis la fouille à portée. Le cartouche signale une vidéo indisponible. La pièce est montrée avant la vidéo et créditée une fois à la réserve du laboratoire après confirmation. L’offre se réarme au retour en zone sûre après une sortie. Emplacement et empreinte vérifiés sur le maillage, rendu, trajet et vidéo à vérifier en Play Mode.
 
 - Les objets laissés au sol vibrent une seconde et affichent FULL au passage quand le sac est plein. Boss enragés sous 25 % : rouge pulsé et attaques accélérées de 25 %. Les losanges de jauge alliés/ennemis sont retirés ; celui du joueur garde un contour noir. Modifications code et docs prêtes pour validation Unity. Aucun APK/AAB généré ; le build n’a pas été relancé.
 

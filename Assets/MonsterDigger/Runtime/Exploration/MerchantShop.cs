@@ -28,7 +28,6 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Canvas worldHud;
         [SerializeField] private GraphicRaycaster worldHudInput;
         [SerializeField] private Transform stall, interaction;
-        [SerializeField] private Transform legendaryDigPoint;
         [SerializeField] private GameObject unlockedLanterns;
         [SerializeField] private Animator vendor;
         [SerializeField] private Light sideFill;
@@ -57,7 +56,6 @@ namespace MonsterDigger.Exploration
         private Camera view;
         private Transform vendorHead;
         private Transform shopSign, labSign;
-        private RectTransform legendaryOffer;
         private Renderer labRoof;
         private Vector3 shopTop, labTop;
         private Vector3 previousPosition, targetPosition;
@@ -121,9 +119,6 @@ namespace MonsterDigger.Exploration
             wallet = hud.Wallet;
             commandIcon = hud.CommandIcon;
             inventoryCell = hud.BagFrame;
-            exploration.BindLegendaryLaboratory(laboratory);
-            var legendaryPart = exploration.PrepareLegendaryDig(legendaryDigPoint.position);
-            BuildLegendaryOffer(hud.AdIcon, legendaryPart?.Icon);
             vendorEdges = vendor.GetComponentsInChildren<global::Outline>(true);
             edgeColors = System.Array.ConvertAll(vendorEdges, edge => edge.OutlineColor);
             walletParent = wallet.parent;
@@ -168,50 +163,6 @@ namespace MonsterDigger.Exploration
             label.fontSizeMin = 1f;
             label.fontSizeMax = 4f;
             label.enableAutoSizing = true;
-        }
-
-        private void BuildLegendaryOffer(Sprite adIcon, Sprite itemIcon)
-        {
-            var root = new GameObject("Legendary reward offer", typeof(RectTransform), typeof(Canvas));
-            legendaryOffer = root.GetComponent<RectTransform>();
-            legendaryOffer.SetParent(legendaryDigPoint, false);
-            legendaryOffer.SetLocalPositionAndRotation(Vector3.up * .035f, Quaternion.Euler(90f, 0f, 0f));
-            legendaryOffer.sizeDelta = new Vector2(360, 126);
-            legendaryOffer.localScale = Vector3.one * .006f;
-            var canvas = root.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvas.sortingOrder = 4;
-            var panel = UI.Picture(legendaryOffer, "Black panel", inventoryCell, legendaryOffer.sizeDelta);
-            panel.type = Image.Type.Sliced;
-            panel.color = Color.black;
-            var title = UI.Label(legendaryOffer, buyLabel.font, "LEGENDARY", 44,
-                new Vector2(255, 58), new Vector2(28, 27));
-            title.color = new Color32(255, 197, 54, 255);
-            var reward = UI.Label(legendaryOffer, buyLabel.font, "REWARD", 32,
-                new Vector2(205, 43), new Vector2(22, -30));
-            reward.color = Color.white;
-            UI.Picture(legendaryOffer, "Rewarded video", adIcon, new Vector2(52, 52), new Vector2(136, -28));
-            UI.Picture(legendaryOffer, "Legendary item", itemIcon, new Vector2(96, 96), new Vector2(-124, 0));
-            root.SetActive(false);
-        }
-
-        private bool TryTapLegendary(Ray ray, out Vector3? destination)
-        {
-            destination = null;
-            if (legendaryOffer == null || !legendaryOffer.gameObject.activeInHierarchy) return false;
-            var plane = new Plane(legendaryOffer.forward, legendaryOffer.position);
-            if (!plane.Raycast(ray, out float distance) ||
-                !legendaryOffer.rect.Contains(legendaryOffer.InverseTransformPoint(ray.GetPoint(distance)))) return false;
-            waitForExit = false;
-            Vector3 point = legendaryDigPoint.position;
-            if (WithinReach(point, .78f)) exploration.StartLegendaryDig();
-            else
-            {
-                Vector3 approach = point - exploration.PlayerPosition;
-                approach.y = 0;
-                destination = point - approach.normalized * .62f;
-            }
-            return true;
         }
 
         private void BuildInventory(RectTransform catalogue)
@@ -391,8 +342,6 @@ namespace MonsterDigger.Exploration
         {
             destination = null;
             if (!isActiveAndEnabled || !stall.gameObject.activeInHierarchy || open || !pause.CanOpenMenu || !laboratory.CanOpenMerchant) return false;
-            if (TryTapLegendary(ray, out destination)) return true;
-
             // Local picking volumes include the roof and hat without adding obstacles to the NavMesh.
             var local = new Ray(stall.InverseTransformPoint(ray.origin), stall.InverseTransformDirection(ray.direction));
             var building = new Bounds(Vector3.up * 1.55f, new Vector3(3.9f, 3.1f, 2.7f));
@@ -430,7 +379,6 @@ namespace MonsterDigger.Exploration
 
             if (open)
             {
-                if (legendaryOffer.gameObject.activeSelf) legendaryOffer.gameObject.SetActive(false);
                 if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Close();
                 else
                 {
@@ -450,14 +398,10 @@ namespace MonsterDigger.Exploration
             bool available = pause.CanOpenMenu && laboratory.CanOpenMerchant;
             if (!stall.gameObject.activeSelf)
             {
-                if (legendaryOffer.gameObject.activeSelf) legendaryOffer.gameObject.SetActive(false);
                 if (available && upgrades.AwaitingKingReturn && laboratory.Sector.IsSafe(exploration.PlayerPosition))
                     Open();
                 return;
             }
-            bool showLegendary = available && upgrades.IsUnlocked && !exploration.LegendaryDigClaimed;
-            if (legendaryOffer.gameObject.activeSelf != showLegendary)
-                legendaryOffer.gameObject.SetActive(showLegendary);
             sideFill.enabled = Near(greetRadius + 1f);
             TickVendor(available, now);
             if (waitForExit)

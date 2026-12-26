@@ -17,6 +17,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private FloatingJoystick joystick;
         [SerializeField] private Terrain ground;
         [SerializeField] private MerchantShop merchant;
+        [SerializeField] private LegendaryDigOffer legendaryDig;
         [SerializeField] private CemeteryTerritoryStreaming territoryStreaming;
         [SerializeField] private Collider[] gateBlockers;
         [SerializeField] private ExplorationEffects effects;
@@ -36,6 +37,7 @@ namespace MonsterDigger.Exploration
         private Bounds bounds;
         private Plane surface;
         private Vector3? pendingDestination;
+        private bool approachingLegendaryDig;
         private LineRenderer marker;
         private Vector3 markerPosition;
         private float markerAge;
@@ -95,6 +97,8 @@ namespace MonsterDigger.Exploration
 
         private void Update()
         {
+            if (!player.AcceptsDestination || joystick.HasPointer)
+                approachingLegendaryDig = false;
             if (!player.AcceptsDestination || joystick.HasPointer || player.IsMoveRequested)
                 pendingDestination = null;
             if (bake != null || pendingDestination.HasValue)
@@ -116,6 +120,19 @@ namespace MonsterDigger.Exploration
                 DrawMarker();
         }
 
+        private void LateUpdate()
+        {
+            if (!approachingLegendaryDig || pendingDestination.HasValue || player.HasRoute) return;
+            if (player.IsMoveRequested)
+            {
+                approachingLegendaryDig = false;
+                return;
+            }
+            if (player.Speed > .09f) return;
+            approachingLegendaryDig = false;
+            legendaryDig.DigAtArrival();
+        }
+
         private void OnTap(Vector2 _, Vector2 released)
         {
             if (!player.AcceptsDestination) return;
@@ -124,7 +141,14 @@ namespace MonsterDigger.Exploration
             // Project the release against the current camera so the marker matches the visible ground.
             Ray ray = effects.View.ScreenPointToRay(released);
             Vector3 target;
-            if (merchant != null && merchant.TryHandleTap(ray, out var approach))
+            if (legendaryDig != null && legendaryDig.Contains(ray))
+            {
+                if (!legendaryDig.TryGetApproach(out var digApproach)) return;
+                approachingLegendaryDig = true;
+                if (!digApproach.HasValue) return;
+                target = digApproach.Value;
+            }
+            else if (merchant != null && merchant.TryHandleTap(ray, out var approach))
             {
                 if (!approach.HasValue) return;
                 target = approach.Value;
@@ -260,6 +284,8 @@ namespace MonsterDigger.Exploration
                 target = surface.ClosestPointOnPlane(end.position);
                 effects.ConfirmDestination();
             }
+            else
+                approachingLegendaryDig = false;
             markerPosition = target + Vector3.up * .045f;
             markerAccepted = reachable;
             markerAge = 0f;
@@ -301,6 +327,7 @@ namespace MonsterDigger.Exploration
         private void ClearFeedback()
         {
             pendingDestination = null;
+            approachingLegendaryDig = false;
             HideMarker();
         }
 

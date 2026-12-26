@@ -35,6 +35,7 @@ namespace Brototo.Movement
 
         public float Speed { get; private set; }
         public bool IsMoveRequested { get; private set; }
+        public bool HasRoute => route != null;
         public float SpeedMultiplier { get; set; } = 1f;
         public float WalkSpeed => walkSpeed * SpeedMultiplier;
         public float RunSpeed => runSpeed * SpeedMultiplier;
