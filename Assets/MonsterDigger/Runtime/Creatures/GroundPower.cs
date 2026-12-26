@@ -32,12 +32,12 @@ namespace MonsterDigger.Creatures
                 r.transform.localPosition = new Vector3(x, y, depth);
                 r.transform.localScale = new Vector3(size.x / art.bounds.size.x, size.y / art.bounds.size.y, 1);
             }
-            var panel = recommendation ? new Vector2(4.5f, 1.36f) : new Vector2(2.44f, .85f);
+            var panel = new Vector2(2.44f, recommendation ? 1.36f : .85f);
             Sprite("Trim", ArmyCombat.SpriteUtility.White, panel, 0, .016f, new Color(.86f,.57f,.24f,.94f));
             Sprite("Inlay", ArmyCombat.SpriteUtility.White, panel - new Vector2(.06f,.07f), 0, 0, new Color(.12f,.09f,.18f,.98f));
             var icon = purpose == Purpose.TombWorkers ? sector.dangerIcon : sector.forceSprite;
-            var size = Vector2.one * (recommendation ? .83f : .62f);
-            float iconX = recommendation ? -1.68f : -.83f;
+            var size = Vector2.one * .62f;
+            const float iconX = -.83f;
             const float edge = .022f;
             for (int i = 0; i < 4; i++)
                 Sprite("Icon outline", icon, size, iconX + ((i & 1) == 0 ? -edge : edge),
@@ -45,13 +45,13 @@ namespace MonsterDigger.Creatures
             Sprite("Goal", icon, size, iconX, -.02f, Color.white, order: 3);
             label = new GameObject(recommendation ? "Recommended power" : "Tomb requirement").AddComponent<TextMeshPro>();
             label.transform.SetParent(Root, false);
-            label.transform.localPosition = new Vector3(recommendation ? .45f : .31f, 0, -.025f);
-            label.rectTransform.sizeDelta = recommendation ? new Vector2(3.43f, 1.20f) : new Vector2(1.70f,.75f);
+            label.transform.localPosition = new Vector3(.31f, 0, -.025f);
+            label.rectTransform.sizeDelta = new Vector2(1.70f, recommendation ? 1.20f : .75f);
             if (sector.forceFont != null) label.font = sector.forceFont;
             label.sortingOrder = 3;
             label.alignment = TextAlignmentOptions.Center;
             label.enableAutoSizing = true;
-            label.fontSizeMin = recommendation ? 1.8f : 2.4f;
+            label.fontSizeMin = 2.4f;
             label.fontSizeMax = 5.2f;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             Root.gameObject.SetActive(false);
@@ -62,13 +62,21 @@ namespace MonsterDigger.Creatures
             if (Root.gameObject.activeSelf != visible) Root.gameObject.SetActive(visible);
             if (!visible || last == power) return;
             last = power;
-            if (recommendation)
+            string color = power >= target ? "84FF99" : "FF8976";
+            string score = $"<color=#{color}>{power}</color> / {target}";
+            label.text = recommendation ? $"{score}\n<size=75%>{Difficulty(power)}</size>" : score;
+        }
+
+        private string Difficulty(int power)
+        {
+            float ratio = (float)power / target;
+            return ratio switch
             {
-                string color = power >= target ? "84FF99" : "FFD575";
-                label.text = $"YOUR POWER  <color=#{color}>{power}</color>\nRECOMMENDED  {target}";
-            }
-            else
-                label.text = $"<color=#{(power >= target ? "84FF99" : "FF8976")}>{power}</color> / {target}";
+                >= 1.25f => "EASY",
+                >= 1f => "NORMAL",
+                >= .75f => "HARD",
+                _ => "VERY HARD"
+            };
         }
     }
 }

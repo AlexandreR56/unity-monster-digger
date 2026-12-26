@@ -95,10 +95,12 @@ au premier retour de secours vers la zone sûre.
   attaque, le squelette lance un os, Frankenstein saute et étourdit, la momie
   immobilise. Le plafond de dégâts par frappe vise au moins dix secondes en
   duel à pleine santé. Plusieurs attaquants peuvent conclure plus vite.
-- Les entrées des quatre arènes affichent sur deux lignes **YOUR POWER** et
-  **RECOMMENDED** (36, 42, 48 ou 52). La puissance des compagnons vivants
-  apparaît en doré en dessous de la recommandation et en vert dès qu’elle
-  est atteinte. L’accès aux boss reste libre. Les tombeaux comparent les valeurs
+- Les entrées des quatre arènes affichent la puissance des compagnons vivants
+  et la cible du boss (36, 42, 48 ou 52) sous la forme **30 / 42**. La puissance
+  passe du rouge au vert à la cible. La ligne suivante indique **EASY** à partir
+  de 125 % de la cible, **NORMAL** à partir de 100 %, **HARD** à partir de 75 %
+  et **VERY HARD** en dessous. L’accès aux boss reste libre.
+  Les tombeaux comparent les valeurs
   utilisées pour leur ouverture, en puissance ou en nombre de compagnons.
   L’épée du laboratoire identifie la puissance au sol et dans la liste
   des compagnons. Le premier tombeau monumental demande 24 de puissance.

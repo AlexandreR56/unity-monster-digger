@@ -2,7 +2,7 @@
 
 - Dans [Army](../docs/ARMY_V1.md#soin-et-réanimation), une fiche sous les vivants permet de parcourir les dix derniers morts. Le bandeau DEAD X/X chevauche le haut du portrait. Épée et puissance agrandies, bouton REVIVE vert élargi. Affichage et retour de vidéo à vérifier en jeu.
 
-- Les [quatre arènes](../docs/ARMY_V1.md#fonctionnement) affichent YOUR POWER et RECOMMENDED pour distinguer la puissance conseillée d’une condition d’entrée. Lecture sur téléphone à vérifier.
+- Les [quatre arènes](../docs/ARMY_V1.md#fonctionnement) affichent la puissance de l’armée et la cible au format X / Y, avec EASY, NORMAL, HARD ou VERY HARD en dessous. Lisibilité à vérifier sur téléphone.
 
 - Les [interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) sont proposés à chaque traversée des cinq ponts dans les deux sens et au début de l’escorte après REVIVE au laboratoire. Plus de 60 s doivent s’être écoulées depuis la fermeture de la dernière publicité plein écran, vidéo récompensée comprise. Les traversées répétées et le retour de vidéo restent à valider sur appareil.
 
