@@ -104,9 +104,10 @@ est réclamable une fois.
 Le sac possède un quatrième niveau de 22 places pour 145 pièces.
 Détecteur, pelle et sac sont disponibles à l’ouverture. Le premier achat
 déverrouille les bottes et les fouilles rares. Les bottes accélèrent la marche.
-Dans les mondes 2 à 5, Rare Finds multiplie le poids des pièces rares dans
-les 20 % de tirages hors famille locale. Les 80 % locaux, les promotions de
-la zone sûre et les récompenses de combat restent inchangés.
+Dans toutes les fouilles, zone sûre comprise, Fouilles rares multiplie le
+poids des rares parmi les communes, peu communes et rares. Les taux d’épiques
+et de légendaires restent fixes. La famille est tirée ensuite, avec 80 % de
+pièces locales dans les mondes 2 à 5. Voir la [grille de base](../todo.md#rareté-des-fouilles).
 
 ### Command
 

@@ -157,6 +157,8 @@ namespace MonsterDigger.Exploration
         internal Vector3? GateGuide { get; set; }
         private readonly List<BodyPartDefinition> promoted = new();
         private BodyPartDefinition[] baseParts;
+        private const int StarterGuarantee = 6;
+        private int starterProgress;
 
         internal void ConfigureStarterSites(ArmySector sector)
         {
@@ -171,7 +173,7 @@ namespace MonsterDigger.Exploration
             if (known != null || string.IsNullOrEmpty(id)) return known;
             int separator = id.LastIndexOf('#');
             if (separator <= 0 || !Enum.TryParse(id.Substring(separator + 1), out PartRarity tier) ||
-                tier < PartRarity.Rare || tier > PartRarity.Legendary) return null;
+                tier < PartRarity.Uncommon || tier > PartRarity.Legendary) return null;
             string key = id.Substring(0, separator);
             var source = Array.Find(baseParts, part => part != null && part.DefinitionId == key);
             if (source == null || source.Rarity >= tier) return null;
@@ -188,16 +190,35 @@ namespace MonsterDigger.Exploration
             foreach (var variant in promoted) Destroy(variant);
         }
 
+        private BodyPartDefinition WithQuality(BodyPartDefinition part, PartRarity quality)
+        {
+            if (part.Rarity >= quality) return part;
+            // The sixth dig may already have rolled a promoted Uncommon. Keep one suffix per save ID.
+            string key = part.DefinitionId;
+            int suffix = key.IndexOf('#');
+            if (suffix > 0) key = key.Substring(0, suffix);
+            return Definition(key + "#" + quality);
+        }
+
         private void RollFind(ExcavationSite site)
         {
             if (baseParts == null || site.LootZone < 0 || site.Anatomy == null) return;
-            var part = ExcavationLoot.Draw(baseParts, site.Anatomy, site.LootZone, rareWeight);
-            if (site.LootZone == 0)
+            var quality = ExcavationLoot.Quality(site.LootZone, rareWeight, UnityEngine.Random.value);
+            var part = ExcavationLoot.Draw(baseParts, site.Anatomy, site.LootZone, quality);
+            site.RestoreAnatomy(WithQuality(part, quality));
+        }
+
+        // A single radar wave can reveal several sites. Count only finished safe-area digs.
+        private bool RecordStarterDig(ExcavationSite site)
+        {
+            if (site.LootZone != 0 || site.Anatomy == null || starterProgress >= StarterGuarantee)
+                return false;
+            if (site.Anatomy.Rarity >= PartRarity.Rare)
             {
-                var tier = ExcavationLoot.SafeQuality(UnityEngine.Random.value);
-                if (tier != PartRarity.Common) part = Definition(part.DefinitionId + "#" + tier);
+                starterProgress = StarterGuarantee;
+                return false;
             }
-            site.RestoreAnatomy(part);
+            return ++starterProgress == StarterGuarantee;
         }
 
         private float armySaveAt;
@@ -373,6 +394,7 @@ namespace MonsterDigger.Exploration
         [Serializable] private sealed class Snapshot : VersionedSnapshot
         {
             public StoredFind[] finds;
+            public int starterProgress;
             public string[] draft;
             public RevivedMonster[] monsters, fallen;
             public long supplyUtc; // Legacy shared cooldown.
@@ -464,9 +486,7 @@ namespace MonsterDigger.Exploration
                 if (UnityEngine.Random.Range(0, ++candidates) == 0) choice = item;
             }
             if (choice == null) return;
-            if (part.Rarity > choice.Rarity && choice.Rarity == PartRarity.Common)
-                choice = Definition(choice.DefinitionId + "#" + part.Rarity);
-            site.RestoreAnatomy(choice);
+            site.RestoreAnatomy(WithQuality(choice, part.Rarity));
         }
         internal Vector3 LaboratoryEntrance => laboratory.position;
         internal Vector3 PlayerPosition => player.transform.position;
@@ -996,6 +1016,8 @@ namespace MonsterDigger.Exploration
             {
                 var completed = digging;
                 CancelDig();
+                if (RecordStarterDig(completed))
+                    completed.RestoreAnatomy(WithQuality(completed.Anatomy, PartRarity.Rare));
                 completed.SetStage(Stage.Unearthed, null, 0, true);
                 revealedReward = completed;
                 Commit();
@@ -1154,6 +1176,7 @@ namespace MonsterDigger.Exploration
                 return;
             ActiveSeconds = timeCheckpoint = Mathf.Clamp(load.Data.activeSeconds, 0f, 10800f);
             sequence = load.Data.sequence;
+            starterProgress = Mathf.Clamp(load.Data.starterProgress, 0, StarterGuarantee);
             gateOpened = load.Data.gateOpened;
             abandonedCemetery = gateOpened && load.Data.abandonedCemetery;
             inSwamp = abandonedCemetery && load.Data.inSwamp;
@@ -1195,6 +1218,9 @@ namespace MonsterDigger.Exploration
                     Debug.LogWarning($"[Monster Digger] Missing anatomy definition {find.definition}. Save kept.", this);
                 }
                 Stage stage = (Stage)find.stage;
+                // Older saves have no counter. Reconstruct progress without changing past rewards.
+                if (load.Data.starterProgress == 0)
+                    RecordStarterDig(site);
                 site.PaintHole(holePalette);
                 if (stage == Stage.Dropped)
                 {
@@ -1362,6 +1388,7 @@ namespace MonsterDigger.Exploration
             waveActive = false;
             pulseTimer = .2f;
             ActiveSeconds = timeCheckpoint = 0f;
+            starterProgress = 0;
             sequence = 0;
             armySaveAt = 0f;
             dirty = preservePrimary = false;
@@ -1416,6 +1443,7 @@ namespace MonsterDigger.Exploration
                 var snapshot = new Snapshot
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
+                    starterProgress = starterProgress,
                     deliveredOrder = DeliveredOrder,
                     draft = draft, monsters = collection, fallen = fallen.ToArray(), supplyDeadlines = supplyDeadlines, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
                     abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest,

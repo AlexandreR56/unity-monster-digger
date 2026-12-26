@@ -68,7 +68,8 @@
 
 - Main guide la première collecte vers six emplacements distincts, puis montre la table pendant 2,85 s. La silhouette de récolte indique la pièce et la rareté. Le laboratoire masque les monnaies et éclaire les électrodes quand la création est prête. Voir [armée et réanimation](../docs/ARMY_V1.md) et [boutique](../docs/MERCHANT_V1.md) pour les pouvoirs, le sac de 10 à 22 places et le plafond de 3 à 8 compagnons.
 
-- [Fouilles et progression](../todo.md). Tirage à la détection puis priorité aux emplacements manquants au début de la fouille. Les promotions de la Safe Zone réutilisent les maillages des pièces communes et leur identifiant suffixé par la rareté. Chaque palier augmente la puissance de 1 et les PV de 2. Les variantes sont recréées à la lecture de la sauvegarde. Ossor est entièrement squelette et inflige 9 dégâts. Murka ajoute trois patrouilleurs.
+- [Fouilles et progression](../todo.md#rareté-des-fouilles). Les taux des douze mondes sont définis, les cinq premiers sont jouables. La zone sûre suit le monde 1 et garantit une rare ou mieux parmi les six premières fouilles terminées. Le marchand augmente le poids des rares avant le choix de famille. La priorité aux emplacements manquants préserve la rareté. Les variantes, y compris les peu communes, sont recréées à la lecture de la sauvegarde. Les paliers à partir de rare ajoutent chacun 1 de puissance et 2 PV. Taux et garantie après relance à valider dans Main.
+- Ossor est entièrement squelette et inflige 9 dégâts. Murka ajoute trois patrouilleurs.
 
 - HUD de Main avec quatre raccourcis en bas et paramètres TheStone à droite dans le menu du bas. Les zones 3 à 5 reprennent le panneau et le portrait de la zone 2 avec leur propre boss. Le reliquaire de Sylva utilise un matériau chêne sur le socle et le couvercle. Khepra reçoit 30 jarres 3D et 151 éléments de grès en bordure.
 
