@@ -62,6 +62,7 @@ namespace MonsterDigger.Exploration
         internal IReadOnlyList<ExcavationSite> Carried => carried;
         private ExcavationSite nearby;
         private ExcavationSite digging, revealedReward;
+        private readonly Queue<ExcavationSite> pendingRewards = new();
         private float digTime;
         private bool shovelReservedForCombat;
         private CharacterController digMotor;
@@ -323,19 +324,11 @@ namespace MonsterDigger.Exploration
         {
             if (part == null || HasCombatDrop(id))
                 return false;
-            if (present && revealedReward != null)
-            {
-                revealedReward.SetStage(Stage.Unearthed, null, 0, false);
-                effects.DismissRewardPresentation();
-            }
             var drop = CreateEncounterFind(id, part, position, true, null);
-            drop.SetStage(Stage.Unearthed, null, 0, present);
-            if (present)
-                revealedReward = drop;
+            // Persist the drop before it can take ownership of the presentation.
+            drop.SetStage(Stage.Unearthed, null, 0, false, queued: present);
             if (!SaveSnapshot(inventory.Draft))
             {
-                if (present)
-                    revealedReward = null;
                 activeSites.Remove(drop);
                 Destroy(drop.gameObject);
                 return false;
@@ -351,7 +344,7 @@ namespace MonsterDigger.Exploration
 #endif
             CombatDropSaved?.Invoke(id);
             if (present)
-                effects.Unearth(drop);
+                PresentReward(drop);
             return true;
         }
 
@@ -801,8 +794,17 @@ namespace MonsterDigger.Exploration
                 TickDiscards(dt);
             if (dt <= 0f || suspended)
                 return;
-            if (player.IsMoveRequested && revealedReward != null && revealedReward.HasAnatomyPresentation)
-                FinishPresentationOnDeparture(revealedReward);
+            if (revealedReward != null && (revealedReward.ReadyToCollect || !revealedReward.Accessible ||
+                (player.IsMoveRequested && revealedReward.HasAnatomyPresentation)))
+                FinishPresentation(revealedReward);
+            if (revealedReward == null && pendingRewards.Count > 0)
+            {
+                var waiting = pendingRewards.Dequeue();
+                if (player.IsMoveRequested || !waiting.Accessible)
+                    waiting.SetStage(Stage.Unearthed, null, 0, false);
+                else
+                    PresentReward(waiting);
+            }
             if ((sampleTime -= dt) <= 0f)
             {
                 sampleTime = .10f;
@@ -1018,11 +1020,9 @@ namespace MonsterDigger.Exploration
                 CancelDig();
                 if (RecordStarterDig(completed))
                     completed.RestoreAnatomy(WithQuality(completed.Anatomy, PartRarity.Rare));
-                completed.SetStage(Stage.Unearthed, null, 0, true);
-                revealedReward = completed;
+                PresentReward(completed);
                 Commit();
                 Analytics?.Track("dig_complete");
-                effects.Unearth(completed, dug: true);
             }
         }
 
@@ -1062,10 +1062,27 @@ namespace MonsterDigger.Exploration
             tools.Search();
         }
 
-        private void FinishPresentationOnDeparture(ExcavationSite site)
+        private void PresentReward(ExcavationSite site)
         {
-            effects.DismissReaction();
-            effects.DismissRewardPresentation();
+            if (revealedReward != null)
+            {
+                site.SetStage(Stage.Unearthed, null, 0, false, queued: true);
+                pendingRewards.Enqueue(site);
+                return;
+            }
+
+            revealedReward = site;
+            site.SetStage(Stage.Unearthed, null, 0, true);
+            effects.Unearth(site, dug: !site.IsCombatDrop);
+        }
+
+        private void FinishPresentation(ExcavationSite site)
+        {
+            if (!site.ReadyToCollect)
+            {
+                effects.DismissReaction();
+                effects.DismissRewardPresentation();
+            }
             if (!BagFull && site.Accessible && DistanceSquared(player.transform.position, site.Surface) <= PickupRangeSquared)
             {
                 Collect(site);
@@ -1361,6 +1378,7 @@ namespace MonsterDigger.Exploration
         {
             CancelDig();
             lastCombatPickup = nearby = revealedReward = null;
+            pendingRewards.Clear();
             carried.Clear();
             discarded.Clear();
             inventory.Reset();

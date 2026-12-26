@@ -18,6 +18,13 @@ jusqu’à 142 % de sa taille. Le sac affiche quatre cases par ligne et défile
 verticalement quand la place manque. Les commandes de réanimation restent
 en dehors de la zone de défilement.
 
+Les présentations de fouille et de combat passent à l’écran dans l’ordre
+d’arrivée. Si un sarcophage s’ouvre pendant une fouille, la seconde pièce
+attend son tour sans être visible ni ramassable. Chacune rejoint le sac
+si le joueur est à portée et dispose d’une place. Sinon, elle reste au
+point de découverte. La sauvegarde enregistre les pièces en attente comme
+déterrées pour les retrouver sur place après une relance.
+
 Les fenêtres du bandeau inférieur s’ouvrent depuis le bouton sélectionné
 en 0,23 seconde et s’y replient en 0,18 seconde. La transition utilise
 le temps réel pour se poursuivre pendant la pause du jeu.

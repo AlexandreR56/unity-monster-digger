@@ -126,23 +126,27 @@ namespace MonsterDigger.Creatures
                 if (combat != null && combat.PlanMember(member, dt, ref goal))
                     continue;
                 bool pushing = false;
-                bool assignedToTomb = member.Target == null && (tomb?.Assign(member, ref goal, dt, out pushing) == true ||
-                    massiveTomb?.Assign(member, ref goal, dt, out pushing) == true);
+                Transform workSite = null;
+                if (member.Target == null)
+                    workSite = tomb?.Assign(member, ref goal, dt, out pushing) ??
+                        massiveTomb?.Assign(member, ref goal, dt, out pushing);
                 if (pushing)
                     continue;
                 Vector3 direction = Horizontal(goal - member.Position);
-                if (direction.sqrMagnitude > .12f &&
+                if (workSite == null && member.Target == null && direction.sqrMagnitude > .12f &&
                     !Clear(member.Position, direction.normalized, direction.magnitude))
-                    direction = member.Target != null || assignedToTomb ? direction : TrailDirection(member, position, slot - 1);
+                    direction = TrailDirection(member, position, slot - 1);
                 else
                     member.FollowingTrail = false;
 
-                direction = SteerApart(member, direction, position);
+                // Workers have individual goals. Separation can push them out of their own slots.
+                if (workSite == null)
+                    direction = SteerApart(member, direction, position);
                 float pace = Mathf.Lerp(.89f, 1.11f, Mathf.InverseLerp(5f, 25f, member.Record.speed));
                 float speed = Mathf.Lerp(player.WalkSpeed * .82f, player.RunSpeed * 1.14f,
                     Mathf.InverseLerp(.3f, 2.4f, direction.magnitude)) * pace;
                 Vector3 motion = direction.sqrMagnitude > .055f
-                    ? Step(member.Position, direction, Mathf.Min(direction.magnitude, speed * dt))
+                    ? Step(member.Position, direction, Mathf.Min(direction.magnitude, speed * dt), workSite, leader)
                     : Vector3.zero;
                 if (motion.sqrMagnitude < .000001f && member.Target != null)
                     member.Motion.StandGuard(member.Target.Position, dt);
@@ -210,11 +214,15 @@ namespace MonsterDigger.Creatures
             return direction + Vector3.ClampMagnitude(separation, member.FollowingTrail ? .43f : .91f);
         }
 
-        internal static Vector3 Step(Vector3 position, Vector3 direction, float distance)
+        internal static Vector3 Step(Vector3 position, Vector3 direction, float distance,
+            Transform workSite = null, Transform leader = null)
         {
             direction.Normalize();
             if (!Physics.SphereCast(position + Vector3.up * .32f, .24f, direction,
                     out var obstruction, distance + .06f, ~0, QueryTriggerInteraction.Ignore))
+                return direction * distance;
+            // Only the assigned worker passes through the tomb or the player during this step.
+            if (workSite != null && (obstruction.transform == leader || obstruction.transform.IsChildOf(workSite)))
                 return direction * distance;
             Vector3 tangent = Vector3.ProjectOnPlane(direction, Horizontal(obstruction.normal)).normalized;
             return tangent.sqrMagnitude > .01f && Clear(position, tangent, distance) ? tangent * distance : Vector3.zero;

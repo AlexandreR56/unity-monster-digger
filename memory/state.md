@@ -1,5 +1,7 @@
 # État courant
 
+- Dans Main, [fouille et sarcophage](../docs/EXPLORATION.md) partagent une file de présentation. Les [compagnons affectés au tombeau](../docs/ARMY_V1.md) peuvent rejoindre leur place sans se repousser. Le [laboratoire](../docs/CREATURE_ASSEMBLY.md) remet les pièces disponibles en tête après chaque pose ou retrait. À vérifier en Play Mode avec des gains simultanés, un sac plein, un départ en cours de présentation et un retour de pièce depuis la table.
+
 - Dans le [laboratoire](../docs/CREATURE_ASSEMBLY.md), la croix et sa zone tactile ont doublé de taille. Le bouton se place en haut à droite de la zone sûre. Espacement avec le titre à vérifier dans Main.
 
 - Le [HUD du laboratoire](../docs/CREATURE_ASSEMBLY.md) affiche huit cartes par page sur deux rangées de quatre. Aux pieds du monstre, le cadre de puissance sur fond noir à 50 % rebondit pendant 0,24 s à chaque changement de valeur. La main du premier montage suit tête → torse → bras → jambe → REVIVE. Rendu, rebond, glisser-déposer de la deuxième rangée et guidage à vérifier dans Main.

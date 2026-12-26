@@ -359,7 +359,6 @@ namespace MonsterDigger.Creatures
         private int dragPointer;
         private BodyPartDefinition dragged;
         private int snappedSlot = -1;
-        private bool showingUnlimited;
         private TMP_Text revivalPower;
         private CanvasGroup revivalPowerGroup;
         private Canvas revivalPowerCanvas;
@@ -630,9 +629,15 @@ namespace MonsterDigger.Creatures
 
         private void SelectTab(int category)
         {
-            CancelDrag();
             tab = category;
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            CancelDrag();
             page = 0;
+            // Mounting the last copy or returning a part changes availability even on the same tab.
             filtered.Clear();
             var inventory = exploration.Anatomy;
             if (!inventory.Unlimited)
@@ -642,24 +647,19 @@ namespace MonsterDigger.Creatures
             foreach (var part in exploration.AnatomyCatalog)
                 if (Category(part.Slot) == tab && (inventory.Unlimited || inventory.Available(part) == 0))
                     filtered.Add(part);
-            Refresh();
+            RenderPage();
         }
 
         private void SwitchPage(int delta)
         {
             CancelDrag();
             page += delta;
-            Refresh();
+            RenderPage();
         }
 
-        private void Refresh()
+        private void RenderPage()
         {
             var inventory = exploration.Anatomy;
-            if (showingUnlimited != inventory.Unlimited)
-            {
-                showingUnlimited = inventory.Unlimited;
-                CancelDrag();
-            }
             table.Refresh(inventory);
             int start = page * cards.Length;
             for (int i = 0; i < cards.Length; i++)

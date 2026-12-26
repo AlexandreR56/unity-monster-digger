@@ -50,7 +50,7 @@ namespace MonsterDigger.Exploration
         private float soilKick;
         private Vector3 soilSize, markerSize, holeSize;
         private Vector3 spoilSize, soilRest;
-        private bool presentingAnatomy;
+        private bool presentingAnatomy, waitingForPresentation;
         private float showcaseSide = 1f;
         private Quaternion airRotation;
         private Camera view;
@@ -84,7 +84,7 @@ namespace MonsterDigger.Exploration
             find.localScale = findScale * 1.4f;
         }
 
-        internal bool ReadyToCollect => stage == Stage.Unearthed && flightTime >= RevealTime;
+        internal bool ReadyToCollect => stage == Stage.Unearthed && !waitingForPresentation && flightTime >= RevealTime;
         private float RevealTime => ExtractionFlight + (presentingAnatomy ? AnatomyHoldDuration :
             revealDuration + (ShowcaseRare ? .12f : 0f));
         internal bool HasAnatomyPresentation => stage == Stage.Unearthed && presentingAnatomy;
@@ -184,12 +184,13 @@ namespace MonsterDigger.Exploration
             ShowPartOutline();
         }
 
-        internal void SetStage(Stage next, Transform bag, int slot, bool animate)
+        internal void SetStage(Stage next, Transform bag, int slot, bool animate, bool queued = false)
         {
             flightStart = find.position;
             pickupRotation = find.rotation;
             pickupScale = find.localScale;
             stage = next;
+            waitingForPresentation = queued;
             if (next == Stage.Buried && soil != null && impacts.Length > 0)
             {
                 soil.sprite = impacts[0];
@@ -344,12 +345,13 @@ namespace MonsterDigger.Exploration
                 bool trace = stage == Stage.Buried && LootZone >= 2 && !IsCombatDrop && searchVisible;
                 soil.enabled = open && (trace || (stage == Stage.Revealed && depth > 0));
             }
+            bool visibleReward = open && stage == Stage.Unearthed && !waitingForPresentation;
             if (findGlow != null)
-                SetActive(findGlow, marked || (open && stage == Stage.Unearthed));
+                SetActive(findGlow, marked || visibleReward);
             if (spoil != null)
                 spoil.enabled = !IsCombatDrop && open && (depth > 0 || stage == Stage.Unearthed);
-            SetActive(find.gameObject, stage == Stage.Dropped || (stage == Stage.Carried && carryVisible) || (open && (stage == Stage.Unearthed ||
-                (stage == Stage.Revealed && depth >= 3 && anatomyMesh != null))));
+            SetActive(find.gameObject, stage == Stage.Dropped || (stage == Stage.Carried && carryVisible) ||
+                visibleReward || (open && stage == Stage.Revealed && depth >= 3 && anatomyMesh != null));
         }
 
         internal void SetDigProgress(float amount)
@@ -447,7 +449,7 @@ namespace MonsterDigger.Exploration
                 float growth = 1f - Mathf.Exp(-Time.deltaTime * 19f);
                 spoil.transform.localScale = Vector3.Lerp(spoil.transform.localScale, heapTarget, growth);
             }
-            if (stage == Stage.Unearthed && Accessible)
+            if (stage == Stage.Unearthed && !waitingForPresentation && Accessible)
             {
                 flightTime = Mathf.Min(flightTime + Time.deltaTime, RevealTime);
                 float rise = ExtractionProgress;
@@ -473,7 +475,8 @@ namespace MonsterDigger.Exploration
                 find.position = DiscardPosition + Vector3.up * (.65f + .06f * Mathf.Sin(Time.time * 4f));
                 find.rotation = Quaternion.Euler(0, Time.time * 50f, 0);
             }
-            else if (stage == Stage.Carried && carryVisible)
+            // A second reveal hides the bag. Finish the pickup so it cannot replay from the old camera position.
+            else if (stage == Stage.Carried && (carryVisible || flightTime < PickupFlight))
             {
                 if (flightTime < PickupFlight)
                 {

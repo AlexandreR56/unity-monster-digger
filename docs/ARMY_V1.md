@@ -111,6 +111,9 @@ au premier retour de secours vers la zone sûre.
   d’origine et arrête l’émission.
 - Le retour du fossoyeur près du laboratoire conserve le sac, les monnaies
   et les créatures. Jusqu’à trois compagnons participent à la poussée.
+  Pendant l’approche de leur place, les pousseurs ignorent la séparation
+  entre alliés et les collisions avec le joueur et le sarcophage visé.
+  Ils retrouvent leur déplacement habituel dès la fin de leur affectation.
   Le couvercle et le corps du tombeau reprennent deux pièces séparées dans
   Blender à partir du sarcophage déjà intégré.
 

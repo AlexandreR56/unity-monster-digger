@@ -139,18 +139,18 @@ namespace MonsterDigger.Creatures
                 effect.OutlineColor = ready ? new Color(1f, .73f, .08f) : rest;
         }
 
-        internal bool Assign(CreatureArmy.Member member, ref Vector3 goal, float dt, out bool pushing)
+        internal Transform Assign(CreatureArmy.Member member, ref Vector3 goal, float dt, out bool pushing)
         {
             pushing = false;
             if (opened || !canPush)
-                return false;
+                return null;
             int index = workers.IndexOf(member);
             if (index < 0)
-                return false;
+                return null;
             goal = WorkerPosition(index);
             pushing = CreatureArmy.Horizontal(goal - member.Position).sqrMagnitude <= .32f;
             if (pushing) member.Motion.Push(lid.parent.position, progress, dt);
-            return true;
+            return lid.parent;
         }
 
         private Vector3 WorkerPosition(int index)

@@ -276,6 +276,11 @@ REVIVE mesure 744 × 174,8 unités et se place 112 unités au-dessus de son
 ancre. En haut à droite de la zone sûre, le bouton de fermeture mesure
 180 × 180 unités, avec une croix de 104,4 × 104,4 et une marge de 12 unités à droite.
 
+À chaque pose, remplacement ou retrait, le laboratoire recalcule les
+quantités disponibles et revient à la première page de l’onglet actif.
+Les pièces en réserve passent devant les cartes grisées, y compris si
+un autre exemplaire de la même pièce est déjà monté.
+
 Sous les quatre onglets de 170 × 170, chaque page affiche jusqu’à huit
 pièces sur deux rangées de quatre, de gauche à droite. Les deux rangées
 acceptent le toucher et le glisser-déposer. Les flèches se centrent entre
