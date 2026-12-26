@@ -22,8 +22,9 @@ Quand un objet laissé au sol entre dans la portée de collecte avec le sac
 plein, il vibre pendant une seconde et affiche **FULL** dans un cartouche noir
 posé au sol. Le retour audio existant du sac plein accompagne ce signal.
 
-Au nord-nord-est de la tente du laboratoire, une parcelle de terre avec un
-marqueur doré indique la fouille **LEGENDARY**. Le cartouche doré sur fond noir
+Au nord-est de la tente du laboratoire, au-delà du pilier et des deux citrouilles,
+une parcelle de terre avec un marqueur doré indique la fouille **LEGENDARY**.
+Le cartouche doré sur fond noir
 est à plat et suit la perspective de la caméra. Le repère **Legendary Dig Point**
 dans **Laboratory Terrace** fixe l’emplacement. La fouille est visible dès le
 début de l’exploration, indépendamment du marchand. Toucher la parcelle ou le
