@@ -1,5 +1,11 @@
 # État courant
 
+- **1.0.4 (code 6)** du 29 décembre. APK et AAB signés générés avec succès via `python3 tools/build_android.py --build both --version 1.0.4`, rapport `Builds/Android/Monster-Digger-1.0.4-build6-20261229-201701-2fcd1ee9/build-report.json`. La production confirmée sur Google Play est la **1.0.3 (code 5)** du 26 décembre. Test sur appareil et publication par le propriétaire.
+
+- Dans le sac et le labo, **CLOSE** à gauche (hauteur 135, texte centré) est aligné avec **CRAFT** à droite (216, tête de mort). Taille 68 pour les deux libellés. Au labo, CRAFT lance la réanimation et CLOSE ferme le montage. À vérifier dans Main avec la main du tutoriel, la pulsation et les deux rangées de cartes.
+
+- Dans le [sac de Main](../docs/EXPLORATION.md#du-sac-au-laboratoire), **CLOSE** à gauche et **CRAFT** vert à droite sous le compteur de pièces distinctes. Dès la première pièce en zone sûre, CRAFT montre le labo et ramène la caméra au joueur. La flèche rebondit puis pointe vers le labo. ByteBrew reçoit `lab_preview` avec `source` et `parts`. À valider en jeu avec doublons, abandon, aperçu avant 6/6, tuto à 6/6 et arrivée au labo.
+
 - Au nord-est de la tente du laboratoire dans Main, la [fouille LEGENDARY](../docs/EXPLORATION.md) propose une pièce aléatoire du catalogue à chaque nouvelle offre. La dalle **STAND TO DIG** reprend le fond violet, le cadre doré et l’icône vidéo des cages. À l’arrêt près de la parcelle, la fouille démarre sans appui. Après une fouille de proximité, **WATCH VIDEO** confirme la vidéo. En Play Mode, les 50 pièces du catalogue ont été atteintes par le tirage en Legendary. Le déplacement et l’arrêt sans appui sur l’offre ont déclenché la fouille, puis la sauvegarde isolée a restauré la même jambe de golem déterrée. L’attribution après une vraie vidéo reste à vérifier sur appareil.
 
 - Les objets laissés au sol vibrent une seconde et affichent FULL au passage quand le sac est plein. Boss enragés sous 25 % : rouge pulsé et attaques accélérées de 25 %. Les losanges de jauge alliés/ennemis sont retirés ; celui du joueur garde un contour noir. Modifications code et docs prêtes pour validation Unity. Aucun APK/AAB généré ; le build n’a pas été relancé.
@@ -8,7 +14,7 @@
 
 - Dans le [laboratoire](../docs/CREATURE_ASSEMBLY.md), la croix et sa zone tactile ont doublé de taille. Le bouton se place en haut à droite de la zone sûre. Espacement avec le titre à vérifier dans Main.
 
-- Le [HUD du laboratoire](../docs/CREATURE_ASSEMBLY.md) affiche huit cartes par page sur deux rangées de quatre. Aux pieds du monstre, le cadre de puissance sur fond noir à 50 % rebondit pendant 0,24 s à chaque changement de valeur. La main du premier montage suit tête → torse → bras → jambe → REVIVE. Rendu, rebond, glisser-déposer de la deuxième rangée et guidage à vérifier dans Main.
+- Le [HUD du laboratoire](../docs/CREATURE_ASSEMBLY.md) affiche huit cartes par page sur deux rangées de quatre. Aux pieds du monstre, le cadre de puissance sur fond noir à 50 % rebondit pendant 0,24 s à chaque changement de valeur. La main du premier montage suit tête → torse → bras → jambe → CRAFT. Rendu, rebond, glisser-déposer de la deuxième rangée et guidage à vérifier dans Main.
 
 - La [jauge du fossoyeur](../docs/ARMY_V1.md#soin-et-réanimation) apparaît après une blessure et clignote dès 15 PV ou moins dans Main. Récupération hors combat de 6 PV/s jusqu’à 60 PV, y compris en zone sûre. Seuil, retour au combat et lisibilité sur appareil à vérifier.
 
@@ -18,7 +24,7 @@
 
 - Les [quatre arènes](../docs/ARMY_V1.md#fonctionnement) affichent la puissance de l’armée et la cible au format X / Y, avec EASY, NORMAL, HARD ou VERY HARD en dessous. Lisibilité à vérifier sur téléphone.
 
-- Les [interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) sont proposés à chaque traversée des cinq ponts dans les deux sens et au début de l’escorte après REVIVE au laboratoire. Plus de 60 s doivent s’être écoulées depuis la fermeture de la dernière publicité plein écran, vidéo récompensée comprise. Les traversées répétées et le retour de vidéo restent à valider sur appareil.
+- Les [interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) peuvent se déclencher après une fouille terminée ou un combat de boss (victoire, défaite ou retraite après engagement) dès 180 s sans pub plein écran. Avant la première pub, ce délai part du début de session. Les cinq ponts dans les deux sens et l’escorte après CRAFT exigent toujours plus de 60 s. Fermer une vidéo récompensée ou un interstitiel relance les deux délais. Seuils et retour de vidéo à valider sur appareil.
 
 - Dans Main, les deux citrouilles à droite de la tente du laboratoire ont leurs halos dans `Halo tile -1 0` et leurs ombres de contact dans `Safe Ground -1 0`. Après déplacement, recaler les deux maillages séparément. Alignement contrôlé dans les données, rendu à vérifier en jeu.
 
@@ -55,7 +61,7 @@
 
 - EverMaker démarre automatiquement sur mobile. Les clés Android sont hors Git. Voir le [dossier technique](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité). Les [boss](../docs/ARMY_V1.md) ont une jauge fixe dans le HUD et leur victoire déclenche la caméra de la porte. Les deux tombes de [Murka](../docs/MURKA.md) ont été déplacées avec leurs marqueurs.
 
-- Les menus du bas se déploient depuis leur bouton et s’y replient. Le [sac](../docs/EXPLORATION.md) affiche quatre colonnes de pièces détourées et son compteur plein pulse à 142 %. Au [laboratoire](../docs/CREATURE_ASSEMBLY.md), la jambe opposée apparaît en gris clair sur les cartes disponibles et REVIVE a un contour noir. La [carte](../docs/WORLD_MAP.md) affiche le nom suivi du pourcentage et un bouton vert TELEPORT.
+- Les menus du bas se déploient depuis leur bouton et s’y replient. Le [sac](../docs/EXPLORATION.md) affiche quatre colonnes de pièces détourées et son compteur plein pulse à 142 %. Au [laboratoire](../docs/CREATURE_ASSEMBLY.md), la jambe opposée apparaît en gris clair sur les cartes disponibles et CRAFT a un contour noir. La [carte](../docs/WORLD_MAP.md) affiche le nom suivi du pourcentage et un bouton vert TELEPORT.
 
 - Les [tombes collectives](../docs/ARMY_V1.md) prêtes à ouvrir brillent en doré à proximité. Le laboratoire, les compagnons, les tombes et les arènes utilisent la même épée pour la puissance. La silhouette de collecte est agrandie de 15 % avec une pulsation plus légère du membre sélectionné.
 
@@ -63,7 +69,7 @@
 
 - [Fouilles et rives](../docs/WORLD_POLISH.md) dans Main et les quatre scènes additives. Après régénération, relancer **Tools / Monster Digger / Bake trail finds and rocky shores**. Les 95 sites incluent 22 fouilles en forêt.
 
-- La flèche jaune au sol pointe vers le laboratoire ou la première porte à 40 % d’opacité. Sa base se situe à 1,18 m du joueur et sa longueur varie de 0,80 à 0,98 m en pleine pulsation. La main du tutoriel utilise un contour noir commun au labo et à la carte. Les alertes de détection ont également un contour noir. Au labo, toucher une carte pose ou remplace la pièce. Le glisser-déposer reste disponible et toucher un membre sur le lit le rend à la réserve.
+- La flèche jaune au sol pointe vers le laboratoire ou la première porte à 70 % d’opacité. Sa base se situe à 1,18 m du joueur et sa longueur varie de 0,80 à 0,98 m en pleine pulsation. La main du tutoriel utilise un contour noir commun au labo et à la carte. Les alertes de détection ont également un contour noir. Au labo, toucher une carte pose ou remplace la pièce. Le glisser-déposer reste disponible et toucher un membre sur le lit le rend à la réserve.
 
 - Dans Main, **GameManager → Gravedigger Exploration → World Testing → Unlock All Gates** permet de tester les cinq passages et les voyages dans l’éditeur. Voir [carte](../docs/WORLD_MAP.md). Le [fantôme de Luma](../docs/WORLD_POLISH.md) donne deux pièces avec une minute de délai enregistrée dans le portefeuille. Les deux flèches du laboratoire utilisent des rectangles de 114 unités, indépendants du rebond tactile.
 
@@ -425,4 +431,4 @@
   pouce avant la découpe. Unity vérifie les palettes, bind poses et arêtes
   déformées. Le laboratoire reprend les cadres GUI-TheStone violets,
   des catégories illustrées, des jauges segmentées et un éclairage
-  émissif local. Le bouton REVIVE annonce une composition valide.
+  émissif local. Le bouton CRAFT annonce une composition valide.

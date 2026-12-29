@@ -125,29 +125,15 @@ namespace MonsterDigger.Creatures
                 icon.localScale = Vector3.one;
                 icon.sizeDelta = Vector2.one * 84f;
             }
+            var close = MenuButton(lower, laboratory.Hud.CloseSprite, font, "CLOSE", laboratory.Leave, CloseHeight);
+            // The workbench extends beyond the safe area on both sides.
+            LayoutCraftActions(close, revive, 212f, inset: 114f);
             var face = (RectTransform)revive.transform;
-            face.sizeDelta = new Vector2(744, 174.8f);
-            face.anchoredPosition = new Vector2(0, 112);
             face.localScale = Vector3.one;
             readyScale = face.localScale;
             PositionCards(face);
-            var caption = revive.GetComponentInChildren<TMP_Text>(true);
-            caption.rectTransform.SetParent(face,false);
-            caption.rectTransform.anchorMin = caption.rectTransform.anchorMax = Vector2.one*.5f;
-            caption.rectTransform.pivot = Vector2.one*.5f;
-            caption.rectTransform.localScale = Vector3.one;
-            caption.rectTransform.anchoredPosition = new Vector2(2, -11);
-            caption.rectTransform.sizeDelta = new Vector2(340,92);
-            caption.margin = Vector4.zero;
-            caption.fontSize = 63;
-            caption.alignment = TextAlignmentOptions.Center;
-            caption.fontMaterial.EnableKeyword("OUTLINE_ON");
-            OutlineProgress(caption);
-            var bolt = face.Find("Revive lightning").GetComponent<Image>();
-            bolt.rectTransform.sizeDelta = Vector2.one * 71;
-            bolt.rectTransform.anchoredPosition = new Vector2(-170, -16);
-            Picture(face, "Revive lightning (1)", bolt.sprite, bolt.rectTransform.sizeDelta, new Vector2(181, -16));
-            readyLight = Picture(face,"Charge",bagCell,new Vector2(583,83));
+            if (face.Find("Revive lightning") is Transform bolt) bolt.gameObject.SetActive(false);
+            readyLight = Picture(face,"Charge",bagCell,new Vector2(320,92),Vector2.down * 14f);
             readyLight.type = Image.Type.Sliced;
             readyLight.preserveAspect = false;
             readyLight.transform.SetSiblingIndex(1);
@@ -343,7 +329,7 @@ namespace MonsterDigger.Creatures
             // Keep the tap cue attached to the control as the button pulses or the safe area changes.
             if (pointer.transform.parent != target) pointer.transform.SetParent(target,false);
             float press = Mathf.Pow(Mathf.Max(0,Mathf.Sin(Time.unscaledTime*6)),3);
-            pointer.rectTransform.anchoredPosition = new Vector2(revive.interactable ? 180 : 39, -48 + press*26);
+            pointer.rectTransform.anchoredPosition = new Vector2(revive.interactable ? 108 : 39, -48 + press*26);
             pointer.transform.localScale = Vector3.one * (1-.18f*Mathf.Sin(t*Mathf.PI));
             pointer.color = new Color(1,1,1,Mathf.Clamp01((1-t)*8));
             pointer.gameObject.SetActive(true);

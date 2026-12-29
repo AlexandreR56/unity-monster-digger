@@ -18,6 +18,27 @@ jusqu’à 142 % de sa taille. Le sac affiche quatre cases par ligne et défile
 verticalement quand la place manque. Les commandes de réanimation restent
 en dehors de la zone de défilement.
 
+**Du sac au laboratoire**
+
+Sous la grille du sac, **CLOSE** à gauche ferme le menu. **CRAFT** à droite
+reprend le cadre vert à tête de mort du laboratoire (`ReviveFace.png`).
+**CLOSE** mesure 135 unités de haut et **CRAFT** 216. Le texte de CLOSE est
+centré dans son bouton et aligné avec CRAFT, en taille 68.
+Le compteur **X/6 PARTS** compte unecompte une
+fois chaque emplacement anatomique disponible dans le sac ou en réserve au
+labo. Il se recalcule après chaque abandon de pièce.
+
+En zone sûre hors combat, dès la première pièce disponible, **CRAFT** ferme
+le sac et lance le même aller-retour caméra de 2,85 s que le tutoriel. Le
+joueur reste sur place. Au retour, la flèche vers le laboratoire rebondit
+pendant 0,48 s puis reprend sa pulsation. Le guidage demandé se termine à
+l’entrée du labo ou à la sortie de la zone sûre. Un aperçu avant 6/6 laisse
+disponible le tutoriel automatique du premier ensemble complet.
+
+Pour le funnel ByteBrew, `lab_preview` indique l’origine (`source=bag` ou
+`source=tutorial`) et le nombre d’emplacements distincts (`parts`).
+L’entrée effective en assemblage déclenche `screen_open` avec `page=laboratory`.
+
 Quand un objet laissé au sol entre dans la portée de collecte avec le sac
 plein, il vibre pendant une seconde et affiche **FULL** dans un cartouche noir
 posé au sol. Le retour audio existant du sac plein accompagne ce signal.

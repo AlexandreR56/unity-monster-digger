@@ -14,6 +14,9 @@ namespace MonsterDigger.Exploration
         private readonly float panelScale;
         private readonly Sprite frame, button, trash;
         private readonly TMP_Text hint;
+        private readonly Button craft;
+        private const float ActionGap = 12f;
+        private bool canGuide;
         private readonly System.Collections.Generic.List<Slot> slots = new();
         private const float BorderThickness = 12f;
 
@@ -40,7 +43,8 @@ namespace MonsterDigger.Exploration
         }
 
         internal BagView(GravediggerExploration exploration, RectTransform panel, Sprite frame,
-            Sprite button, Sprite trash, TMP_FontAsset font)
+            Sprite button, Sprite trash, TMP_FontAsset font, Sprite closeSprite, Sprite craftSprite,
+            UnityEngine.Events.UnityAction close, UnityEngine.Events.UnityAction showLab)
         {
             this.exploration = exploration;
             this.panel = panel;
@@ -60,9 +64,17 @@ namespace MonsterDigger.Exploration
             this.frame = frame;
             this.button = button;
             this.trash = trash;
-            hint = Rect("Discard hint", panel, 710, 72).gameObject.AddComponent<TextMeshProUGUI>();
+            float center = ActionGap + CraftHeight * .5f;
+            panel.anchoredPosition += Vector2.up * center;
+            var dismiss = MenuButton(panel, closeSprite, font, "CLOSE", close, CloseHeight / panelScale);
+            craft = MenuButton(panel, craftSprite, font, "CRAFT", showLab, CraftHeight / panelScale);
+            LayoutCraftActions(dismiss, craft, -center, panelScale);
+            // The skull and side mounts belong to the painted laboratory button.
+            craft.image.type = Image.Type.Simple;
+            craft.image.preserveAspect = false;
+            hint = Rect("Assembly progress", panel, 710, 72).gameObject.AddComponent<TextMeshProUGUI>();
             hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(.5f, 0);
-            hint.rectTransform.anchoredPosition = new Vector2(0, 46);
+            hint.rectTransform.anchoredPosition = new Vector2(0, 48);
             hint.font = font;
             hint.fontSize = 32;
             hint.enableAutoSizing = true;
@@ -70,11 +82,23 @@ namespace MonsterDigger.Exploration
             hint.fontSizeMax = 32;
             hint.alignment = TextAlignmentOptions.Center;
             hint.raycastTarget = false;
+            OutlineProgress(hint);
         }
 
-        internal void Open()
+        private void RefreshProgress()
         {
-            hint.text = string.Empty;
+            int count = exploration.DistinctPartCount;
+            craft.interactable = canGuide && count > 0;
+            const int total = Creatures.BodyPartInventory.SlotCount;
+            hint.text = $"{count}/{total} PARTS";
+            if (!canGuide && count > 0) hint.text += "  -  RETURN TO SAFE ZONE";
+            hint.color = count == total ? Gold : Paper;
+        }
+
+        internal void Open(bool canShowLab)
+        {
+            canGuide = canShowLab;
+            RefreshProgress();
             int capacity = Mathf.Max(exploration.BagCapacity, exploration.CarriedCount);
             const int columns = 4;
             int rows = Mathf.CeilToInt(capacity / (float)columns);
@@ -84,7 +108,8 @@ namespace MonsterDigger.Exploration
             float pictureSize = cellSize - 2f * BorderThickness;
             const float bottom = 82f;
             const float top = 120f;
-            float height = Mathf.Min(rows * pitch + top + bottom, available.y - 330f);
+            float maxHeight = available.y - (ActionGap + CraftHeight + 102f) / panelScale;
+            float height = Mathf.Min(rows * pitch + top + bottom, maxHeight);
             panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, columns * pitch + 58f);
             panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             Stretch(grid.viewport, new Vector2(22, bottom), new Vector2(-22, -top));
@@ -141,7 +166,7 @@ namespace MonsterDigger.Exploration
                 }
                 // Leave a gap until reopening so a second tap cannot discard the next item.
                 slot.Show(null);
-                hint.text = string.Empty;
+                RefreshProgress();
             });
             return slot;
         }

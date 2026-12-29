@@ -136,24 +136,69 @@ namespace MonsterDigger.WorldMap
             label.outlineWidth = .42f;
         }
 
+        internal const float CloseHeight = 135f;
+        internal const float CraftHeight = 216f;
+
+        internal static void LayoutCraftActions(Button close, Button craft, float centerY,
+            float scale = 1f, float inset = 0f)
+        {
+            // The skull shifts the center of the green surface below the frame midpoint.
+            float labelY = centerY - 14f;
+            Place(close, 0f, .5f, CloseHeight, labelY);
+            Place(craft, .5f, 1f, CraftHeight, centerY);
+
+            void Place(Button action, float left, float right, float height, float y)
+            {
+                var rect = (RectTransform)action.transform;
+                rect.anchorMin = new Vector2(left, 0f);
+                rect.anchorMax = new Vector2(right, 0f);
+                rect.pivot = Vector2.one * .5f;
+                rect.sizeDelta = new Vector2((-inset - 14f) / scale, height / scale);
+                float offset = (inset - 14f) * .5f;
+                rect.anchoredPosition = new Vector2(left == 0 ? offset : -offset, y) / scale;
+
+                var caption = action.GetComponentInChildren<TMP_Text>(true);
+                caption.rectTransform.SetParent(rect, false);
+                caption.rectTransform.localScale = Vector3.one;
+                caption.rectTransform.pivot = Vector2.one * .5f;
+                Stretch(caption.rectTransform);
+                caption.rectTransform.anchoredPosition = Vector2.up * ((labelY - y) / scale);
+                caption.margin = Vector4.zero;
+                caption.alignment = TextAlignmentOptions.Center;
+                caption.enableAutoSizing = false;
+                caption.fontSize = 68f / scale;
+                caption.fontMaterial.EnableKeyword("OUTLINE_ON");
+                OutlineProgress(caption);
+            }
+        }
+
         internal static void CloseBar(Transform parent, Sprite sprite, TMP_FontAsset font,
             UnityEngine.Events.UnityAction close, float y, float margin = 0f, float height = 108f)
         {
-            var face = Picture(parent, "Close menu", sprite, new Vector2(-margin * 2f, height));
+            var rect = MenuButton(parent, sprite, font, "CLOSE", close, height).image.rectTransform;
+            rect.name = "Close menu";
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.right;
+            rect.sizeDelta = new Vector2(-margin * 2f, height);
+            rect.anchoredPosition = new Vector2(0, y);
+        }
+
+        internal static Button MenuButton(Transform parent, Sprite sprite, TMP_FontAsset font,
+            string title, UnityEngine.Events.UnityAction action, float height)
+        {
+            var face = Picture(parent, title, sprite, new Vector2(0, height));
             face.type = Image.Type.Sliced;
             face.preserveAspect = false;
             face.raycastTarget = true;
             var rect = face.rectTransform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.right;
-            rect.anchoredPosition = new Vector2(0, y);
             var button = face.gameObject.AddComponent<Button>();
             button.targetGraphic = face;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.onClick.AddListener(close);
+            button.onClick.AddListener(action);
             face.gameObject.AddComponent<Brototo.Gameplay.ButtonPressBounce>();
-            var label = Label(rect, font, "CLOSE", height * .42f, default, default);
+            var label = Label(rect, font, title, height * .42f, default, default);
             Stretch(label.rectTransform);
+            return button;
         }
 
         internal static Button StoneButton(Transform parent, GameObject prefab, string name,

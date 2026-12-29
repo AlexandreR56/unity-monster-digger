@@ -875,7 +875,7 @@ namespace MonsterDigger.Editor
             var power = Stat(lower, font, "Power", PowerSword, .178f, 32, new Color(1f, .58f, .32f));
             var speed = Stat(lower, font, "Speed", Picto("Arrow_Next"), .5f, 22, new Color(.55f, .88f, 1f), true);
             var health = Stat(lower, font, "Health", Picto("Heart"), .822f, 70, new Color(.67f, 1f, .37f));
-            var revive = LabelButton(lower, "REVIVE", "Green", new Vector2(.5f, .129f), new Vector2(790, 160), 61);
+            var revive = LabelButton(lower, "CRAFT", "Green", new Vector2(.5f, .129f), new Vector2(790, 160), 61);
             revive.interactable = false;
             revive.transition = Selectable.Transition.None;
             foreach (var image in revive.GetComponentsInChildren<Image>(true))
@@ -888,7 +888,6 @@ namespace MonsterDigger.Editor
             var reviveLabel = revive.GetComponentInChildren<TMP_Text>();
             reviveLabel.rectTransform.anchoredPosition = new Vector2(28f, 0f);
             reviveLabel.rectTransform.sizeDelta = new Vector2(470f, 88f);
-            Icon(revive.transform, "Revive lightning", Item("Energy"), new Vector2(-254f, 0f), Vector2.one * 91f);
             var reviveFace = revive.gameObject.AddComponent<CanvasGroup>();
 
             var world = Stretch(NewRect(root, "Table targets"));

@@ -980,6 +980,8 @@ namespace MonsterDigger.Creatures
             enemy.FirstStrike = null;
             exploration.Analytics?.Track("combat_end", ("enemy", enemy.Setup.id), ("boss", enemy.Setup.boss ? 1 : 0),
                 ("result", result), ("duration_s", seconds));
+            if (enemy.Setup.boss)
+                exploration.OfferActionInterstitial("boss_end");
         }
 
         private void RecordFight(Enemy enemy)

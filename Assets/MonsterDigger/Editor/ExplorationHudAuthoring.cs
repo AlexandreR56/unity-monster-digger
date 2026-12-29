@@ -226,6 +226,7 @@ namespace MonsterDigger.Editor
                     ("hand", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Brototo/Gameplay/Art/DailyRewardHand.png")),
                     ("inventoryCell", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/Creatures/PolishUI/InventoryCell.png")),
                     ("bagCell", Stone("Components/Frame/frame_basicframe_square03_White.png")),
+                    ("craftSprite", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/MonsterDigger/Art/Creatures/PolishUI/ReviveFace.png")),
                     ("modal", modal.gameObject), ("gold", gold), ("bag", bag), ("bones", bones), ("skulls", skulls),
                     ("rareSkulls", rareSkulls),
                     ("sound", sound), ("music", music), ("footer", footer)

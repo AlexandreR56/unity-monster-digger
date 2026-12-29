@@ -139,14 +139,22 @@ Tenjin conserve son contrôle du consentement avant connexion.
 Les appels plein écran passent par `AdsManager` sur mobile. Le suivi MAX
 conserve la pause, les échecs et les confirmations tardives. Les récompenses
 restent volontaires. Les bannières conservent leur réglage désactivé.
-Le début de l’escorte après REVIVE au laboratoire et chaque traversée à pied
+Le début de l’escorte après CRAFT au laboratoire et chaque traversée à pied
 d’un pont, dans les deux sens, peuvent déclencher un interstitiel. Le pont
 du cimetière et les quatre ponts de boss utilisent les mêmes règles. Il faut
 atteindre les deux extrémités du tablier. Les demi-tours à mi-chemin et les
 téléportations sont exclus. Les anciens reçus de passage restent lisibles.
 La fermeture d’une publicité plein écran, vidéo récompensée comprise, relance
-le délai commun enregistré dans la sauvegarde. Un interstitiel exige plus de
-60 secondes écoulées. Une tentative échouée laisse le délai en cours.
+le délai commun enregistré dans la sauvegarde. Les ponts et CRAFT exigent
+plus de 60 secondes écoulées.
+
+Après **180 secondes** sans publicité plein écran, la fin d’une fouille ou
+d’un combat de boss peut déclencher un interstitiel. Avant la première pub,
+ces 180 secondes se comptent depuis le début de la session. La fouille doit
+atteindre 100 % et la vidéo récompensée déjà choisie pour LEGENDARY a priorité.
+Le combat compte dès le premier coup porté ou reçu par le boss et se termine
+par une victoire, une défaite ou une retraite. Une tentative publicitaire
+échouée laisse le délai en cours.
 Les délais propres à EverMaker restent prioritaires.
 Le site développeur attendu dans Google Play Console est https://evmkapps.com.
 ByteBrew conserve sa configuration locale indépendante.

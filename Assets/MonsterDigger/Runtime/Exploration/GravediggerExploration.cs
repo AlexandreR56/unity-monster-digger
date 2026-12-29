@@ -156,12 +156,18 @@ namespace MonsterDigger.Exploration
                 mask |= 1 << (int)site.Anatomy.Slot;
             }
 
+            return CountSlots(mask);
+        }
+
+        private static int CountSlots(int mask)
+        {
             int count = 0;
             for (; mask != 0; mask &= mask - 1)
                 count++;
             return count;
         }
         internal Vector3? GateGuide { get; set; }
+        internal float? LabGuideStartedAt { get; set; }
         private readonly List<BodyPartDefinition> promoted = new();
         private BodyPartDefinition[] baseParts;
         private const int StarterGuarantee = 6;
@@ -232,6 +238,16 @@ namespace MonsterDigger.Exploration
         internal bool TrySaveArmy() => SaveSnapshot(inventory.Draft);
         private long lastFullscreenAdUtc;
         internal bool CanShowInterstitial => DateTime.UtcNow.Ticks - lastFullscreenAdUtc > TimeSpan.TicksPerMinute;
+
+        internal void OfferActionInterstitial(string location)
+        {
+            double elapsedSeconds = lastFullscreenAdUtc == 0
+                ? Time.unscaledTimeAsDouble
+                : (DateTime.UtcNow.Ticks - lastFullscreenAdUtc) / (double)TimeSpan.TicksPerSecond;
+            if (elapsedSeconds >= 180 && TryGetComponent<LaboratoryController>(out var controller))
+                controller.OfferInterstitial(location);
+        }
+
         internal void FullscreenAdClosed()
         {
             lastFullscreenAdUtc = DateTime.UtcNow.Ticks;
@@ -579,6 +595,7 @@ namespace MonsterDigger.Exploration
         internal ExcavationSite PresentedPart => revealedReward != null && revealedReward.ShowingAnatomy
             ? revealedReward : Time.time < pickupUntil ? lastCombatPickup : null;
         internal bool GuideFirstDelivery => !suspended && monsters.Count == 0 && (BagFull || CompleteSet);
+        internal int DistinctPartCount => CountSlots(AvailableSlots());
         internal bool CompleteSet => AvailableSlots() == 63;
         private int AvailableSlots()
         {
@@ -1165,6 +1182,9 @@ namespace MonsterDigger.Exploration
                 PresentReward(completed);
                 Commit();
                 Analytics?.Track("dig_complete");
+                // A video selected before digging takes priority when the part is revealed.
+                if (completed != legendaryDig || !watchAfterLegendaryDig)
+                    OfferActionInterstitial("dig_complete");
             }
         }
 
@@ -1554,6 +1574,7 @@ namespace MonsterDigger.Exploration
             mapDiscoveries.Clear();
             gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = false;
             GateGuide = null;
+            LabGuideStartedAt = null;
             for (int i = activeSites.Count - 1; i >= 0; i--)
             {
                 if (!activeSites[i].IsCombatDrop)

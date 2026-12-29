@@ -51,7 +51,7 @@ namespace MonsterDigger.Exploration
         private ButtonPressBounce bagPulse;
         private Vector3 bagScale;
         [SerializeField] private Sprite inventoryCell, trash;
-        [SerializeField] private Sprite bagCell;
+        [SerializeField] private Sprite bagCell, craftSprite;
         [SerializeField] private Sprite hand, video, skull;
         private Image mapHand;
         private BagView bagView;
@@ -186,7 +186,7 @@ namespace MonsterDigger.Exploration
                 close.onClick.AddListener(Close);
             for (int i = 0; i < pages.Length; i++)
             {
-                if (shortcuts[i] == mapButton) continue;
+                if (i == 0 || shortcuts[i] == mapButton) continue;
                 var panel = (RectTransform)pages[i].transform;
                 float scale = panel.localScale.y;
                 WorldMapUi.CloseBar(panel, rewardedRecovery.image.sprite, gold.font, Close,
@@ -228,6 +228,7 @@ namespace MonsterDigger.Exploration
         internal FieldMap Compass => compass;
         internal Sprite AdIcon => video;
         internal Sprite BagFrame => bagCell;
+        internal Sprite CloseSprite => rewardedRecovery.image.sprite;
         internal RectTransform Wallet => (RectTransform)gold.transform.parent.parent;
 
         private void Start()
@@ -390,7 +391,8 @@ namespace MonsterDigger.Exploration
 
         private void UpdateGroundGuide()
         {
-            bool guide = (exploration.GuideFirstDelivery || exploration.GateGuide.HasValue) &&
+            float? labGuide = exploration.LabGuideStartedAt;
+            bool guide = (labGuide.HasValue || exploration.GuideFirstDelivery || exploration.GateGuide.HasValue) &&
                 !exploration.Suspended && !modal.activeSelf && mapView?.IsShowing != true && pause.CanOpenMenu;
             if (!guide)
             {
@@ -404,12 +406,14 @@ namespace MonsterDigger.Exploration
                 groundArrow = new GameObject("Ground direction").AddComponent<SpriteRenderer>();
                 groundArrow.transform.SetParent(exploration.transform, false);
                 groundArrow.sprite = laboratoryDirection.sprite;
-                groundArrow.color = new Color(1f, 1f, 1f, .4f);
+                groundArrow.color = new Color(1f, 1f, 1f, .7f);
                 groundArrow.sortingOrder = 4;
             }
 
             Vector3 feet = exploration.PlayerPosition;
-            Vector3 delta = (exploration.GateGuide ?? exploration.LaboratoryEntrance) - feet;
+            Vector3 target = labGuide.HasValue ? exploration.LaboratoryEntrance :
+                exploration.GateGuide ?? exploration.LaboratoryEntrance;
+            Vector3 delta = target - feet;
             delta.y = 0;
             float distance = delta.magnitude;
             const float clearance = 1.18f;
@@ -419,7 +423,13 @@ namespace MonsterDigger.Exploration
             // Keep the tail clear of the player. Only the tip advances as the arrow pulses.
             Vector3 direction = delta / distance;
             float pulse = Mathf.Pow(.5f + .5f * Mathf.Sin(Time.time * 5.2f), 4f);
-            float length = Mathf.Min(distance - clearance, .80f + .18f * pulse);
+            float length = .80f + .18f * pulse;
+            if (labGuide.HasValue && Time.time - labGuide.Value < .48f)
+            {
+                float t = Mathf.Clamp01((Time.time - labGuide.Value) / .48f);
+                length += .54f * Mathf.Sin(3f * Mathf.PI * t) * (1f - t) * (1f - t);
+            }
+            length = Mathf.Min(distance - clearance, length);
             Vector3 center = feet + Vector3.up * .055f + direction * (clearance + length * .5f);
             var arrow = groundArrow.transform;
             arrow.SetPositionAndRotation(center, Quaternion.LookRotation(-Vector3.up, Vector3.Cross(direction, Vector3.up)));
@@ -530,8 +540,9 @@ namespace MonsterDigger.Exploration
             if (page == 0)
             {
                 bagView ??= new BagView(exploration, (RectTransform)pages[0].transform, bagCell,
-                    payRecovery.image.sprite, trash, gold.font);
-                bagView.Open();
+                    payRecovery.image.sprite, trash, gold.font, CloseSprite, craftSprite,
+                    Close, ShowLab);
+                bagView.Open(sector != null && sector.Laboratory != null && sector.Laboratory.CanPreviewLab);
             }
             else if (page == 1)
             {
@@ -542,6 +553,14 @@ namespace MonsterDigger.Exploration
             closingMenu = false;
             menuZoom = new MenuZoom((RectTransform)pages[page].transform, (RectTransform)shortcuts[page].transform);
             SetMenuProgress(0f);
+        }
+
+        private void ShowLab()
+        {
+            var lab = sector.Laboratory;
+            if (closingMenu || lab == null || !lab.CanPreviewLab || exploration.DistinctPartCount == 0) return;
+            HideMenu();
+            lab.PreviewLab("bag");
         }
 
         private void SetMenuProgress(float progress)

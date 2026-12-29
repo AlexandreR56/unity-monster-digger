@@ -158,6 +158,7 @@ namespace MonsterDigger.Creatures
         internal Renderer LaboratoryRoof => canopy.Roof;
         internal ArmySector Sector => sector;
         internal LaboratoryAssemblyUI AssemblyUI => assemblyUI;
+        internal ExplorationHud Hud => explorationHud.GetComponent<ExplorationHud>();
         internal PlayerMovement ExplorationMotor => player;
         internal PlayerCameraFollow ExplorationFollow => follow;
 
@@ -313,8 +314,10 @@ namespace MonsterDigger.Creatures
                 table.SetLighting(blend);
                 if (elapsed >= 2.85f)
                 {
-                    exploration.LearnMapPoint("tutorial/complete-set");
+                    if (exploration.CompleteSet)
+                        exploration.LearnMapPoint("tutorial/complete-set");
                     ResumeExploration();
+                    exploration.LabGuideStartedAt = Time.time;
                     armed = true;
                 }
                 return;
@@ -365,8 +368,12 @@ namespace MonsterDigger.Creatures
                 }
                 if (gate != null && TickGateDelay(dt))
                     return;
-                if (exploration.GateGuide.HasValue && !sector.IsSafe(player.transform.position))
+                if ((exploration.GateGuide.HasValue || exploration.LabGuideStartedAt.HasValue) &&
+                    !sector.IsSafe(player.transform.position))
+                {
                     exploration.GateGuide = null;
+                    exploration.LabGuideStartedAt = null;
+                }
             }
 
             switch (mode)
@@ -374,19 +381,9 @@ namespace MonsterDigger.Creatures
                 case Mode.Exploration:
                     if (!exploration.GateOpened && !exploration.Suspended && !exploration.IsDigging &&
                         exploration.CompleteSet && !exploration.KnowsMapPoint("tutorial/complete-set") &&
-                        pause.CanOpenMenu && follow.enabled && sector.IsSafe(player.transform.position))
+                        pause.CanOpenMenu && CanPreviewLab)
                     {
-                        player.SetInputSuppressed(true);
-                        exploration.SuspendForLaboratory(true);
-                        overhead = (view.transform.position, view.transform.rotation, view.fieldOfView);
-                        arrivalPosition = player.transform.position;
-                        follow.enabled = false;
-                        explorationEffects.enabled = false;
-                        canopy.SetAssemblyOpen(true);
-                        explorationHud.SetActive(false);
-                        table.gameObject.SetActive(true);
-                        mode = Mode.Preview;
-                        elapsed = 0;
+                        PreviewLab("tutorial");
                         break;
                     }
                     Vector3 offset = player.transform.position - entrance.position;
@@ -409,6 +406,7 @@ namespace MonsterDigger.Creatures
                     {
                         player.SetInputSuppressed(true);
                         exploration.SuspendForLaboratory(true);
+                        exploration.LabGuideStartedAt = null;
                         exploration.DepositAtLaboratory();
                         mode = Mode.Settling;
                     }
@@ -645,19 +643,36 @@ namespace MonsterDigger.Creatures
             if (territoryStreaming?.SwampSurface != null) BindSwamp(true);
         }
 
+        internal bool CanPreviewLab => CanOpenWorldMap && follow.enabled && !InCombat &&
+            sector.IsSafe(player.transform.position);
 
-        private void BeginApproach()
+        internal void PreviewLab(string source)
+        {
+            exploration.Analytics?.Track("lab_preview", ("source", source), ("parts", exploration.DistinctPartCount));
+            player.SetInputSuppressed(true);
+            exploration.SuspendForLaboratory(true);
+            FocusLaboratory();
+            mode = Mode.Preview;
+            elapsed = 0;
+        }
+
+        private void FocusLaboratory()
         {
             overhead = (view.transform.position, view.transform.rotation, view.fieldOfView);
             arrivalPosition = player.transform.position;
-            Vector3 right = assemblyView.transform.parent.right;
-            float side = Vector3.Dot(arrivalPosition - table.transform.position, right) < 0 ? -1f : 1f;
-            sidePosition = arrivalPosition + right * (side * 1.66f);
             follow.enabled = false;
             explorationEffects.enabled = false;
             canopy.SetAssemblyOpen(true);
             explorationHud.SetActive(false);
             table.gameObject.SetActive(true);
+        }
+
+        private void BeginApproach()
+        {
+            FocusLaboratory();
+            Vector3 right = assemblyView.transform.parent.right;
+            float side = Vector3.Dot(arrivalPosition - table.transform.position, right) < 0 ? -1f : 1f;
+            sidePosition = arrivalPosition + right * (side * 1.66f);
             exploration.Analytics?.Screen("laboratory");
             assemblyUI.Show(view);
             elapsed = 0f;

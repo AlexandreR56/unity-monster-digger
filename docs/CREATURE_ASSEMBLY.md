@@ -9,7 +9,7 @@ en pixels de cette caméra. Au premier montage, la main guide le joueur dans
 l’ordre **tête → torse → bras → jambe**. Elle saute les catégories déjà
 montées ou sans pièce disponible et privilégie une jambe après le premier
 bras. Elle indique l’onglet, la flèche précédente ou suivante si nécessaire,
-puis une carte utilisable. Dès que la recette est valide, elle désigne REVIVE.
+puis une carte utilisable. Dès que la recette est valide, elle désigne CRAFT.
 Le torse et trois autres pièces suffisent.
 Le récapitulatif montre uniquement l’icône de puissance et le total des pièces.
 La majorité anatomique détermine toujours le pouvoir en combat.
@@ -190,7 +190,7 @@ caméra ont ensuite passé la recette.
 
 La [référence portrait](../art-source/environments/laboratory/framing/assembly.png)
 place la table dans l’axe de la caméra, encadrée par les bobines et les
-équipements. Les onglets, pièces, indicateurs et le bouton REVIVE occupent le bas.
+équipements. Les onglets, pièces, indicateurs et le bouton CRAFT occupent le bas.
 Le modèle réel sur la table reste la prévisualisation principale. L’interface
 reprend les prefabs et sprites **Layer Lab GUI-TheStone** déjà utilisés par
 `Main`. Les quatre onglets servent les six slots anatomiques. Les bras et les
@@ -224,7 +224,7 @@ remplacement à proximité d’un slot occupé.
   l’identifiant stable du site. Le dépôt et les réservations sont écrits
   dans le même snapshot. Les quantités disponibles excluent le brouillon.
   La puissance et le pouvoir s’actualisent pendant le montage.
-- Le bouton REVIVE s’illumine et devient utilisable lorsqu’une composition
+- Le bouton CRAFT s’illumine et devient utilisable lorsqu’une composition
   contient un torse et quatre pièces au minimum.
 
 Les réglages se trouvent sur **GameManager > Laboratory Controller** et au
@@ -266,15 +266,16 @@ Blender, centrées sur la silhouette principale puis importées en
 sprites de 256 px. Les cartes reprennent le fond du sac et une bordure de
 rareté. Sur les cartes des jambes, la pièce en couleur est du même côté
 que sa cible sur la table. La silhouette gris clair en miroir indique
-l’autre jambe. Le bouton vert porte le libellé REVIVE à contour noir entre
-deux éclairs. L’état du torse est montré sur la table.
+l’autre jambe. Le bouton vert à tête de mort porte le libellé CRAFT à contour noir. L’état du torse est montré sur la table.
 
 `LaboratoryAssemblyUI.Layout()` applique à l’ouverture initiale les réglages
 du HUD ajustés en Play Mode. Le bandeau s’ancre de (0, 0) à (1, 0,375)
-dans la zone sûre et déborde en bas pour prolonger le décor. Le bouton
-REVIVE mesure 744 × 174,8 unités et se place 112 unités au-dessus de son
-ancre. En haut à droite de la zone sûre, le bouton de fermeture mesure
-180 × 180 unités, avec une croix de 104,4 × 104,4 et une marge de 12 unités à droite.
+dans la zone sûre et déborde en bas pour prolonger le décor. Les actions
+du bas reprennent les boutons du sac. **CLOSE** à gauche ferme le laboratoire
+et **CRAFT** à droite lance la réanimation de la composition valide. Le centre
+de CRAFT est à 212 unités du bas du bandeau. Le texte de CLOSE est centré
+à la même hauteur que celui de CRAFT. La croix en haut à droite conserve
+son raccourci de fermeture et sa zone tactile de 180 × 180 unités, avec une croix de 104,4 × 104,4 et une marge de 12 unités à droite.
 
 À chaque pose, remplacement ou retrait, le laboratoire recalcule les
 quantités disponibles et revient à la première page de l’onglet actif.
@@ -285,7 +286,7 @@ Sous les quatre onglets de 170 × 170, chaque page affiche jusqu’à huit
 pièces sur deux rangées de quatre, de gauche à droite. Les deux rangées
 acceptent le toucher et le glisser-déposer. Les flèches se centrent entre
 les rangées et conservent une zone tactile de 114 × 114 dans la zone sûre.
-Les cartes s’adaptent à la hauteur disponible au-dessus de REVIVE, même
+Les cartes s’adaptent à la hauteur disponible au-dessus de CRAFT, même
 au maximum de sa pulsation.
 
 Pendant le montage, la puissance s’affiche sur un fond noir à 50 % d’opacité.
@@ -305,7 +306,7 @@ bras asymétriques. Ces tests précèdent la finition V2. Les 60 FPS restent
 La vidéo Gameplay Recorder et le comparatif avec la référence se trouvent
 dans `Temp-agent/LabRefonte`. La prise Play Mode couvre l’entrée, le choix
 des catégories, l’assemblage hybride, le remplacement de la jambe droite,
-l’éclairage du bouton REVIVE et le retour à l’exploration. Les événements
+l’éclairage du bouton CRAFT et le retour à l’exploration. Les événements
 de glisser-déposer ont été exécutés par le scénario de contrôle.
 
 La vérification Play Mode en 540 × 960 a utilisé une sauvegarde de test
@@ -321,7 +322,7 @@ six pièces restent à vérifier sur téléphone. La capture se trouve dans
 ## Réanimation et retour de la créature
 
 - Le brouillon réserve les pièces par identité. Avec un torse et quatre pièces
-  au minimum, REVIVE valide la composition, consomme les réservations et
+  au minimum, CRAFT valide la composition, consomme les réservations et
   ajoute la créature au schéma 3 du même snapshot Brototo avant les effets.
   La lecture accepte les sauvegardes des schémas 1 et 2.
 - Le piédestal et la commande d’écran partagent la même validation. Le
