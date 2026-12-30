@@ -175,21 +175,21 @@ namespace MonsterDigger.Editor
                 new Rect(-22,152,17,15),new Rect(7,152,9,10)};
             area.encounters=new[]
             {
-                Mummy("scout",0,137,28,4,Arrival.Buried,0,14),
-                Mummy("digger",-11,147,40,5,Arrival.Resting,1,18),
-                Mummy("sentry",1,153,55,7,Arrival.Patrol,3,22),
-                Mummy("keeper",-12,156,62,7,Arrival.Dormant,2,24),
-                Mummy("watch",10,159,56,6,Arrival.Buried,4,22),
-                Mummy("warden",15,164,68,8,Arrival.Standing,5,28),
-                Mummy("priest",-3,164,76,8,Arrival.Patrol,1,30),
-                Mummy("setek",0,175,185,13,Arrival.Standing,0,72,true)
+                Mummy("scout",0,137,125,6,Arrival.Buried,0,14),
+                Mummy("digger",-11,147,135,7,Arrival.Resting,1,18),
+                Mummy("sentry",1,153,145,7,Arrival.Patrol,3,22),
+                Mummy("keeper",-12,156,160,8,Arrival.Dormant,2,24),
+                Mummy("watch",10,159,150,8,Arrival.Buried,4,22),
+                Mummy("warden",15,164,175,9,Arrival.Standing,5,28),
+                Mummy("priest",-3,164,185,9,Arrival.Patrol,1,30),
+                Mummy("setek",0,175,460,11,Arrival.Standing,0,72,true)
             };
             ArmySector.Encounter Mummy(string id,float x,float z,int hp,int damage,Arrival arrival,int reward,int gold,bool boss=false) =>
                 new()
                 {
                     id="khepra-"+id, position=new(x*1.2f,0,z), parts=boss?setek:mummy,
                     health=hp, damage=damage, speed=boss?2.15f:1.9f, awareness=boss?6.6f:5.3f,
-                    leash=boss?7:8, attackInterval=boss?1.95f:1.45f, scale=boss?1.7f:1.05f,
+                    leash=boss?7:8, attackInterval=boss?1.8f:1.45f, scale=boss?1.7f:1.05f,
                     reward=(AnatomicalSlot)reward, boss=boss, arrival=arrival, slowEmergence=arrival==Arrival.Buried,
                     patrolOffset=new Vector2(1.6f,1.3f), victoryGold=gold, attackWindup=boss?.68f:0,
                     arena=boss?new Rect(-5.4f,168,10.8f,12):default

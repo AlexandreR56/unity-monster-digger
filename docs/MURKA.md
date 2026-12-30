@@ -50,7 +50,7 @@ et son point d’arrivée. La sauvegarde de schéma 7 accepte l’indication
 facultative de résidence dans le marais. Une ancienne sauvegarde conserve
 son comportement. Frankenstein garde la ruine du nord. Sur une nouvelle partie, il faut vaincre Frankenstein pour découvrir la porte et entrer en Égypte. Les anciennes découvertes restent valides. Trois patrouilleurs de sa famille gardent les berges et le gué.
 
-Le chargement de Murka instancie les six pièces de Frankenstein via ArmyCombat. Le déchargement retire le groupe murka-. Le boss de 145 PV de base combat autour de (-2,4 m, 113,8 m), avec une anticipation de 0,74 s, un rayon de détection de 6,2 m et une poursuite limitée à 7 m. La victoire compte sur la carte et donne la tête et 58 pièces via les reçus `encounter/murka-frankenstein` et `victory/murka-frankenstein`. Le portrait provient de la tête du catalogue.
+Le chargement de Murka instancie les six pièces de Frankenstein via ArmyCombat. Le déchargement retire le groupe murka-. Le boss de 290 PV, recommandé à 55 de puissance, combat autour de (-2,4 m, 113,8 m), avec une anticipation de 0,74 s, un rayon de détection de 6,2 m et une poursuite limitée à 7 m. La victoire compte sur la carte et donne la tête et 58 pièces via les reçus `encounter/murka-frankenstein` et `victory/murka-frankenstein`. Le portrait provient de la tête du catalogue.
 
 Le mélange des couches de sol utilise des poids bornés. Les six nappes vertes utilisent la variante _MARSH avec ondulations et bulles intermittentes. La hauteur des éclaboussures est réglée à 32 % dans Murka.
 
@@ -97,3 +97,5 @@ supplémentaire. Une ancienne sauvegarde qui connaissait déjà cette porte
 conserve son accès. Les tombes Marsh light et East shore sont placées
 respectivement en (−13,3 m, 104,7 m) et (18,65 m, 103,7 m) pour dégager
 les indications de puissance devant le couvercle.
+
+Dans l’eau du marais, le soin automatique est suspendu et les coups de pelle sont espacés de 3 secondes au lieu de 2.

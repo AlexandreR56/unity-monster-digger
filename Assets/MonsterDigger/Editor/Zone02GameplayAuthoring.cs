@@ -162,19 +162,19 @@ namespace MonsterDigger.Editor
             var encounters = data.FindProperty("encounters");
             encounters.arraySize = 6;
             WriteEncounter(encounters.GetArrayElementAtIndex(0), "first-skeleton", new Vector3(-2.2f, 0f, 27.1f),
-                Parts("Skeleton"), 16, 3, 1.62f, 4f, 6f, 1.52f, 1f, AnatomicalSlot.Head, ArmySector.Arrival.Buried);
+                Parts("Skeleton"), 45, 3, 1.62f, 4f, 6f, 1.52f, 1f, AnatomicalSlot.Head, ArmySector.Arrival.Buried);
             WriteEncounter(encounters.GetArrayElementAtIndex(1), "wild-skeleton", new Vector3(11.25f, 0f, 39.1f),
-                Parts("Skeleton"), 26, 4, 1.75f, 4.1f, 7f, 1.35f, 1f, AnatomicalSlot.LeftArm, ArmySector.Arrival.Patrol);
+                Parts("Skeleton"), 55, 4, 1.75f, 4.1f, 7f, 1.48f, 1f, AnatomicalSlot.LeftArm, ArmySector.Arrival.Patrol);
             WriteEncounter(encounters.GetArrayElementAtIndex(2), "corrupted-frankenstein", new Vector3(-10.2f, 0f, 36.3f),
-                Parts("Skeleton"), 34, 6, 1.54f, 3.5f, 7f, 1.46f, 1.08f, AnatomicalSlot.Torso, ArmySector.Arrival.Dormant);
+                Parts("Skeleton"), 60, 4, 1.54f, 3.5f, 7f, 1.58f, 1.08f, AnatomicalSlot.Torso, ArmySector.Arrival.Dormant);
             WriteEncounter(encounters.GetArrayElementAtIndex(3), "grave-hybrid", new Vector3(-10.4f, 0f, 51.3f),
-                Parts("VioletSkeletonWarrior"), 55, 9, 1.56f, 4.6f, 9f, 1.26f, 1.08f, AnatomicalSlot.LeftArm,
+                Parts("VioletSkeletonWarrior"), 75, 5, 1.56f, 4.6f, 9f, 1.46f, 1.08f, AnatomicalSlot.LeftArm,
                 ArmySector.Arrival.Resting);
             var boss = Parts("Skeleton");
             WriteEncounter(encounters.GetArrayElementAtIndex(4), "skeleton-king", BossPosition, boss,
-                168, 19, 1.43f, 4.8f, 9f, 1.65f, 1.58f, AnatomicalSlot.Torso, ArmySector.Arrival.Standing, true);
+                180, 6, 1.43f, 4.8f, 9f, 1.95f, 1.58f, AnatomicalSlot.Torso, ArmySector.Arrival.Standing, true);
             WriteEncounter(encounters.GetArrayElementAtIndex(5), GuardId, new Vector3(14.25f, 0f, 42.35f),
-                Parts("SkeletonPirate"), 36, 5, 1.83f, 5.1f, 8f, 1.44f, 1f, AnatomicalSlot.RightArm, ArmySector.Arrival.Standing);
+                Parts("SkeletonPirate"), 62, 4, 1.83f, 5.1f, 8f, 1.68f, 1f, AnatomicalSlot.RightArm, ArmySector.Arrival.Standing);
             ConfigureEncounterStaging(encounters);
 
             var digs = data.FindProperty("digs");

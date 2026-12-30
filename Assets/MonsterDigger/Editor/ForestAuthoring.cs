@@ -155,16 +155,16 @@ namespace MonsterDigger.Editor
             }
             cfg.ApplyModifiedPropertiesWithoutUndo();
             area.encounters=new[] {
-                Wolf("scout",new(-2,13),43,6,0,ArmySector.Arrival.Patrol),
-                Wolf("cabin",new(-24,34),64,8,1,ArmySector.Arrival.Resting),
-                Wolf("ford",new(-25,68),71,8,2,ArmySector.Arrival.Patrol),
-                Wolf("camp",new(24,38),68,8,3,ArmySector.Arrival.Dormant),
-                Wolf("trail",new(9,60),76,9,4,ArmySector.Arrival.Patrol),
-                Wolf("warden",new(30,61),88,9,5,ArmySector.Arrival.Patrol),
-                Wolf("lookout",new(-6,82),90,10,1,ArmySector.Arrival.Standing),
-                Wolf("ridge",new(33,65),72,8,2,ArmySector.Arrival.Standing),
-                Wolf("ravine",new(-19,43),59,7,3,ArmySector.Arrival.Patrol),
-                Wolf("varko",new(2,91),208,14,0,ArmySector.Arrival.Standing,true)
+                Wolf("scout",new(-2,13),190,8,0,ArmySector.Arrival.Patrol),
+                Wolf("cabin",new(-24,34),210,9,1,ArmySector.Arrival.Resting),
+                Wolf("ford",new(-25,68),225,9,2,ArmySector.Arrival.Patrol),
+                Wolf("camp",new(24,38),215,9,3,ArmySector.Arrival.Dormant),
+                Wolf("trail",new(9,60),240,10,4,ArmySector.Arrival.Patrol),
+                Wolf("warden",new(30,61),265,11,5,ArmySector.Arrival.Patrol),
+                Wolf("lookout",new(-6,82),280,12,1,ArmySector.Arrival.Standing),
+                Wolf("ridge",new(33,65),230,10,2,ArmySector.Arrival.Standing),
+                Wolf("ravine",new(-19,43),205,9,3,ArmySector.Arrival.Patrol),
+                Wolf("varko",new(2,91),700,14,0,ArmySector.Arrival.Standing,true)
             };
             // Combat also checks the soil at patrol endpoints and companion attack slots.
             area.excavationAreas=Digs.Select(p=>new Rect(anchor.x+p.x-3,anchor.z+p.y-3,6,6))
@@ -257,7 +257,7 @@ namespace MonsterDigger.Editor
             ArmySector.Encounter Wolf(string id,Vector2 point,int hp,int damage,int slot,ArmySector.Arrival arrival,bool boss=false)=>new()
             {
                 id="sylva-"+id, parts=parts, position=At(point,anchor), health=hp, damage=damage,
-                speed=boss?2.45f:2.2f, awareness=boss?6.7f:5.4f, leash=boss?8f:7f, attackInterval=boss?1.95f:1.55f,
+                speed=boss?2.45f:2.2f, awareness=boss?6.7f:5.4f, leash=boss?8f:7f, attackInterval=boss?1.65f:1.45f,
                 scale=boss?1.68f:1.05f, reward=(AnatomicalSlot)slot, boss=boss, arrival=arrival,
                 patrolOffset=new Vector2(1.7f,1.35f), victoryGold=boss?82:22, attackWindup=boss?.72f:0f,
                 arena=boss?new Rect(anchor.x-6,anchor.z+83,16,16):default

@@ -198,8 +198,8 @@ namespace MonsterDigger.Editor
             ArmySector.Encounter Foe(int n,string id,int x,int z,int slot,bool guard=false,bool boss=false)=>new()
             {
                 id="ignis-"+id, parts=boss?devil:guard?heavy:ash, position=At(n,x,z),
-                health=boss?224:guard?86:56, damage=boss?15:guard?11:7, speed=guard?2f:2.55f,
-                awareness=boss?7:5, leash=boss?9:7, attackInterval=guard?1.95f:1.28f,
+                health=boss?1050:guard?420:290, damage=boss?17:guard?15:10, speed=guard?2f:2.55f,
+                awareness=boss?7:5, leash=boss?9:7, attackInterval=boss?1.75f:guard?1.8f:1.28f,
                 scale=boss?1.78f:guard?1.17f:1.02f, reward=(AnatomicalSlot)slot, boss=boss,
                 rewardOverride=boss?heavy[0]:null, arrival=guard?ArmySector.Arrival.Standing:ArmySector.Arrival.Patrol,
                 patrolOffset=new Vector2(1.7f,1.35f), victoryGold=boss?92:guard?26:20,

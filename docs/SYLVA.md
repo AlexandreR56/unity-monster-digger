@@ -13,7 +13,7 @@ Dans Unity 6000.5.3f1, enregistrer les scènes en cours avant d’utiliser **Too
 - Au sud, l’éclaireur patrouille près de la clairière des premières fouilles. Le grand chêne marque la bifurcation vers la cour du forestier. Le chalet reste fermé.
 - À l’ouest, le reliquaire du chalet demande 40 de puissance cumulée et donne une jambe gauche rare VioletSkeletonWarrior. Le vallon rejoint la mare traversable. La cache secondaire de 35 pièces est liée au gardien du gué.
 - À l’est, le camp et le bois des griffures ouvrent sur les tanières. Deux gardiens protègent le coffre de 115 pièces. Les empreintes convergent vers le rocher à la patte. Des traverses relient le vallon, le chalet et les tanières à l’axe central.
-- Au nord, Varko attend dans la clairière lunaire. Recommandation de 52 de puissance, 208 PV, dégâts de 14, anticipation de 0,72 s, poursuite limitée à 8 m. Le reçu `encounter/sylva-varko` ouvre le portail. La butée visible reste au bout du pont. La récompense de victoire est de 82 pièces, via le service d’économie existant.
+- Au nord, Varko attend dans la clairière lunaire. Recommandation de 115 de puissance, 700 PV, dégâts de 14, anticipation de 0,72 s, poursuite limitée à 8 m. Le reçu `encounter/sylva-varko` ouvre le portail. La butée visible reste au bout du pont. La récompense de victoire est de 82 pièces, via le service d’économie existant.
 - Le seuil de 40 se situe entre celui de Khepra (36) et la puissance de l’équipe de recette de trois compagnons (44). Les valeurs sont des réglages de départ. La durée humaine de 25 à 40 minutes et la difficulté après une campagne complète restent à établir.
 
 ## Manifeste

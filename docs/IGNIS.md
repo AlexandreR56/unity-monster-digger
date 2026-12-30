@@ -5,8 +5,8 @@ Le [cahier des charges du monde 6](ZONE_06_BRIEF.md) est intégré à `Main`. La
 ## Essai dans Main
 
 1. Ouvrir `Assets/MonsterDigger/Scenes/Main.unity`. Avec la victoire sur Varko, traverser la porte nord de Sylva ou choisir Ignis sur la carte. Pour un accès direct dans l’éditeur, cocher **GameManager → Gravedigger Exploration → World Testing → Unlock All Gates**. Ce réglage ouvre aussi la sortie d’Azrak. Le laisser désactivé pour vérifier les verrous.
-2. Chercher le coffre libre à gauche de l’arrivée. Suivre la piste vers le nord et s’arrêter sur la dalle du pont 02. S’éloigner pendant la dépense pour l’interrompre. Revenir finir le paiement et traverser.
-3. Continuer au nord par les ponts 05 et 07 pour atteindre Azrak. Les trajets latéraux mènent aux deux plus gros coffres. Un retour à pied ou par la carte reste possible.
+2. Chercher le coffre libre à gauche de l’arrivée. Suivre la piste vers le nord et traverser les ponts 02 et 05 gratuitement.
+3. S’arrêter sur la dalle du pont 07, interrompre le paiement, puis revenir le finir pour atteindre Azrak. Les trajets latéraux mènent aux deux plus gros coffres. Un retour à pied ou par la carte reste possible.
 4. Rapportées au labo, les pièces du Cendré et du Garde infernal se combinent avec les anciennes familles. Essayer un torse de Garde, des jambes de Cendré et une tête déjà en réserve.
 
 ## Plateaux et récompenses
@@ -26,23 +26,23 @@ Les fouilles du tableau indiquent le tirage local. Chaque fouille conserve son e
 
 ## Ponts et sauvegarde
 
-| Identifiant | Liaison | Coût | Itinéraire |
-|---|---|---:|---|
-| `ignis/bridge-01` | A ↔ B | 10 | Branche ouest |
-| `ignis/bridge-02` | A ↔ C | 10 | Vers Azrak |
-| `ignis/bridge-03` | B ↔ E | 10 | Branche ouest |
-| `ignis/bridge-04` | C ↔ D | 10 | Branche est |
-| `ignis/bridge-05` | C ↔ F | 10 | Vers Azrak |
-| `ignis/bridge-06` | D ↔ G | 10 | Branche est |
-| `ignis/bridge-07` | F ↔ H | 10 | Vers Azrak |
+Les ponts 01 à 06 sont ouverts dès le chargement. Seul le pont 07 entre le
+sanctuaire F et l’arène H compte comme objectif de construction sur la carte.
+Les sept tabliers sont relevés de 3,5 cm au-dessus des sols aux raccords,
+sans déplacer les colliders de marche.
 
-Le trajet direct coûte **30 pièces**. Les sept ponts coûtent **70 pièces**. Les six coffres rapportent 280 pièces au total. L’entrée depuis Sylva et la sortie d’Azrak suivent la logique de porte existante.
+La dalle de paiement est à 4,95 m du centre du pont côté F. Elle mesure 72 %
+de sa taille initiale. À moins de 90 cm du centre de la dalle, le joueur paie
+une pièce toutes les 0,1 s jusqu’à **50 pièces**. La pile représente au maximum
+dix pièces et le chiffre indique le solde exact. Les cinq blocs remontent en
+1,2 s avant le retrait de l’obstacle. Chaque débit utilise une transaction
+`TryPurchaseCoinUpgrade` sur `ignis/bridge-07/50`. Un ancien pont entièrement
+payé à 10 reste ouvert. Une ancienne avance de 1 à 9 pièces est déduite des 50.
 
-Chaque instance du [prefab commun](../Assets/MonsterDigger/Art/Ignis/StoneBridge.prefab) a une dalle côté départ. Seule la position du joueur déclenche un paiement. Le [composant du pont](../Assets/MonsterDigger/Runtime/Exploration/InfernalBridge.cs) enregistre le débit et la progression par un seul appel à `EconomyState.TryPurchaseCoinUpgrade`. Le nombre payé correspond au niveau Brototo moins un, borné de 0 à 10. Les anciens portefeuilles commencent à 0 sans migration.
-
-- À 0, les deux culées sont séparées. La barrière et l’obstacle du NavMesh ferment le passage.
-- Entre 1 et 9, la pile et le chiffre reflètent la transaction enregistrée. Un dépôt est possible toutes les 0,1 s. Les pièces animées du pool et le son de collecte suivent le débit. Ils ne modifient jamais le solde.
-- À 10, les cinq blocs remontent en 1,2 s. Le tablier devient solide à la fin, puis le passage s’ouvre dans les deux sens sans recalcul global du NavMesh. Une reprise à 10 restaure directement le pont ouvert.
+Une flaque par plateau de A à G reprend le matériau animé du lac. Le contact
+enflamme le joueur pendant cinq secondes de jeu, même après avoir quitté la
+flaque. Chaque seconde enlève 2 PV. Le soin est suspendu, les effets ne se
+cumulent pas et un joueur toujours dans la lave reprend feu à la fin du cycle.
 
 La progression de la carte utilise les mêmes identifiants. Le chargement additif conserve Sylva tant qu’Ignis est chargé. Le retour attend la fin des combats et le retour des compagnons. Les petits décors sont activés autour du joueur dans un rayon de 52 m.
 
@@ -53,15 +53,15 @@ La progression de la carte utilise les mêmes identifiants. Le chargement additi
 | Cendré · Ashborn | 3 PV | 16 PV | 4 puissance, 3 PV | 6 vitesse, 3 PV |
 | Garde infernal · InfernalGuard | 5 PV | 24 PV | 7 puissance, 5 PV | 3 vitesse, 5 PV |
 
-Les autres valeurs de base valent 1, avant rareté et équipement. Le tirage des fouilles vise la famille locale dans 80 % des cas. Le reste puise dans les autres familles compatibles. La table du monde 6 donne 46 % commun, 30 % peu commun, 18 % rare, 5,2 % épique et 0,8 % légendaire avant bonus. Les fouilles des mondes 1 à 5 excluent les deux nouvelles familles.
+Les autres valeurs de base valent 1, avant rareté et équipement. Le [bonus de provenance](ARMY_V1.md#difficulté-de-campagne) d’Ignis ajoute 20 de puissance et 56 PV sur six pièces. Le tirage des fouilles vise la famille locale dans 80 % des cas. Le reste puise dans les autres familles compatibles. La table du monde 6 donne 46 % commun, 30 % peu commun, 18 % rare, 5,2 % épique et 0,8 % légendaire avant bonus. Les fouilles des mondes 1 à 5 excluent les deux nouvelles familles.
 
-| Adversaire | PV après multiplicateur | Dégâts configurés | Intervalle | Anticipation | Vitesse |
+| Adversaire | PV | Dégâts configurés | Intervalle | Anticipation | Vitesse |
 |---|---:|---:|---:|---:|---:|
-| Cendré en patrouille | 92 | 7 | 1,28 s | 0 s | 2,55 |
-| Garde posté | 142 | 11 | 1,95 s | 0,26 s | 2 |
-| Azrak | 332 | 15 | 1,95 s | 0,74 s | 2 |
+| Cendré en patrouille | 290 | 10 | 1,28 s | 0 s | 2,55 |
+| Garde posté | 420 | 15 | 1,80 s | 0,26 s | 2 |
+| Azrak | 1 050 | 17 | 1,75 s | 0,74 s | 2 |
 
-Azrak conserve l’onde de choc et les animations du système de boss. Ses six parties servent au combat uniquement. Le reçu `encounter/ignis-azrak` déclenche le passage. La tête légendaire accordée appartient à la famille du Garde. La recommandation de puissance à 52 reste celle du système existant. Une campagne sans aides reste nécessaire pour la calibrer.
+L’onde d’Azrak brûle le joueur touché. Ses six parties servent au combat uniquement. Le reçu `encounter/ignis-azrak` déclenche le passage. La tête légendaire accordée appartient à la famille du Garde. La puissance recommandée est de 160. Une campagne sans aides reste nécessaire pour la calibrer.
 
 ## Production
 
@@ -80,7 +80,7 @@ Le décor réemploie le générateur de falaises de Murka, les grands rochers, l
 
 Le menu **Tools → Monster Digger → Install Ignis** régénère la scène, le prefab, les références de Main et le raccord de Sylva. Il est réservé à la production. Ouvrir Main suffit pour jouer.
 
-## Recette du 30 décembre 2026
+## Recette initiale du 30 décembre 2026 (sept ponts payants)
 
 Les tests ont utilisé Unity 6000.5.3f1 en Play Mode dans **Main** et des sauvegardes isolées. Le point de départ était une partie de test de Sylva au schéma 7 avec le reçu de Varko. L’équipe a été portée à huit compagnons avec cinq hybrides et le sac agrandi. Les parcours ciblés utilisent des repositionnements entre les points de test et des crédits contrôlés. Les traversées utilisent les déplacements du joueur et des compagnons. Le test de la table utilise le stock illimité de l’éditeur.
 

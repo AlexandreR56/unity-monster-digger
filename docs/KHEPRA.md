@@ -31,7 +31,7 @@ Les [sources](../art-source/environments/egypt/) et le brief ont été comparés
 
 ## Progression
 
-Huit rencontres, dont une émergence à l’arrivée. Les six fouilles couvrent les six emplacements de momie. Les deux premières sont garanties, les quatre autres ont une alternative rare du même emplacement à 18 % avant bonus. Le tombeau demande 36 de puissance (trois momies de 12, entre les seuils précédents de 24 et 40). Il donne le bras droit rare du guerrier violet. Deux gardes protègent 105 pièces. Setek a 185 PV, 13 de dégâts, une anticipation supplémentaire de 0,68 s, une cour délimitée et une recommandation de 48. Il donne 72 pièces et une tête épique avec couronne, puissance 4 et santé 9. L’ouverture suit l’écriture du reçu encounter/khepra-setek. Aucun changement de monnaie ni d’équilibrage des autres mondes.
+Huit rencontres, dont une émergence à l’arrivée. Les six fouilles couvrent les six emplacements de momie. Les deux premières sont garanties, les quatre autres ont une alternative rare du même emplacement à 18 % avant bonus. Le tombeau demande 36 de puissance (trois momies de 12, entre les seuils précédents de 24 et 40). Il donne le bras droit rare du guerrier violet. Deux gardes protègent 105 pièces. Setek a 460 PV, 11 de dégâts, une anticipation supplémentaire de 0,68 s, une cour délimitée et une recommandation de 80. Il donne 72 pièces et une tête légendaire avec couronne. L’ouverture suit l’écriture du reçu encounter/khepra-setek.
 
 ## Recette du 15 décembre 2026
 

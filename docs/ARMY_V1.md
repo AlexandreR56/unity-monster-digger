@@ -26,15 +26,48 @@ Au premier passage à l’entrée, la caméra présente le boss pendant 3,15 s
 et les commandes restent suspendues. Le jeu enregistre la présentation par
 identifiant de boss. Chaque boss grandit de 24 % et deux gardes accompagnent
 sa première apparition. Les renforts ont un identifiant de butin individuel.
-Les rencontres ordinaires incluent aussi un duo et un trio par monde hostile.
+Les rencontres ordinaires incluent aussi au moins un duo et un trio par monde hostile.
 Les patrouilles choisissent des destinations proches accessibles, avec des
 pauses de durée variable. Le point d’exclamation jaune à contour noir indique la détection.
 
-Le combat du boss dure au moins 30 secondes d’engagement. Un plafond commun
-à toute l’armée limite les dégâts cumulés selon le temps écoulé. Les PV
-et le chronomètre reviennent à leur valeur initiale lorsque le boss rejoint
-son point de départ après une fuite. Le cercle de 3,65 m annonce le recul
-sans dégâts. La poussée vérifie les obstacles et le NavMesh.
+## Difficulté de campagne
+
+Les PV et dégâts viennent directement de la rencontre. Les valeurs ordinaires
+excluent les escortes. Le nombre de compagnons est un repère de conception.
+La puissance affichée reste indicative. Aucun minimum de temps de combat.
+
+| Monde | PV ordinaires | Dégâts ordinaires | Boss | PV | Dégâts | Puissance visée | Équipe |
+|---|---:|---:|---|---:|---:|---:|---:|
+| Ossia | 45–75 | 3–5 | Ossor | 180 | 6 | 36 | 3 |
+| Murka | 80–120 | 5–7 | Frankenstein | 290 | 8 | 55 | 3–4 |
+| Khepra | 125–185 | 6–9 | Setek | 460 | 11 | 80 | 4–5 |
+| Sylva | 190–280 | 8–12 | Varko | 700 | 14 | 115 | 5–6 |
+| Ignis | 290–420 | 10–15 | Azrak | 1 050 | 17 | 160 | 6–7 |
+
+Pour le futur monde 7, cible de 430–600 PV ordinaires, 1 500 PV de boss,
+210 de puissance et 7–8 compagnons. Ce monde reste à créer.
+
+Le boss retrouve ses PV de départ une fois revenu chez lui. Son cercle
+annonce une onde qui blesse les cibles à portée et en vue, y compris le
+joueur sans aggro. Les compagnons sont repoussés. Ossor inflige 3 dégâts
+à 3,15 m, Frankenstein 5 à 3,40 m et étourdit les alliés 0,9 s, Setek 7
+à 3,65 m et retarde la frappe des alliés de 1,4 s, Varko 8 à 3,75 m et
+accélère ses attaques pendant 3,5 s. Azrak inflige 10 dégâts à 4 m et
+enflamme le joueur touché selon les règles de la lave. Les boss résistent
+aux interruptions des compagnons. Les groupes combinent un premier garde
+plus résistant et, dans les trios, un second plus rapide.
+
+Les pièces obtenues en fouille, sur un ennemi, dans un coffre, un tombeau ou
+en complétant la carte gagnent un bonus à partir de Murka. Par monde au-delà
+d’Ossia, chaque pièce gagne 2 PV, le torse 4 PV et chaque bras 2 de puissance.
+La tête et le torse gagnent chacun 1 de puissance tous les deux mondes.
+Un corps complet gagne donc respectivement 4, 10, 14 ou 20 de puissance
+et 14, 28, 42 ou 56 PV. La rareté reste indépendante. Le suffixe de monde
+suit celui de rareté dans la sauvegarde, par exemple `skeleton.torso#Epic@4`.
+Les anciens identifiants conservent leurs statistiques. Les offres du labo
+et du marchand gardent leurs valeurs de base. La table montre la puissance
+et les PV sur les pièces disponibles et les trie par ces deux valeurs
+après le premier assemblage.
 
 | Monde | Boss | Pouvoir |
 |---|---|---|
@@ -42,6 +75,7 @@ sans dégâts. La poussée vérifie les obstacles et le NavMesh.
 | Murka | Frankenstein | Décharge et étourdissement |
 | Khepra | Setek | Anneaux de sable et retard de la prochaine attaque |
 | Sylva | Varko | Hurlement suivi de frappes accélérées |
+| Ignis | Azrak | Spirale de feu et brûlure |
 
 Une pièce lâchée par un ennemi reste au sol. Sa fiche apparaît lors du
 ramassage. Un sac plein ne consomme pas la pièce. Les PV des compagnons
@@ -81,12 +115,16 @@ gardent leur délai et la condition de sortie de portée.
   arc de 120° devant lui, à 1,5 m au maximum. Il vérifie de nouveau la portée,
   l’angle et les obstacles à l’impact, 0,26 s après le début du geste.
   Le coup inflige 3 dégâts de base toutes les 2 s, sans recul, y compris
-  contre les boss. Les boucliers et le plafond des boss s’appliquent.
+  contre les boss. Les boucliers réduisent les dégâts.
   Dès qu’une cible est à portée dans cet arc, le fossoyeur interrompt la fouille
   et réserve la pelle au combat, même entre deux coups. La fouille redémarre
   automatiquement une fois le geste terminé et l’arc dégagé si le fossoyeur
   reste immobile près du site. La portée, les dégâts et l’intervalle
   se règlent dans **Army Sector**.
+- Avec des compagnons en état de combattre, chaque adversaire vise un compagnon
+  avant de recevoir le premier coup de pelle. À cet impact, il a une chance sur
+  quatre de prendre le joueur pour cible. Le résultat reste propre à cet ennemi
+  jusqu’à la fin de la poursuite. Seul, le fossoyeur peut toujours être attaqué.
 - Les ennemis humanoïdes donnent une pièce de la composition affichée.
   Chaque boss garantit la variante **Legendary** de sa pièce, avec ses accessoires.
   La récompense passe par la révélation habituelle,
@@ -103,13 +141,13 @@ gardent leur délai et la condition de sortie de portée.
   d’égalité entre familles dominantes. La proportion de pièces renforce
   l’effet. Le loup griffe à chaque frappe. Sur un tirage de 1 sur 6 par
   attaque, le squelette lance un os, Frankenstein saute et étourdit, la momie
-  immobilise. Le plafond de dégâts par frappe vise au moins dix secondes en
-  duel à pleine santé. Plusieurs attaquants peuvent conclure plus vite.
-- Les entrées des quatre arènes affichent la puissance des compagnons vivants
-  et la cible du boss (36, 42, 48 ou 52) sous la forme **30 / 42**. La puissance
+  immobilise. Les frappes des compagnons infligent 73 % de leur puissance
+  arrondis, avec un minimum de 2 avant bouclier.
+- Les entrées des cinq arènes affichent la puissance des compagnons vivants
+  et la cible du boss sous la forme **30 / 36**. La puissance
   passe du rouge au vert à la cible. La ligne suivante indique **EASY** à partir
   de 125 % de la cible, **NORMAL** à partir de 100 %, **HARD** à partir de 75 %
-  et **VERY HARD** en dessous. L’accès aux boss reste libre.
+  et **VERY HARD** en dessous. Ces valeurs ne verrouillent pas les arènes. Le pont d’Azrak coûte 50 pièces.
   Les tombeaux comparent les valeurs
   utilisées pour leur ouverture, en puissance ou en nombre de compagnons.
   L’épée du laboratoire identifie la puissance au sol et dans la liste
@@ -148,11 +186,12 @@ excavation ne déclenche de rencontre avec le ver ni de gain associé.
 
 | Rencontre | Santé | Dégâts | Vitesse | Intervalle d’attaque | Pièce |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Premier Squelette | 16 | 3 | 1,62 | 1,55 s | Tête de Squelette |
-| Squelette sauvage | 27 | 5 | 1,85 | 1,30 s | Bras gauche de Squelette |
-| Frankenstein corrompu | 58 | 12 | 1,38 | 1,70 s | Torse de Frankenstein |
-| Hybride | 69 | 13 | 1,83 | 1,25 s | Bras gauche de Démon |
-| Roi des squelettes | 178 | 21 | 1,43 | 1,72 s | Torse de Golem |
+| Premier Squelette | 45 | 3 | 1,62 | 1,52 s | Tête de Squelette |
+| Squelette sauvage | 55 | 4 | 1,75 | 1,48 s | Bras gauche de Squelette |
+| Frankenstein corrompu | 60 | 4 | 1,54 | 1,58 s | Torse de Squelette |
+| Hybride | 75 | 5 | 1,56 | 1,46 s | Bras gauche de Guerrier violet |
+| Gardien du coffre | 62 | 4 | 1,83 | 1,68 s | Bras droit de Pirate |
+| Roi des squelettes | 180 | 6 | 1,43 | 1,95 s | Torse légendaire de Squelette |
 
 
 ## Assets
@@ -171,7 +210,50 @@ excavation ne déclenche de rencontre avec le ver ni de gain associé.
   tâches demandent 60 crédits. Le solde relevé après la couronne et le ver
   est de 5 crédits.
 
-## Contrôles des arènes en Play Mode
+## Essais isolés après rééquilibrage
+
+Copie de Main en Play Mode, équipes injectées à pleine vie, joueur immobile
+à 3,1 m du boss, deux escortes présentes. Combat et locomotion avancés par
+pas de 0,04 s, sans trajet d’approche, streaming ni placement automatique des
+gardes sur le NavMesh. Les durées portent sur le boss, hors fin des gardes.
+Le temps de la pelle ne progresse pas comme dans une partie en temps réel.
+
+Avec trois squelettes communs de puissance totale 36 et la même graine par
+arène, Ossor tombe en 13 s avec deux survivants. À la perte du dernier
+compagnon, Frankenstein conserve 137 PV, Setek 415, Varko 664 et Azrak
+1 023. Cette première passe ne comprenait pas la brûlure d’Azrak.
+
+Trois essais par arène avec les graines 777 à 779, les pièces communes du
+monde d’origine de chaque famille et quelques pièces rares pour atteindre la
+puissance cible. La brûlure d’Azrak est active sur cette passe. Les quinze
+essais se terminent par la mort du boss.
+
+| Monde | Composition | Puissance | Durée | Survivants | PV joueur sur 60 |
+|---|---|---:|---:|---:|---:|
+| Ossia | 3 squelettes | 36 | 10,4–13 s | 2 | 54–57 |
+| Murka | 1 squelette, 2 Frankenstein | 56 | 14,7–16,1 s | 3 | 50 |
+| Khepra | 1 squelette, 2 Frankenstein, 1 momie | 80 | 17,2–24,5 s | 1–4 | 39–46 |
+| Sylva | 2 Frankenstein, 2 momies, 1 loup | 115 | 15,8–16,9 s | 3–4 | 44 |
+| Ignis | 1 Frankenstein, 2 momies, 1 loup, 2 Cendrés | 160 | 15,6 s | 4–5 | 24 |
+
+Avec les deux pièces rares du squelette revenues en commun à Khepra,
+l’équipe de puissance 78 perd deux fois sur trois. Cet échantillon ne
+permet pas de prédire un taux de victoire. Surveiller en particulier le
+coût des pertes à Khepra et le délai des places de [Command](MERCHANT_V1.md#command).
+
+Une passe de régression a vérifié les cinq retours rapides en arène. Même
+si le joueur revient avant le boss, celui-ci récupère tous ses PV à son
+point de départ et annule son onde. Chaque reçu de victoire refuse une
+deuxième attribution du butin.
+
+La vérification de butin couvre les 40 rencontres et 32 escortes. Après
+victoire sur chacun des cinq boss, relecture des cinq objets légendaires au
+sol depuis une sauvegarde isolée, avec reconstruction des variantes.
+Une pièce épique avec et sans suffixe de monde a aussi été comparée après
+vidage du cache. La partie complète, les retours au labo et l’économie
+sur la durée restent à mesurer sur téléphone.
+
+## Archives des arènes en Play Mode avant le rééquilibrage
 
 Scène Main copiée pour les essais, sauvegardes isolées et armées injectées.
 Les mesures sont en secondes du chronomètre d’engagement du boss, en temps
@@ -194,15 +276,15 @@ Les combats avec huit compagnons et le coût sur téléphone restent à mesurer.
 ## Soin et réanimation
 
 La jauge du fossoyeur apparaît au-dessus de lui dès la première blessure
-et disparaît à pleine vie ou à la défaite. À trois coups au plafond de dégâts
-ou moins, elle clignote deux fois par seconde. Dans Main, 30 PV de base donnent
-60 PV maximum et des coups limités à 5 PV, soit une alerte à 15 PV inclus.
+et disparaît à pleine vie ou à la défaite. À 25 % des PV ou moins, elle
+clignote deux fois par seconde. Dans Main, 30 PV de base donnent 60 PV maximum
+et une alerte à 15 PV inclus.
 
-Hors combat, le fossoyeur récupère 10 % de ses PV maximaux par seconde de jeu
-en exploration, soit 6 PV par seconde dans Main. La même règle vaut en zone
-sûre, sur le pont protégé et en territoire hostile. Un engagement de l’armée
-ou un coup de pelle suspend le soin. La réapparition au laboratoire rend
-immédiatement tous les PV.
+Hors combat, le fossoyeur récupère 5 % de ses PV maximaux par seconde,
+soit 3 PV dans Main. La limite est de 45 PV hors de la zone sûre et de 60 PV
+dans celle-ci. Sortir à pleine vie conserve les 60 PV. Un engagement de l’armée,
+un coup de pelle ou une brûlure suspend le soin. La réapparition au laboratoire
+rend immédiatement tous les PV.
 
 Dans le périmètre sûr de Luma, les alliés vivants gardent leur jauge verte.
 Ils récupèrent chaque seconde 1/120 de leurs PV maximaux. Les fractions

@@ -136553,7 +136553,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 10acd9df8f6a3d84d818c3e0b178e722, type: 2}
     - {fileID: 11400000, guid: 64deeec2bbfd65346b10a93b9c984cd2, type: 2}
     - {fileID: 11400000, guid: 35929fadc44b4394b85557ca48daa1d4, type: 2}
-    health: 16
+    health: 45
     damage: 3
     speed: 1.62
     awareness: 4
@@ -136585,7 +136585,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 10acd9df8f6a3d84d818c3e0b178e722, type: 2}
     - {fileID: 11400000, guid: 64deeec2bbfd65346b10a93b9c984cd2, type: 2}
     - {fileID: 11400000, guid: 35929fadc44b4394b85557ca48daa1d4, type: 2}
-    health: 24
+    health: 55
     damage: 4
     speed: 1.75
     awareness: 4.1
@@ -136617,7 +136617,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 10acd9df8f6a3d84d818c3e0b178e722, type: 2}
     - {fileID: 11400000, guid: 64deeec2bbfd65346b10a93b9c984cd2, type: 2}
     - {fileID: 11400000, guid: 35929fadc44b4394b85557ca48daa1d4, type: 2}
-    health: 22
+    health: 60
     damage: 4
     speed: 1.54
     awareness: 3.5
@@ -136649,8 +136649,8 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4fbbdf0ec0f131f44b944e952974a9a6, type: 2}
     - {fileID: 11400000, guid: ffc50810f131ed24598a80736025e1f8, type: 2}
     - {fileID: 11400000, guid: 2f4e318b96c26444ea623e0ebf646b65, type: 2}
-    health: 44
-    damage: 7
+    health: 75
+    damage: 5
     speed: 1.56
     awareness: 4.6
     leash: 9
@@ -136681,8 +136681,8 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 10acd9df8f6a3d84d818c3e0b178e722, type: 2}
     - {fileID: 11400000, guid: 64deeec2bbfd65346b10a93b9c984cd2, type: 2}
     - {fileID: 11400000, guid: 35929fadc44b4394b85557ca48daa1d4, type: 2}
-    health: 120
-    damage: 9
+    health: 180
+    damage: 6
     speed: 1.43
     awareness: 5.2
     leash: 6.1
@@ -136713,7 +136713,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4aba7a8dd2fbc434587280f3c4530107, type: 2}
     - {fileID: 11400000, guid: bf5010269def14943bfce1e05958c823, type: 2}
     - {fileID: 11400000, guid: 1779e550287ba8847982aa44cea50ef4, type: 2}
-    health: 29
+    health: 62
     damage: 4
     speed: 1.83
     awareness: 5.1
@@ -136998,8 +136998,8 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 511f60978e410144cb9683f893c324d8, type: 2}
     - {fileID: 11400000, guid: d1ae94f3ae4ca194bb03bfd0c3e2a5fd, type: 2}
     - {fileID: 11400000, guid: 29dbb637d911bdf46b855589d7d2dbc5, type: 2}
-    health: 38
-    damage: 7
+    health: 80
+    damage: 5
     speed: 1.65
     awareness: 4
     leash: 5.2
@@ -137030,8 +137030,8 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 511f60978e410144cb9683f893c324d8, type: 2}
     - {fileID: 11400000, guid: d1ae94f3ae4ca194bb03bfd0c3e2a5fd, type: 2}
     - {fileID: 11400000, guid: 29dbb637d911bdf46b855589d7d2dbc5, type: 2}
-    health: 49
-    damage: 7
+    health: 100
+    damage: 6
     speed: 1.65
     awareness: 4
     leash: 5.2
@@ -137062,7 +137062,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 511f60978e410144cb9683f893c324d8, type: 2}
     - {fileID: 11400000, guid: d1ae94f3ae4ca194bb03bfd0c3e2a5fd, type: 2}
     - {fileID: 11400000, guid: 29dbb637d911bdf46b855589d7d2dbc5, type: 2}
-    health: 58
+    health: 120
     damage: 7
     speed: 1.65
     awareness: 4
@@ -137094,12 +137094,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 511f60978e410144cb9683f893c324d8, type: 2}
     - {fileID: 11400000, guid: d1ae94f3ae4ca194bb03bfd0c3e2a5fd, type: 2}
     - {fileID: 11400000, guid: 29dbb637d911bdf46b855589d7d2dbc5, type: 2}
-    health: 145
-    damage: 10
+    health: 290
+    damage: 8
     speed: 1.77
     awareness: 6.2
     leash: 7
-    attackInterval: 1.92
+    attackInterval: 1.9
     scale: 1.56
     rewardOverride: {fileID: 0}
     reward: 0

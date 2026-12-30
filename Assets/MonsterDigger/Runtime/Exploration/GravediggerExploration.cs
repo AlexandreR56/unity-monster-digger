@@ -189,13 +189,27 @@ namespace MonsterDigger.Exploration
         {
             var known = Array.Find(anatomyCatalog, part => part != null && part.DefinitionId == id);
             if (known != null || string.IsNullOrEmpty(id)) return known;
-            int separator = id.LastIndexOf('#');
-            if (separator <= 0 || !Enum.TryParse(id.Substring(separator + 1), out PartRarity tier) ||
-                tier < PartRarity.Uncommon || tier > PartRarity.Legendary) return null;
-            string key = id.Substring(0, separator);
-            var source = Array.Find(baseParts, part => part != null && part.DefinitionId == key);
-            if (source == null || source.Rarity >= tier) return null;
-            var variant = source.Promote(tier);
+            // Legacy IDs remain valid. A field find can also carry its world after the rarity.
+            BodyPartDefinition variant;
+            int origin = id.LastIndexOf('@');
+            if (origin > 0)
+            {
+                if (id.IndexOf('@') != origin || !int.TryParse(id.Substring(origin + 1), out int world) ||
+                    world < 3 || world > 7) return null;
+                var source = Definition(id.Substring(0, origin));
+                if (source == null) return null;
+                variant = source.FromWorld(world);
+            }
+            else
+            {
+                int separator = id.LastIndexOf('#');
+                if (separator <= 0 || !Enum.TryParse(id.Substring(separator + 1), out PartRarity tier) ||
+                    tier < PartRarity.Uncommon || tier > PartRarity.Legendary) return null;
+                string key = id.Substring(0, separator);
+                var source = Array.Find(baseParts, part => part != null && part.DefinitionId == key);
+                if (source == null || source.Rarity >= tier) return null;
+                variant = source.Promote(tier);
+            }
             promoted.Add(variant);
             Array.Resize(ref anatomyCatalog, anatomyCatalog.Length + 1);
             anatomyCatalog[^1] = variant;
@@ -208,9 +222,9 @@ namespace MonsterDigger.Exploration
             foreach (var variant in promoted) Destroy(variant);
         }
 
-        private BodyPartDefinition WithQuality(BodyPartDefinition part, PartRarity quality)
+        internal BodyPartDefinition WithQuality(BodyPartDefinition part, PartRarity quality)
         {
-            if (part.Rarity >= quality) return part;
+            if (part == null || part.Rarity >= quality) return part;
             // The sixth dig may already have rolled a promoted Uncommon. Keep one suffix per save ID.
             string key = part.DefinitionId;
             int suffix = key.IndexOf('#');
@@ -218,12 +232,24 @@ namespace MonsterDigger.Exploration
             return Definition(key + "#" + quality);
         }
 
+        private BodyPartDefinition WorldPart(BodyPartDefinition part, int world, PartRarity quality)
+        {
+            if (part == null) return null;
+            if (part.OriginWorld > 0)
+            {
+                string key = part.DefinitionId;
+                part = Definition(key.Substring(0, key.LastIndexOf('@')));
+            }
+            var variant = WithQuality(part, quality);
+            return world < 3 || variant == null ? variant : Definition(variant.DefinitionId + "@" + world);
+        }
+
         private void RollFind(ExcavationSite site)
         {
             if (baseParts == null || site.LootZone < 0 || site.Anatomy == null) return;
             var quality = ExcavationLoot.Quality(site.LootZone, rareWeight, UnityEngine.Random.value);
             var part = ExcavationLoot.Draw(baseParts, site.Anatomy, site.LootZone, quality);
-            site.RestoreAnatomy(WithQuality(part, quality));
+            site.RestoreAnatomy(WorldPart(part, site.LootZone, quality));
         }
 
         // A single radar wave can reveal several sites. Count only finished safe-area digs.
@@ -371,10 +397,17 @@ namespace MonsterDigger.Exploration
                 if (site.SiteId == id) return true;
             return false;
         }
-        internal bool CreateCombatDrop(string id, BodyPartDefinition part, Vector3 position, bool present = true)
+        internal bool CreateCombatDrop(string id, BodyPartDefinition part, Vector3 position, bool present = true, int world = 0)
         {
             if (part == null || HasCombatDrop(id))
                 return false;
+            if (world == 0 && TryGetComponent<LaboratoryController>(out var controller))
+                world = controller.CurrentWorld;
+            if (world >= 3 && part.OriginWorld == 0)
+            {
+                part = WorldPart(part, world, part.Rarity);
+                if (part == null) return false;
+            }
             var drop = CreateEncounterFind(id, part, position, true, null);
             // Persist the drop before it can take ownership of the presentation.
             drop.SetStage(Stage.Unearthed, null, 0, false, queued: present);
@@ -677,13 +710,14 @@ namespace MonsterDigger.Exploration
                 if (UnityEngine.Random.Range(0, ++candidates) == 0) choice = item;
             }
             if (choice == null) return;
-            site.RestoreAnatomy(WithQuality(choice, part.Rarity));
+            site.RestoreAnatomy(WorldPart(choice, part.OriginWorld, part.Rarity));
         }
         internal Vector3 LaboratoryEntrance => laboratory.position;
         internal Vector3 PlayerPosition => player.transform.position;
         internal Camera View => effects.View;
         internal BodyPartInventory Anatomy => inventory;
         internal IReadOnlyList<BodyPartDefinition> AnatomyCatalog => anatomyCatalog;
+        internal IReadOnlyList<BodyPartDefinition> BaseParts => baseParts ?? anatomyCatalog;
         internal IReadOnlyList<RevivedMonster> Monsters => monsters;
         internal bool IsDigging => digging != null;
         internal bool Suspended => suspended;

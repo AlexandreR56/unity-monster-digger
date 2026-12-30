@@ -38,6 +38,24 @@ namespace MonsterDigger.Creatures
         public string Family => family;
         public AnatomicalSlot Slot => slot;
         public PartRarity Rarity => rarity;
+        internal int OriginWorld { get; private set; }
+
+        internal BodyPartDefinition FromWorld(int world)
+        {
+            var copy = Instantiate(this);
+            copy.definitionId = definitionId + "@" + world;
+            copy.OriginWorld = world;
+            int tier = world - 2;
+            // Keep the roles of the limbs and the rarity bonus independent of provenance.
+            copy.power += slot switch
+            {
+                AnatomicalSlot.LeftArm or AnatomicalSlot.RightArm => 2 * tier,
+                AnatomicalSlot.Head or AnatomicalSlot.Torso => tier / 2,
+                _ => 0
+            };
+            copy.health += (slot == AnatomicalSlot.Torso ? 4 : 2) * tier;
+            return copy;
+        }
         public Color RarityColor => rarity switch
         {
             PartRarity.Legendary => new Color32(255, 195, 37, 255),

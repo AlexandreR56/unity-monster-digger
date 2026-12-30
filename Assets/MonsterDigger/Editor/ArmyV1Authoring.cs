@@ -98,13 +98,13 @@ namespace MonsterDigger.Editor
             var encounters = data.FindProperty("encounters");
             encounters.arraySize = 5;
             WriteEncounter(encounters.GetArrayElementAtIndex(0), "first-skeleton",
-                ClearPoint(gatePosition + outward * 5.5f, 1.3f), Parts("Skeleton"), 16, 3, 1.62f, 4.5f, 9f, 1.55f,
+                ClearPoint(gatePosition + outward * 5.5f, 1.3f), Parts("Skeleton"), 45, 3, 1.62f, 4.5f, 9f, 1.52f,
                 1f, AnatomicalSlot.Head);
             WriteEncounter(encounters.GetArrayElementAtIndex(1), "wild-skeleton",
-                ClearPoint(new Vector3(6f, 0f, 32f), 1.3f), Parts("Skeleton"), 27, 5, 1.85f, 4.6f, 9f, 1.3f,
+                ClearPoint(new Vector3(6f, 0f, 32f), 1.3f), Parts("Skeleton"), 55, 4, 1.85f, 4.6f, 9f, 1.48f,
                 1f, AnatomicalSlot.LeftArm);
             WriteEncounter(encounters.GetArrayElementAtIndex(2), "corrupted-frankenstein",
-                ClearPoint(new Vector3(-8f, 0f, 28f), 1.3f), Parts("Frankenstein"), 58, 12, 1.38f, 4.5f, 10f, 1.7f,
+                ClearPoint(new Vector3(-8f, 0f, 28f), 1.3f), Parts("Frankenstein"), 60, 4, 1.38f, 4.5f, 10f, 1.58f,
                 1.13f, AnatomicalSlot.Torso);
             var hybrid = Parts("Mummy");
             hybrid[(int)AnatomicalSlot.Head] = Part("Skeleton", AnatomicalSlot.Head);
@@ -112,11 +112,11 @@ namespace MonsterDigger.Editor
             hybrid[(int)AnatomicalSlot.LeftArm] = Part("Demon", AnatomicalSlot.LeftArm);
             hybrid[(int)AnatomicalSlot.RightArm] = Part("Golem", AnatomicalSlot.RightArm);
             WriteEncounter(encounters.GetArrayElementAtIndex(3), "grave-hybrid",
-                ClearPoint(new Vector3(11f, 0f, 36f), 1.3f), hybrid, 69, 13, 1.83f, 4.6f, 9f, 1.25f,
+                ClearPoint(new Vector3(11f, 0f, 36f), 1.3f), hybrid, 75, 5, 1.83f, 4.6f, 9f, 1.46f,
                 1.06f, AnatomicalSlot.LeftArm);
             var king = Parts("Skeleton");
             WriteEncounter(encounters.GetArrayElementAtIndex(4), "skeleton-king",
-                ClearPoint(new Vector3(0f, 0f, 46f), 1.8f), king, 178, 21, 1.43f, 5.1f, 11f, 1.72f,
+                ClearPoint(new Vector3(0f, 0f, 46f), 1.8f), king, 180, 6, 1.43f, 5.1f, 11f, 1.95f,
                 1.58f, AnatomicalSlot.Torso, true);
 
             var digs = data.FindProperty("digs");

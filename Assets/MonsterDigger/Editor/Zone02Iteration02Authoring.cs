@@ -92,23 +92,23 @@ namespace MonsterDigger.Editor
                 switch (item.FindPropertyRelative("id").stringValue)
                 {
                     case "first-skeleton":
-                        Tune(item, 16, 3, 1.52f);
+                        Tune(item, 45, 3, 1.52f);
                         item.FindPropertyRelative("victoryGold").intValue = 8;
                         break;
                     case "corrupted-frankenstein":
-                        Tune(item, 22, 4, 1.58f);
+                        Tune(item, 60, 4, 1.58f);
                         break;
                     case "wild-skeleton":
-                        Tune(item, 24, 4, 1.48f);
+                        Tune(item, 55, 4, 1.48f);
                         break;
                     case "grave-hybrid":
-                        Tune(item, 44, 7, 1.46f);
+                        Tune(item, 75, 5, 1.46f);
                         break;
                     case "zone02-chest-guard":
-                        Tune(item, 29, 4, 1.68f);
+                        Tune(item, 62, 4, 1.68f);
                         break;
                     case "skeleton-king":
-                        Tune(item, 120, 9, 1.95f);
+                        Tune(item, 180, 6, 1.95f);
                         item.FindPropertyRelative("position").vector3Value = Boss;
                         item.FindPropertyRelative("awareness").floatValue = 5.2f;
                         item.FindPropertyRelative("leash").floatValue = 6.1f;

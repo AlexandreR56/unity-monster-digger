@@ -75,6 +75,7 @@ namespace MonsterDigger.Creatures
             powerPlate = plate.rectTransform;
             powerPlate.pivot = new Vector2(.5f, 1f);
             var sword = power.transform.Find("Power icon").GetComponent<Image>().sprite;
+            var heart = health.transform.Find("Health icon").GetComponent<Image>().sprite;
             PowerIcon(powerPlate, sword, 94, new Vector2(-61, 0));
             forceText = Label(powerPlate, font, "0", 69, new Vector2(140, 90), new Vector2(46, 0));
             forceText.color = Gold;
@@ -110,7 +111,7 @@ namespace MonsterDigger.Creatures
             {
                 var card = (RectTransform)cards[i].transform;
                 card.anchorMin = card.anchorMax = new Vector2(.2375f + .175f * (i % CardColumns), TabAnchorY);
-                cards[i].Layout(bagCell, CardSize);
+                cards[i].Layout(bagCell, CardSize, sword, heart, font);
             }
             foreach (var button in new[] {previous,next})
             {
@@ -632,8 +633,10 @@ namespace MonsterDigger.Creatures
                 foreach (var part in exploration.AnatomyCatalog)
                     if (Category(part.Slot) == tab && inventory.Available(part) > 0)
                         filtered.Add(part);
+            if (!firstBuild)
+                filtered.Sort((a, b) => a.Power != b.Power ? b.Power.CompareTo(a.Power) : b.Health.CompareTo(a.Health));
             foreach (var part in exploration.AnatomyCatalog)
-                if (Category(part.Slot) == tab && (inventory.Unlimited || inventory.Available(part) == 0))
+                if (part.OriginWorld == 0 && Category(part.Slot) == tab && (inventory.Unlimited || inventory.Available(part) == 0))
                     filtered.Add(part);
             RenderPage();
         }

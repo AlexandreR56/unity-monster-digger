@@ -274,7 +274,7 @@ namespace MonsterDigger.Exploration
             var previous = stock[index];
             BodyPartDefinition pick = null;
             int count = 0;
-            foreach (var part in exploration.AnatomyCatalog)
+            foreach (var part in exploration.BaseParts)
                 if (part != null && (previous == null || part.Family != previous.Family) && part.Rarity == PartRarity.Common &&
                     part.Slot == PartSlots[index] && Random.Range(0, ++count) == 0)
                     pick = part;

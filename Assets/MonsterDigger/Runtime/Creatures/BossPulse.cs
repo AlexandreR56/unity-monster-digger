@@ -11,7 +11,8 @@ namespace MonsterDigger.Creatures
         private readonly string family;
         private float phase;
         private bool released;
-        internal const float Radius = 3.65f;
+        internal readonly float Radius;
+        internal readonly int Damage;
         internal bool Active => root.gameObject.activeSelf;
 
         internal BossPulse(ArmySector sector, Transform actor, string id)
@@ -20,6 +21,15 @@ namespace MonsterDigger.Creatures
             root.SetParent(actor, true);
             root.localPosition = Vector3.zero;
             family = id;
+            (Radius, Damage) = id switch
+            {
+                "skeleton-king" => (3.15f, 3),
+                "murka-frankenstein" => (3.4f, 5),
+                "khepra-setek" => (3.65f, 7),
+                "sylva-varko" => (3.75f, 8),
+                "ignis-azrak" => (4f, 10),
+                _ => (3.65f, 5)
+            };
             Color tint = id switch
             {
                 "skeleton-king" => new Color(.78f,.51f,1),
@@ -99,6 +109,11 @@ namespace MonsterDigger.Creatures
                             case "khepra-setek":
                                 r = reach*(.4f+j*.12f);
                                 y += .17f*j+.21f*Mathf.Sin(angle*3+phase*6);
+                                break;
+                            case "ignis-azrak":
+                                r = reach * (1f - .72f * t);
+                                angle += t * 1.6f;
+                                y += .8f * Mathf.Abs(Mathf.Sin(t * 15f + phase * 7f)) * (1f - t);
                                 break;
                             default:
                                 angle = j*1.257f+(t-.5f)*.96f+phase*.8f;

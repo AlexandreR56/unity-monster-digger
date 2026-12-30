@@ -59386,12 +59386,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
     - {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
     - {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
-    health: 43
-    damage: 6
+    health: 190
+    damage: 8
     speed: 2.2
     awareness: 5.4
     leash: 7
-    attackInterval: 1.55
+    attackInterval: 1.45
     scale: 1.05
     reward: 0
     boss: 0
@@ -59417,12 +59417,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
     - {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
     - {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
-    health: 64
-    damage: 8
+    health: 210
+    damage: 9
     speed: 2.2
     awareness: 5.4
     leash: 7
-    attackInterval: 1.55
+    attackInterval: 1.45
     scale: 1.05
     reward: 1
     boss: 0
@@ -59448,12 +59448,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
     - {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
     - {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
-    health: 71
-    damage: 8
+    health: 225
+    damage: 9
     speed: 2.2
     awareness: 5.4
     leash: 7
-    attackInterval: 1.55
+    attackInterval: 1.45
     scale: 1.05
     reward: 2
     boss: 0
@@ -59479,12 +59479,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
     - {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
     - {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
-    health: 68
-    damage: 8
+    health: 215
+    damage: 9
     speed: 2.2
     awareness: 5.4
     leash: 7
-    attackInterval: 1.55
+    attackInterval: 1.45
     scale: 1.05
     reward: 3
     boss: 0
@@ -59510,12 +59510,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
     - {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
     - {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
-    health: 76
-    damage: 9
+    health: 240
+    damage: 10
     speed: 2.2
     awareness: 5.4
     leash: 7
-    attackInterval: 1.55
+    attackInterval: 1.45
     scale: 1.05
     reward: 4
     boss: 0
@@ -59541,12 +59541,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
     - {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
     - {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
-    health: 88
-    damage: 9
+    health: 265
+    damage: 11
     speed: 2.2
     awareness: 5.4
     leash: 7
-    attackInterval: 1.55
+    attackInterval: 1.45
     scale: 1.05
     reward: 5
     boss: 0
@@ -59572,12 +59572,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
     - {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
     - {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
-    health: 90
-    damage: 10
+    health: 280
+    damage: 12
     speed: 2.2
     awareness: 5.4
     leash: 7
-    attackInterval: 1.55
+    attackInterval: 1.45
     scale: 1.05
     reward: 1
     boss: 0
@@ -59603,12 +59603,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
     - {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
     - {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
-    health: 72
-    damage: 8
+    health: 230
+    damage: 10
     speed: 2.2
     awareness: 5.4
     leash: 7
-    attackInterval: 1.55
+    attackInterval: 1.45
     scale: 1.05
     reward: 2
     boss: 0
@@ -59634,12 +59634,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
     - {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
     - {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
-    health: 59
-    damage: 7
+    health: 205
+    damage: 9
     speed: 2.2
     awareness: 5.4
     leash: 7
-    attackInterval: 1.55
+    attackInterval: 1.45
     scale: 1.05
     reward: 3
     boss: 0
@@ -59665,12 +59665,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bfc65dc9f705c394c8e0f4ee6ccfbd64, type: 2}
     - {fileID: 11400000, guid: c644367263efcf44391002e24f39b4a5, type: 2}
     - {fileID: 11400000, guid: 7b1889336bb7aa943ae9a6aa6c69073a, type: 2}
-    health: 208
+    health: 700
     damage: 14
     speed: 2.45
     awareness: 6.7
     leash: 8
-    attackInterval: 1.95
+    attackInterval: 1.65
     scale: 1.68
     reward: 0
     boss: 1

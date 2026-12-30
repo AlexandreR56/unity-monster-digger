@@ -497,23 +497,23 @@ namespace MonsterDigger.Editor
         {
             var sector = main.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ArmySector>()).Single();
             var parts = Zone02GameplayAuthoring.Parts("Frankenstein");
-            ArmySector.Encounter Guard(string id, Vector3 position, int health, AnatomicalSlot slot) => new()
+            ArmySector.Encounter Guard(string id, Vector3 position, int health, int damage, AnatomicalSlot slot) => new()
             {
                 id = "murka-" + id, position = position, parts = parts, health = health,
-                damage = 7, speed = 1.65f, awareness = 4f, leash = 5.2f, attackInterval = 1.66f,
+                damage = damage, speed = 1.65f, awareness = 4f, leash = 5.2f, attackInterval = 1.66f,
                 arrival = ArmySector.Arrival.Patrol, patrolOffset = new Vector2(1.3f, .5f),
                 reward = slot, victoryGold = 14
             };
             sector.swampEncounters = new[]
             {
-                Guard("reeds", new Vector3(-2.2f, 0, 91.2f), 38, AnatomicalSlot.LeftArm),
-                Guard("bank", new Vector3(-10.8f, 0, 101.9f), 49, AnatomicalSlot.Torso),
-                Guard("ford", new Vector3(3.2f, 0, 106.5f), 58, AnatomicalSlot.RightLeg),
+                Guard("reeds", new Vector3(-2.2f, 0, 91.2f), 80, 5, AnatomicalSlot.LeftArm),
+                Guard("bank", new Vector3(-10.8f, 0, 101.9f), 100, 6, AnatomicalSlot.Torso),
+                Guard("ford", new Vector3(3.2f, 0, 106.5f), 120, 7, AnatomicalSlot.RightLeg),
                 new ArmySector.Encounter
                 {
                     id = BossId, position = BossPosition, parts = parts,
-                    health = 145, damage = 10, speed = 1.77f, awareness = 6.2f, leash = 7f,
-                    attackInterval = 1.92f, attackWindup = .74f, scale = 1.56f,
+                    health = 290, damage = 8, speed = 1.77f, awareness = 6.2f, leash = 7f,
+                    attackInterval = 1.9f, attackWindup = .74f, scale = 1.56f,
                     boss = true, arrival = ArmySector.Arrival.Standing, arena = new Rect(-8.4f, 107f, 12f, 13f),
                     reward = AnatomicalSlot.Head, victoryGold = 58
                 }

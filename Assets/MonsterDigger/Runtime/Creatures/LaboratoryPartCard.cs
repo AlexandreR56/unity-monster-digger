@@ -15,7 +15,9 @@ namespace MonsterDigger.Creatures
         private bool available;
         private Image rim, background, otherLeg;
 
-        internal void Layout(Sprite frame, float size)
+        private TMP_Text strength, vitality;
+
+        internal void Layout(Sprite frame, float size, Sprite sword, Sprite heart, TMP_FontAsset font)
         {
             ((RectTransform)transform).sizeDelta = Vector2.one * size;
             rim = transform.Find("Carved anatomy frame").GetComponent<Image>();
@@ -37,6 +39,21 @@ namespace MonsterDigger.Creatures
             count.fontSizeMin = 29;
             count.fontSizeMax = 49;
             badge.anchoredPosition = new Vector2(size*.29f, -size*.35f);
+            strength = Stat(frame, size, sword, font, "Part power", -1);
+            vitality = Stat(frame, size, heart, font, "Part health", 1);
+        }
+
+        private TMP_Text Stat(Sprite frame, float size, Sprite icon, TMP_FontAsset font, string title, int side)
+        {
+            var plate = Picture(transform, title, frame, new Vector2(88, 49), new Vector2(side*size*.245f, size*.34f));
+            plate.type = Image.Type.Sliced;
+            plate.preserveAspect = false;
+            plate.color = new Color32(41, 28, 48, 240);
+            PowerIcon(plate.transform, icon, 40, Vector2.left * 21);
+            var value = Label(plate.transform, font, "", 34, new Vector2(49, 48), Vector2.right * 17);
+            value.color = Gold;
+            OutlineProgress(value);
+            return value;
         }
 
         internal bool Available => available;
@@ -46,6 +63,13 @@ namespace MonsterDigger.Creatures
         {
             definition = part;
             available = unlimited || quantity > 0;
+            strength.transform.parent.gameObject.SetActive(available);
+            vitality.transform.parent.gameObject.SetActive(available);
+            if (available)
+            {
+                strength.SetText("{0}", part.Power);
+                vitality.SetText("{0}", part.Health);
+            }
             image.sprite = part.Icon;
             PositionLeg(part);
             rim.color = available ? part.RarityColor : new Color(.41f,.34f,.49f);

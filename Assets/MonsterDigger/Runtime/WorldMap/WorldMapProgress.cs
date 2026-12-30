@@ -149,7 +149,14 @@ namespace MonsterDigger.WorldMap
         internal bool TryClaim(Territory territory) => !exploration.TestingGates && territory.reward != null && Percent(territory) == 100 &&
             exploration.CreateCombatDrop("map-completion/" + territory.id, territory.reward,
                 laboratory.MapReturnPosition + Vector3.right * (territory.access == WorldMapCatalog.Access.StartingTerritory
-                    ? -.52f : .52f), present: false);
+                    ? -.52f : .52f), present: false, world: territory.access switch
+                    {
+                        WorldMapCatalog.Access.RoyalGate => 3,
+                        WorldMapCatalog.Access.RuinedGate => 4,
+                        WorldMapCatalog.Access.PharaohGate => 5,
+                        WorldMapCatalog.Access.AlphaGate => 6,
+                        _ => 1
+                    });
 
         internal Landmark Destination(Territory territory)
         {

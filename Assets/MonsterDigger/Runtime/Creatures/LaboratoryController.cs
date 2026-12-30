@@ -138,30 +138,34 @@ namespace MonsterDigger.Creatures
         private MonumentalTomb desertTomb, forestTomb;
         internal void BindSwamp(bool loaded)
         {
-            if (loaded) combat.Spawn(sector.swampEncounters);
+            if (loaded) combat.Spawn(sector.swampEncounters, 3);
             else combat.RemoveTerritoryParty("murka-");
         }
 
         internal void BindNecropolis(Necropolis area)
         {
             desertTomb = area == null ? null : new MonumentalTomb(sector, exploration, combat, area.tomb);
-            if (area != null) combat.Spawn(area.encounters);
+            if (area != null) combat.Spawn(area.encounters, 4);
             else combat.RemoveTerritoryParty("khepra-");
         }
         internal bool PlayerInIgnis => territoryStreaming != null && territoryStreaming.PlayerInIgnis;
         internal void BindIgnis(InfernalLands area)
         {
             combat.Ignis = area;
-            if (area != null) combat.Spawn(area.encounters);
+            if (area != null) combat.Spawn(area.encounters, 6);
             else combat.RemoveTerritoryParty("ignis-");
         }
         internal bool PlayerInForest => territoryStreaming != null && territoryStreaming.PlayerInForest;
         internal void BindForest(WolfForest area)
         {
             forestTomb = area == null ? null : new MonumentalTomb(sector, exploration, combat, area.tomb);
-            if (area != null) combat.Spawn(area.encounters);
+            if (area != null) combat.Spawn(area.encounters, 5);
             else combat.RemoveTerritoryParty("sylva-");
         }
+        internal bool WadingInSwamp => PlayerInSwamp && !PlayerInNecropolis &&
+            territoryStreaming.Water != null && territoryStreaming.Water.Contains(player.transform.position);
+        internal int CurrentWorld => PlayerInIgnis ? 6 : PlayerInForest ? 5 : PlayerInNecropolis ? 4 :
+            PlayerInSwamp ? 3 : PlayerInAbandonedCemetery ? 2 : 1;
         internal bool PlayerInSwamp => territoryStreaming != null && territoryStreaming.PlayerInSwamp;
         internal Renderer LaboratoryRoof => canopy.Roof;
         internal ArmySector Sector => sector;

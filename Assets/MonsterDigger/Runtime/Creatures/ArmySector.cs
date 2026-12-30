@@ -45,9 +45,13 @@ namespace MonsterDigger.Creatures
                 copy.arrival = Arrival.Standing;
                 copy.attackWindup = 0;
                 copy.scale = 1f;
-                copy.health = boss ? 32 : Mathf.Min(health, 35);
-                copy.damage = Mathf.Min(damage, 5);
-                copy.reward = suffix.EndsWith("1") ? AnatomicalSlot.LeftArm : AnatomicalSlot.RightLeg;
+                // A slower guard anchors the formation while the second escort closes quickly.
+                bool guard = suffix.EndsWith("-1", StringComparison.Ordinal);
+                copy.health = Mathf.RoundToInt(health * (boss ? .18f : .52f) * (guard ? 1.15f : .85f));
+                copy.damage = Mathf.Max(2, Mathf.RoundToInt(damage * (guard ? .55f : .45f)));
+                copy.speed *= guard ? .92f : 1.2f;
+                copy.attackInterval *= guard ? 1.15f : .9f;
+                copy.reward = guard ? AnatomicalSlot.LeftArm : AnatomicalSlot.RightLeg;
                 copy.victoryGold = coins;
                 return copy;
             }

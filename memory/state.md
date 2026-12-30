@@ -1,10 +1,16 @@
 # État courant
 
-<<<<<<< HEAD
-- [Ignis, monde 6](../docs/IGNIS.md) est intégré à Main après Varko. Huit plateaux, sept ponts persistants à 10 pièces, douze fouilles, six coffres, Cendré et Garde infernal au labo, Azrak et sortie vers le monde 7. Le [brief](../docs/ZONE_06_BRIEF.md) et les [originaux](../art-source/environments/infernal-lands/) sont archivés. Quatre générations Meshy ont consommé 120 crédits. Paiement partiel, reprise, traversées à huit, assemblage, victoire et portail vérifiés en Play Mode. Compilation des scripts Android réussie. Équilibrage en campagne et mesures sur téléphone à confirmer.
-=======
+- [TODO rétention D1](../docs/TODO_RETENTION_D1.md). Propositions en attente de validation. Mesurer les cohortes et le premier parcours, protéger la première création, comparer une fouille à J+1 au calendrier existant. Aucun changement de monétisation activé.
+
+- [Difficulté de campagne](../docs/ARMY_V1.md#difficulté-de-campagne). Ossia à Ignis, 40 rencontres principales et 32 escortes, boss de 180 à 1 050 PV, puissance conseillée de 36 à 160. Fin des plafonds de dégâts et des durées minimales de combat. Ondes offensives, malus dans l’eau à Murka, brûlure d’Azrak. Les nouvelles pièces de terrain gagnent des statistiques selon leur monde dès Murka, avec identifiants persistants. Anciennes pièces conservées. En Play Mode isolé, contrôle des rencontres et relecture des cinq récompenses de boss. Trois squelettes communs battent Ossor mais perdent dans les quatre arènes suivantes. Campagne continue et téléphone à valider.
+
+- Circulation des mondes 2 à 5. Conserver Luma sans obstacle supplémentaire et laisser Ignis intacte. Proposition d’Ossia validée. Plans avant/après dans `Temp-dev/Level-design/Plans-zones-02-05.html` et PNG locaux, hors Git. Deux gués à Murka, cours décalées à Khepra et double boucle forestière à Sylva. Tracés proposés en surimpression sur les captures Unity, sans implantation en scène.
+
+- [Ignis](../docs/IGNIS.md) après Varko. Huit plateaux, six ponts libres, dernier pont à 50 pièces vers Azrak et sept flaques de lave. Douze fouilles, six coffres, Cendré et Garde infernal au labo, sortie vers le monde 7. [Brief](../docs/ZONE_06_BRIEF.md) et [originaux](../art-source/environments/infernal-lands/) archivés. Quatre générations Meshy ont consommé 120 crédits. En Play Mode isolé, reprise après cinq pièces, ouverture à 50, cinq ticks de brûlure et plafonds de soin contrôlés. Les deux résultats du ciblage ont été forcés pour vérifier le choix de cible. Équilibrage et téléphone à confirmer.
+
+- [Combat](../docs/ARMY_V1.md). Avec des compagnons aptes au combat, chaque ennemi a 25 % de chances de cibler le joueur au premier coup de pelle réussi contre lui, une fois par engagement.
+
 - **1.0.5 (code 7)** du 30 décembre. APK et AAB de publication générés via `python3 tools/build_android.py --build both --version 1.0.5`. Signatures vérifiées avec le même certificat. Rapport `Builds/Android/Monster-Digger-1.0.5-build7-20261230-025252-81899073/build-report.json`. Test sur appareil et publication par le propriétaire.
->>>>>>> 04f7a394e8047967836c2321e12289e2d62275f4
 
 - Les nouvelles [pièces vidéo EPIC du labo](../docs/CREATURE_ASSEMBLY.md) rejoignent le sac à la fermeture de la table si elles restent libres. Si le sac est plein en comptant les pièces libres sur la table, la carte indique **+1 SLOT** et offre une place permanente. Les anciennes récompenses restent dans la réserve.
 
@@ -34,7 +40,7 @@
 
 - Le [HUD du laboratoire](../docs/CREATURE_ASSEMBLY.md) affiche huit cartes par page sur deux rangées de quatre. Aux pieds du monstre, le cadre de puissance sur fond noir à 50 % rebondit pendant 0,24 s à chaque changement de valeur. La main du premier montage suit tête → torse → bras → jambe → CRAFT. Rendu, rebond, glisser-déposer de la deuxième rangée et guidage à vérifier dans Main.
 
-- La [jauge du fossoyeur](../docs/ARMY_V1.md#soin-et-réanimation) apparaît après une blessure et clignote dès 15 PV ou moins dans Main. Récupération hors combat de 6 PV/s jusqu’à 60 PV, y compris en zone sûre. Seuil, retour au combat et lisibilité sur appareil à vérifier.
+- La [jauge du fossoyeur](../docs/ARMY_V1.md#soin-et-réanimation) apparaît après une blessure et clignote dès 15 PV ou moins dans Main. Récupération hors combat de 3 PV/s jusqu’à 45 PV, ou 60 PV en zone sûre. Seuil, retour au combat et lisibilité sur appareil à vérifier.
 
 - La [mini-carte de Luma](../docs/WORLD_MAP.md#boussole-et-trésors) affiche **SHOP** en doré, taille 30 avec contour noir de 0,50, dès que l’échoppe apparaît. Lisibilité à vérifier sur téléphone dans les deux tailles de la carte.
 
