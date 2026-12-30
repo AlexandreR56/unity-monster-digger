@@ -1,6 +1,10 @@
 # État courant
 
+<<<<<<< HEAD
 - [Ignis, monde 6](../docs/IGNIS.md) est intégré à Main après Varko. Huit plateaux, sept ponts persistants à 10 pièces, douze fouilles, six coffres, Cendré et Garde infernal au labo, Azrak et sortie vers le monde 7. Le [brief](../docs/ZONE_06_BRIEF.md) et les [originaux](../art-source/environments/infernal-lands/) sont archivés. Quatre générations Meshy ont consommé 120 crédits. Paiement partiel, reprise, traversées à huit, assemblage, victoire et portail vérifiés en Play Mode. Compilation des scripts Android réussie. Équilibrage en campagne et mesures sur téléphone à confirmer.
+=======
+- **1.0.5 (code 7)** du 30 décembre. APK et AAB de publication générés via `python3 tools/build_android.py --build both --version 1.0.5`. Signatures vérifiées avec le même certificat. Rapport `Builds/Android/Monster-Digger-1.0.5-build7-20261230-025252-81899073/build-report.json`. Test sur appareil et publication par le propriétaire.
+>>>>>>> 04f7a394e8047967836c2321e12289e2d62275f4
 
 - Les nouvelles [pièces vidéo EPIC du labo](../docs/CREATURE_ASSEMBLY.md) rejoignent le sac à la fermeture de la table si elles restent libres. Si le sac est plein en comptant les pièces libres sur la table, la carte indique **+1 SLOT** et offre une place permanente. Les anciennes récompenses restent dans la réserve.
 
@@ -10,9 +14,9 @@
 
 - [Sac et laboratoire](../docs/EXPLORATION.md#vérifications). Dépôt à l’entrée réelle au labo. Les pièces de terrain libres reviennent à la sortie et à la reprise des anciennes réserves. Dans Main isolée en Play Mode, sac 10/10 et tête laissée au sol près du labo, puis 4/10 après CRAFT à six pièces et 5/10 en prenant la tête. Avec quatre pièces, 6/10 puis 7/10. Reprise, achat des trois paliers avec deux places vidéo, puis fouille et collecte à 8/24 vérifiés.
 
-- **FULL** apparaît au contact avec le sac plein et ouvre le sac au toucher. Une seule secousse de 0,18 s et un son par passage sur la pièce. La case vidéo affiche **FREE** puis **SLOT** sur deux lignes et une caméra centrée en dessous. En simulation, affichage raté sans gain et double confirmation pour une seule place. Le bonus persiste à la reprise. Vidéo réelle, rendu et tactile à valider sur téléphone. Correctifs en source après 1.0.4.
+- **FULL** apparaît au contact avec le sac plein et ouvre le sac au toucher. Une seule secousse de 0,18 s et un son par passage sur la pièce. La case vidéo affiche **FREE** puis **SLOT** sur deux lignes et une caméra centrée en dessous. En simulation, affichage raté sans gain et double confirmation pour une seule place. Le bonus persiste à la reprise. Vidéo réelle, rendu et tactile à valider sur téléphone. Inclus dans la 1.0.5.
 
-- Après la 1.0.4, [ramassage des pièces de combat](../docs/ARMY_V1.md) près des cages EPIC. Ciblage tactile du pied de la pièce, portée de 1,50 m, placement sur zone praticable et signal FULL. À valider dans Main à droite d’une cage avec deux pièces proches, deux puis une place libre, dépôt et rechargement d’une sauvegarde 1.0.4. Correctif en source à intégrer au prochain build.
+- Après la 1.0.4, [ramassage des pièces de combat](../docs/ARMY_V1.md) près des cages EPIC. Ciblage tactile du pied de la pièce, portée de 1,50 m, placement sur zone praticable et signal FULL. À valider dans Main à droite d’une cage avec deux pièces proches, deux puis une place libre, dépôt et rechargement d’une sauvegarde 1.0.4. Inclus dans la 1.0.5.
 
 - **1.0.4 (code 6)** du 29 décembre. APK et AAB signés générés avec succès via `python3 tools/build_android.py --build both --version 1.0.4`, rapport `Builds/Android/Monster-Digger-1.0.4-build6-20261229-201701-2fcd1ee9/build-report.json`. La production confirmée sur Google Play est la **1.0.3 (code 5)** du 26 décembre. Test sur appareil et publication par le propriétaire.
 
