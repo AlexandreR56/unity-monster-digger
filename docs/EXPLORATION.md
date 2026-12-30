@@ -48,7 +48,7 @@ Toucher le cartouche noir à 54 % d’opacité ouvre le sac en bas de la grille.
 Les cartouches se décalent en cas de superposition. Une pièce jetée à la main
 attend toujours que le joueur quitte sa portée avant de redevenir récupérable.
 
-La case au **+** et à la caméra sombres suit les cases utilisables, sur une nouvelle
+La case **FREE SLOT**, avec la caméra centrée sous le texte, suit les cases utilisables, sur une nouvelle
 rangée si nécessaire. Elle affiche **NO AD** tant que l’offre est indisponible.
 Une vidéo récompensée confirmée accorde une place permanente. La case vidéo
 avance alors d’un cran. Fermer sans récompense conserve la capacité actuelle.
@@ -70,9 +70,9 @@ approcher le fossoyeur et lance la fouille à l’arrêt. À chaque nouvelle off
 la pièce est tirée dans l’ensemble du catalogue et passe en rareté **Legendary**.
 
 La pièce attend au sol avant la vidéo. Si le sac est plein, le cartouche
-**FULL** ouvre le sac. À portée de la pièce, la case vidéo **+1** affiche
-**LEGENDARY TO LAB**. La confirmation ajoute une place et récupère la pièce
-dans la réserve du labo avec la même vidéo. Si le joueur libère une place en
+**FULL** ouvre le sac. À portée de la pièce, la case vidéo **FREE SLOT** affiche
+**LEGENDARY**. Une seule confirmation ajoute une place et y range la pièce.
+La pièce rejoint la réserve à l’entrée au labo. Si le joueur libère une place en
 jetant une pièce, il peut utiliser **WATCH VIDEO** sur la dalle ou toucher
 la pièce déterrée. La dalle affiche **NO AD** tant que la vidéo est indisponible.
 La pièce déterrée est conservée après fermeture sans récompense ou relance du

@@ -18,7 +18,7 @@ namespace MonsterDigger.Exploration
         private readonly Button craft;
         private readonly LaboratoryController laboratory;
         private readonly Button expand;
-        private readonly TMP_Text videoNotice;
+        private readonly TMP_Text videoNotice, slotTitle;
         private const float ActionGap = 12f;
         private bool canGuide;
         private readonly System.Collections.Generic.List<Slot> slots = new();
@@ -79,18 +79,30 @@ namespace MonsterDigger.Exploration
             expand.navigation = new Navigation { mode = Navigation.Mode.None };
             expand.onClick.AddListener(WatchForSlot);
             offer.gameObject.AddComponent<ButtonPressBounce>();
-            var plus = Label(offer.transform, font, "+", 124, Vector2.one * 146, Vector2.zero);
-            plus.color = new Color32(42, 27, 49, 255);
-            var camera = Picture("Video", offer.transform, video, 75f);
-            camera.color = plus.color;
+            slotTitle = Label(offer.transform, font, "FREE\nSLOT", 45, default, default);
+            slotTitle.color = new Color32(42, 27, 49, 255);
+            slotTitle.enableAutoSizing = true;
+            slotTitle.fontSizeMin = 14f;
+            slotTitle.fontSizeMax = 45f;
+            SetOfferBounds(slotTitle.rectTransform, .1f, .49f, .9f);
+            var camera = Picture("Video", offer.transform, video, 0);
+            camera.color = slotTitle.color;
             camera.preserveAspect = true;
-            camera.rectTransform.anchorMin = camera.rectTransform.anchorMax = new Vector2(.76f, .24f);
-            videoNotice = Label(offer.transform, font, "NO AD", 27, new Vector2(184, 42), default);
-            videoNotice.rectTransform.anchorMin = videoNotice.rectTransform.anchorMax = new Vector2(.5f, .82f);
+            SetOfferBounds(camera.rectTransform, .06f, .09f, .48f);
+            videoNotice = Label(offer.transform, font, "NO AD", 27, default, default);
             videoNotice.enableAutoSizing = true;
-            videoNotice.fontSizeMin = 18f;
+            videoNotice.fontSizeMin = 12f;
             videoNotice.fontSizeMax = 27f;
             OutlineProgress(videoNotice);
+            SetOfferBounds(videoNotice.rectTransform, .06f, .77f, .94f);
+
+            static void SetOfferBounds(RectTransform rect, float inset, float bottom, float top)
+            {
+                rect.anchorMin = new Vector2(inset, bottom);
+                rect.anchorMax = new Vector2(1f - inset, top);
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+            }
+
             float center = ActionGap + CraftHeight * .5f;
             panel.anchoredPosition += Vector2.up * center;
             var dismiss = MenuButton(panel, closeSprite, font, "CLOSE", close, CloseHeight / panelScale);
@@ -136,9 +148,11 @@ namespace MonsterDigger.Exploration
             bool ready = laboratory != null && laboratory.AdReady && exploration.CanExpandBag;
             expand.interactable = ready;
             bool includesLegendary = ready && exploration.BagSlotAlsoClaimsLegendary;
-            string notice = includesLegendary ? "LEGENDARY TO LAB" : "NO AD";
+            string notice = includesLegendary ? "LEGENDARY" : "NO AD";
             if (videoNotice.text != notice) videoNotice.text = notice;
-            videoNotice.gameObject.SetActive(!ready || includesLegendary);
+            bool showNotice = !ready || includesLegendary;
+            videoNotice.gameObject.SetActive(showNotice);
+            slotTitle.rectTransform.anchorMax = new Vector2(.9f, showNotice ? .77f : .91f);
         }
 
         private void WatchForSlot()

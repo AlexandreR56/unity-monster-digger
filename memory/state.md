@@ -1,12 +1,14 @@
 # État courant
 
+- Les nouvelles [pièces vidéo EPIC du labo](../docs/CREATURE_ASSEMBLY.md) rejoignent le sac à la fermeture de la table si elles restent libres. Si le sac est plein en comptant les pièces libres sur la table, la carte indique **+1 SLOT** et offre une place permanente. Les anciennes récompenses restent dans la réserve.
+
 - Après plus de 30 minutes sans jouer, le [délai des interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) repart de la reprise. Ponts et CRAFT après plus de 60 s, fouille et boss après 180 s. Une relance rapide conserve le délai, même avant la première publicité. Seuils et sauvegarde vérifiés dans Unity avec des horaires simulés.
 
-- Dans Main, traverser la dalle **LEGENDARY** révèle la parcelle même avec le détecteur coupé. Avec le sac plein, la pièce reste au sol et affiche **FULL**. À portée, la case vidéo **+1** annonce **LEGENDARY TO LAB**. Une seule confirmation ajoute la place et range la pièce au labo. En Play Mode, l’échec n’a rien accordé et la double confirmation n’a crédité qu’une place et une pièce. Vidéo réelle à vérifier sur appareil. [Fouille Legendary](../docs/EXPLORATION.md)
+- Dans Main, traverser la dalle **LEGENDARY** révèle la parcelle même avec le détecteur coupé. Avec le sac plein, la pièce reste au sol et affiche **FULL**. À portée, la case **FREE SLOT** annonce **LEGENDARY**. Une seule confirmation ajoute la place et y range la pièce dans le sac avant le dépôt au labo. En Play Mode, l’échec n’a rien accordé et la double confirmation n’a crédité qu’une place et une pièce. Vidéo réelle à vérifier sur appareil. [Fouille Legendary](../docs/EXPLORATION.md)
 
 - [Sac et laboratoire](../docs/EXPLORATION.md#vérifications). Dépôt à l’entrée réelle au labo. Les pièces de terrain libres reviennent à la sortie et à la reprise des anciennes réserves. Dans Main isolée en Play Mode, sac 10/10 et tête laissée au sol près du labo, puis 4/10 après CRAFT à six pièces et 5/10 en prenant la tête. Avec quatre pièces, 6/10 puis 7/10. Reprise, achat des trois paliers avec deux places vidéo, puis fouille et collecte à 8/24 vérifiés.
 
-- **FULL** apparaît au contact avec le sac plein et ouvre le sac au toucher. Une seule secousse de 0,18 s et un son par passage sur la pièce. Dans la case vidéo, le **+** et la caméra sont sombres. En simulation, affichage raté sans gain et double confirmation pour une seule place. Le bonus persiste à la reprise. Vidéo réelle, rendu et tactile à valider sur téléphone. Correctifs en source après 1.0.4.
+- **FULL** apparaît au contact avec le sac plein et ouvre le sac au toucher. Une seule secousse de 0,18 s et un son par passage sur la pièce. La case vidéo affiche **FREE** puis **SLOT** sur deux lignes et une caméra centrée en dessous. En simulation, affichage raté sans gain et double confirmation pour une seule place. Le bonus persiste à la reprise. Vidéo réelle, rendu et tactile à valider sur téléphone. Correctifs en source après 1.0.4.
 
 - Après la 1.0.4, [ramassage des pièces de combat](../docs/ARMY_V1.md) près des cages EPIC. Ciblage tactile du pied de la pièce, portée de 1,50 m, placement sur zone praticable et signal FULL. À valider dans Main à droite d’une cage avec deux pièces proches, deux puis une place libre, dépôt et rechargement d’une sauvegarde 1.0.4. Correctif en source à intégrer au prochain build.
 

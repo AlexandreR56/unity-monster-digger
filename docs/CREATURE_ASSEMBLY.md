@@ -16,8 +16,8 @@ La majorité anatomique détermine toujours le pouvoir en combat.
 Les cartes indiquent la quantité en noir à partir de deux exemplaires.
 
 Le laboratoire propose jusqu’à deux cartes vidéo indépendantes. Chaque
-vidéo récompensée validée par FullscreenAds (`laboratory_parts`) dépose
-uniquement le membre de la carte choisie. Sans vidéo disponible, la carte
+vidéo récompensée validée par FullscreenAds (`laboratory_parts`) accorde
+le membre de la carte choisie. Sans vidéo disponible, la carte
 affiche NO AD et reste désactivée. Chaque carte conserve son propre délai
 de dix minutes réelles, réglable dans GravediggerExploration. Les anciennes
 sauvegardes appliquent le délai commun restant aux deux cartes.
@@ -26,7 +26,11 @@ Les offres privilégient deux emplacements distincts manquants puis la famille
 dominante. Sans brouillon, le jeu privilégie la famille la plus complète en
 réserve. Si une seule pièce manque, une seule offre apparaît. Chaque offre vidéo garantit
 une pièce EPIC. Les cartes au liseré doré sont centrées en hauteur.
-Les échéances UTC et les identifiants `lab/` sont enregistrés ensemble.
+La pièce est utilisable immédiatement sur la table et rejoint le sac à la
+sortie si elle reste libre. Si les pièces libres occupent déjà toutes les places,
+la carte annonce **+1 SLOT** et la même vidéo offre une place permanente.
+La sauvegarde enregistre ensemble la pièce `reward/`, la capacité et l’échéance UTC.
+Les anciennes pièces `lab/` restent disponibles dans la réserve.
 
 Après une création, deux secondes dans le rayon d’entrée après le retour du
 contrôle et l’arrivée du compagnon relancent le montage. La première ouverture

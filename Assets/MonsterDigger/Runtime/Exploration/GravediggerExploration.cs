@@ -495,7 +495,7 @@ namespace MonsterDigger.Exploration
             if (site == null || site != legendaryDig || legendaryDigClaimed || !CanReceiveParts ||
                 !site.ReadyToCollect || site.Anatomy?.Rarity != PartRarity.Legendary)
                 return false;
-            Stock(site.Anatomy);
+            Carry(CreateRewardPart(site.Anatomy, site.Surface));
             legendaryDigClaimed = true;
             site.SetStage(Stage.Expired, null, 0, false);
             // A confirmed video stays credited while a failed save is retried.
@@ -505,7 +505,7 @@ namespace MonsterDigger.Exploration
             RefreshSearchPresentation();
             effects.DismissReaction();
             effects.DismissRewardPresentation();
-            effects.Pickup(false);
+            effects.Pickup(BagFull);
             InventoryChanged?.Invoke();
             Analytics?.Track("legendary_dig_claimed", ("slot", site.Anatomy.Slot));
             return true;
@@ -878,12 +878,32 @@ namespace MonsterDigger.Exploration
                 options.RemoveAll(p => p.Family != family);
         }
 
+        // A unique physical source lets a reward travel between the bag and the assembly table.
+        private ExcavationSite CreateRewardPart(BodyPartDefinition part, Vector3 position) =>
+            CreateEncounterFind("reward/" + Guid.NewGuid().ToString("N"), part, position, true, null);
+
+        internal bool SupplyIncludesBagSlot
+        {
+            get
+            {
+                // Entering the lab temporarily empties the bag onto the table.
+                int occupied = carried.Count;
+                foreach (var site in activeSites)
+                    if (site.State == Stage.Stored && inventory.IsUnusedSource(site.SiteId))
+                        occupied++;
+                return occupied >= BagCapacity && CanExpandBag;
+            }
+        }
+
         internal BodyPartDefinition ClaimSupply(int index, BodyPartDefinition source)
         {
             if (source == null || SupplySeconds(index) > 0) return null;
             var part = Definition(source.DefinitionId + "#Epic");
             if (part == null) return null;
-            Stock(part);
+            if (SupplyIncludesBagSlot) rewardedBagSlots++;
+            var reward = CreateRewardPart(part, PlayerPosition);
+            reward.SetStage(Stage.Stored, null, 0, false);
+            inventory.Deposit(reward.SiteId, part);
             supplyDeadlines[index] = DateTime.UtcNow.AddMinutes(supplyMinutes).Ticks;
             // Keep the confirmed reward in memory if the snapshot needs a retry.
             MarkArmyDirty();
@@ -1427,6 +1447,12 @@ namespace MonsterDigger.Exploration
             if (site.TryStartFullFeedback()) effects.Pickup(true);
         }
 
+        private void Carry(ExcavationSite site)
+        {
+            site.SetStage(Stage.Carried, bag, carried.Count, true);
+            carried.Add(site);
+        }
+
         private void Collect(ExcavationSite site)
         {
             if (BagFull)
@@ -1440,10 +1466,9 @@ namespace MonsterDigger.Exploration
                 lastCombatPickup = site;
                 pickupUntil = Time.time + 1.65f;
             }
-            site.SetStage(Stage.Carried, bag, carried.Count, true);
+            Carry(site);
             if (revealedReward == site)
                 revealedReward = null;
-            carried.Add(site);
             Commit();
             if (site.Anatomy != null)
                 Analytics?.Track("part_collected", ("slot", site.Anatomy.Slot), ("rarity", site.Anatomy.Rarity),

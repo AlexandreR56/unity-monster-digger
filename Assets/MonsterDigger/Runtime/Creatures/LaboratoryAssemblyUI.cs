@@ -222,6 +222,7 @@ namespace MonsterDigger.Creatures
         private void RefreshSupply()
         {
             exploration.SupplyOptions(choices);
+            bool includesSlot = exploration.SupplyIncludesBagSlot;
             // Give the remaining missing slot to the card that can be used now.
             int first = exploration.SupplySeconds(0) <= exploration.SupplySeconds(1) ? 0 : 1;
             for (int n = 0; n < supplies.Length; n++)
@@ -243,13 +244,14 @@ namespace MonsterDigger.Creatures
                     exploration.Analytics?.Offer("laboratory_parts", card.button.interactable);
                 }
                 bool unavailable = offer && !card.button.interactable;
+                bool showSlot = offer && !unavailable && includesSlot;
                 card.video.enabled = offer;
                 card.video.color = unavailable ? Color.gray : Gold;
-                card.video.rectTransform.anchoredPosition = new Vector2(unavailable ? -43 : 0,-81);
-                card.label.rectTransform.anchoredPosition = new Vector2(unavailable ? 24 : 0,-81);
-                card.label.fontSize = unavailable ? 25 : 34;
+                card.video.rectTransform.anchoredPosition = new Vector2(unavailable || showSlot ? -47 : 0,-81);
+                card.label.rectTransform.anchoredPosition = new Vector2(unavailable || showSlot ? 24 : 0,-81);
+                card.label.fontSize = showSlot ? 22 : unavailable ? 25 : 34;
                 card.label.text = showing ? "+1" : seconds > 0 ? $"{seconds/60:00}:{seconds%60:00}" :
-                    unavailable ? "NO AD" : "";
+                    unavailable ? "NO AD" : showSlot ? "+1 SLOT" : "";
                 card.rim.color = Gold;
                 card.icon.sprite = part.Icon;
                 card.icon.color = showing || card.button.interactable ? Color.white : new Color(1,1,1,.62f);
