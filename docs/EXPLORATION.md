@@ -70,12 +70,13 @@ approcher le fossoyeur et lance la fouille à l’arrêt. À chaque nouvelle off
 la pièce est tirée dans l’ensemble du catalogue et passe en rareté **Legendary**.
 
 La pièce attend au sol avant la vidéo. Si le sac est plein, le cartouche
-**FULL** habituel permet d’ouvrir le sac. Après avoir libéré une place, le joueur
-choisit **WATCH VIDEO** pour réclamer la même pièce. La dalle affiche **NO AD**
-tant que la vidéo est indisponible. La pièce déterrée est conservée après
-fermeture de la vidéo ou relance du jeu. Elle rejoint la réserve du laboratoire
-après confirmation de la récompense. L’offre se réarme après une sortie de la
-zone sûre suivie d’un retour.
+**FULL** ouvre le sac. À portée de la pièce, la case vidéo **+1** affiche
+**LEGENDARY TO LAB**. La confirmation ajoute une place et récupère la pièce
+dans la réserve du labo avec la même vidéo. Si le joueur libère une place en
+jetant une pièce, il peut utiliser **WATCH VIDEO** sur la dalle ou toucher
+la pièce déterrée. La dalle affiche **NO AD** tant que la vidéo est indisponible.
+La pièce déterrée est conservée après fermeture sans récompense ou relance du
+jeu. L’offre se réarme après une sortie de la zone sûre suivie d’un retour.
 
 Les présentations de fouille et de combat passent à l’écran dans l’ordre
 d’arrivée. Si un sarcophage s’ouvre pendant une fouille, la seconde pièce

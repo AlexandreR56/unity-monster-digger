@@ -18,7 +18,7 @@ namespace MonsterDigger.Exploration
         private readonly Button craft;
         private readonly LaboratoryController laboratory;
         private readonly Button expand;
-        private readonly TMP_Text unavailable;
+        private readonly TMP_Text videoNotice;
         private const float ActionGap = 12f;
         private bool canGuide;
         private readonly System.Collections.Generic.List<Slot> slots = new();
@@ -85,9 +85,12 @@ namespace MonsterDigger.Exploration
             camera.color = plus.color;
             camera.preserveAspect = true;
             camera.rectTransform.anchorMin = camera.rectTransform.anchorMax = new Vector2(.76f, .24f);
-            unavailable = Label(offer.transform, font, "NO AD", 27, new Vector2(158, 42), default);
-            unavailable.rectTransform.anchorMin = unavailable.rectTransform.anchorMax = new Vector2(.5f, .82f);
-            OutlineProgress(unavailable);
+            videoNotice = Label(offer.transform, font, "NO AD", 27, new Vector2(184, 42), default);
+            videoNotice.rectTransform.anchorMin = videoNotice.rectTransform.anchorMax = new Vector2(.5f, .82f);
+            videoNotice.enableAutoSizing = true;
+            videoNotice.fontSizeMin = 18f;
+            videoNotice.fontSizeMax = 27f;
+            OutlineProgress(videoNotice);
             float center = ActionGap + CraftHeight * .5f;
             panel.anchoredPosition += Vector2.up * center;
             var dismiss = MenuButton(panel, closeSprite, font, "CLOSE", close, CloseHeight / panelScale);
@@ -132,7 +135,10 @@ namespace MonsterDigger.Exploration
         {
             bool ready = laboratory != null && laboratory.AdReady && exploration.CanExpandBag;
             expand.interactable = ready;
-            unavailable.gameObject.SetActive(!ready);
+            bool includesLegendary = ready && exploration.BagSlotAlsoClaimsLegendary;
+            string notice = includesLegendary ? "LEGENDARY TO LAB" : "NO AD";
+            if (videoNotice.text != notice) videoNotice.text = notice;
+            videoNotice.gameObject.SetActive(!ready || includesLegendary);
         }
 
         private void WatchForSlot()

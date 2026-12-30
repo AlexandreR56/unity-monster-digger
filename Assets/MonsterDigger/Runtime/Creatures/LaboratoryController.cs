@@ -224,7 +224,8 @@ namespace MonsterDigger.Creatures
         internal bool WatchForBagSlot(System.Action<bool> closed)
         {
             if (!AdReady || !exploration.CanExpandBag) return false;
-            return recoveryAds.TryShowRewarded("bag_slot", exploration.GrantBagSlot, closed);
+            bool alsoClaimsLegendary = exploration.BagSlotAlsoClaimsLegendary;
+            return recoveryAds.TryShowRewarded("bag_slot", () => exploration.GrantBagSlot(alsoClaimsLegendary), closed);
         }
 
         internal void WatchForSupply(int index, System.Action earned)

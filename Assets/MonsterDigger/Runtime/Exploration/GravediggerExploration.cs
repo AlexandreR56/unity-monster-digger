@@ -238,21 +238,40 @@ namespace MonsterDigger.Exploration
 
         private float armySaveAt;
         internal bool TrySaveArmy() => SaveSnapshot(inventory.Draft);
-        private long lastFullscreenAdUtc;
-        internal bool CanShowInterstitial => DateTime.UtcNow.Ticks - lastFullscreenAdUtc > TimeSpan.TicksPerMinute;
+        private const long InterstitialBreakTicks = 30 * TimeSpan.TicksPerMinute;
+        private long interstitialCooldownUtc, lastInterstitialActivityUtc, savedInterstitialActivityUtc;
+        private float nextInterstitialActivitySample;
+        internal bool CanShowInterstitial => InterstitialElapsedTicks(DateTime.UtcNow.Ticks) > TimeSpan.TicksPerMinute;
 
         internal void OfferActionInterstitial(string location)
         {
-            double elapsedSeconds = lastFullscreenAdUtc == 0
-                ? Time.unscaledTimeAsDouble
-                : (DateTime.UtcNow.Ticks - lastFullscreenAdUtc) / (double)TimeSpan.TicksPerSecond;
-            if (elapsedSeconds >= 180 && TryGetComponent<LaboratoryController>(out var controller))
+            if (InterstitialElapsedTicks(DateTime.UtcNow.Ticks) >= 3 * TimeSpan.TicksPerMinute &&
+                TryGetComponent<LaboratoryController>(out var controller))
                 controller.OfferInterstitial(location);
+        }
+
+        private long InterstitialElapsedTicks(long now)
+        {
+            RecordInterstitialActivity(now);
+            return now - interstitialCooldownUtc;
+        }
+
+        private void RecordInterstitialActivity(long now)
+        {
+            bool restartCooldown = lastInterstitialActivityUtc == 0 || now < lastInterstitialActivityUtc ||
+                now - lastInterstitialActivityUtc > InterstitialBreakTicks ||
+                interstitialCooldownUtc == 0 || interstitialCooldownUtc > now;
+            if (restartCooldown) interstitialCooldownUtc = now;
+            lastInterstitialActivityUtc = now;
+            if (persist && canWrite && (restartCooldown || now - savedInterstitialActivityUtc >= 30 * TimeSpan.TicksPerSecond))
+                MarkArmyDirty();
         }
 
         internal void FullscreenAdClosed()
         {
-            lastFullscreenAdUtc = DateTime.UtcNow.Ticks;
+            long now = DateTime.UtcNow.Ticks;
+            RecordInterstitialActivity(now);
+            interstitialCooldownUtc = now;
             Commit();
         }
 
@@ -471,27 +490,25 @@ namespace MonsterDigger.Exploration
             Commit();
         }
 
-        private void ClaimLegendaryDig(ExcavationSite site)
+        private bool ClaimLegendaryDig(ExcavationSite site)
         {
-            if (site != legendaryDig || legendaryDigClaimed || !CanReceiveParts || site.Anatomy?.Rarity != PartRarity.Legendary)
-                return;
-            int previous = labStock.Count;
+            if (site == null || site != legendaryDig || legendaryDigClaimed || !CanReceiveParts ||
+                !site.ReadyToCollect || site.Anatomy?.Rarity != PartRarity.Legendary)
+                return false;
             Stock(site.Anatomy);
             legendaryDigClaimed = true;
             site.SetStage(Stage.Expired, null, 0, false);
-            if (!TrySaveArmy())
-            {
-                legendaryDigClaimed = false;
-                RollbackStock(previous);
-                site.SetStage(Stage.Unearthed, null, 0, false);
-                return;
-            }
+            // A confirmed video stays credited while a failed save is retried.
+            MarkArmyDirty();
+            Commit();
             if (revealedReward == site) revealedReward = null;
             RefreshSearchPresentation();
             effects.DismissReaction();
             effects.DismissRewardPresentation();
+            effects.Pickup(false);
             InventoryChanged?.Invoke();
             Analytics?.Track("legendary_dig_claimed", ("slot", site.Anatomy.Slot));
+            return true;
         }
 
         private void WatchForLegendaryDig(ExcavationSite site)
@@ -551,7 +568,8 @@ namespace MonsterDigger.Exploration
             public string deliveredOrder;
             public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
             public string[] mapDiscoveries;
-            public long lastInterstitialUtc; // Keep the existing save key for the shared fullscreen cooldown.
+            public long lastInterstitialUtc; // Keep the existing key for the cooldown's start time.
+            public long lastInterstitialActivityUtc;
             public float activeSeconds;
         }
 
@@ -577,14 +595,19 @@ namespace MonsterDigger.Exploration
         private int rewardedBagSlots;
 
         internal bool CanExpandBag => canWrite && BagCapacity < int.MaxValue;
+        internal bool BagSlotAlsoClaimsLegendary => BagFull && CanReceiveParts && LegendaryDigReadyToClaim &&
+            DistanceSquared(PlayerPosition, legendaryDig.Surface) <= PickupRadiusSquared(legendaryDig);
 
-        internal void GrantBagSlot()
+        internal void GrantBagSlot(bool alsoClaimsLegendary)
         {
             if (!CanExpandBag) return;
             // The video has already paid. Commit keeps the change dirty if storage is temporarily unavailable.
             rewardedBagSlots++;
-            Commit();
-            InventoryChanged?.Invoke();
+            if (!alsoClaimsLegendary || !ClaimLegendaryDig(legendaryDig))
+            {
+                Commit();
+                InventoryChanged?.Invoke();
+            }
             Analytics?.Track("bag_slot_claimed", ("capacity", BagCapacity), ("rewarded_slots", rewardedBagSlots));
         }
         private float radarMultiplier = 1f, digMultiplier = 1f, rareWeight = 1f;
@@ -943,6 +966,7 @@ namespace MonsterDigger.Exploration
                 site.PaintHole(holePalette);
             }
             Restore();
+            RecordInterstitialActivity(DateTime.UtcNow.Ticks);
             Analytics = new GameplayAnalytics(this, GetComponent<EconomyState>());
 #if UNITY_EDITOR
             milestoneStart = Time.timeAsDouble;
@@ -960,7 +984,14 @@ namespace MonsterDigger.Exploration
         {
             Analytics.Tick(player.IsMoveRequested && player.Speed > .1f);
             if (player.IsMoveRequested || IsDigging || UnityEngine.InputSystem.Pointer.current?.press.isPressed == true)
+            {
                 idleTime = 0f;
+                if (Application.isFocused && Time.unscaledTime >= nextInterstitialActivitySample)
+                {
+                    nextInterstitialActivitySample = Time.unscaledTime + 1f;
+                    RecordInterstitialActivity(DateTime.UtcNow.Ticks);
+                }
+            }
             else idleTime += Time.deltaTime;
             if (Application.isFocused && Time.timeScale > 0 && idleTime < 45f && ActiveSeconds < 10800f)
             {
@@ -1053,12 +1084,14 @@ namespace MonsterDigger.Exploration
             float closest = float.PositiveInfinity;
             foreach (var site in activeSites)
             {
-                if (!site.TryHitCombatDrop(ray, out float distance) || distance >= closest) continue;
+                if (!site.IsCombatDrop || !site.TryHitUnearthedReward(ray, out float distance) || distance >= closest) continue;
                 closest = distance;
                 target = site.Surface;
             }
             return closest < float.PositiveInfinity;
         }
+
+        internal bool HitsLegendaryReward(Ray ray) => legendaryDig != null && legendaryDig.TryHitUnearthedReward(ray, out _);
 
         private void SampleNearby()
         {
@@ -1463,7 +1496,8 @@ namespace MonsterDigger.Exploration
             inNecropolis = inSwamp && load.Data.inNecropolis;
             inForest = inNecropolis && load.Data.inForest;
             firstRecoveryUsed = load.Data.firstRecoveryUsed;
-            lastFullscreenAdUtc = load.Data.lastInterstitialUtc;
+            interstitialCooldownUtc = load.Data.lastInterstitialUtc;
+            lastInterstitialActivityUtc = savedInterstitialActivityUtc = load.Data.lastInterstitialActivityUtc;
             if (load.Data.mapDiscoveries != null)
                 mapDiscoveries.UnionWith(load.Data.mapDiscoveries);
             var byId = new Dictionary<string, ExcavationSite>();
@@ -1663,7 +1697,7 @@ namespace MonsterDigger.Exploration
             labStock.Clear();
             Array.Clear(supplyDeadlines, 0, supplyDeadlines.Length);
             DeliveredOrder = null;
-            lastFullscreenAdUtc = 0;
+            interstitialCooldownUtc = lastInterstitialActivityUtc = savedInterstitialActivityUtc = 0;
             mapDiscoveries.Clear();
             gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = false;
             GateGuide = null;
@@ -1741,10 +1775,12 @@ namespace MonsterDigger.Exploration
                     deliveredOrder = DeliveredOrder,
                     draft = draft, monsters = collection, fallen = fallen.ToArray(), supplyDeadlines = supplyDeadlines, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
                     abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest,
-                    activeSeconds = ActiveSeconds, mapDiscoveries = discoveries, lastInterstitialUtc = lastFullscreenAdUtc
+                    activeSeconds = ActiveSeconds, mapDiscoveries = discoveries, lastInterstitialUtc = interstitialCooldownUtc,
+                    lastInterstitialActivityUtc = lastInterstitialActivityUtc
                 };
                 SessionFileStore<Snapshot>.Write(savePath, snapshot, preservePrimary);
                 sequence = snapshot.sequence;
+                savedInterstitialActivityUtc = lastInterstitialActivityUtc;
                 preservePrimary = dirty = false;
                 return true;
             }
@@ -1761,6 +1797,7 @@ namespace MonsterDigger.Exploration
             if (paused)
             {
                 CancelDig();
+                dirty |= lastInterstitialActivityUtc != savedInterstitialActivityUtc;
                 SaveIfDirty();
             }
         }
@@ -1771,6 +1808,7 @@ namespace MonsterDigger.Exploration
             waveActive = false;
             if (effects != null)
                 effects.Radar(Vector3.zero, 0f, 1f, 0f);
+            dirty |= lastInterstitialActivityUtc != savedInterstitialActivityUtc;
             SaveIfDirty();
         }
     }

@@ -104,10 +104,10 @@ namespace MonsterDigger.Exploration
         internal bool ShowingAnatomy => HasAnatomyPresentation && !ReadyToCollect;
         internal float ExtractionProgress => Mathf.Clamp01(flightTime / ExtractionFlight);
         internal Bounds AnatomyBounds => anatomyRenderer.bounds;
-        internal bool TryHitCombatDrop(Ray ray, out float distance)
+        internal bool TryHitUnearthedReward(Ray ray, out float distance)
         {
             distance = 0f;
-            if (!IsCombatDrop || !ReadyToCollect || !Accessible || anatomyRenderer == null ||
+            if (!ReadyToCollect || !Accessible || anatomyRenderer == null ||
                 !anatomyRenderer.enabled || !anatomyRenderer.gameObject.activeInHierarchy) return false;
             var bounds = AnatomyBounds;
             bounds.Expand(.2f);

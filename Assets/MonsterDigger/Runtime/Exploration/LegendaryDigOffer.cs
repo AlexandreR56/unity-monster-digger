@@ -101,6 +101,7 @@ namespace MonsterDigger.Exploration
         internal bool Contains(Ray ray)
         {
             if (!Available) return false;
+            if (exploration.HitsLegendaryReward(ray)) return true;
             var plane = new Plane(Vector3.up, ground.position);
             if (!plane.Raycast(ray, out float distance)) return false;
             Vector3 point = ray.GetPoint(distance);

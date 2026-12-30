@@ -150,13 +150,14 @@ d’un pont, dans les deux sens, peuvent déclencher un interstitiel. Le pont
 du cimetière et les quatre ponts de boss utilisent les mêmes règles. Il faut
 atteindre les deux extrémités du tablier. Les demi-tours à mi-chemin et les
 téléportations sont exclus. Les anciens reçus de passage restent lisibles.
-La fermeture d’une publicité plein écran, vidéo récompensée comprise, relance
-le délai commun enregistré dans la sauvegarde. Les ponts et CRAFT exigent
-plus de 60 secondes écoulées.
+Le premier lancement et le retour après plus de 30 minutes sans jouer font
+repartir les délais des interstitiels, même avant toute publicité. Une relance
+rapide conserve l’horodatage du délai en cours. La fermeture d’une publicité
+plein écran, vidéo récompensée comprise, relance aussi ce délai. Les ponts et
+CRAFT exigent plus de 60 secondes écoulées.
 
-Après **180 secondes** sans publicité plein écran, la fin d’une fouille ou
-d’un combat de boss peut déclencher un interstitiel. Avant la première pub,
-ces 180 secondes se comptent depuis le début de la session. La fouille doit
+Après **180 secondes**, la fin d’une fouille ou d’un combat de boss peut
+déclencher un interstitiel. La fouille doit
 atteindre 100 % et la vidéo récompensée déjà choisie pour LEGENDARY a priorité.
 Le combat compte dès le premier coup porté ou reçu par le boss et se termine
 par une victoire, une défaite ou une retraite. Une tentative publicitaire

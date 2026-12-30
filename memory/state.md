@@ -1,6 +1,8 @@
 # État courant
 
-- En Play Mode dans Main, traverser la dalle **LEGENDARY** révèle la parcelle pendant la marche, même avec le détecteur coupé. Avec le sac plein, la pièce déterrée reste au sol et réutilise le cartouche **FULL**. Libérer une place réaffiche **WATCH VIDEO** et conserve la même pièce. La vidéo réelle reste à vérifier sur appareil. [Fouille Legendary](../docs/EXPLORATION.md)
+- Après plus de 30 minutes sans jouer, le [délai des interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) repart de la reprise. Ponts et CRAFT après plus de 60 s, fouille et boss après 180 s. Une relance rapide conserve le délai, même avant la première publicité. Seuils et sauvegarde vérifiés dans Unity avec des horaires simulés.
+
+- Dans Main, traverser la dalle **LEGENDARY** révèle la parcelle même avec le détecteur coupé. Avec le sac plein, la pièce reste au sol et affiche **FULL**. À portée, la case vidéo **+1** annonce **LEGENDARY TO LAB**. Une seule confirmation ajoute la place et range la pièce au labo. En Play Mode, l’échec n’a rien accordé et la double confirmation n’a crédité qu’une place et une pièce. Vidéo réelle à vérifier sur appareil. [Fouille Legendary](../docs/EXPLORATION.md)
 
 - [Sac et laboratoire](../docs/EXPLORATION.md#vérifications). Dépôt à l’entrée réelle au labo. Les pièces de terrain libres reviennent à la sortie et à la reprise des anciennes réserves. Dans Main isolée en Play Mode, sac 10/10 et tête laissée au sol près du labo, puis 4/10 après CRAFT à six pièces et 5/10 en prenant la tête. Avec quatre pièces, 6/10 puis 7/10. Reprise, achat des trois paliers avec deux places vidéo, puis fouille et collecte à 8/24 vérifiés.
 
