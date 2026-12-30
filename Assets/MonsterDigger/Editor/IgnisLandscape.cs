@@ -39,6 +39,7 @@ namespace MonsterDigger.Editor
             lava.SetTexture("_Ash",ConfigureTexture(Art+"04_lava.png",TextureWrapMode.Mirror));
             lava.EnableKeyword("_LAVA");
             lava.SetFloat("_Flow",1);
+            LavaPools(area);
             var sea=Group(root,"Lava lake");
             Render(sea,SaveMesh("Lake",new(){new(-90,-2,anchor.z),new(-90,-2,anchor.z+199),
                 new(90,-2,anchor.z+199),new(90,-2,anchor.z)},new(){0,1,2,0,2,3},null,null,Art),lava);
@@ -198,6 +199,44 @@ namespace MonsterDigger.Editor
             area.gameObject.AddComponent<MeshCollider>().sharedMesh=SaveMesh("Eight plateaus",vertices,faces,null,null,Art);
         }
 
+        internal static void LavaPools(InfernalLands area)
+        {
+            var points = new List<Vector3> { Vector3.zero };
+            var faces = new List<int>();
+            const int segments = 64;
+            for (int i = 0; i < segments; i++)
+            {
+                float angle = 2 * Mathf.PI * i / segments;
+                points.Add(new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * InfernalLands.PoolRadius(angle));
+                Triangle(faces, 0, 1 + (i + 1) % segments, 1 + i);
+            }
+            var mesh = SaveMesh("Lava pool", points, faces, null, null, Art);
+            var material = Asset<Material>(Art + "Magma.mat");
+            area.flame = Asset<GameObject>("Assets/JMO Assets/Cartoon FX Remaster/CFXR Prefabs/Fire/CFXR Flame Plain.prefab")
+                .GetComponent<ParticleSystem>();
+            var pools = new List<Transform>();
+            foreach (var (island, x, z, angle) in new[] { (0, 3, 7, 25), (1, -3, 7, 72),
+                (2, -2, 6, 8), (3, 5, 2, 130), (4, 3, -2, 55), (5, -2, -5, 110), (6, -2, 1, 15) })
+            {
+                var pool = Group(area.details[island].parent, "Lava pool");
+                pool.position = area.details[island].position + new Vector3(x, .033f, z);
+                pool.localRotation = Quaternion.Euler(0, angle, 0);
+                pool.localScale = new Vector3(1.95f, 1, 1.22f);
+                Render(pool, mesh, material);
+                pools.Add(pool);
+            }
+            area.lavaPools = pools.ToArray();
+        }
+
+        internal static void BridgePresentation(InfernalBridge bridge)
+        {
+            for (int i = 0; i < 7; i++)
+                bridge.transform.Find("Arch " + i).localPosition = Vector3.up * InfernalBridge.PavingLift;
+            bridge.pad.localPosition = new Vector3(0, .04f, -4.95f);
+            bridge.pad.localScale = Vector3.one * .72f;
+            bridge.remaining.text = InfernalBridge.Price.ToString();
+        }
+
         private static void Bridges(InfernalLands area, Vector3 anchor, CoinRewardFeedback feedback)
         {
             using var reward=new SerializedObject(feedback);
@@ -245,7 +284,6 @@ namespace MonsterDigger.Editor
             root.gap.size=new Vector3(5,3,8);
             root.gap.carving=true;
             var pad=root.pad=Group(root.transform,"Pay here");
-            pad.localPosition=new Vector3(0,.04f,-6.15f);
             var slab=GameObject.CreatePrimitive(PrimitiveType.Cube);
             Object.DestroyImmediate(slab.GetComponent<Collider>());
             slab.transform.SetParent(pad,false);
@@ -253,7 +291,7 @@ namespace MonsterDigger.Editor
             slab.GetComponent<MeshRenderer>().sharedMaterial=Stone("Paving",Asset<Texture2D>(Art+"03_infernal_paving.png"));
             root.pile=Group(pad,"Deposits");
             root.pile.localPosition=new Vector3(.86f,.08f,.56f);
-            for(int i=0;i<InfernalBridge.Price;i++)
+            for(int i=0;i<InfernalBridge.StackSize;i++)
             {
                 var piece=Object.Instantiate(coin,root.pile);
                 piece.transform.localPosition=Vector3.up*(.05f*i);
@@ -273,8 +311,8 @@ namespace MonsterDigger.Editor
             text.fontSize=7.5f;
             text.alignment=TextAlignmentOptions.Center;
             text.rectTransform.sizeDelta=new Vector2(1.7f,1.2f);
-            text.text="10";
             root.remaining=text;
+            BridgePresentation(root);
             var fx=root.dust=Group(root.transform,"Masonry dust").gameObject.AddComponent<ParticleSystem>();
             fx.GetComponent<ParticleSystemRenderer>().sharedMaterial=Asset<Material>("Assets/MonsterDigger/Art/Gravedigger/Feedback/Dirt and Sparks.mat");
             var main=fx.main;

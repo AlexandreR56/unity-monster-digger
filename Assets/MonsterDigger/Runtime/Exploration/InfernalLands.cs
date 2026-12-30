@@ -14,6 +14,24 @@ namespace MonsterDigger.Exploration
         public GameObject coin;
         public AudioSource deposit;
         public Transform[] details;
+        public Transform[] lavaPools;
+        public ParticleSystem flame;
+
+        public static float PoolRadius(float angle) =>
+            1f + .09f * Mathf.Sin(3 * angle) + .065f * Mathf.Cos(5 * angle) + .04f * Mathf.Sin(8 * angle);
+
+        internal bool OnLava(Vector3 position)
+        {
+            foreach (var pool in lavaPools)
+            {
+                Vector3 p = pool.InverseTransformPoint(position);
+                float distance = p.x * p.x + p.z * p.z;
+                if (distance > 1.44f || Mathf.Abs(p.y) > 1f) continue;
+                float radius = PoolRadius(Mathf.Atan2(p.z, p.x));
+                if (distance <= radius * radius) return true;
+            }
+            return false;
+        }
         public Vector3[] pockets;
         private CoinPaymentFeedback flights;
         private GravediggerExploration exploration;

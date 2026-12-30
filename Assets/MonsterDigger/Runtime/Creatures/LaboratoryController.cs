@@ -151,6 +151,7 @@ namespace MonsterDigger.Creatures
         internal bool PlayerInIgnis => territoryStreaming != null && territoryStreaming.PlayerInIgnis;
         internal void BindIgnis(InfernalLands area)
         {
+            combat.Ignis = area;
             if (area != null) combat.Spawn(area.encounters);
             else combat.RemoveTerritoryParty("ignis-");
         }

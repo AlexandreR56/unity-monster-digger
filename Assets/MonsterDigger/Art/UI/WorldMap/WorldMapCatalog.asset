@@ -40,14 +40,14 @@ MonoBehaviour:
     landmarks:
     - id: laboratory
       title: Laboratory
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 0
       icon: {fileID: 0}
       world: {x: -3.8266919, y: 0, z: 6.896618}
       radius: 3
     - id: north-gate
       title: North Gate
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 1
       icon: {fileID: 0}
       world: {x: -0.0009816885, y: 0, z: 16.882954}
@@ -121,7 +121,7 @@ MonoBehaviour:
     landmarks:
     - id: old-cemetery-waystone
       title: Old Cemetery Gate
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: 2.6, y: 0, z: 26.1}
@@ -142,7 +142,7 @@ MonoBehaviour:
       radius: 6
     - id: zone02/guarded-chest
       title: Guarded Chest
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 4
       icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
       world: {x: 13.2, y: 0, z: 40.1}
@@ -221,21 +221,21 @@ MonoBehaviour:
     landmarks:
     - id: swamp-landing
       title: Swamp Landing
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: 0, y: 0.02, z: 83.2}
       radius: 3.6
     - id: swamp-fungal-bank
       title: Fungal Bank
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: -14, y: 0, z: 102.7}
       radius: 3.6
     - id: swamp-ruined-gate
       title: Ruined Gate
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: -2.4, y: 0, z: 118.9}
@@ -328,7 +328,7 @@ MonoBehaviour:
     landmarks:
     - id: khepra-landing
       title: Sun Gate
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: 0, y: 0.02, z: 132}
@@ -349,14 +349,14 @@ MonoBehaviour:
       radius: 3.6
     - id: zone04/tribute
       title: Tribute
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 4
       icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
       world: {x: 18, y: 0, z: 162}
       radius: 3.6
     - id: khepra-oasis
       title: Oasis
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: 16.8, y: 0, z: 145}
@@ -432,28 +432,28 @@ MonoBehaviour:
     landmarks:
     - id: sylva-landing
       title: Forest Gate
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: 0, y: 0, z: 189.64}
       radius: 3.6
     - id: sylva-cabin
       title: Woodcutter's Cabin
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: -30, y: 0, z: 229.64}
       radius: 3.6
     - id: sylva-camp
       title: Hunters' Camp
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: 26, y: 0, z: 222.64}
       radius: 3.6
     - id: sylva-lookout
       title: Moon Clearing
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: 2, y: 0, z: 276.64}
@@ -467,21 +467,21 @@ MonoBehaviour:
       radius: 3.6
     - id: zone05/pack-cache
       title: Pack's Cache
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 4
       icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
       world: {x: 31, y: 0, z: 250.64}
       radius: 3.6
     - id: sylva-oak
       title: Old Oak
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: 2, y: 0, z: 209.64}
       radius: 3.6
     - id: sylva-den
       title: Wolf Den
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 6
       icon: {fileID: 0}
       world: {x: 35, y: 0, z: 252.64}
@@ -495,7 +495,7 @@ MonoBehaviour:
       radius: 3.6
     - id: zone05/hollow
       title: Hollow Log
-      discoveryEncounter: 
+      discoveryEncounter:
       kind: 4
       icon: {fileID: 21300000, guid: 781fbd02236214a7386f07781d3dea50, type: 3}
       world: {x: -39, y: 0, z: 252.64}
@@ -703,30 +703,6 @@ MonoBehaviour:
       id: sector6/dig-
       excludePrefix: 0
       count: 6
-    - kind: 4
-      id: ignis/bridge-01
-      excludePrefix: 0
-      count: 1
-    - kind: 4
-      id: ignis/bridge-02
-      excludePrefix: 0
-      count: 1
-    - kind: 4
-      id: ignis/bridge-03
-      excludePrefix: 0
-      count: 1
-    - kind: 4
-      id: ignis/bridge-04
-      excludePrefix: 0
-      count: 1
-    - kind: 4
-      id: ignis/bridge-05
-      excludePrefix: 0
-      count: 1
-    - kind: 4
-      id: ignis/bridge-06
-      excludePrefix: 0
-      count: 1
     - kind: 4
       id: ignis/bridge-07
       excludePrefix: 0

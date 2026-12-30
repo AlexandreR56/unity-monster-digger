@@ -33,6 +33,7 @@ namespace MonsterDigger.Creatures
             internal bool Awakened;
             internal float? FirstStrike;
             internal bool Shooting;
+            internal bool? ShovelAggro;
             internal bool ThreatensPlayer, Returning, Defeated, Dormant;
             internal Vector3 Position => Root.position;
             internal string DropId => "encounter/" + Setup.id;
@@ -59,6 +60,10 @@ namespace MonsterDigger.Creatures
         private Material enemyInk;
         private int currentHealth;
         private float playerHealing;
+        internal InfernalLands Ignis { get; set; }
+        private ParticleSystem flames;
+        private int burnTicks;
+        private float nextBurnTick;
         private CombatGauge playerGauge;
         private int MaxPlayerHealth => sector.playerHealth * 2;
         private int PlayerHitCap => Mathf.Max(1, sector.playerHealth / 6);
@@ -373,6 +378,7 @@ namespace MonsterDigger.Creatures
                             Distance(enemy.Home, enemy.Position) < .7f));
                     if (enemy.Dormant != dormant)
                     {
+                        if (dormant) Forget(enemy);
                         enemy.Dormant = dormant;
                         enemy.Root.gameObject.SetActive(!dormant &&
                             (enemy.Setup.arrival != ArmySector.Arrival.Buried || enemy.Emerged));
@@ -443,7 +449,8 @@ namespace MonsterDigger.Creatures
                 var target = enemy.Target;
                 bool allyValid = target != null && !target.Record.Defeated && !target.Recalling &&
                     sector.CanFightAt(target.Position);
-                bool engaged = !enemy.Returning && !playerSafe && (allyValid || enemy.ThreatensPlayer);
+                // A fallen or recalled target must not redirect an attack to the player mid-swing.
+                bool engaged = !enemy.Returning && !playerSafe && (allyValid || (target == null && enemy.ThreatensPlayer));
                 Vector3 goal = engaged ? (allyValid ? target.Position : position) : IdleGoal(enemy, scan);
                 Vector3 delta = CreatureArmy.Horizontal(goal - enemy.Position);
                 float melee = Reach * enemy.Setup.scale;
@@ -535,6 +542,12 @@ namespace MonsterDigger.Creatures
                 {
                     exploration.ShovelHit(target.Position);
                     HurtEnemy(target, sector.shovelDamage);
+                    if (!target.Defeated && !target.ShovelAggro.HasValue)
+                    {
+                        // Roll once per opponent, never on a miss or on a periodic target scan.
+                        target.ShovelAggro = UnityEngine.Random.Range(0, 4) == 0;
+                        ChooseTarget(target, position, Distance(position, target.Position));
+                    }
                 }
                 return;
             }
@@ -939,21 +952,22 @@ namespace MonsterDigger.Creatures
 
         private void ChooseTarget(Enemy enemy, Vector3 playerPosition, float distance)
         {
-            if (!enemy.ThreatensPlayer && distance <= enemy.Setup.awareness &&
-                ClearStrike(enemy.Position, playerPosition, playerCollider))
+            bool detected = enemy.ThreatensPlayer || (distance <= enemy.Setup.awareness &&
+                ClearStrike(enemy.Position, playerPosition, playerCollider));
+            enemy.Target = null;
+            if (detected && enemy.ShovelAggro == true)
             {
                 enemy.ThreatensPlayer = true;
-                enemy.Alert = 1.1f;
-                exploration.ShowDanger();
+                return;
             }
-
-            enemy.Target = null;
-            float range = enemy.ThreatensPlayer ? distance : enemy.Setup.awareness;
+            float range = detected ? enemy.Setup.awareness + RecallRange : enemy.Setup.awareness;
+            bool hasFighter = false;
             foreach (var member in army.Members)
             {
                 if (member.Record.Defeated || member.Recalling || !sector.CanFightAt(member.Position) ||
                     !enemy.Setup.InArena(member.Position))
                     continue;
+                hasFighter = true;
                 float candidate = Distance(member.Position, enemy.Position);
                 if (candidate < range && ClearStrike(enemy.Position, member.Position))
                 {
@@ -961,12 +975,20 @@ namespace MonsterDigger.Creatures
                     enemy.Target = member;
                 }
             }
+            bool pursuing = detected && (!hasFighter || enemy.Target != null);
+            if (pursuing && !enemy.ThreatensPlayer)
+            {
+                enemy.Alert = 1.1f;
+                exploration.ShowDanger();
+            }
+            enemy.ThreatensPlayer = pursuing;
         }
 
         private static void Forget(Enemy enemy)
         {
             enemy.Target = null;
             enemy.ThreatensPlayer = false;
+            enemy.ShovelAggro = null;
             enemy.Motion.EndStrike();
             enemy.AttackTime = 0f;
         }
@@ -1068,28 +1090,59 @@ namespace MonsterDigger.Creatures
                 member.Motion.creature.gameObject.SetActive(false);
         }
 
+        private bool TickBurn(float dt)
+        {
+            if (burnTicks == 0)
+            {
+                if (Ignis == null || !Ignis.OnLava(player.transform.position)) return false;
+                burnTicks = 5;
+                nextBurnTick = 1f;
+                playerHealing = 0f;
+                if (flames == null)
+                {
+                    flames = Object.Instantiate(Ignis.flame, player.transform);
+                    flames.transform.localPosition = Vector3.up * .32f;
+                    flames.transform.localScale = Vector3.one * .72f;
+                    var main = flames.main;
+                    main.simulationSpace = ParticleSystemSimulationSpace.Local;
+                }
+                flames.gameObject.SetActive(true);
+                flames.Play();
+            }
+
+            nextBurnTick -= dt;
+            while (nextBurnTick <= 0f && burnTicks > 0)
+            {
+                nextBurnTick += 1f;
+                burnTicks--;
+                HurtPlayer(2, burning: true);
+            }
+            if (burnTicks == 0) flames.gameObject.SetActive(false);
+            return true;
+        }
+
         internal void TickPlayerHealth(float dt, bool exploring)
         {
-            if (!exploring || PlayerFalling || currentHealth >= MaxPlayerHealth)
+            if (!exploring || PlayerFalling)
             {
                 playerGauge?.Hide();
                 return;
             }
 
-            bool healing = !IsEngaged && !exploration.SwingingShovel;
+            bool burning = TickBurn(dt);
+            int ceiling = sector.IsSafe(player.transform.position) ? MaxPlayerHealth : MaxPlayerHealth * 3 / 4;
+            bool healing = !burning && currentHealth < ceiling && !IsEngaged && !exploration.SwingingShovel;
             if (healing)
             {
-                // Carry fractional healing across frames, keeping combat damage in whole HP.
-                playerHealing += dt * MaxPlayerHealth / 10f;
+                playerHealing += dt * MaxPlayerHealth / 20f;
                 int restored = Mathf.FloorToInt(playerHealing);
-                playerHealing -= restored;
-                currentHealth = Mathf.Min(MaxPlayerHealth, currentHealth + restored);
-                if (currentHealth == MaxPlayerHealth)
-                {
-                    playerHealing = 0f;
-                    playerGauge?.Hide();
-                    return;
-                }
+                currentHealth = Mathf.Min(ceiling, currentHealth + restored);
+                playerHealing = currentHealth == ceiling ? 0f : playerHealing - restored;
+            }
+            if (PlayerFalling || currentHealth >= MaxPlayerHealth)
+            {
+                playerGauge?.Hide();
+                return;
             }
 
             if (playerGauge == null)
@@ -1101,14 +1154,16 @@ namespace MonsterDigger.Creatures
                 healing: healing, critical: currentHealth <= 3 * PlayerHitCap);
         }
 
-        private void HurtPlayer(int damage)
+        private void HurtPlayer(int damage, bool burning = false)
         {
-            if (PlayerFalling || sector.IsSafe(player.transform.position))
+            if (PlayerFalling || (!burning && sector.IsSafe(player.transform.position)))
                 return;
-            currentHealth -= Mathf.Min(damage, PlayerHitCap);
+            currentHealth -= burning ? damage : Mathf.Min(damage, PlayerHitCap);
             Play(sector.hitBurst, player.transform.position + Raised, sector.hitClip);
             if (currentHealth > 0)
                 return;
+            burnTicks = 0;
+            if (flames != null) flames.gameObject.SetActive(false);
             defeatTime = 1.15f;
             shovelTarget = null;
             defeatRotation = player.transform.rotation;
@@ -1212,6 +1267,7 @@ namespace MonsterDigger.Creatures
 
         internal void Dispose()
         {
+            if (flames != null) Object.Destroy(flames.gameObject);
             if (playerGauge != null) Object.Destroy(playerGauge.gameObject);
             playerGauge = null;
             currentHealth = MaxPlayerHealth;

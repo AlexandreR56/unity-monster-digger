@@ -168,7 +168,8 @@ namespace MonsterDigger.Editor
             foreach (var bridge in area.bridges)
             {
                 marks.Add(Landmark(bridge.paymentId,"Stone Bridge",Kind.Bridge,bridge.transform.position));
-                goals.Add(new(){kind=Goal.Bridge,id=bridge.paymentId});
+                if (bridge.paymentId == InfernalBridge.BossBridge)
+                    goals.Add(new(){kind=Goal.Bridge,id=bridge.paymentId});
             }
             var chest=Find<GuardedCemeteryChest>(forest);
             foreach (var (n,x,z,gold,guard) in new[]{(0,-7,4,20,""),(1,7,2,30,"miner"),(2,5,-2,20,"runner"),
