@@ -1,0 +1,19 @@
+{
+  "ai_model": "meshy-7.5",
+  "should_texture": true,
+  "should_remesh": true,
+  "enable_pbr": false,
+  "target_polycount": 5000,
+  "topology": "triangle",
+  "texture_prompt": "One symmetrical humanoid ashborn in neutral T-pose, separated legs and hands, arms joined to shoulders. Keep shapes and colors consistent with front, side and back views. No flames or effects.  Matte hand-painted cartoon base color only. No painted contours, black outlines, baked shadows, highlights or halos. Silhouette outline is applied separately at runtime.",
+  "pose_mode": "t-pose",
+  "reference_images": [
+    "art-source/environments/infernal-lands/views/ashborn/front.png",
+    "art-source/environments/infernal-lands/views/ashborn/side.png",
+    "art-source/environments/infernal-lands/views/ashborn/back.png"
+  ],
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

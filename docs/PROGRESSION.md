@@ -1,5 +1,7 @@
 # Progression du prototype
 
+Après Varko, [Ignis](IGNIS.md) introduit les ponts de pierre à 10 pièces. Le trajet direct vers Azrak en demande trois. Les deux branches facultatives en ajoutent quatre. La victoire ouvre la sortie vers le monde 7.
+
 Les douze boucles proviennent de la [référence maîtresse](GAME_DESIGN.md).
 Les durées servent à mesurer le rythme. Les événements de jeu déclenchent les passages.
 Les contenus et valeurs de cette matrice sont à paramétrer pendant les lots concernés.

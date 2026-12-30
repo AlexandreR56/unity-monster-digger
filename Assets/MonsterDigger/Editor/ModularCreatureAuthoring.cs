@@ -60,7 +60,7 @@ namespace MonsterDigger.Editor
                 throw new InvalidOperationException("Run the creature importer in Edit Mode.");
             ImportSkins(ExtendedModel, ExtendedFamilies);
             ValidateInstalled();
-            LaboratoryAssemblyAuthoring.InstallAdditionalFinds(InstalledParts().ToArray(), ExtendedFamilies);
+            LaboratoryAssemblyAuthoring.InstallAdditionalFinds(InstalledParts().Where(part => part.Family != "Azrak").ToArray(), ExtendedFamilies);
         }
 
         internal static BodyPartDefinition[] InstallZone02Skins()
@@ -77,6 +77,12 @@ namespace MonsterDigger.Editor
             ImportSkins(GothicModel, GothicFamilies);
             ValidateInstalled();
             return InstalledParts().Where(part => GothicFamilies.Contains(part.Family)).ToArray();
+        }
+
+        internal static void InstallInfernalSkins()
+        {
+            ImportSkins(Folder + "/InfernalSkins.fbx", new[] { "Ashborn", "InfernalGuard", "Azrak" });
+            ValidateInstalled();
         }
 
         private static void ImportSkins(string path, string[] additionalFamilies = null)
@@ -239,7 +245,7 @@ namespace MonsterDigger.Editor
                 paths.GetArrayElementAtIndex(i).stringValue = AnimationUtility.CalculateTransformPath(skin.bones[i], root);
             if (isNew)
             {
-                bool heavy = family is "Frankenstein" or "Golem";
+                bool heavy = family is "Frankenstein" or "Golem" or "InfernalGuard" or "Azrak";
                 bool arm = slot == AnatomicalSlot.LeftArm || slot == AnatomicalSlot.RightArm;
                 bool leg = slot == AnatomicalSlot.LeftLeg || slot == AnatomicalSlot.RightLeg;
                 data.FindProperty("power").intValue = arm ? (heavy ? 7 : 4) : 1;
@@ -369,11 +375,11 @@ namespace MonsterDigger.Editor
                     MeasureFoot(rightFoot, rightSoleFrame);
                 }
                 // A dash leaves the slot empty. Each letter selects a family.
-                string[] families = { "Skeleton", "Frankenstein", "Mummy", "Golem", "Demon", "Werewolf" };
-                const string familyKeys = "SFMGDW";
+                string[] families = { "Skeleton", "Frankenstein", "Mummy", "Golem", "Demon", "Werewolf", "Ashborn", "InfernalGuard", "Azrak" };
+                const string familyKeys = "SFMGDWAIZ";
                 var installed = parts.Select(part => part.Family).ToHashSet();
                 foreach (string composition in new[] { "SSSSSS", "FFFFFF", "FFFFSS", "SSSSFF", "SSFSSF", "FFF-F-", "SSFSFF",
-                    "MMMMMM", "GGGGGG", "DDDDDD", "WWWWWW", "WMGDFM", "GDW-S-", "WDGM--" })
+                    "MMMMMM", "GGGGGG", "DDDDDD", "WWWWWW", "WMGDFM", "GDW-S-", "WDGM--", "AAAAAA", "IIIIII", "ZZZZZZ", "AIAIAI", "IAIAIA", "ASFGDI", "IWMDAA", "IAAI--" })
                 {
                     if (composition.Any(key => key != '-' && !installed.Contains(families[familyKeys.IndexOf(key)])))
                         continue;
@@ -381,7 +387,7 @@ namespace MonsterDigger.Editor
                     {
                         char entry = composition[(int)slot];
                         binder.SetPart(slot, entry == '-' ? null : parts.Single(part => part.Slot == slot &&
-                            part.Family == families[familyKeys.IndexOf(entry)]));
+                            part.name == $"{families[familyKeys.IndexOf(entry)]}_{slot}"));
                     }
                     Quaternion firstPose = Quaternion.identity;
                     foreach (float t in new[] { 0f, .25f, .50f, .75f })

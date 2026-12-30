@@ -1,5 +1,9 @@
 # Dossier technique
 
+## Monde 6
+
+[Ignis](IGNIS.md) prolonge le chargement additif de Sylva dans `CemeteryTerritoryStreaming.Ignis`. Le portail de Varko reste propriétaire du raccord. `InfernalLands` lie les rencontres, le passage de sortie et les sept instances de `StoneBridge`. Chaque pièce achetée par `InfernalBridge` incrémente un palier Brototo dans la même sauvegarde que le débit. Le montant payé pilote la restauration du tablier et de son obstacle de navigation.
+
 ## Point de départ
 
 La copie de Monster Kitchen contenait le projet Unity 6000.5.3f1, URP 17.5.0,

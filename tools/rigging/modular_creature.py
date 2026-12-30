@@ -39,6 +39,15 @@ def align_mesh(mesh, source, target):
         arm = smooth(shoulder_height - .15, shoulder_height - .075, z)
         arm *= 1 - smooth(shoulder_height + .055, shoulder_height + .105, z)
         arm *= smooth(source['arm_marks'][1] * .52, source['arm_marks'][1] * .88, width)
+        # Wide heads may overhang tall pauldrons. Lower the lateral arm span below
+        # the cut, then blend back to the original height before reaching the ears.
+        if 'shoulder_profile' in source:
+            neck, shoulder, top, ear = source['shoulder_profile']
+            lateral = smooth(neck, shoulder, width) * (1 - smooth(top, ear, z))
+            lateral *= smooth(shoulder_height - .17, shoulder_height - .08, z)
+            shoulder_z = remap(z, [shoulder_height - .12, shoulder_height, top], [.53, .636, .696])
+            aligned_height += (shoulder_z - aligned_height) * lateral
+            arm = max(arm, lateral)
         leg = 1 - smooth(source['height_marks'][3] - .065, source['height_marks'][3] + .02, z)
         original_leg = remap(z, source['height_marks'][:4], source['leg_centers'])
         aligned_leg = remap(z, source['height_marks'][:4], target['leg_centers'])

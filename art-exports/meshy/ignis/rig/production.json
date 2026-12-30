@@ -1,0 +1,25 @@
+{
+  "triangles": {
+    "Ashborn_Head": 1862,
+    "Ashborn_Torso": 1834,
+    "Ashborn_LeftArm": 598,
+    "Ashborn_RightArm": 582,
+    "Ashborn_LeftLeg": 962,
+    "Ashborn_RightLeg": 900,
+    "InfernalGuard_Head": 844,
+    "InfernalGuard_Torso": 2082,
+    "InfernalGuard_LeftArm": 714,
+    "InfernalGuard_RightArm": 720,
+    "InfernalGuard_LeftLeg": 1056,
+    "InfernalGuard_RightLeg": 1040,
+    "Azrak_Head": 1126,
+    "Azrak_Torso": 2074,
+    "Azrak_LeftArm": 664,
+    "Azrak_RightArm": 662,
+    "Azrak_LeftLeg": 1146,
+    "Azrak_RightLeg": 1118
+  },
+  "blender": "5.1.2",
+  "rig": "Auto-Rig Pro Humanoid",
+  "part_count": 18
+}

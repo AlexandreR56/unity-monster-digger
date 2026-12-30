@@ -25,6 +25,7 @@ namespace MonsterDigger.Creatures
                 "skeleton-king" => new Color(.78f,.51f,1),
                 "murka-frankenstein" => new Color(.23f,1,.85f),
                 "khepra-setek" => new Color(1,.67f,.18f),
+                "ignis-azrak" => new Color(1,.26f,.08f),
                 _ => new Color(.53f,.78f,1)
             };
             for (int i=0;i<strands.Length;i++)

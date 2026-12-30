@@ -105,7 +105,7 @@ namespace MonsterDigger.Editor
             exit.transform.position+=Vector3.forward*(anchor.z+106f-181.55f);
             using var gate=new SerializedObject(exit);
             gate.FindProperty("requirement").enumValueIndex=(int)CemeteryRoyalCrossing.Lock.Alpha;
-            gate.FindProperty("destinationScene").stringValue="";
+            gate.FindProperty("destinationScene").stringValue=AssetDatabase.LoadAssetAtPath<SceneAsset>(InfernalLands.ScenePath) ? InfernalLands.ScenePath : "";
             gate.ApplyModifiedPropertiesWithoutUndo();
             ((GameObject)gate.FindProperty("provisionalStop").objectReferenceValue).SetActive(true);
             SetupContent(main,cemetery,root,area,anchor,parts,map,territory);

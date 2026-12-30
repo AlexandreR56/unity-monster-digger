@@ -163,7 +163,7 @@ namespace MonsterDigger.Creatures
                 rig.transform.localScale *= setup.scale * (setup.boss ? 1.24f : 1f);
                 var motion = revival.CreateActor(rig);
                 motion.BeginEscort(false);
-                if (setup.boss && head.RigidAccessory == null && sector.crown != null && motion.head.Bone != null)
+                if (setup.boss && head.Family != "Azrak" && head.RigidAccessory == null && sector.crown != null && motion.head.Bone != null)
                 {
                     var accessory = Object.Instantiate(sector.crown, motion.head.Bone);
                     accessory.transform.SetLocalPositionAndRotation(new Vector3(0f, .20f, 0f), Quaternion.identity);
@@ -653,7 +653,7 @@ namespace MonsterDigger.Creatures
                     if (setup.boss)
                     {
                         foreach (var regular in sources)
-                            if (!regular.boss && regular.parts[1].Family == setup.parts[1].Family)
+                            if (!regular.boss && regular.parts[1].Family == (setup.id == "ignis-azrak" ? "InfernalGuard" : setup.parts[1].Family))
                             {
                                 escort.parts = regular.parts;
                                 break;
@@ -1011,7 +1011,7 @@ namespace MonsterDigger.Creatures
             Play(sector.hitBurst, enemy.Position + Raised, sector.hitClip);
             if (enemy.HealthPoints > 0)
                 return;
-            var reward = enemy.Setup.parts[(int)enemy.Setup.reward];
+            var reward = enemy.Setup.rewardOverride != null ? enemy.Setup.rewardOverride : enemy.Setup.parts[(int)enemy.Setup.reward];
             if (enemy.Setup.boss && reward.Rarity < PartRarity.Legendary)
                 reward = exploration.Definition(reward.DefinitionId + "#" + PartRarity.Legendary);
             if (!exploration.CreateCombatDrop(enemy.DropId, reward, enemy.Position, present: false))

@@ -28,5 +28,4 @@ La recette, les réglages et le profilage figurent dans
 historiques de la première spécification.
 
 La [carte du monde](WORLD_MAP.md) affiche huit territoires. Luma, Ossia,
-[Murka](MURKA.md) et [Khepra](KHEPRA.md) sont reliés à Main. Les quatre régions suivantes restent
-des aperçus verrouillés.
+[Murka](MURKA.md), [Khepra](KHEPRA.md), Sylva et [Ignis](IGNIS.md) sont reliés à Main. Les deux régions suivantes restent des aperçus verrouillés.

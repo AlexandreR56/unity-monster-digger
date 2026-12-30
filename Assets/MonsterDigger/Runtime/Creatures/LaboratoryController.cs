@@ -42,6 +42,7 @@ namespace MonsterDigger.Creatures
             "murka-frankenstein" => "FRANKENSTEIN",
             "khepra-setek" => "SETEK",
             "sylva-varko" => "VARKO",
+            "ignis-azrak" => "AZRAK",
             _ => null
         };
         internal float IntroTime => revealTime;
@@ -146,6 +147,12 @@ namespace MonsterDigger.Creatures
             desertTomb = area == null ? null : new MonumentalTomb(sector, exploration, combat, area.tomb);
             if (area != null) combat.Spawn(area.encounters);
             else combat.RemoveTerritoryParty("khepra-");
+        }
+        internal bool PlayerInIgnis => territoryStreaming != null && territoryStreaming.PlayerInIgnis;
+        internal void BindIgnis(InfernalLands area)
+        {
+            if (area != null) combat.Spawn(area.encounters);
+            else combat.RemoveTerritoryParty("ignis-");
         }
         internal bool PlayerInForest => territoryStreaming != null && territoryStreaming.PlayerInForest;
         internal void BindForest(WolfForest area)
@@ -591,6 +598,7 @@ namespace MonsterDigger.Creatures
                     2 => ("Skeleton", "Golem"),
                     3 => ("Frankenstein", "Skeleton"),
                     4 => ("Mummy", "Demon"),
+                    6 => ("Ashborn", "InfernalGuard"),
                     _ => ("Werewolf", "Frankenstein")
                 };
                 leftCell = Build(-1, families.Item1);

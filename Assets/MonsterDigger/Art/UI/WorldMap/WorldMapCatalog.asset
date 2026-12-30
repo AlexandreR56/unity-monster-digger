@@ -571,25 +571,192 @@ MonoBehaviour:
     title: Ignis
     biome: Volcano
     boss: Azrak
-    unlockHint: Coming soon
+    unlockHint: Defeat Varko in Sylva
     neighbours:
     - haunted-forest
     - titan-ruins
-    anatomyFamilies: []
-    access: 2
+    anatomyFamilies:
+    - Ashborn
+    - InfernalGuard
+    access: 6
     position: {x: 252, y: 143}
     size: {x: 500, y: 458}
     pathAnchor: {x: 0, y: -72}
     worldBounds:
       serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    landmarks: []
-    objectives: []
+      x: -66
+      y: 297.72998
+      width: 132
+      height: 174
+    landmarks:
+    - id: ignis-landing
+      title: Ash Gate
+      discoveryEncounter:
+      kind: 6
+      icon: {fileID: 0}
+      world: {x: 0, y: 0.02, z: 300.72998}
+      radius: 3.6
+    - id: ignis-azrak
+      title: Azrak
+      discoveryEncounter: encounter/ignis-azrak
+      kind: 2
+      icon: {fileID: 0}
+      world: {x: 0, y: 0, z: 448.72998}
+      radius: 3.6
+    - id: ignis/bridge-01
+      title: Stone Bridge
+      discoveryEncounter:
+      kind: 7
+      icon: {fileID: 0}
+      world: {x: -22, y: 0, z: 315.72998}
+      radius: 3.6
+    - id: ignis/bridge-02
+      title: Stone Bridge
+      discoveryEncounter:
+      kind: 7
+      icon: {fileID: 0}
+      world: {x: 0, y: 0, z: 337.72998}
+      radius: 3.6
+    - id: ignis/bridge-03
+      title: Stone Bridge
+      discoveryEncounter:
+      kind: 7
+      icon: {fileID: 0}
+      world: {x: -44, y: 0, z: 337.72998}
+      radius: 3.6
+    - id: ignis/bridge-04
+      title: Stone Bridge
+      discoveryEncounter:
+      kind: 7
+      icon: {fileID: 0}
+      world: {x: 22, y: 0, z: 359.72998}
+      radius: 3.6
+    - id: ignis/bridge-05
+      title: Stone Bridge
+      discoveryEncounter:
+      kind: 7
+      icon: {fileID: 0}
+      world: {x: 0, y: 0, z: 381.72998}
+      radius: 3.6
+    - id: ignis/bridge-06
+      title: Stone Bridge
+      discoveryEncounter:
+      kind: 7
+      icon: {fileID: 0}
+      world: {x: 44, y: 0, z: 381.72998}
+      radius: 3.6
+    - id: ignis/bridge-07
+      title: Stone Bridge
+      discoveryEncounter:
+      kind: 7
+      icon: {fileID: 0}
+      world: {x: 0, y: 0, z: 425.72998}
+      radius: 3.6
+    - id: zone06/cache-a
+      title: Ash Verge
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 0}
+      world: {x: -7, y: 0.41, z: 319.72998}
+      radius: 3.6
+    - id: zone06/cache-b
+      title: Sulfur Quarry
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 0}
+      world: {x: -37, y: 0.41, z: 317.72998}
+      radius: 3.6
+    - id: zone06/cache-c
+      title: Basalt Plain
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 0}
+      world: {x: 5, y: 0.41, z: 357.72998}
+      radius: 3.6
+    - id: zone06/cache-e
+      title: Cinder Vale
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 0}
+      world: {x: -49, y: 0.41, z: 360.72998}
+      radius: 3.6
+    - id: zone06/cache-f
+      title: Infernal Shrine
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 0}
+      world: {x: -5, y: 0.41, z: 406.72998}
+      radius: 3.6
+    - id: zone06/cache-g
+      title: Crater Overlook
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 0}
+      world: {x: 49, y: 0.41, z: 405.72998}
+      radius: 3.6
+    objectives:
+    - kind: 2
+      id: encounter/ignis-azrak
+      excludePrefix: 0
+      count: 1
+    - kind: 0
+      id: sector6/dig-
+      excludePrefix: 0
+      count: 6
+    - kind: 4
+      id: ignis/bridge-01
+      excludePrefix: 0
+      count: 1
+    - kind: 4
+      id: ignis/bridge-02
+      excludePrefix: 0
+      count: 1
+    - kind: 4
+      id: ignis/bridge-03
+      excludePrefix: 0
+      count: 1
+    - kind: 4
+      id: ignis/bridge-04
+      excludePrefix: 0
+      count: 1
+    - kind: 4
+      id: ignis/bridge-05
+      excludePrefix: 0
+      count: 1
+    - kind: 4
+      id: ignis/bridge-06
+      excludePrefix: 0
+      count: 1
+    - kind: 4
+      id: ignis/bridge-07
+      excludePrefix: 0
+      count: 1
+    - kind: 3
+      id: zone06/cache-a
+      excludePrefix: 0
+      count: 1
+    - kind: 3
+      id: zone06/cache-b
+      excludePrefix: 0
+      count: 1
+    - kind: 3
+      id: zone06/cache-c
+      excludePrefix: 0
+      count: 1
+    - kind: 3
+      id: zone06/cache-e
+      excludePrefix: 0
+      count: 1
+    - kind: 3
+      id: zone06/cache-f
+      excludePrefix: 0
+      count: 1
+    - kind: 3
+      id: zone06/cache-g
+      excludePrefix: 0
+      count: 1
     reward: {fileID: 0}
-    destinationId: 
+    destinationId: ignis-landing
   - id: titan-ruins
     title: Titanor
     biome: Mountain

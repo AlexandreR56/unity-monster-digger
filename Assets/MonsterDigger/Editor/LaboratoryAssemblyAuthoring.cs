@@ -62,6 +62,7 @@ namespace MonsterDigger.Editor
             }
             var parts = AssetDatabase.FindAssets("t:BodyPartDefinition", new[] { Creatures })
                 .Select(guid => Load<BodyPartDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(part => part.Family != "Azrak")
                 .OrderBy(part => part.Family).ThenBy(part => part.Slot).ToArray();
             Undo.IncrementCurrentGroup();
             int group = Undo.GetCurrentGroup();

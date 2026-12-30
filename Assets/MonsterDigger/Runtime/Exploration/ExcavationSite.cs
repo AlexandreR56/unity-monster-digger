@@ -155,7 +155,7 @@ namespace MonsterDigger.Exploration
 
         internal void PaintHole(ExcavationHolePalette palette)
         {
-            hole.sprite = palette.At(Surface, out Color soilTint);
+            hole.sprite = palette.At(Surface, out Color soilTint, SiteId?.StartsWith("sector6/dig-", System.StringComparison.Ordinal) == true);
             SoilTint = soilTint;
             float scale = 1.24f / hole.sprite.bounds.size.x;
             float variation = Mathf.Repeat(Surface.x * .31f + Surface.z * .57f, 1f);

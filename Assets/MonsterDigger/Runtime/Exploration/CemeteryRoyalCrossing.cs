@@ -39,7 +39,7 @@ namespace MonsterDigger.Exploration
         public const string DestinationId = "putrid-swamp";
         private const string BossDrop = "encounter/skeleton-king";
 
-        public enum Lock { SkeletonKing, Ruins, Pharaoh, Alpha }
+        public enum Lock { SkeletonKing, Ruins, Pharaoh, Alpha, Devil }
         [SerializeField] private Lock requirement;
         [SerializeField] private Transform royalGate;
         [SerializeField] private MeshCollider bridgeSurface;
@@ -72,6 +72,7 @@ namespace MonsterDigger.Exploration
         private string RequiredDrop => requirement switch
         {
             Lock.Ruins => "encounter/murka-frankenstein",
+            Lock.Devil => InfernalLands.Victory,
             Lock.Alpha => WolfForest.Victory,
             Lock.Pharaoh => Necropolis.Victory,
             _ => BossDrop

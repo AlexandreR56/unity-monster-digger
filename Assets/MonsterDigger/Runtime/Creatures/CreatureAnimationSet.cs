@@ -50,10 +50,10 @@ namespace MonsterDigger.Creatures
             AnimationClip crawl = !twoLegs && twoArms ? zombieCrawl : null;
             return legs switch
             {
-                "Golem" => new(CreatureGait.Heavy, .83f, 4f, mutantRun, idle, arrival, crawl),
+                "Golem" or "InfernalGuard" or "Azrak" => new(CreatureGait.Heavy, .83f, 4f, mutantRun, idle, arrival, crawl),
                 "Frankenstein" => new(CreatureGait.Undead, .91f, 7f, zombieRun, idle, arrival, crawl),
                 "Mummy" => new(CreatureGait.Undead, 1.03f, 9f, zombieRun, idle, arrival, crawl),
-                "Demon" => new(CreatureGait.Mutant, 1.07f, 6f, mutantRun, idle, arrival, crawl),
+                "Demon" or "Ashborn" => new(CreatureGait.Mutant, 1.07f, 6f, mutantRun, idle, arrival, crawl),
                 "Werewolf" => new(CreatureGait.Predator, 1.12f, 9f, twoArms ? runningCrawl : lightRun, idle, arrival, crawl),
                 _ => new(CreatureGait.Light, 1.16f, 1f, lightRun, idle, arrival, crawl)
             };

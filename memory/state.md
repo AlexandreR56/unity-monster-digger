@@ -1,5 +1,7 @@
 # État courant
 
+- [Ignis, monde 6](../docs/IGNIS.md) est intégré à Main après Varko. Huit plateaux, sept ponts persistants à 10 pièces, douze fouilles, six coffres, Cendré et Garde infernal au labo, Azrak et sortie vers le monde 7. Le [brief](../docs/ZONE_06_BRIEF.md) et les [originaux](../art-source/environments/infernal-lands/) sont archivés. Quatre générations Meshy ont consommé 120 crédits. Paiement partiel, reprise, traversées à huit, assemblage, victoire et portail vérifiés en Play Mode. Compilation des scripts Android réussie. Équilibrage en campagne et mesures sur téléphone à confirmer.
+
 - Les nouvelles [pièces vidéo EPIC du labo](../docs/CREATURE_ASSEMBLY.md) rejoignent le sac à la fermeture de la table si elles restent libres. Si le sac est plein en comptant les pièces libres sur la table, la carte indique **+1 SLOT** et offre une place permanente. Les anciennes récompenses restent dans la réserve.
 
 - Après plus de 30 minutes sans jouer, le [délai des interstitiels](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) repart de la reprise. Ponts et CRAFT après plus de 60 s, fouille et boss après 180 s. Une relance rapide conserve le délai, même avant la première publicité. Seuils et sauvegarde vérifiés dans Unity avec des horaires simulés.

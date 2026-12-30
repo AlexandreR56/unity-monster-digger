@@ -1,0 +1,65 @@
+{
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 30,
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "balance_before": {
+    "balance": 910,
+    "monthly_credits": 910,
+    "permanent_credits": 0,
+    "monthly_resets_at": 1800964758000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/infernal-lands/views/devil/front.png",
+      "sha256": "abedc74d1139748ac95201232f52be3dd4e3e234149c7f68128fd30058eb2e75"
+    },
+    {
+      "path": "art-source/environments/infernal-lands/views/devil/side.png",
+      "sha256": "fc05b8f2ae308fd26d51afdc9af14867ee27ed1618b7b590ab51555daf6bb765"
+    },
+    {
+      "path": "art-source/environments/infernal-lands/views/devil/back.png",
+      "sha256": "52b9da42f12fa6b0276c7e3454b7021f7461b8fba0ddda9bcd5f20c144f9356d"
+    }
+  ],
+  "submitted_at": "2026-12-30T10:51:51.887324+00:00",
+  "task_id": "01a2c693-e9ce-7073-bad9-e52503800459",
+  "progress": 100,
+  "consumed_credits": 30,
+  "task_error": null,
+  "created_at": 1798627916713,
+  "finished_at": 1798627973883,
+  "observed_at": "2026-12-30T10:53:41.258805+00:00",
+  "balance_after": {
+    "balance": 850,
+    "monthly_credits": 850,
+    "permanent_credits": 0,
+    "monthly_resets_at": 1800964758000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 5947996,
+      "sha256": "0a03c87b3d538164a04749cbfd761d1fa4352209dd333093d63a8efa0fcf50a8"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3494288,
+      "sha256": "c6a02eea32eb57030df5954892a40261515092b5de1c0f48f012f22e7cace5f3"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5751815,
+      "sha256": "5446a81a14c61b30fd1b15ede35d20076c09c0f34400c0b08027f4379d129b2e"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 198461,
+      "sha256": "acee2f1104a69ad3bbcacd688cc2e32ff22f8e79a6776051fa4a8219bdec6fad"
+    }
+  ],
+  "downloaded_at": "2026-12-30T10:53:43.496903+00:00"
+}

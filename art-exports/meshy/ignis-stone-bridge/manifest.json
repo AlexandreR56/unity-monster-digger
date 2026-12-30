@@ -1,0 +1,57 @@
+{
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 30,
+  "endpoint": "/openapi/v1/image-to-3d",
+  "balance_before": {
+    "balance": 880,
+    "monthly_credits": 880,
+    "permanent_credits": 0,
+    "monthly_resets_at": 1800964758000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/infernal-lands/views/stone-bridge/front.png",
+      "sha256": "4026e016d21a19813adc4c33c54f9284502502dc50af142baa1659c89a938db2"
+    }
+  ],
+  "submitted_at": "2026-12-30T10:51:57.797190+00:00",
+  "task_id": "01a2c693-ff91-71a2-9e49-336727567d73",
+  "progress": 100,
+  "consumed_credits": 30,
+  "task_error": null,
+  "created_at": 1798627921672,
+  "finished_at": 1798627948768,
+  "observed_at": "2026-12-30T10:52:45.791837+00:00",
+  "balance_after": {
+    "balance": 850,
+    "monthly_credits": 850,
+    "permanent_credits": 0,
+    "monthly_resets_at": 1800964758000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 6169900,
+      "sha256": "5fd10db053e0adadf707d2a666f15ccf689c92d79a4815c26902304a3a8d72ff"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3355728,
+      "sha256": "2404ff177abdebc199b3fd49aae45a631c1600d123bab5fb74042ce6eedf556d"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 5978698,
+      "sha256": "3d34217ee937bc265440c7ce9266e9db3932eafa042e23563e25653596fb53b9"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 139515,
+      "sha256": "e2b0f83dc31ea8ebf531ca1bc86e870c2e55c52e64306ce1fc383cadf8aa2536"
+    }
+  ],
+  "downloaded_at": "2026-12-30T10:52:47.932232+00:00"
+}

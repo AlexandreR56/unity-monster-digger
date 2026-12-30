@@ -9,6 +9,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Terrain terrain;
         [SerializeField] private TerrainLayer[] layers;
         [SerializeField] private Sprite[] holes;
+        [SerializeField] private Sprite ashHole;
 
         public ExcavationHolePalette(Terrain ground, TerrainLayer[] surfaces, Sprite[] sprites)
         {
@@ -17,8 +18,13 @@ namespace MonsterDigger.Exploration
             holes = sprites;
         }
 
-        internal Sprite At(Vector3 point, out Color soilTint)
+        internal Sprite At(Vector3 point, out Color soilTint, bool volcanic)
         {
+            if (volcanic && ashHole != null)
+            {
+                soilTint = new Color(.83f, .43f, .32f);
+                return ashHole;
+            }
             TerrainData data = terrain.terrainData;
             Vector3 local = terrain.transform.InverseTransformPoint(point);
             int x = Mathf.Clamp(Mathf.RoundToInt(local.x / data.size.x * (data.alphamapWidth - 1)),

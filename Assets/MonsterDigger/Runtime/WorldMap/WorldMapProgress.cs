@@ -25,7 +25,8 @@ namespace MonsterDigger.WorldMap
         {
             get
             {
-                var wanted = laboratory.PlayerInForest ? WorldMapCatalog.Access.PharaohGate :
+                var wanted = laboratory.PlayerInIgnis ? WorldMapCatalog.Access.AlphaGate :
+                    laboratory.PlayerInForest ? WorldMapCatalog.Access.PharaohGate :
                     laboratory.PlayerInNecropolis ? WorldMapCatalog.Access.RuinedGate :
                     laboratory.PlayerInSwamp ? WorldMapCatalog.Access.RoyalGate :
                     !laboratory.PlayerInAbandonedCemetery || !GateOpened
@@ -40,7 +41,8 @@ namespace MonsterDigger.WorldMap
             (exploration.TestingGates && territory.access != WorldMapCatalog.Access.Planned) ||
             territory.access == WorldMapCatalog.Access.StartingTerritory ||
             (territory.access == WorldMapCatalog.Access.NorthGate && GateOpened) ||
-            (territory.access == WorldMapCatalog.Access.PharaohGate && GateOpened && exploration.KnowsMapPoint(Necropolis.Ruins) &&
+            ((territory.access == WorldMapCatalog.Access.PharaohGate ||
+                territory.access == WorldMapCatalog.Access.AlphaGate && exploration.HasCombatDrop(WolfForest.Victory)) && GateOpened && exploration.KnowsMapPoint(Necropolis.Ruins) &&
                 exploration.HasCombatDrop(Necropolis.Victory)) ||
             (GateOpened && (territory.access == WorldMapCatalog.Access.RoyalGate ||
                 territory.access == WorldMapCatalog.Access.RuinedGate && exploration.KnowsMapPoint(Necropolis.Ruins)) &&
@@ -66,12 +68,14 @@ namespace MonsterDigger.WorldMap
         }
 
         internal bool IsDiscovered(Territory territory, Landmark point) => IsAccessible(territory) &&
-            (exploration.KnowsMapPoint(point.id) ||
+            (point.kind == WorldMapCatalog.LandmarkKind.Bridge || exploration.KnowsMapPoint(point.id) ||
             point.kind == WorldMapCatalog.LandmarkKind.Laboratory ||
             (point.kind == WorldMapCatalog.LandmarkKind.Gate && GateOpened) ||
             (!string.IsNullOrEmpty(point.discoveryEncounter) && exploration.HasCombatDrop(point.discoveryEncounter)));
 
-        internal bool Resolved(Landmark point) => point.kind == WorldMapCatalog.LandmarkKind.Chest
+        internal bool Resolved(Landmark point) => point.kind == WorldMapCatalog.LandmarkKind.Bridge
+            ? InfernalBridge.Paid(sector.economy, point.id) == InfernalBridge.Price
+            : point.kind == WorldMapCatalog.LandmarkKind.Chest
             ? sector.economy.HasClaimedCoinReward(point.id)
             : !string.IsNullOrEmpty(point.discoveryEncounter) && exploration.HasCombatDrop(point.discoveryEncounter);
 
@@ -107,6 +111,7 @@ namespace MonsterDigger.WorldMap
                     WorldMapCatalog.ObjectiveKind.AnatomicalSlots =>
                         exploration.DiscoveredAnatomicalSlots(objective.id, objective.excludePrefix),
                     WorldMapCatalog.ObjectiveKind.Encounter => exploration.HasCombatDrop(objective.id) ? 1 : 0,
+                    WorldMapCatalog.ObjectiveKind.Bridge => InfernalBridge.Paid(sector.economy, objective.id) == InfernalBridge.Price ? 1 : 0,
                     WorldMapCatalog.ObjectiveKind.CoinReward => sector.economy.HasClaimedCoinReward(objective.id) ? 1 : 0,
                     _ => KnownLandmark(territory, objective.id) ? 1 : 0
                 };
@@ -122,7 +127,7 @@ namespace MonsterDigger.WorldMap
         }
 
         internal bool RevealPending(Territory territory) => !exploration.TestingGates &&
-            (territory.access is WorldMapCatalog.Access.NorthGate or WorldMapCatalog.Access.RoyalGate or WorldMapCatalog.Access.RuinedGate or WorldMapCatalog.Access.PharaohGate) &&
+            (territory.access is WorldMapCatalog.Access.NorthGate or WorldMapCatalog.Access.RoyalGate or WorldMapCatalog.Access.RuinedGate or WorldMapCatalog.Access.PharaohGate or WorldMapCatalog.Access.AlphaGate) &&
             IsAccessible(territory) && !exploration.KnowsMapPoint("reveal/" + territory.id);
 
         internal void CompleteReveal(Territory territory)

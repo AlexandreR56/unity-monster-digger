@@ -20,5 +20,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/MonsterDigger/Scenes/Zone05_WolfForest.unity
     guid: 4c747ef65eb3e1a439419cad4c587be4
+  - enabled: 1
+    path: Assets/MonsterDigger/Scenes/Zone06_InfernalLands.unity
+    guid: 3bb2d0e9191333845b76097c72a087d3
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

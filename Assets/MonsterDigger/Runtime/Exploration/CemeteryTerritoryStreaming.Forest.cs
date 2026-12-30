@@ -18,11 +18,12 @@ namespace MonsterDigger.Exploration
         private Vector3 ForestArrival => temple.ArrivalPosition + Vector3.forward * 3f + Vector3.up * .02f;
 
         internal void RememberTravelDestination() =>
-            exploration.RememberTerritory(PlayerOnDestination, PlayerInSwamp, PlayerInNecropolis, PlayerInForest);
+            exploration.RememberTerritory(PlayerOnDestination, PlayerInSwamp, PlayerInNecropolis, PlayerInForest, PlayerInIgnis);
 
         private bool TickForest()
         {
             if (temple == null) return false;
+            if (ignis.isLoaded) return false;
             if (forest.isLoaded && temple.CanUnloadDestination(exploration.PlayerPosition) &&
                 Time.unscaledTime >= retainForTravelUntil && !laboratory.HasCompanionBeyond(temple.Shore - 1f))
             {

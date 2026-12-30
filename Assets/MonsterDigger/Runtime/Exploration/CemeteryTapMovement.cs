@@ -30,7 +30,7 @@ namespace MonsterDigger.Exploration
         private NavMeshBuildSettings settings;
         private NavMeshData navigation;
         private NavMeshDataInstance instance;
-        private NavMeshLinkInstance royalGateLink, ruinsLink, templeLink, moonLink;
+        private NavMeshLinkInstance royalGateLink, ruinsLink, templeLink, moonLink, infernalLink;
         private AsyncOperation bake;
         private int bakedGates = -1;
         private int bakedTerritories = -1;
@@ -84,6 +84,7 @@ namespace MonsterDigger.Exploration
             if (NavMesh.IsLinkValid(royalGateLink)) NavMesh.RemoveLink(royalGateLink);
             if (NavMesh.IsLinkValid(ruinsLink)) NavMesh.RemoveLink(ruinsLink);
             if (NavMesh.IsLinkValid(moonLink)) NavMesh.RemoveLink(moonLink);
+            if (NavMesh.IsLinkValid(infernalLink)) NavMesh.RemoveLink(infernalLink);
             if (NavMesh.IsLinkValid(templeLink)) NavMesh.RemoveLink(templeLink);
         }
 
@@ -209,6 +210,7 @@ namespace MonsterDigger.Exploration
                         royalGateLink = territoryStreaming.LinkRoyalGate(settings.agentTypeID);
                         ruinsLink = territoryStreaming.LinkRuins(settings.agentTypeID);
                         moonLink = territoryStreaming.LinkMoon(settings.agentTypeID);
+                        infernalLink = territoryStreaming.LinkInfernalExit(settings.agentTypeID);
                         templeLink = territoryStreaming.LinkTemple(settings.agentTypeID);
                     }
                 }
@@ -219,13 +221,15 @@ namespace MonsterDigger.Exploration
             if (NavMesh.IsLinkValid(royalGateLink)) NavMesh.RemoveLink(royalGateLink);
             if (NavMesh.IsLinkValid(ruinsLink)) NavMesh.RemoveLink(ruinsLink);
             if (NavMesh.IsLinkValid(moonLink)) NavMesh.RemoveLink(moonLink);
+            if (NavMesh.IsLinkValid(infernalLink)) NavMesh.RemoveLink(infernalLink);
             if (NavMesh.IsLinkValid(templeLink)) NavMesh.RemoveLink(templeLink);
             Bounds bakeBounds = bounds;
             if (territoryStreaming != null)
                 foreach (MeshCollider floor in new[] { territoryStreaming.TerritorySurface,
                     territoryStreaming.RoyalBridgeSurface, territoryStreaming.SwampSurface,
                     territoryStreaming.RuinsBridge, territoryStreaming.DesertSurface, territoryStreaming.TempleBridge,
-                    territoryStreaming.ForestSurface, territoryStreaming.MoonBridge })
+                    territoryStreaming.ForestSurface, territoryStreaming.MoonBridge,
+                    territoryStreaming.IgnisSurface, territoryStreaming.InfernalExit })
                     if (floor != null) bakeBounds.Encapsulate(floor.bounds);
             NavMeshBuilder.CollectSources(bakeBounds, Physics.DefaultRaycastLayers, NavMeshCollectGeometry.PhysicsColliders,
                 NotWalkable, markups, sources);
@@ -249,6 +253,17 @@ namespace MonsterDigger.Exploration
                 if (territoryStreaming.TempleBridge != null) AddSurface(territoryStreaming.TempleBridge);
                 if (territoryStreaming.MoonBridge != null) AddSurface(territoryStreaming.MoonBridge);
                 if (territoryStreaming.ForestSurface != null) AddSurface(territoryStreaming.ForestSurface);
+                if (territoryStreaming.IgnisSurface != null)
+                {
+                    AddSurface(territoryStreaming.IgnisSurface);
+                    AddSurface(territoryStreaming.InfernalExit);
+                    // Bake the decks once. Local carving blocks each gap until its last block settles.
+                    foreach (var bridge in territoryStreaming.IgnisBridges)
+                    {
+                        sources.RemoveAll(source => source.component == bridge.barrier);
+                        AddSurface(bridge.deck);
+                    }
+                }
             }
             else
             {

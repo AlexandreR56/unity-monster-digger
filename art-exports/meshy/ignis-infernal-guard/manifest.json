@@ -1,0 +1,65 @@
+{
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 30,
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "balance_before": {
+    "balance": 940,
+    "monthly_credits": 940,
+    "permanent_credits": 0,
+    "monthly_resets_at": 1800964758000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/infernal-lands/views/infernal-guard/front.png",
+      "sha256": "5f9a24852b18ccc7bd83a4308536e2205d0757b8ee2baa5f119b88ed0f174a81"
+    },
+    {
+      "path": "art-source/environments/infernal-lands/views/infernal-guard/side.png",
+      "sha256": "ea15275962475cf24cf9999cec7d0babe8373fcf8bb988d2577296b1f9000414"
+    },
+    {
+      "path": "art-source/environments/infernal-lands/views/infernal-guard/back.png",
+      "sha256": "b38ca038c1f4e54fb57e1ef87de91ef66c977ff1f1b9aff931f3245daf36f5dc"
+    }
+  ],
+  "submitted_at": "2026-12-30T10:51:44.434818+00:00",
+  "task_id": "01a2c693-cad1-77a3-8aed-aed6a793a1fe",
+  "progress": 100,
+  "consumed_credits": 30,
+  "task_error": null,
+  "created_at": 1798627911174,
+  "finished_at": 1798627974087,
+  "observed_at": "2026-12-30T10:53:38.174185+00:00",
+  "balance_after": {
+    "balance": 850,
+    "monthly_credits": 850,
+    "permanent_credits": 0,
+    "monthly_resets_at": 1800964758000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 6368812,
+      "sha256": "a40c10a074b2935901f5c28edd7cf0e3de70c4daf4a90b50dd229c8b3a888fbc"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3605332,
+      "sha256": "fdb660f19465ad019d0b8472013fbea4433a5db944adaef3be590f9fa29baf91"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 6172404,
+      "sha256": "2bcf6b1bbf5d6d84f7e1fd7405ae50bfd0d9ccef19c173b23a1a458ac0b137da"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 121039,
+      "sha256": "bcf276d636b79caec9c776c280ef347559b30be160b16717ecbfed6f26398ea6"
+    }
+  ],
+  "downloaded_at": "2026-12-30T10:53:40.670800+00:00"
+}

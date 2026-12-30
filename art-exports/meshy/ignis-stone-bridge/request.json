@@ -1,0 +1,16 @@
+{
+  "ai_model": "meshy-7.5",
+  "should_texture": true,
+  "should_remesh": true,
+  "enable_pbr": false,
+  "target_polycount": 5000,
+  "topology": "triangle",
+  "texture_prompt": "One complete symmetrical stone arch bridge with flat deck, low parapets, chunky warm sandstone blocks. No ground or supports beyond its two ends. Matte hand-painted base color without painted contours, black outlines, baked shadows, highlights or halos. Outline applied separately at runtime.",
+  "reference_images": [
+    "art-source/environments/infernal-lands/views/stone-bridge/front.png"
+  ],
+  "target_formats": [
+    "fbx",
+    "glb"
+  ]
+}

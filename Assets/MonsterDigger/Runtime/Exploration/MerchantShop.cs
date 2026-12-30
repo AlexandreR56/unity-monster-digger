@@ -544,6 +544,8 @@ namespace MonsterDigger.Exploration
         {
             if (!open) return;
             open = false;
+            // Scene teardown can destroy the camera before disabling the vendor.
+            if (view == null) return;
             exploration.Analytics?.Screen("world");
             waitForExit = true;
             if (walletParent != null && wallet != null)

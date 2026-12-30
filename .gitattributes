@@ -40,3 +40,7 @@ Assets/MonsterDigger/Art/UI/*.png filter=lfs diff=lfs merge=lfs -text
 "Assets/Layer Lab/GUI-TheStone/**/*.[aA][iI]" filter=lfs diff=lfs merge=lfs -text
 "Assets/Layer Lab/GUI-TheStone/**/*.[pP][dD][fF]" filter=lfs diff=lfs merge=lfs -text
 Assets/MonsterDigger/Art/Egypt/*.png filter=lfs diff=lfs merge=lfs -text
+Assets/MonsterDigger/Art/Ignis/*.png filter=lfs diff=lfs merge=lfs -text
+Assets/MonsterDigger/Art/Creatures/AshbornBaseColor.png filter=lfs diff=lfs merge=lfs -text
+Assets/MonsterDigger/Art/Creatures/InfernalGuardBaseColor.png filter=lfs diff=lfs merge=lfs -text
+Assets/MonsterDigger/Art/Creatures/AzrakBaseColor.png filter=lfs diff=lfs merge=lfs -text

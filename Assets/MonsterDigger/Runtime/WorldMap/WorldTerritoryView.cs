@@ -74,13 +74,13 @@ namespace MonsterDigger.WorldMap
                 Sprite icon = point.icon != null ? point.icon : point.kind switch
                 {
                     WorldMapCatalog.LandmarkKind.Laboratory => art.laboratory,
-                    WorldMapCatalog.LandmarkKind.Gate => art.gate,
+                    WorldMapCatalog.LandmarkKind.Gate or WorldMapCatalog.LandmarkKind.Bridge => art.gate,
                     WorldMapCatalog.LandmarkKind.Tomb or WorldMapCatalog.LandmarkKind.Chest => null,
                     WorldMapCatalog.LandmarkKind.Waystone => art.waystone,
                     _ => art.crown
                 };
                 if (icon == null) continue;
-                var image = WorldMapUi.Picture(markers, point.title, icon, Vector2.one * 78f,
+                var image = WorldMapUi.Picture(markers, point.title, icon, Vector2.one * (point.kind == WorldMapCatalog.LandmarkKind.Bridge ? 30f : 78f),
                     territory.Project(point.world) - territory.position);
                 points.Add((point, image));
             }
@@ -155,6 +155,8 @@ namespace MonsterDigger.WorldMap
             foreach (var (landmark, image) in points)
             {
                 image.enabled = !reveal && state.IsDiscovered(territory, landmark);
+                if (landmark.kind == WorldMapCatalog.LandmarkKind.Bridge)
+                    image.color = state.Resolved(landmark) ? new Color(.56f, 1, .61f) : new Color(1, .38f, .16f);
                 if (territory.access == WorldMapCatalog.Access.RuinedGate && image.enabled)
                     image.color = state.Resolved(landmark) ? new Color(.67f, .74f, .71f, .6f) : Color.white;
             }

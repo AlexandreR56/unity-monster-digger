@@ -53,6 +53,7 @@ namespace MonsterDigger.Creatures
             {
                 if (part == null || part.Slot != original.Slot || part.Rarity > quality ||
                     part.Rarity >= PartRarity.Epic) continue;
+                if (zone < 6 && part.Family is "Ashborn" or "InfernalGuard") continue;
                 if (part.Family == target)
                 {
                     if (local) return part;

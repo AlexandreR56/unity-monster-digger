@@ -23,6 +23,7 @@ namespace MonsterDigger.Creatures
             [Min(1f)] public float leash = 9f;
             [Min(.2f)] public float attackInterval = 1.3f;
             [Min(.3f)] public float scale = 1f;
+            public BodyPartDefinition rewardOverride;
             public AnatomicalSlot reward = AnatomicalSlot.Torso;
             public bool boss;
             public Arrival arrival;
@@ -40,6 +41,7 @@ namespace MonsterDigger.Creatures
                 copy.id += suffix;
                 copy.position = spot;
                 copy.boss = false;
+                copy.rewardOverride = null;
                 copy.arrival = Arrival.Standing;
                 copy.attackWindup = 0;
                 copy.scale = 1f;
@@ -80,6 +82,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal Encounter[] encounters;
         [SerializeField] internal Dig[] digs;
         [SerializeField] internal Dig[] desertDigs = Array.Empty<Dig>();
+        [SerializeField] internal Dig[] ignisDigs = Array.Empty<Dig>();
         [SerializeField] internal Dig[] forestDigs = Array.Empty<Dig>();
         public Encounter[] swampEncounters = Array.Empty<Encounter>();
         [SerializeField] internal Dig[] swampDigs = Array.Empty<Dig>();
@@ -126,6 +129,7 @@ namespace MonsterDigger.Creatures
             RegisterDigs(swampDigs, 3, blocker);
             RegisterDigs(desertDigs, 4, blocker);
             RegisterDigs(forestDigs, 5, blocker);
+            RegisterDigs(ignisDigs, 6, blocker);
         }
 
         private void RegisterDigs(Dig[] sites, int zone, GameObject blocker)

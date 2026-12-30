@@ -136200,6 +136200,18 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c0c6050f2a978fa49a6295813a468b3a, type: 2}
   - {fileID: 11400000, guid: af300adaf0d8907499e0d18f5aed09f4, type: 2}
   - {fileID: 11400000, guid: 2da08ebb37431c64f8baafc4407ca944, type: 2}
+  - {fileID: 11400000, guid: c8b165b1e3c6d6a4a89dbfd16de51728, type: 2}
+  - {fileID: 11400000, guid: 50f30c8f25ee8f54f9ca1b592850fe06, type: 2}
+  - {fileID: 11400000, guid: fd889ccc3f2af9e428aa49e9b5f5a5ed, type: 2}
+  - {fileID: 11400000, guid: 8cf1b295424d78c49a93d59e4d54d266, type: 2}
+  - {fileID: 11400000, guid: f3efe1c00e4c69245853cdc2ccbe8930, type: 2}
+  - {fileID: 11400000, guid: 55e2afd1a6b128b4cb213b04c22c6285, type: 2}
+  - {fileID: 11400000, guid: 7384ccbf21bb86a4b87fe699472ff960, type: 2}
+  - {fileID: 11400000, guid: e9fed839c5733c7498d6cc3cf6ee7a76, type: 2}
+  - {fileID: 11400000, guid: 503cac3fc50c0c34aaf507b7e98adbd9, type: 2}
+  - {fileID: 11400000, guid: 4d088f822e3582c4ca077e5088526bf7, type: 2}
+  - {fileID: 11400000, guid: b3885f82d2629c742bc471722f30faaf, type: 2}
+  - {fileID: 11400000, guid: bdc3a0171965124488ccf79fb523163c, type: 2}
   holePalette:
     terrain: {fileID: 1423287562}
     layers:
@@ -136214,6 +136226,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 362f7364534467b4587ce90609b85211, type: 3}
     - {fileID: 21300000, guid: f86080587ad2b6144b620888cff9b0f9, type: 3}
     - {fileID: 21300000, guid: 207a9c61090039841aa5126a09be0565, type: 3}
+    ashHole: {fileID: 21300000, guid: a3fb5def5f13df54b959a279d5e2c18b, type: 3}
   radarRange: 1.9333334
   waveDuration: 0.53
   slowPulse: 1.75
@@ -136547,6 +136560,7 @@ MonoBehaviour:
     leash: 6
     attackInterval: 1.52
     scale: 1
+    rewardOverride: {fileID: 0}
     reward: 0
     boss: 0
     arrival: 2
@@ -136578,6 +136592,7 @@ MonoBehaviour:
     leash: 7
     attackInterval: 1.48
     scale: 1
+    rewardOverride: {fileID: 0}
     reward: 2
     boss: 0
     arrival: 4
@@ -136609,6 +136624,7 @@ MonoBehaviour:
     leash: 7
     attackInterval: 1.58
     scale: 1.08
+    rewardOverride: {fileID: 0}
     reward: 1
     boss: 0
     arrival: 1
@@ -136640,6 +136656,7 @@ MonoBehaviour:
     leash: 9
     attackInterval: 1.46
     scale: 1.08
+    rewardOverride: {fileID: 0}
     reward: 2
     boss: 0
     arrival: 3
@@ -136671,6 +136688,7 @@ MonoBehaviour:
     leash: 6.1
     attackInterval: 1.95
     scale: 1.58
+    rewardOverride: {fileID: 0}
     reward: 1
     boss: 1
     arrival: 0
@@ -136702,6 +136720,7 @@ MonoBehaviour:
     leash: 8
     attackInterval: 1.68
     scale: 1
+    rewardOverride: {fileID: 0}
     reward: 3
     boss: 0
     arrival: 0
@@ -136831,6 +136850,55 @@ MonoBehaviour:
     part: {fileID: 11400000, guid: 9865a0c124746f548951cbef47932ecf, type: 2}
     alternative: {fileID: 0}
     alternativeChance: 0
+  ignisDigs:
+  - position: {x: -5, y: 0, z: 306.72998}
+    part: {fileID: 11400000, guid: c8b165b1e3c6d6a4a89dbfd16de51728, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 8, y: 0, z: 319.72998}
+    part: {fileID: 11400000, guid: 50f30c8f25ee8f54f9ca1b592850fe06, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -51, y: 0, z: 310.72998}
+    part: {fileID: 11400000, guid: fd889ccc3f2af9e428aa49e9b5f5a5ed, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 7, y: 0, z: 353.72998}
+    part: {fileID: 11400000, guid: 8cf1b295424d78c49a93d59e4d54d266, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -50, y: 0, z: 364.72998}
+    part: {fileID: 11400000, guid: f3efe1c00e4c69245853cdc2ccbe8930, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -9, y: 0, z: 363.72998}
+    part: {fileID: 11400000, guid: 55e2afd1a6b128b4cb213b04c22c6285, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 50, y: 0, z: 366.72998}
+    part: {fileID: 11400000, guid: 7384ccbf21bb86a4b87fe699472ff960, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 38, y: 0, z: 353.72998}
+    part: {fileID: 11400000, guid: e9fed839c5733c7498d6cc3cf6ee7a76, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -37, y: 0, z: 354.72998}
+    part: {fileID: 11400000, guid: 503cac3fc50c0c34aaf507b7e98adbd9, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 8, y: 0, z: 408.72998}
+    part: {fileID: 11400000, guid: 4d088f822e3582c4ca077e5088526bf7, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 51, y: 0, z: 408.72998}
+    part: {fileID: 11400000, guid: b3885f82d2629c742bc471722f30faaf, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 37, y: 0, z: 398.72998}
+    part: {fileID: 11400000, guid: bdc3a0171965124488ccf79fb523163c, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
   forestDigs:
   - position: {x: -8, y: 0, z: 205.64}
     part: {fileID: 11400000, guid: 39d81f70bb7211240afeb1d622673aa8, type: 2}
@@ -136937,6 +137005,7 @@ MonoBehaviour:
     leash: 5.2
     attackInterval: 1.66
     scale: 1
+    rewardOverride: {fileID: 0}
     reward: 2
     boss: 0
     arrival: 4
@@ -136968,6 +137037,7 @@ MonoBehaviour:
     leash: 5.2
     attackInterval: 1.66
     scale: 1
+    rewardOverride: {fileID: 0}
     reward: 1
     boss: 0
     arrival: 4
@@ -136999,6 +137069,7 @@ MonoBehaviour:
     leash: 5.2
     attackInterval: 1.66
     scale: 1
+    rewardOverride: {fileID: 0}
     reward: 5
     boss: 0
     arrival: 4
@@ -137030,6 +137101,7 @@ MonoBehaviour:
     leash: 7
     attackInterval: 1.92
     scale: 1.56
+    rewardOverride: {fileID: 0}
     reward: 0
     boss: 1
     arrival: 0

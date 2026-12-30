@@ -14,8 +14,9 @@ sur **TELEPORT** reste valide si le doigt bouge et se relève sur le même bouto
 ## Tester les portes
 
 Dans Main, sélectionner **GameManager → Gravedigger Exploration → World Testing → Unlock All Gates**.
-En Play Mode, les cinq passages s’ouvrent et la carte accepte les cinq
-destinations jouables. Le dernier pont conserve sa barrière de fin.
+En Play Mode, les portes entre territoires s’ouvrent et la carte accepte les six
+destinations jouables. Les sept ponts internes à Ignis restent payants. Le pont
+de sortie vers le monde 7 conserve sa barrière de fin.
 Le retour aux verrous normaux attend la zone sûre pour ne pas enfermer le
 joueur. Les victoires et la position de reprise ne sont pas attribuées par
 la case. Les objets ramassés, les dépenses et les vrais combats continuent
@@ -46,8 +47,9 @@ la carte de voyage au troisième emplacement et les réglages au quatrième.
 | Murka | 3 | 3 | 2 | 25 et 28 |
 | Khepra | 2 | 3 | 1 | 32 |
 | Sylva | 1 | 3 | 2 | 36 et 45 |
+| Ignis | 6 | 6 | 0 | — |
 
-Les quinze coffres utilisent une boîte de collision indépendante du couvercle.
+Les vingt et un coffres utilisent une boîte de collision indépendante du couvercle.
 Les gardes protègent les abords. La proximité suffit pour ouvrir un coffre,
 y compris en solo. Les pièces utilisent le pool du portefeuille et retombent
 en couronne avant de rejoindre le compteur. Le paiement précède l’animation.
@@ -102,7 +104,8 @@ Les étoiles du ciel sont décoratives.
   dans le marais active sa destination de voyage. Murka comptabilise trois
   lieux, six types de pièces déterrées et la victoire sur Frankenstein. [Murka](MURKA.md)
 - [Khepra](KHEPRA.md) se déverrouille à la porte en ruine de Murka après la victoire sur Frankenstein. Les découvertes antérieures restent valides. La carte compte six emplacements anatomiques, l’arrivée, l’oasis, le tombeau, le coffre et Setek.
-- Sylva devient accessible après Setek. Les trois territoires suivants restent des aperçus. Les portraits des boss
+- Sylva devient accessible après Setek. La victoire sur Varko ouvre [Ignis](IGNIS.md). Le voyage mène au sud, sur le plateau A. Les sept ponts passent du rouge au vert à mesure des réparations. La progression compte les ponts, les six coffres, les six emplacements anatomiques et Azrak.
+- Les deux derniers territoires restent des aperçus. Les portraits des boss
   gardent leurs couleurs sur la carte et dans la fiche de chaque zone.
   Le brouillard et le cadenas indiquent les territoires verrouillés. Une sélection ne déplace jamais le joueur vers eux.
 - Les marqueurs du laboratoire, du portail nord, du Roi des squelettes,

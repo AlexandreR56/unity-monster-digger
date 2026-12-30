@@ -22486,7 +22486,7 @@ MonoBehaviour:
   preloadAnchor: {fileID: 1228486560}
   arrivalAnchor: {fileID: 106400062}
   returnAnchor: {fileID: 1010100993}
-  destinationScene: 
+  destinationScene: Assets/MonsterDigger/Scenes/Zone06_InfernalLands.unity
   preloadDistance: 11
 --- !u!1 &565489448
 GameObject:

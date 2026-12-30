@@ -100,7 +100,7 @@ namespace MonsterDigger.Exploration
         private readonly List<RevivedMonster> monsters = new();
         private bool suspended;
         private CemeteryTerritoryStreaming territoryStreaming;
-        private bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
+        private bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest, inIgnis;
         private readonly List<ExcavationSite> activeSites = new();
         private ExcavationSite encounterTemplate;
         private const string LegendaryDigId = "legendary/offer";
@@ -110,7 +110,7 @@ namespace MonsterDigger.Exploration
         private bool legendaryDigClaimed, leftSafeSinceLegendaryClaim, legendaryAdPending;
         private bool watchAfterLegendaryDig;
         internal GameplayAnalytics Analytics { get; private set; }
-        internal int ZoneNumber => inForest ? 5 : inNecropolis ? 4 : inSwamp ? 3 : abandonedCemetery ? 2 : 1;
+        internal int ZoneNumber => inIgnis ? 6 : inForest ? 5 : inNecropolis ? 4 : inSwamp ? 3 : abandonedCemetery ? 2 : 1;
         internal event Action ProgressReset;
         internal event Action<string> CombatDropSaved;
         internal bool GateOpened => gateOpened;
@@ -120,15 +120,17 @@ namespace MonsterDigger.Exploration
 
         internal bool ResumeNecropolis => inNecropolis && ResumeSwamp && KnowsMapPoint(Necropolis.Ruins);
         internal bool ResumeForest => inForest && ResumeNecropolis && HasCombatDrop(Necropolis.Victory);
-        internal void RememberTerritory(bool abandoned, bool swamp, bool necropolis, bool forest)
+        internal bool ResumeIgnis => inIgnis && ResumeForest && HasCombatDrop(WolfForest.Victory);
+        internal void RememberTerritory(bool abandoned, bool swamp, bool necropolis, bool forest, bool ignis)
         {
             if (TestingGates) return;
-            if (abandonedCemetery == abandoned && inSwamp == swamp && inNecropolis == necropolis && inForest == forest) return;
+            if (abandonedCemetery == abandoned && inSwamp == swamp && inNecropolis == necropolis && inForest == forest && inIgnis == ignis) return;
             int previousZone = ZoneNumber;
             abandonedCemetery = abandoned;
             inSwamp = swamp;
             inNecropolis = necropolis;
             inForest = forest;
+            inIgnis = ignis;
             if (previousZone != ZoneNumber) Analytics?.Track("zone_enter", ("from_zone", previousZone));
             MarkArmyDirty();
         }
@@ -152,7 +154,8 @@ namespace MonsterDigger.Exploration
                 if (site.IsCombatDrop || site.State < Stage.Unearthed || site.Anatomy == null ||
                     (excludePrefix && (site.SiteId.StartsWith("sector3/dig-", StringComparison.Ordinal) ||
                         site.SiteId.StartsWith("sector4/dig-", StringComparison.Ordinal) ||
-                        site.SiteId.StartsWith("sector5/dig-", StringComparison.Ordinal))) ||
+                        site.SiteId.StartsWith("sector5/dig-", StringComparison.Ordinal) ||
+                        site.SiteId.StartsWith("sector6/dig-", StringComparison.Ordinal))) ||
                     matches == excludePrefix)
                     continue;
                 mask |= 1 << (int)site.Anatomy.Slot;
@@ -387,6 +390,7 @@ namespace MonsterDigger.Exploration
                 case "encounter/skeleton-king": LogMilestone(2); break;
                 case "encounter/murka-frankenstein": LogMilestone(3); break;
                 case Necropolis.Victory: LogMilestone(4); break;
+                case InfernalLands.Victory: LogMilestone(6); break;
                 case WolfForest.Victory: LogMilestone(5); break;
             }
 #endif
@@ -566,7 +570,7 @@ namespace MonsterDigger.Exploration
             public long supplyUtc; // Legacy shared cooldown.
             public long[] supplyDeadlines;
             public string deliveredOrder;
-            public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest;
+            public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest, inIgnis;
             public string[] mapDiscoveries;
             public long lastInterstitialUtc; // Keep the existing key for the cooldown's start time.
             public long lastInterstitialActivityUtc;
@@ -1520,6 +1524,7 @@ namespace MonsterDigger.Exploration
             inSwamp = abandonedCemetery && load.Data.inSwamp;
             inNecropolis = inSwamp && load.Data.inNecropolis;
             inForest = inNecropolis && load.Data.inForest;
+            inIgnis = inForest && load.Data.inIgnis;
             firstRecoveryUsed = load.Data.firstRecoveryUsed;
             interstitialCooldownUtc = load.Data.lastInterstitialUtc;
             lastInterstitialActivityUtc = savedInterstitialActivityUtc = load.Data.lastInterstitialActivityUtc;
@@ -1724,7 +1729,7 @@ namespace MonsterDigger.Exploration
             DeliveredOrder = null;
             interstitialCooldownUtc = lastInterstitialActivityUtc = savedInterstitialActivityUtc = 0;
             mapDiscoveries.Clear();
-            gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = false;
+            gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = inIgnis = false;
             GateGuide = null;
             LabGuideStartedAt = null;
             for (int i = activeSites.Count - 1; i >= 0; i--)
@@ -1799,7 +1804,7 @@ namespace MonsterDigger.Exploration
                     legendaryDigClaimed = legendaryDigClaimed,
                     deliveredOrder = DeliveredOrder,
                     draft = draft, monsters = collection, fallen = fallen.ToArray(), supplyDeadlines = supplyDeadlines, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
-                    abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest,
+                    abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest, inIgnis = inIgnis,
                     activeSeconds = ActiveSeconds, mapDiscoveries = discoveries, lastInterstitialUtc = interstitialCooldownUtc,
                     lastInterstitialActivityUtc = lastInterstitialActivityUtc
                 };

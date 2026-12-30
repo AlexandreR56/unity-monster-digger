@@ -1,0 +1,65 @@
+{
+  "design_approved": true,
+  "submission_authorized": true,
+  "announced_credits": 30,
+  "endpoint": "/openapi/v1/multi-image-to-3d",
+  "balance_before": {
+    "balance": 970,
+    "monthly_credits": 970,
+    "permanent_credits": 0,
+    "monthly_resets_at": 1800964758000
+  },
+  "submission_started": true,
+  "status": "SUCCEEDED",
+  "references": [
+    {
+      "path": "art-source/environments/infernal-lands/views/ashborn/front.png",
+      "sha256": "eb7134ae3cc37585cb387c17c1de502b341b7ac134ab4965ab4b0e11024129a1"
+    },
+    {
+      "path": "art-source/environments/infernal-lands/views/ashborn/side.png",
+      "sha256": "83571cefa09f51e823a71e45f139c86f0c12d14938d76e76ff23c21ef10da6ed"
+    },
+    {
+      "path": "art-source/environments/infernal-lands/views/ashborn/back.png",
+      "sha256": "ed0e6431ca07a40184f14b9cae88bfbfa802335c53b3aaa3fc255eabc1b1f027"
+    }
+  ],
+  "submitted_at": "2026-12-30T10:51:30.241746+00:00",
+  "task_id": "01a2c693-93b6-7296-ba10-092a2ce62371",
+  "progress": 100,
+  "consumed_credits": 30,
+  "task_error": null,
+  "created_at": 1798627897708,
+  "finished_at": 1798627968714,
+  "observed_at": "2026-12-30T10:53:35.470360+00:00",
+  "balance_after": {
+    "balance": 850,
+    "monthly_credits": 850,
+    "permanent_credits": 0,
+    "monthly_resets_at": 1800964758000
+  },
+  "files": [
+    {
+      "file": "character-source.fbx",
+      "bytes": 6256492,
+      "sha256": "42dcd3db314699cab6dcb3b2f5ad09365da69a4a7a487268efa4455ba9b09ce2"
+    },
+    {
+      "file": "character-source.glb",
+      "bytes": 3341196,
+      "sha256": "044d0beabe05c30c5a68639c20b17c675b054a97cfc9ad3ba98decbbd45f35cd"
+    },
+    {
+      "file": "texture-0-base_color.png",
+      "bytes": 6064095,
+      "sha256": "b242b9976d8174ced5bea06613a5a1fd200f078e1666f55570b6a09d0faa37da"
+    },
+    {
+      "file": "preview.png",
+      "bytes": 147427,
+      "sha256": "036d87480b6305c9bf62bc3d134866be5b7ad3acda479dc308f3b21342b6d623"
+    }
+  ],
+  "downloaded_at": "2026-12-30T10:53:37.600321+00:00"
+}

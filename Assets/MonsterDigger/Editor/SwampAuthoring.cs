@@ -261,7 +261,8 @@ namespace MonsterDigger.Editor
             }
         }
 
-        internal static void BuildShore(Transform root, Vector2[] rimPoints, Vector2 center, string label, int northExit, Material rock = null, string folder = Art)
+        internal static void BuildShore(Transform root, Vector2[] rimPoints, Vector2 center, string label, int northExit, Material rock = null, string folder = Art,
+            HashSet<int> bridgeOpenings = null)
         {
             var cliff = Group(root, rock == null ? "Eroded peat banks" : "Sandstone cliffs");
             float[] levels = { 0f, -.62f, -1.85f, -4.4f };
@@ -280,7 +281,7 @@ namespace MonsterDigger.Editor
                         levels[band] + turn * band));
                     uv.Add(new Vector2(distance * .25f, levels[band] * .33f));
                     if (i < rimPoints.Length - 1) distance += Vector2.Distance(point, rimPoints[i + 1]);
-                    if (band == 0 || i == 0) continue;
+                    if (band == 0 || (i == 0 && bridgeOpenings == null)) continue;
                     int next = band * rimPoints.Length + (i + 1) % rimPoints.Length;
                     int here = band * rimPoints.Length + i;
                     Triangle(faces, here - rimPoints.Length, next - rimPoints.Length, here);
@@ -291,9 +292,9 @@ namespace MonsterDigger.Editor
             Render(cliff, SaveMesh(label, vertices, faces, uv, null, folder), material);
 
             var limits = Group(root, "Bank collision");
-            for (int i = 1; i < rimPoints.Length; i++)
+            for (int i = bridgeOpenings == null ? 1 : 0; i < rimPoints.Length; i++)
             {
-                if (i == northExit) continue;
+                if (i == northExit || bridgeOpenings?.Contains(i) == true) continue;
                 Vector2 a = rimPoints[i], b = rimPoints[(i + 1) % rimPoints.Length];
                 Vector2 edge = b - a;
                 Vector2 mid = (a + b) * .5f;

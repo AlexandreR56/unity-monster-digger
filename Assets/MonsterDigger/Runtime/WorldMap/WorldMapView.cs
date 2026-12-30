@@ -342,7 +342,7 @@ namespace MonsterDigger.WorldMap
                     if (!travelSucceeded)
                     {
                         // From Luma, the existing loader must bring in Ossia before it can request Murka.
-                        if ((selected.access is WorldMapCatalog.Access.RoyalGate or WorldMapCatalog.Access.RuinedGate or WorldMapCatalog.Access.PharaohGate) && progress.CanTravel && travelTime < 5f)
+                        if ((selected.access is WorldMapCatalog.Access.RoyalGate or WorldMapCatalog.Access.RuinedGate or WorldMapCatalog.Access.PharaohGate or WorldMapCatalog.Access.AlphaGate) && progress.CanTravel && travelTime < (selected.access == WorldMapCatalog.Access.AlphaGate ? 15f : 5f))
                             return;
                         transition.enabled = false;
                         travelTime = -1f;

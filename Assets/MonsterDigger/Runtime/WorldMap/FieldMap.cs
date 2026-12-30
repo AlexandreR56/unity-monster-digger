@@ -190,10 +190,14 @@ namespace MonsterDigger.WorldMap
                 {
                     WorldMapCatalog.LandmarkKind.Boss => art.crown,
                     WorldMapCatalog.LandmarkKind.Laboratory => art.laboratory,
-                    WorldMapCatalog.LandmarkKind.Gate => art.gate,
+                    WorldMapCatalog.LandmarkKind.Gate or WorldMapCatalog.LandmarkKind.Bridge => art.gate,
                     _ => art.waystone
                 };
-                icon.color = progress.Resolved(point) ? new Color(.56f,1,.61f) : Color.white;
+                bool bridge = point.kind == WorldMapCatalog.LandmarkKind.Bridge;
+                if (bridge) rect.localScale *= .46f;
+                var tint = progress.Resolved(point) ? new Color(.56f,1,.61f) : bridge ? new Color(1,.38f,.16f) : Color.white;
+                if (bridge && icon.color != tint) row = 0;
+                icon.color = tint;
             }
         }
 
@@ -218,6 +222,7 @@ namespace MonsterDigger.WorldMap
             {
                 WorldMapCatalog.Access.RoyalGate => new Color32(75,172,140,128),
                 WorldMapCatalog.Access.RuinedGate => new Color32(233,169,96,128),
+                WorldMapCatalog.Access.AlphaGate => new Color32(218,124,82,160),
                 WorldMapCatalog.Access.PharaohGate => new Color32(138,186,95,128),
                 _ => new Color32(181,149,201,128)
             };
