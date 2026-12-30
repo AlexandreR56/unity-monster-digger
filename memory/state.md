@@ -1,5 +1,7 @@
 # État courant
 
+- En Play Mode dans Main, traverser la dalle **LEGENDARY** révèle la parcelle pendant la marche, même avec le détecteur coupé. Avec le sac plein, la pièce déterrée reste au sol et réutilise le cartouche **FULL**. Libérer une place réaffiche **WATCH VIDEO** et conserve la même pièce. La vidéo réelle reste à vérifier sur appareil. [Fouille Legendary](../docs/EXPLORATION.md)
+
 - [Sac et laboratoire](../docs/EXPLORATION.md#vérifications). Dépôt à l’entrée réelle au labo. Les pièces de terrain libres reviennent à la sortie et à la reprise des anciennes réserves. Dans Main isolée en Play Mode, sac 10/10 et tête laissée au sol près du labo, puis 4/10 après CRAFT à six pièces et 5/10 en prenant la tête. Avec quatre pièces, 6/10 puis 7/10. Reprise, achat des trois paliers avec deux places vidéo, puis fouille et collecte à 8/24 vérifiés.
 
 - **FULL** apparaît au contact avec le sac plein et ouvre le sac au toucher. Une seule secousse de 0,18 s et un son par passage sur la pièce. Dans la case vidéo, le **+** et la caméra sont sombres. En simulation, affichage raté sans gain et double confirmation pour une seule place. Le bonus persiste à la reprise. Vidéo réelle, rendu et tactile à valider sur téléphone. Correctifs en source après 1.0.4.

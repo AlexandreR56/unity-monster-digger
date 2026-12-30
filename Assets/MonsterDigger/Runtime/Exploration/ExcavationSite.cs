@@ -30,6 +30,8 @@ namespace MonsterDigger.Exploration
 
         private Stage stage;
         internal int LootZone { get; set; } = -1;
+        internal bool GroundUnclaimedReward { get; set; }
+        private bool RewardRestsOnGround => GroundUnclaimedReward && !presentingAnatomy;
         internal Color FindColor => anatomy != null ? anatomy.RarityColor : Color.white;
         internal bool Golden => anatomy != null && anatomy.Rarity == PartRarity.Legendary;
         private Outline silhouette;
@@ -291,6 +293,15 @@ namespace MonsterDigger.Exploration
 
         private void FrameReward()
         {
+            if (RewardRestsOnGround)
+            {
+                find.position = Surface;
+                float bottom = anatomyRenderer != null ? anatomyRenderer.bounds.min.y : Surface.y;
+                RewardCenter = Surface + Vector3.up * (Surface.y - bottom + .025f);
+                find.position = RewardCenter;
+                return;
+            }
+
             float height = ShowcaseRare ? 1.005f : .855f;
             RewardCenter = Surface + Vector3.up * (height + (presentingAnatomy ? .85f : 0f));
             airRotation = Quaternion.identity;
@@ -470,7 +481,9 @@ namespace MonsterDigger.Exploration
                 float growth = 1f - Mathf.Exp(-Time.deltaTime * 19f);
                 spoil.transform.localScale = Vector3.Lerp(spoil.transform.localScale, heapTarget, growth);
             }
-            if (stage == Stage.Unearthed && !waitingForPresentation && Accessible)
+            if (stage == Stage.Unearthed && !waitingForPresentation && Accessible && RewardRestsOnGround)
+                find.position = RewardCenter;
+            else if (stage == Stage.Unearthed && !waitingForPresentation && Accessible)
             {
                 flightTime = Mathf.Min(flightTime + Time.deltaTime, RevealTime);
                 float rise = ExtractionProgress;

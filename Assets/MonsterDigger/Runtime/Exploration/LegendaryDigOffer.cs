@@ -28,7 +28,7 @@ namespace MonsterDigger.Exploration
             pause.CanOpenMenu && laboratory.CanOpenWorldMap && !laboratory.InCombat && !exploration.IsDigging;
 
         private bool CanStart => Available && exploration.CanReceiveParts &&
-            (!exploration.LegendaryDigReadyToClaim || laboratory.AdReady);
+            (!exploration.LegendaryDigReadyToClaim || (!exploration.BagFull && laboratory.AdReady));
 
         private void Start()
         {
@@ -38,15 +38,15 @@ namespace MonsterDigger.Exploration
             ground = new GameObject("Legendary ground marker").transform;
             ground.SetParent(transform, false);
             ground.localPosition = Vector3.up * .045f;
-            var soilBoard = UI.Box(ground, "Dig patch", new Vector2(220, 180));
-            soilBoard.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            soilBoard.localScale = Vector3.one * .006f;
-            var canvas = soilBoard.gameObject.AddComponent<Canvas>();
+            patch = UI.Box(ground, "Dig patch", new Vector2(220, 180));
+            patch.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            patch.localScale = Vector3.one * .006f;
+            var canvas = patch.gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.sortingOrder = 4;
 
-            patch = UI.Picture(soilBoard, "Disturbed soil", soil, soilBoard.sizeDelta).rectTransform;
-            UI.Picture(soilBoard, "Gold dig marker", discovery, Vector2.one * 165).color = part.RarityColor;
+            UI.Picture(patch, "Disturbed soil", soil, patch.sizeDelta);
+            UI.Picture(patch, "Gold dig marker", discovery, Vector2.one * 165).color = part.RarityColor;
 
             // Both the patch and the cage-style offer lie on the same picking plane.
             panel = UI.RewardedBoard(ground, "Dig for video", new Vector3(.22f, 0f, -1.09f), 90f, new Vector2(420, 218));
@@ -59,6 +59,8 @@ namespace MonsterDigger.Exploration
 
         private void Update()
         {
+            if (Available && panel.rect.Contains(panel.InverseTransformPoint(exploration.PlayerPosition)))
+                exploration.RevealLegendaryDig();
             Refresh();
             if (!Available || PlayerOffset.sqrMagnitude > TapReach * TapReach || !exploration.CanStartLegendaryDigOnFoot)
             {
@@ -84,11 +86,14 @@ namespace MonsterDigger.Exploration
             if (ground == null) return;
             bool visible = Available;
             if (ground.gameObject.activeSelf != visible) ground.gameObject.SetActive(visible);
+            bool showPatch = exploration.LegendaryDigRevealed;
+            if (patch.gameObject.activeSelf != showPatch) patch.gameObject.SetActive(showPatch);
             if (visible)
             {
                 string text = "STAND TO DIG";
                 if (!exploration.CanReceiveParts) text = "UNAVAILABLE";
-                else if (exploration.LegendaryDigReadyToClaim) text = laboratory.AdReady ? "WATCH VIDEO" : "NO AD";
+                else if (exploration.LegendaryDigReadyToClaim)
+                    text = exploration.BagFull ? "BAG FULL" : laboratory.AdReady ? "WATCH VIDEO" : "NO AD";
                 if (prompt.text != text) prompt.text = text;
             }
         }
@@ -99,7 +104,8 @@ namespace MonsterDigger.Exploration
             var plane = new Plane(Vector3.up, ground.position);
             if (!plane.Raycast(ray, out float distance)) return false;
             Vector3 point = ray.GetPoint(distance);
-            return patch.rect.Contains(patch.InverseTransformPoint(point)) || panel.rect.Contains(panel.InverseTransformPoint(point));
+            return panel.rect.Contains(panel.InverseTransformPoint(point)) ||
+                (patch.gameObject.activeSelf && patch.rect.Contains(patch.InverseTransformPoint(point)));
         }
 
         internal bool TryGetApproach(out Vector3? destination)
