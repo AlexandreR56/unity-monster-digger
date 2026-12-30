@@ -36,7 +36,8 @@ namespace MonsterDigger.Exploration
         private int bakedTerritories = -1;
         private Bounds bounds;
         private Plane surface;
-        private Vector3? pendingDestination;
+        private GravediggerExploration exploration;
+        private (Vector3 point, float radius)? pendingDestination;
         private bool approachingLegendaryDig;
         private LineRenderer marker;
         private Vector3 markerPosition;
@@ -45,6 +46,7 @@ namespace MonsterDigger.Exploration
 
         private void Awake()
         {
+            exploration = GetComponent<GravediggerExploration>();
             Vector3 floor = ground.GetPosition();
             Vector3 size = ground.terrainData.size;
             bounds = new Bounds(floor + new Vector3(size.x / 2f, 1f, size.z / 2f),
@@ -103,10 +105,10 @@ namespace MonsterDigger.Exploration
                 pendingDestination = null;
             if (bake != null || pendingDestination.HasValue)
             {
-                if (PrepareNavigation() && pendingDestination is Vector3 target)
+                if (PrepareNavigation() && pendingDestination is { } target)
                 {
                     pendingDestination = null;
-                    MoveTo(target);
+                    MoveTo(target.point, target.radius);
                 }
             }
 
@@ -141,6 +143,7 @@ namespace MonsterDigger.Exploration
             // Project the release against the current camera so the marker matches the visible ground.
             Ray ray = effects.View.ScreenPointToRay(released);
             Vector3 target;
+            float radius = .38f;
             if (legendaryDig != null && legendaryDig.Contains(ray))
             {
                 if (!legendaryDig.TryGetApproach(out var digApproach)) return;
@@ -153,15 +156,20 @@ namespace MonsterDigger.Exploration
                 if (!approach.HasValue) return;
                 target = approach.Value;
             }
+            else if (exploration != null && exploration.TryTargetCombatDrop(ray, out target))
+            {
+                // Aim below the floating part and leave room for the motor's stopping tolerance.
+                radius = GravediggerExploration.CombatPickupRange - .1f;
+            }
             else
             {
                 if (!surface.Raycast(ray, out float distance)) return;
                 target = ray.GetPoint(distance);
             }
             if (PrepareNavigation())
-                MoveTo(target);
+                MoveTo(target, radius);
             else
-                pendingDestination = target;
+                pendingDestination = (target, radius);
         }
 
         internal bool EnsureNavigationReady() => isActiveAndEnabled && PrepareNavigation();
@@ -272,9 +280,9 @@ namespace MonsterDigger.Exploration
             });
         }
 
-        private void MoveTo(Vector3 target)
+        private void MoveTo(Vector3 target, float radius)
         {
-            bool reachable = NavMesh.SamplePosition(target, out NavMeshHit end, .38f, filter)
+            bool reachable = NavMesh.SamplePosition(target, out NavMeshHit end, radius, filter)
                 && NavMesh.SamplePosition(player.transform.position, out NavMeshHit start, .65f, filter)
                 && NavMesh.CalculatePath(start.position, end.position, filter, path)
                 && path.status == NavMeshPathStatus.PathComplete;

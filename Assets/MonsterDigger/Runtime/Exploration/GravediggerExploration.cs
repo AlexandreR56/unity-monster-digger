@@ -21,6 +21,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private ExcavationHolePalette holePalette;
         public const float DefaultRadarRange = 5.8f / 3f;
         private const float PickupRangeSquared = 1.17f * 1.17f;
+        internal const float CombatPickupRange = 1.5f;
         [SerializeField, Min(.5f)] private float radarRange = DefaultRadarRange;
         [SerializeField, Min(.1f)] private float waveDuration = .53f;
         [SerializeField, Min(.1f)] private float slowPulse = 1.75f;
@@ -28,7 +29,6 @@ namespace MonsterDigger.Exploration
         [SerializeField, Min(.2f)] private float digReach = .88f;
         [SerializeField, Min(.2f)] private float digDuration = 3f;
         [SerializeField, Min(1)] private int capacity = 10;
-        [SerializeField, Min(.5f)] private float depositRange = 1.55f;
         [SerializeField] private bool persist = true;
         [Header("Assembly Testing")]
         [SerializeField, Tooltip("Makes every assembly part available in a temporary draft. Saved parts and reservations are kept.")]
@@ -57,6 +57,8 @@ namespace MonsterDigger.Exploration
         private readonly List<ExcavationSite> pulseTargets = new();
         private readonly List<ExcavationSite> carried = new();
         private readonly List<ExcavationSite> discarded = new();
+        private readonly List<ExcavationSite> blockedPickups = new();
+        internal IReadOnlyList<ExcavationSite> BlockedPickups => blockedPickups;
         private const float DiscardLifetime = 120f;
         internal IReadOnlyList<ExcavationSite> Discarded => discarded;
         internal IReadOnlyList<ExcavationSite> Carried => carried;
@@ -303,11 +305,16 @@ namespace MonsterDigger.Exploration
             }
             float roll = UnityEngine.Random.value;
             int count = Mathf.Min(salvage.Count, roll < .25f ? 2 : roll < .75f ? 1 : 0);
+            var navigation = count > 0 ? GetComponent<CemeteryTapMovement>() : null;
             for (int i = 0; i < count; i++)
             {
                 int index = UnityEngine.Random.Range(0, salvage.Count);
-                var point = position + Vector3.right * (i == 0 ? -.28f : .28f);
-                if (!CanExcavateAt(point)) point = position;
+                var point = position + Vector3.right * (count == 1 ? 0f : i == 0 ? -.42f : .42f);
+                // A cage can block a spot even when there is diggable ground under it.
+                if (navigation != null && navigation.TrySampleWalkable(point, CombatPickupRange, out var floor))
+                    point = floor;
+                else if (!CanExcavateAt(point))
+                    point = position;
                 var drop = CreateEncounterFind($"salvage/{monster.id}/{i}", salvage[index], point, true, null);
                 drop.SetStage(Stage.Unearthed, null, 0, false);
                 salvage.RemoveAt(index);
@@ -527,6 +534,7 @@ namespace MonsterDigger.Exploration
 
         [Serializable] private sealed class Snapshot : VersionedSnapshot
         {
+            public int rewardedBagSlots;
             public StoredFind[] finds;
             public int starterProgress;
             public bool legendaryDigClaimed;
@@ -558,7 +566,21 @@ namespace MonsterDigger.Exploration
         internal float BaseRadarRange => radarRange;
         internal float BaseDigDuration => digDuration;
         internal int BaseBagCapacity => capacity;
-        internal int BagCapacity => capacity + bagUpgrade;
+        internal int BagCapacity => BagCapacityAtTier(bagUpgrade);
+        internal int BagCapacityAtTier(int extraSlots) => capacity + extraSlots + rewardedBagSlots;
+        private int rewardedBagSlots;
+
+        internal bool CanExpandBag => canWrite && BagCapacity < int.MaxValue;
+
+        internal void GrantBagSlot()
+        {
+            if (!CanExpandBag) return;
+            // The video has already paid. Commit keeps the change dirty if storage is temporarily unavailable.
+            rewardedBagSlots++;
+            Commit();
+            InventoryChanged?.Invoke();
+            Analytics?.Track("bag_slot_claimed", ("capacity", BagCapacity), ("rewarded_slots", rewardedBagSlots));
+        }
         private float radarMultiplier = 1f, digMultiplier = 1f, rareWeight = 1f;
         private int bagUpgrade;
         [SerializeField] private Renderer equipmentRenderer;
@@ -661,6 +683,24 @@ namespace MonsterDigger.Exploration
         {
             if (carried.Count > 0)
                 DropOff();
+        }
+
+        internal void ReturnUnusedParts()
+        {
+            int before = carried.Count;
+            foreach (var site in activeSites)
+            {
+                if (BagFull) break;
+                // Only physical finds can travel back. Equipped and reserved sources stay in the lab.
+                if (site.State != Stage.Stored || !inventory.TakeUnusedSource(site.SiteId)) continue;
+                site.SetStage(Stage.Carried, bag, carried.Count, false);
+                carried.Add(site);
+            }
+            if (carried.Count == before) return;
+            RefreshCarriedDisplay();
+            RefreshSearchPresentation();
+            Commit();
+            InventoryChanged?.Invoke();
         }
 
         internal bool ChangeAnatomy(int slot, BodyPartDefinition part)
@@ -1001,15 +1041,27 @@ namespace MonsterDigger.Exploration
             }
         }
 
+        internal bool TryTargetCombatDrop(Ray ray, out Vector3 target)
+        {
+            target = default;
+            float closest = float.PositiveInfinity;
+            foreach (var site in activeSites)
+            {
+                if (!site.TryHitCombatDrop(ray, out float distance) || distance >= closest) continue;
+                closest = distance;
+                target = site.Surface;
+            }
+            return closest < float.PositiveInfinity;
+        }
+
         private void SampleNearby()
         {
+            blockedPickups.Clear();
             Vector3 position = player.transform.position;
             nearby = null;
             float nearest = digReach * digReach;
             float range = radarRange * radarMultiplier;
             Vector3 scan = tools.ScanOrigin;
-            if (carried.Count > 0 && DistanceSquared(position, laboratory.position) <= depositRange * depositRange)
-                DropOff();
 
             foreach (ExcavationSite site in activeSites)
             {
@@ -1021,16 +1073,14 @@ namespace MonsterDigger.Exploration
                 {
                     float distanceToDrop = DistanceSquared(position, site.DiscardPosition);
                     if (distanceToDrop > PickupRangeSquared)
+                    {
                         site.LeftPickupRange = true;
-                    else if (site.LeftPickupRange && !BagFull)
-                    {
-                        discarded.Remove(site);
+                        site.ClearFullFeedback();
+                    }
+                    else if (site.LeftPickupRange && (!BagFull || distanceToDrop <= .72f * .72f))
                         Collect(site);
-                    }
-                    else if (site.LeftPickupRange && BagFull && distanceToDrop <= .72f * .72f)
-                    {
-                        if (site.ShowFullFeedback()) effects.Pickup(true);
-                    }
+                    else
+                        site.ClearFullFeedback();
                     continue;
                 }
                 if (!site.Accessible)
@@ -1045,8 +1095,13 @@ namespace MonsterDigger.Exploration
                     nearby = site;
                     nearest = distance;
                 }
-                else if (site.ReadyToCollect && distance <= PickupRangeSquared)
-                    Collect(site);
+                else if (site.ReadyToCollect)
+                {
+                    if (distance <= PickupRadiusSquared(site))
+                        Collect(site);
+                    else
+                        site.ClearFullFeedback();
+                }
             }
         }
 
@@ -1256,7 +1311,7 @@ namespace MonsterDigger.Exploration
                 watchAfterLegendaryDig = false;
                 return;
             }
-            if (!BagFull && site.Accessible && DistanceSquared(player.transform.position, site.Surface) <= PickupRangeSquared)
+            if (!BagFull && site.Accessible && DistanceSquared(player.transform.position, site.Surface) <= PickupRadiusSquared(site))
             {
                 Collect(site);
                 return;
@@ -1310,10 +1365,18 @@ namespace MonsterDigger.Exploration
             if (expired) Commit();
         }
 
+        private static float PickupRadiusSquared(ExcavationSite site) =>
+            site.IsCombatDrop ? CombatPickupRange * CombatPickupRange : PickupRangeSquared;
+
         private void Collect(ExcavationSite site)
         {
             if (BagFull)
+            {
+                blockedPickups.Add(site);
+                if (site.TryStartFullFeedback()) effects.Pickup(true);
                 return;
+            }
+            if (site.State == Stage.Dropped) discarded.Remove(site);
             if (site.IsCombatDrop)
             {
                 lastCombatPickup = site;
@@ -1366,6 +1429,7 @@ namespace MonsterDigger.Exploration
                 return;
             ActiveSeconds = timeCheckpoint = Mathf.Clamp(load.Data.activeSeconds, 0f, 10800f);
             sequence = load.Data.sequence;
+            rewardedBagSlots = load.Data.rewardedBagSlots;
             starterProgress = Mathf.Clamp(load.Data.starterProgress, 0, StarterGuarantee);
             legendaryDigClaimed = load.Data.legendaryDigClaimed;
             gateOpened = load.Data.gateOpened;
@@ -1445,12 +1509,14 @@ namespace MonsterDigger.Exploration
                     inventory.RestoreMonster(monster);
                 }
             inventory.RestoreDraft(load.Data.draft);
+            // Older saves and interruptions can leave unused finds deposited at the lab.
+            if (canWrite) ReturnUnusedParts();
         }
 
         private static bool ValidSnapshot(Snapshot snapshot)
         {
             if ((snapshot.schemaVersion < 1 || snapshot.schemaVersion > Schema) ||
-                snapshot.sequence < 0 || snapshot.finds == null ||
+                snapshot.sequence < 0 || snapshot.finds == null || snapshot.rewardedBagSlots < 0 ||
                 (snapshot.schemaVersion >= 2 && snapshot.draft?.Length != BodyPartInventory.SlotCount) ||
                 (snapshot.schemaVersion >= 3 && snapshot.monsters == null))
                 return false;
@@ -1561,6 +1627,8 @@ namespace MonsterDigger.Exploration
             pendingRewards.Clear();
             carried.Clear();
             discarded.Clear();
+            blockedPickups.Clear();
+            rewardedBagSlots = 0;
             inventory.Reset();
 #if UNITY_EDITOR
             milestoneStart = Time.timeAsDouble;
@@ -1642,6 +1710,7 @@ namespace MonsterDigger.Exploration
                 var snapshot = new Snapshot
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
+                    rewardedBagSlots = rewardedBagSlots,
                     starterProgress = starterProgress,
                     legendaryDigClaimed = legendaryDigClaimed,
                     deliveredOrder = DeliveredOrder,

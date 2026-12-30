@@ -128839,7 +128839,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 27e6713deb224c9fa64277689543f33c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.LegendaryDigOffer
   exploration: {fileID: 1899811109}
   laboratory: {fileID: 1899811116}
@@ -136221,7 +136221,6 @@ MonoBehaviour:
   digReach: 0.88
   digDuration: 3
   capacity: 10
-  depositRange: 1.55
   persist: 1
   unlimitedAssemblyParts: 0
   unlockAllGates: 0
@@ -136430,7 +136429,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27d49cc30e947d742aa2e3121842e2b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Brototo.GameplayRecorder::Brototo.Recording.GameplayRecorder
-  recordOnPlay: 1
+  recordOnPlay: 0
   settings:
     framesPerSecond: 30
     outputFolder: Recordings

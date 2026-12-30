@@ -208,7 +208,7 @@ namespace MonsterDigger.Exploration
             {
                 Equipment.Detector => (exploration.BaseRadarRange * level.value).ToString("0.00", culture) + " m",
                 Equipment.Shovel => (exploration.BaseDigDuration * level.value).ToString("0.00", culture) + " s",
-                Equipment.Bag => (exploration.BaseBagCapacity + Mathf.RoundToInt(level.value)).ToString(culture),
+                Equipment.Bag => exploration.BagCapacityAtTier(Mathf.RoundToInt(level.value)).ToString(culture),
                 Equipment.Boots => (level.value * 100f).ToString("0", culture) + " %",
                 Equipment.RareFinds => "×" + level.value.ToString("0.00", culture),
                 Equipment.Command => (3 + Mathf.RoundToInt(level.value)).ToString(culture),

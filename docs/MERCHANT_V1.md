@@ -102,6 +102,12 @@ est réclamable une fois.
 | Commandement | 3 compagnons | 4 compagnons | 5 compagnons | 45 / 70 |
 
 Le sac possède un quatrième niveau de 22 places pour 145 pièces.
+Les paliers 10, 14, 18 et 22 s’additionnent au nombre de places déjà obtenues
+par vidéo dans le [sac](EXPLORATION.md#du-sac-au-laboratoire). La boutique
+affiche le total actuel et le total après achat. Exemple avec deux vidéos
+confirmées, le premier achat fait passer la capacité de 12 à 16, puis les
+paliers suivants donnent 20 et 24 places. Le tarif de chaque palier est fixe.
+
 Détecteur, pelle et sac sont disponibles à l’ouverture. Le premier achat
 déverrouille les bottes et les fouilles rares. Les bottes accélèrent la marche.
 Dans toutes les fouilles, zone sûre comprise, Fouilles rares multiplie le

@@ -39,9 +39,26 @@ Pour le funnel ByteBrew, `lab_preview` indique l’origine (`source=bag` ou
 `source=tutorial`) et le nombre d’emplacements distincts (`parts`).
 L’entrée effective en assemblage déclenche `screen_open` avec `page=laboratory`.
 
-Quand un objet laissé au sol entre dans la portée de collecte avec le sac
-plein, il vibre pendant une seconde et affiche **FULL** dans un cartouche noir
-posé au sol. Le retour audio existant du sac plein accompagne ce signal.
+**Sac plein et emplacement vidéo**
+
+Quand le sac est plein, **FULL** apparaît sur la pièce à portée lors d’une
+tentative de ramassage et disparaît en s’éloignant. À chaque entrée, la pièce
+fait un seul petit aller-retour latéral de 0,18 s avec le son du sac plein.
+Toucher le cartouche noir à 54 % d’opacité ouvre le sac en bas de la grille.
+Les cartouches se décalent en cas de superposition. Une pièce jetée à la main
+attend toujours que le joueur quitte sa portée avant de redevenir récupérable.
+
+La case au **+** et à la caméra sombres suit les cases utilisables, sur une nouvelle
+rangée si nécessaire. Elle affiche **NO AD** tant que l’offre est indisponible.
+Une vidéo récompensée confirmée accorde une place permanente. La case vidéo
+avance alors d’un cran. Fermer sans récompense conserve la capacité actuelle.
+À la reprise, une pièce à portée entre dans le sac dès qu’une place se libère.
+Avec deux pièces et une place libre, la seconde conserve **FULL**.
+
+Le champ `rewardedBagSlots` de la sauvegarde d’exploration compte les places
+acquises par vidéo. Il vaut zéro pour les anciennes sauvegardes. Seule la
+réinitialisation de la progression efface ce bonus. Voir le [marchand](MERCHANT_V1.md)
+pour le cumul avec les achats.
 
 Au nord-est de la tente du laboratoire, une parcelle de terre avec un marqueur
 doré indique la fouille **LEGENDARY**. La dalle posée à plat reprend le fond
@@ -71,9 +88,13 @@ Les fenêtres du bandeau inférieur s’ouvrent depuis le bouton sélectionné
 en 0,23 seconde et s’y replient en 0,18 seconde. La transition utilise
 le temps réel pour se poursuivre pendant la pause du jeu.
 
-S’approcher de l’emplacement du laboratoire dépose les objets transportés dans
-la réserve. Chaque objet a un identifiant stable et un état unique. Les
-objets déterrés, portés et déposés sont restaurés par la sauvegarde d’exploration.
+Le transfert du sac commence à l’entrée effective dans le laboratoire.
+Passer à côté du bâtiment, consulter l’aperçu ou rester sur une pièce avec
+le sac plein conserve le contenu et le compteur. Une fois la table fermée,
+les pièces physiques libres rejoignent le sac. Les emplacements réservés sur
+la table et les sources équipées restent associés à leur montage. La reprise
+rend aussi les pièces physiques libres des anciennes parties dans la limite
+de la capacité du sac. Le surplus reste disponible en réserve.
 Le trou final reprend l’illustration de la couche de Terrain dominante au
 point de fouille, avec une variante pour chacune des cinq tuiles.
 
@@ -124,6 +145,24 @@ la zone sûre. Pour reproduire une première partie, laisser les options de test
 `Unlock All Gates` et `Unlimited Assembly Parts` désactivées.
 
 ## Vérifications
+
+Dans une copie isolée de `Main`, Play Mode a validé le cas d’un sac à 10/10
+à 1,35 m du point de dépôt, devant une tête déterrée. Plusieurs contrôles
+consécutifs laissent la tête au sol et le compteur à 10/10. L’action **FULL**
+ouvre le sac. Après une réanimation avec six pièces, le HUD indique 4/10
+puis 5/10 pour un ramassage unique de la tête. Avec quatre pièces montées,
+le même parcours donne 6/10 puis 7/10. Les identifiants des doublons ont été
+comparés. Après rechargement, les sept objets libres ont été retrouvés et
+une vraie fouille de tête a fait passer le compteur de 7/24 à 8/24.
+
+En simulation dans l’éditeur, l’échec vidéo a laissé la capacité à 10 et la
+double confirmation a ajouté une seule place. Deux places vidéo ont persisté
+après reprise et les trois achats du marchand ont fait passer la capacité de
+12 à 16, 20 puis 24. À 24/24 après relance, le raycast de l’interface touche
+**FULL** avant le joystick. Un clic simulé ouvre le sac, la récompense vidéo
+simulée affiche 24/25 puis la fermeture permet de prendre la tête une seule
+fois à 25/25. Le réseau publicitaire réel, les gestes physiques et la lisibilité
+sur écran mobile restent à contrôler sur téléphone.
 
 Dans l’éditeur, la scène a été rouverte et la boucle simulée avec un fichier
 de sauvegarde isolé. Le contrôle couvre la cadence, les grilles, la reprise

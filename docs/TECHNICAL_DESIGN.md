@@ -139,6 +139,12 @@ Tenjin conserve son contrôle du consentement avant connexion.
 Les appels plein écran passent par `AdsManager` sur mobile. Le suivi MAX
 conserve la pause, les échecs et les confirmations tardives. Les récompenses
 restent volontaires. Les bannières conservent leur réglage désactivé.
+Dans le sac, le placement vidéo volontaire `bag_slot` utilise le circuit commun
+des récompenses. L’offre enregistre sa disponibilité à l’ouverture du sac.
+La confirmation ajoute une place et déclenche `bag_slot_claimed` avec
+`capacity` et `rewarded_slots`. La fermeture actualise la grille. Le sac garde
+la pause pendant la vidéo et jusqu’à sa fermeture par le joueur.
+
 Le début de l’escorte après CRAFT au laboratoire et chaque traversée à pied
 d’un pont, dans les deux sens, peuvent déclencher un interstitiel. Le pont
 du cimetière et les quatre ponts de boss utilisent les mêmes règles. Il faut

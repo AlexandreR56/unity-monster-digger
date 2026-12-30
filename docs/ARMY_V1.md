@@ -49,6 +49,16 @@ s’affichent pendant l’engagement. Après la première perte totale, la carte
 guide vers Luma puis TELEPORT. La dérogation au verrou de combat est réservée
 au premier retour de secours vers la zone sûre.
 
+Les pièces de combat, y compris celles des compagnons morts, se ramassent à
+1,50 m du fossoyeur. Toucher une pièce en suspension vise son point au sol
+et cherche une position accessible dans ce rayon, y compris après rechargement.
+Le joueur doit atteindre la portée de collecte. Les nouveaux restes de compagnon
+se placent sur le sol navigable à proximité du décès quand il est disponible.
+Chaque pièce prend une place. Avec une seule place et deux pièces proches,
+la seconde reste au sol avec le signal **FULL** jusqu’à libération d’une place.
+Le ramassage reprend automatiquement à proximité. Les objets jetés à la main
+gardent leur délai et la condition de sortie de portée.
+
 ## Fonctionnement
 
 - Le laboratoire transfère le rig exact de la créature réanimée à l’armée.

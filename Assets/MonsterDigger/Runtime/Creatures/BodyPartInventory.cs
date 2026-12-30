@@ -68,6 +68,14 @@ namespace MonsterDigger.Creatures
                 Array.Clear(testDraft, 0, SlotCount);
         }
 
+        internal bool TakeUnusedSource(string id)
+        {
+            if (!byId.ContainsKey(id) || used.Contains(id) || Array.IndexOf(draft, id) >= 0)
+                return false;
+            ConsumeSource(id);
+            return true;
+        }
+
         internal void ConsumeSource(string id)
         {
             if (string.IsNullOrEmpty(id) || !byId.Remove(id, out var item)) return;

@@ -56,7 +56,7 @@ namespace MonsterDigger.Exploration
         private Image mapHand;
         private BagView bagView;
         private CompanionList companions;
-        private readonly System.Collections.Generic.List<TMP_Text> countdowns = new();
+        private readonly System.Collections.Generic.List<(Button button, TMP_Text text)> pickupLabels = new();
         private float bagHighlight;
         private Vector2 footerCanvasSize;
 
@@ -277,6 +277,8 @@ namespace MonsterDigger.Exploration
             if (Time.unscaledTime >= refreshArmyAfter)
             {
                 RefreshArmy();
+                if (bagView != null && modal.activeSelf && pages[0].activeSelf)
+                    bagView.RefreshSlotOffer();
                 refreshArmyAfter = Time.unscaledTime + .2f;
             }
             if (modal.activeSelf)
@@ -376,7 +378,7 @@ namespace MonsterDigger.Exploration
         private void LateUpdate()
         {
             ShowDiscovery();
-            UpdateCountdowns();
+            UpdatePickupLabels();
             if (coinFeedback != null) RefreshGold();
             if (exploration.BagFull && bagHighlight <= 0f)
                 bagHighlight = .9f;
@@ -449,53 +451,69 @@ namespace MonsterDigger.Exploration
             footer.sizeDelta = new Vector2(0f, footerHeight + inset * canvasSize.y);
         }
 
-        private void UpdateCountdowns()
+        private void UpdatePickupLabels()
         {
             int shown = 0;
-            var drops = exploration.Discarded;
-            if (drops.Count == 0 && countdowns.Count == 0) return;
             var parent = (RectTransform)modal.transform.parent;
+            var blocked = exploration.BlockedPickups;
+            if (exploration.BagFull && pause.CanOpenMenu && !exploration.Suspended)
+            {
+                for (int i = 0; i < blocked.Count; i++)
+                    if (blocked[i] != null && blocked[i].VisibleReward is Vector3 center)
+                        PlacePickupLabel(parent, center, null, ref shown);
+            }
+
+            var drops = exploration.Discarded;
             for (int i = 0; i < drops.Count; i++)
             {
                 var drop = drops[i];
                 if (drop.SecondsLeft > 30f || drop.VisibleReward is not Vector3 point) continue;
-                Vector3 screen = exploration.View.WorldToScreenPoint(point + Vector3.up * .55f);
-                if (screen.z <= 0 || !RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                    parent, screen, null, out Vector2 position) || !parent.rect.Contains(position)) continue;
-
-                if (shown == countdowns.Count)
-                {
-                    var badge = WorldMapUi.Picture(parent, "Time left", payRecovery.image.sprite, new Vector2(118, 63));
-                    badge.type = Image.Type.Sliced;
-                    badge.preserveAspect = false;
-                    badge.rectTransform.SetSiblingIndex(modal.transform.GetSiblingIndex());
-                    countdowns.Add(WorldMapUi.Label(badge.transform, gold.font, "Seconds", 36, new Vector2(108, 60), default));
-                }
-                var text = countdowns[shown];
-                var rect = (RectTransform)text.transform.parent;
-                if (!rect.gameObject.activeSelf) rect.gameObject.SetActive(true);
-                // Separate simultaneous drops without moving the objects on the ground.
-                for (int j = 0; j < shown; j++)
-                {
-                    var other = ((RectTransform)countdowns[j].transform.parent).anchoredPosition;
-                    if (Mathf.Abs(other.x - position.x) < 120 && Mathf.Abs(other.y - position.y) < 65)
-                    {
-                        position.y = other.y + 66;
-                        j = -1;
-                    }
-                }
-                rect.anchoredPosition = position;
-                int seconds = Mathf.CeilToInt(drop.SecondsLeft);
-                text.SetText("{0} s", seconds);
-                text.color = seconds <= 5 ? new Color(1f, .52f, .38f) : Color.white;
-                shown++;
+                PlacePickupLabel(parent, point + Vector3.up * .55f, Mathf.CeilToInt(drop.SecondsLeft), ref shown);
             }
-            for (int i = shown; i < countdowns.Count; i++)
+            for (int i = shown; i < pickupLabels.Count; i++)
             {
-                var badge = countdowns[i].transform.parent.gameObject;
+                var badge = pickupLabels[i].button.gameObject;
                 if (!badge.activeSelf) break;
                 badge.SetActive(false);
             }
+        }
+
+        private void PlacePickupLabel(RectTransform parent, Vector3 point, int? seconds, ref int shown)
+        {
+            Vector3 screen = exploration.View.WorldToScreenPoint(point);
+            if (screen.z <= 0 || !RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                parent, screen, null, out Vector2 position) || !parent.rect.Contains(position)) return;
+
+            if (shown == pickupLabels.Count)
+            {
+                var action = WorldMapUi.MenuButton(parent, null, gold.font, "FULL", () => Open(0), 84);
+                action.transform.SetSiblingIndex(modal.transform.GetSiblingIndex());
+                pickupLabels.Add((action, action.GetComponentInChildren<TMP_Text>()));
+            }
+            var (button, text) = pickupLabels[shown];
+            var rect = (RectTransform)button.transform;
+            bool full = !seconds.HasValue;
+            if (!button.gameObject.activeSelf) button.gameObject.SetActive(true);
+            button.image.raycastTarget = full;
+            button.image.sprite = full ? null : payRecovery.image.sprite;
+            button.image.color = full ? new Color(0, 0, 0, .54f) : Color.white;
+            rect.sizeDelta = full ? new Vector2(148, 84) : new Vector2(118, 63);
+            text.color = seconds <= 5 ? new Color(1f, .52f, .38f) : Color.white;
+            if (full) text.SetText("FULL");
+            else text.SetText("{0} s", seconds.Value);
+
+            // Keep each tap target reachable when several pieces lie together.
+            for (int j = 0; j < shown; j++)
+            {
+                var other = (RectTransform)pickupLabels[j].button.transform;
+                Vector2 spacing = (rect.sizeDelta + other.sizeDelta) * .5f + Vector2.one * 3f;
+                Vector2 delta = position - other.anchoredPosition;
+                if (Mathf.Abs(delta.x) >= spacing.x || Mathf.Abs(delta.y) >= spacing.y) continue;
+                position.y = other.anchoredPosition.y + spacing.y + 1f;
+                j = -1;
+            }
+            rect.anchoredPosition = position;
+            shown++;
         }
 
         private void OpenMap()
@@ -540,7 +558,7 @@ namespace MonsterDigger.Exploration
             if (page == 0)
             {
                 bagView ??= new BagView(exploration, (RectTransform)pages[0].transform, bagCell,
-                    payRecovery.image.sprite, trash, gold.font, CloseSprite, craftSprite,
+                    payRecovery.image.sprite, trash, gold.font, CloseSprite, craftSprite, video, sector?.Laboratory,
                     Close, ShowLab);
                 bagView.Open(sector != null && sector.Laboratory != null && sector.Laboratory.CanPreviewLab);
             }

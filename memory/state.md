@@ -1,5 +1,11 @@
 # État courant
 
+- [Sac et laboratoire](../docs/EXPLORATION.md#vérifications). Dépôt à l’entrée réelle au labo. Les pièces de terrain libres reviennent à la sortie et à la reprise des anciennes réserves. Dans Main isolée en Play Mode, sac 10/10 et tête laissée au sol près du labo, puis 4/10 après CRAFT à six pièces et 5/10 en prenant la tête. Avec quatre pièces, 6/10 puis 7/10. Reprise, achat des trois paliers avec deux places vidéo, puis fouille et collecte à 8/24 vérifiés.
+
+- **FULL** apparaît au contact avec le sac plein et ouvre le sac au toucher. Une seule secousse de 0,18 s et un son par passage sur la pièce. Dans la case vidéo, le **+** et la caméra sont sombres. En simulation, affichage raté sans gain et double confirmation pour une seule place. Le bonus persiste à la reprise. Vidéo réelle, rendu et tactile à valider sur téléphone. Correctifs en source après 1.0.4.
+
+- Après la 1.0.4, [ramassage des pièces de combat](../docs/ARMY_V1.md) près des cages EPIC. Ciblage tactile du pied de la pièce, portée de 1,50 m, placement sur zone praticable et signal FULL. À valider dans Main à droite d’une cage avec deux pièces proches, deux puis une place libre, dépôt et rechargement d’une sauvegarde 1.0.4. Correctif en source à intégrer au prochain build.
+
 - **1.0.4 (code 6)** du 29 décembre. APK et AAB signés générés avec succès via `python3 tools/build_android.py --build both --version 1.0.4`, rapport `Builds/Android/Monster-Digger-1.0.4-build6-20261229-201701-2fcd1ee9/build-report.json`. La production confirmée sur Google Play est la **1.0.3 (code 5)** du 26 décembre. Test sur appareil et publication par le propriétaire.
 
 - Dans le sac et le labo, **CLOSE** à gauche (hauteur 135, texte centré) est aligné avec **CRAFT** à droite (216, tête de mort). Taille 68 pour les deux libellés. Au labo, CRAFT lance la réanimation et CLOSE ferme le montage. À vérifier dans Main avec la main du tutoriel, la pulsation et les deux rangées de cartes.
@@ -8,7 +14,7 @@
 
 - Au nord-est de la tente du laboratoire dans Main, la [fouille LEGENDARY](../docs/EXPLORATION.md) propose une pièce aléatoire du catalogue à chaque nouvelle offre. La dalle **STAND TO DIG** reprend le fond violet, le cadre doré et l’icône vidéo des cages. À l’arrêt près de la parcelle, la fouille démarre sans appui. Après une fouille de proximité, **WATCH VIDEO** confirme la vidéo. En Play Mode, les 50 pièces du catalogue ont été atteintes par le tirage en Legendary. Le déplacement et l’arrêt sans appui sur l’offre ont déclenché la fouille, puis la sauvegarde isolée a restauré la même jambe de golem déterrée. L’attribution après une vraie vidéo reste à vérifier sur appareil.
 
-- Les objets laissés au sol vibrent une seconde et affichent FULL au passage quand le sac est plein. Boss enragés sous 25 % : rouge pulsé et attaques accélérées de 25 %. Les losanges de jauge alliés/ennemis sont retirés ; celui du joueur garde un contour noir. Modifications code et docs prêtes pour validation Unity. Aucun APK/AAB généré ; le build n’a pas été relancé.
+- Boss enragés sous 25 % : rouge pulsé et attaques accélérées de 25 %. Les losanges de jauge alliés/ennemis sont retirés ; celui du joueur garde un contour noir. Modifications code et docs prêtes pour validation Unity. Aucun APK/AAB généré ; le build n’a pas été relancé.
 
 - Dans Main, [fouille et sarcophage](../docs/EXPLORATION.md) partagent une file de présentation. Les [compagnons affectés au tombeau](../docs/ARMY_V1.md) peuvent rejoindre leur place sans se repousser. Le [laboratoire](../docs/CREATURE_ASSEMBLY.md) remet les pièces disponibles en tête après chaque pose ou retrait. À vérifier en Play Mode avec des gains simultanés, un sac plein, un départ en cours de présentation et un retour de pièce depuis la table.
 

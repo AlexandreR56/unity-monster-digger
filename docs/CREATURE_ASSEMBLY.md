@@ -198,9 +198,13 @@ jambes distinguent les côtés sur la table. La sélection au doigt choisit le
 slot compatible le plus proche. Elle favorise un slot libre et permet un
 remplacement à proximité d’un slot occupé.
 
-- Dans `Main`, l’approche de **Laboratory Anchor** dépose le sac puis coupe
-  les commandes pendant la décélération. La caméra principale interpole
-  position, rotation et champ de vision vers **Assembly View** en 0,85 s.
+- Dans `Main`, l’entrée effective dans le laboratoire dépose les pièces et
+  coupe les commandes pendant la décélération. À la sortie, le sac récupère
+  les pièces de terrain que la table et les créatures ne réservent plus.
+  Avec dix pièces au départ, un montage de six laisse quatre pièces dans le sac,
+  un montage de quatre en laisse six. Les doublons restent distincts par source.
+  Les pièces de la boutique et des offres du laboratoire restent en réserve.
+  La caméra principale interpole position, rotation et champ de vision vers **Assembly View** en 0,85 s.
   L’auvent s’escamote et le laboratoire physique reste en place. Le bouton
   de retour restaure la vue d’exploration. Le joueur doit sortir de la zone
   d’approche pour que le laboratoire puisse se rouvrir.

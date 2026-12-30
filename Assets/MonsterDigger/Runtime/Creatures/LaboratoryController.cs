@@ -221,6 +221,12 @@ namespace MonsterDigger.Creatures
 
         internal bool AdReady => recoveryAds?.RewardedReady == true;
 
+        internal bool WatchForBagSlot(System.Action<bool> closed)
+        {
+            if (!AdReady || !exploration.CanExpandBag) return false;
+            return recoveryAds.TryShowRewarded("bag_slot", exploration.GrantBagSlot, closed);
+        }
+
         internal void WatchForSupply(int index, System.Action earned)
         {
             if (mode == Mode.Assembly && AdReady && exploration.CanReceiveParts && exploration.SupplySeconds(index) == 0)
@@ -746,6 +752,7 @@ namespace MonsterDigger.Creatures
 
         private void ResumeExploration()
         {
+            bool visitedTable = mode != Mode.Preview;
             if (mode != Mode.Settling)
             {
                 player.RestorePose(arrivalPosition, player.transform.rotation);
@@ -769,6 +776,7 @@ namespace MonsterDigger.Creatures
             revivalExit = false;
             mode = Mode.Exploration;
             exploration.SuspendForLaboratory(false);
+            if (visitedTable) exploration.ReturnUnusedParts();
             player.SetInputSuppressed(false);
         }
 

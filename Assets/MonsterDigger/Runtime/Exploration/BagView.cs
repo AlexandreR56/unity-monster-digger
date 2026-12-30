@@ -1,5 +1,6 @@
 using Brototo.Gameplay;
 using TMPro;
+using MonsterDigger.Creatures;
 using static MonsterDigger.WorldMap.WorldMapUi;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,6 +16,9 @@ namespace MonsterDigger.Exploration
         private readonly Sprite frame, button, trash;
         private readonly TMP_Text hint;
         private readonly Button craft;
+        private readonly LaboratoryController laboratory;
+        private readonly Button expand;
+        private readonly TMP_Text unavailable;
         private const float ActionGap = 12f;
         private bool canGuide;
         private readonly System.Collections.Generic.List<Slot> slots = new();
@@ -44,6 +48,7 @@ namespace MonsterDigger.Exploration
 
         internal BagView(GravediggerExploration exploration, RectTransform panel, Sprite frame,
             Sprite button, Sprite trash, TMP_FontAsset font, Sprite closeSprite, Sprite craftSprite,
+            Sprite video, LaboratoryController laboratory,
             UnityEngine.Events.UnityAction close, UnityEngine.Events.UnityAction showLab)
         {
             this.exploration = exploration;
@@ -64,6 +69,25 @@ namespace MonsterDigger.Exploration
             this.frame = frame;
             this.button = button;
             this.trash = trash;
+            this.laboratory = laboratory;
+            var offer = CreateCell("Rewarded bag slot", out var fill);
+            offer.color = RewardedGold;
+            offer.raycastTarget = true;
+            fill.color = EmptyBackground;
+            expand = offer.gameObject.AddComponent<Button>();
+            expand.targetGraphic = offer;
+            expand.navigation = new Navigation { mode = Navigation.Mode.None };
+            expand.onClick.AddListener(WatchForSlot);
+            offer.gameObject.AddComponent<ButtonPressBounce>();
+            var plus = Label(offer.transform, font, "+", 124, Vector2.one * 146, Vector2.zero);
+            plus.color = new Color32(42, 27, 49, 255);
+            var camera = Picture("Video", offer.transform, video, 75f);
+            camera.color = plus.color;
+            camera.preserveAspect = true;
+            camera.rectTransform.anchorMin = camera.rectTransform.anchorMax = new Vector2(.76f, .24f);
+            unavailable = Label(offer.transform, font, "NO AD", 27, new Vector2(158, 42), default);
+            unavailable.rectTransform.anchorMin = unavailable.rectTransform.anchorMax = new Vector2(.5f, .82f);
+            OutlineProgress(unavailable);
             float center = ActionGap + CraftHeight * .5f;
             panel.anchoredPosition += Vector2.up * center;
             var dismiss = MenuButton(panel, closeSprite, font, "CLOSE", close, CloseHeight / panelScale);
@@ -99,9 +123,41 @@ namespace MonsterDigger.Exploration
         {
             canGuide = canShowLab;
             RefreshProgress();
+            LayoutSlots(true);
+            RefreshSlotOffer();
+            exploration.Analytics?.Offer("bag_slot", expand.interactable);
+        }
+
+        internal void RefreshSlotOffer()
+        {
+            bool ready = laboratory != null && laboratory.AdReady && exploration.CanExpandBag;
+            expand.interactable = ready;
+            unavailable.gameObject.SetActive(!ready);
+        }
+
+        private void WatchForSlot()
+        {
+            if (!expand.interactable || laboratory == null) return;
+            expand.interactable = false;
+            if (!laboratory.WatchForBagSlot(SlotVideoClosed)) RefreshSlotOffer();
+        }
+
+        private void SlotVideoClosed(bool earned)
+        {
+            if (panel == null || !panel.gameObject.activeInHierarchy) return;
+            if (earned)
+            {
+                LayoutSlots(false);
+                expand.GetComponent<ButtonPressBounce>()?.PlayGuidance();
+            }
+            RefreshSlotOffer();
+        }
+
+        private void LayoutSlots(bool opening)
+        {
             int capacity = Mathf.Max(exploration.BagCapacity, exploration.CarriedCount);
             const int columns = 4;
-            int rows = Mathf.CeilToInt(capacity / (float)columns);
+            int rows = capacity / columns + 1; // One extra cell for the video, outside the usable capacity.
             Vector2 available = ((RectTransform)panel.parent).rect.size / panelScale;
             float pitch = Mathf.Min((available.x - 106f) / columns, 236f);
             float cellSize = pitch - 12f;
@@ -115,35 +171,47 @@ namespace MonsterDigger.Exploration
             Stretch(grid.viewport, new Vector2(22, bottom), new Vector2(-22, -top));
             grid.StopMovement();
             grid.content.sizeDelta = new Vector2(0, rows * pitch);
-            grid.content.anchoredPosition = Vector2.zero;
-            grid.vertical = rows * pitch > height - top - bottom + .1f;
+            float overflow = Mathf.Max(0f, rows * pitch + top + bottom - height);
+            grid.content.anchoredPosition = opening && !exploration.BagFull ? Vector2.zero : Vector2.up * overflow;
+            grid.vertical = overflow > .1f;
+            PlaceCell(expand.image.rectTransform, capacity);
+            int previous = slots.Count;
             while (slots.Count < capacity) slots.Add(CreateSlot());
             for (int i = 0; i < slots.Count; i++)
             {
                 var slot = slots[i];
                 slot.cell.gameObject.SetActive(i < capacity);
                 if (i >= capacity) continue;
-                slot.cell.rectTransform.anchoredPosition = new Vector2(
-                    (i % columns - (columns - 1) * .5f) * pitch, -(i / columns + .5f) * pitch);
-                slot.cell.rectTransform.sizeDelta = Vector2.one * cellSize;
+                PlaceCell(slot.cell.rectTransform, i);
                 slot.picture.rectTransform.sizeDelta = Vector2.one * pictureSize;
                 slot.discard.image.rectTransform.anchoredPosition = new Vector2(cellSize * .36f, -cellSize * .36f);
-                slot.Show(i < exploration.CarriedCount ? exploration.Carried[i] : null);
+                // Preserve discard gaps until the player reopens the bag.
+                if (opening || i >= previous) slot.Show(i < exploration.CarriedCount ? exploration.Carried[i] : null);
             }
+
+            void PlaceCell(RectTransform cell, int index)
+            {
+                cell.anchoredPosition = new Vector2(
+                    (index % columns - (columns - 1) * .5f) * pitch, -(index / columns + .5f) * pitch);
+                cell.sizeDelta = Vector2.one * cellSize;
+            }
+        }
+
+        private Image CreateCell(string name, out Image background)
+        {
+            var cell = Picture(name, grid.content, frame, 205);
+            cell.rectTransform.anchorMin = cell.rectTransform.anchorMax = new Vector2(.5f, 1);
+            cell.type = Image.Type.Sliced;
+            background = Picture("Background", cell.transform, frame, 0);
+            background.type = Image.Type.Sliced;
+            Stretch(background.rectTransform, Vector2.one * BorderThickness, Vector2.one * -BorderThickness);
+            return cell;
         }
 
         private Slot CreateSlot()
         {
             var slot = new Slot();
-            slot.cell = Picture("Part", grid.content, frame, 205);
-            slot.cell.rectTransform.anchorMin = slot.cell.rectTransform.anchorMax = new Vector2(.5f, 1);
-            slot.cell.type = Image.Type.Sliced;
-            slot.background = Picture("Background", slot.cell.transform, frame, 0);
-            slot.background.type = Image.Type.Sliced;
-            slot.background.rectTransform.anchorMin = Vector2.zero;
-            slot.background.rectTransform.anchorMax = Vector2.one;
-            slot.background.rectTransform.offsetMin = Vector2.one * BorderThickness;
-            slot.background.rectTransform.offsetMax = Vector2.one * -BorderThickness;
+            slot.cell = CreateCell("Part", out slot.background);
             slot.picture = Picture("Illustration", slot.cell.transform, null, 194);
             slot.picture.preserveAspect = true;
             OutlinePart(slot.picture);
