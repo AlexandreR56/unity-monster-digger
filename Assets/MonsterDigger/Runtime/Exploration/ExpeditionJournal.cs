@@ -93,9 +93,12 @@ namespace MonsterDigger.Exploration
             for (int i=1;i<=7;i++)
             {
                 float x = (i-4)*112;
-                Picture(content,"Gift",cell,new Vector2(108,115),new Vector2(x,276));
-                Text("DAY "+i,25,x,300);
-                Text(i<=claimed ? "DONE" : "+"+wallet.DailyRewardCoins(i),31,x,257,true);
+                var gift = Picture(content,"Gift",cell,new Vector2(106,122),new Vector2(x,276));
+                gift.preserveAspect = false;
+                gift.type = Image.Type.Sliced;
+                gift.pixelsPerUnitMultiplier = 2f;
+                Text("DAY "+i,25,x,296);
+                Text(i<=claimed ? "DONE" : "+"+wallet.DailyRewardCoins(i),i<=claimed ? 24 : 31,x,260,true);
             }
             bool ready = wallet.CanClaimDailyReward(displayedDay);
             Action(content,ready ? "CLAIM GOLD" : "CLAIMED",470,92,0,148,()=>

@@ -4,6 +4,7 @@ using Brototo.Gameplay;
 using Brototo.Movement;
 using MonsterDigger.Exploration;
 using UnityEngine;
+using UnityEngine.AI;
 using Object = UnityEngine.Object;
 
 namespace MonsterDigger.Creatures
@@ -27,6 +28,7 @@ namespace MonsterDigger.Creatures
             internal float AttackTime, Cooldown, HitTime, FallTime, ForgetTime;
             internal float RiseTime;
             internal Vector3 Home, PatrolEnd;
+            internal Detour Route;
             internal float PatrolUntil, RestUntil;
             internal bool Emerged, NeedsFloor;
             internal int TestedMeleeSlots, OpenMeleeSlots;
@@ -416,6 +418,7 @@ namespace MonsterDigger.Creatures
                 {
                     EndFight(enemy, "retreat");
                     Forget(enemy);
+                    if (!enemy.Returning) enemy.Route.Reset();
                     enemy.Returning = true;
                 }
                 if (enemy.Returning)
@@ -457,7 +460,8 @@ namespace MonsterDigger.Creatures
                 if (enemy.AttackTime <= 0f)
                     enemy.Shooting = ranged > melee && (enemy.Motion.ShotRange > 0 || delta.sqrMagnitude > .45f);
                 float stop = engaged ? (enemy.Shooting ? ranged : melee) : .32f;
-                bool inRange = engaged && delta.sqrMagnitude <= stop * stop &&
+                bool close = delta.sqrMagnitude <= stop * stop;
+                bool inRange = engaged && close &&
                     ClearStrike(enemy.Position, goal, allyValid ? null : playerCollider);
                 UpdateDisplay(enemy, engaged, enraged);
                 if (enemy.Setup.boss && engaged && Cast(enemy, attackDt))
@@ -517,9 +521,16 @@ namespace MonsterDigger.Creatures
                     continue;
                 }
 
-                float speed = !engaged && patrol ? .72f : enemy.Setup.speed;
-                Vector3 step = delta.sqrMagnitude > stop * stop ?
-                    CreatureArmy.Step(enemy.Position, delta, Mathf.Min(delta.magnitude, speed * dt)) : Vector3.zero;
+                float speed = !engaged && !enemy.Returning && patrol ? .72f : enemy.Setup.speed;
+                Vector3 step = Vector3.zero;
+                if (engaged ? !inRange : !close)
+                {
+                    // A target within reach behind a wall still requires a detour.
+                    if (enemy.Returning || engaged)
+                        step = Approach(ref enemy.Route, enemy.Position, goal, speed * dt, engaged && !close ? stop : 0f);
+                    else
+                        step = CreatureArmy.Step(enemy.Position, delta, Mathf.Min(delta.magnitude, speed * dt));
+                }
                 if (!sector.CanFightAt(enemy.Position + step) || !enemy.Setup.InArena(enemy.Position + step))
                     step = Vector3.zero;
                 if ((enemy.Setup.boss || engaged) && step.sqrMagnitude < .000001f)
@@ -534,6 +545,54 @@ namespace MonsterDigger.Creatures
             }
             else if (shovelTarget != null || groupEngaged || scan)
                 TickShovel(position, insideArena);
+        }
+
+        // A short-lived path per blocked actor. Keep the physical sweep in Step as the final check.
+        internal struct Detour
+        {
+            private NavMeshPath path;
+            private Vector3[] corners;
+            private int index, count;
+            private float refreshAt;
+            private Vector3 destination;
+
+            internal void Reset() => refreshAt = 0f;
+
+            internal Vector3 Direction(Vector3 position, Vector3 goal, Vector3 fallback)
+            {
+                if (Time.time >= refreshAt || CreatureArmy.Horizontal(destination - goal).sqrMagnitude > 2.25f)
+                {
+                    refreshAt = Time.time + .6f;
+                    destination = goal;
+                    count = index = 0;
+                    const int walkable = 1;
+                    if (!NavMesh.SamplePosition(position, out var start, .9f, walkable) ||
+                        !NavMesh.SamplePosition(goal, out var end, .9f, walkable)) return fallback;
+                    path ??= new NavMeshPath();
+                    if (!NavMesh.CalculatePath(start.position, end.position, walkable, path) ||
+                        path.status != NavMeshPathStatus.PathComplete) return fallback;
+                    corners ??= new Vector3[32];
+                    count = path.GetCornersNonAlloc(corners);
+                }
+                while (index < count)
+                {
+                    Vector3 delta = CreatureArmy.Horizontal(corners[index] - position);
+                    if (delta.sqrMagnitude > .0225f) return delta;
+                    index++;
+                }
+                return fallback;
+            }
+        }
+
+        internal static Vector3 Approach(ref Detour route, Vector3 position, Vector3 goal,
+            float maxStep, float reach)
+        {
+            Vector3 delta = CreatureArmy.Horizontal(goal - position);
+            if (!CreatureArmy.Clear(position, delta.normalized, delta.magnitude - reach))
+                delta = route.Direction(position, goal, delta);
+            else
+                route.Reset();
+            return CreatureArmy.Step(position, delta, Mathf.Min(delta.magnitude, maxStep));
         }
 
         private void TickShovel(Vector3 position, bool insideArena)

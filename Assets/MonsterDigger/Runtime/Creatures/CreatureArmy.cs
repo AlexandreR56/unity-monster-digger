@@ -133,7 +133,8 @@ namespace MonsterDigger.Creatures
                 if (pushing)
                     continue;
                 Vector3 direction = Horizontal(goal - member.Position);
-                if (workSite == null && member.Target == null && direction.sqrMagnitude > .12f &&
+                bool escorting = workSite == null && member.Target == null;
+                if (escorting && direction.sqrMagnitude > .12f &&
                     !Clear(member.Position, direction.normalized, direction.magnitude))
                     direction = TrailDirection(member, position, slot - 1);
                 else
@@ -145,6 +146,13 @@ namespace MonsterDigger.Creatures
                 float pace = Mathf.Lerp(.89f, 1.11f, Mathf.InverseLerp(5f, 25f, member.Record.speed));
                 float speed = Mathf.Lerp(player.WalkSpeed * .82f, player.RunSpeed * 1.14f,
                     Mathf.InverseLerp(.3f, 2.4f, direction.magnitude)) * pace;
+                // A short waypoint around a bend is not a reason to walk when the leader is far ahead.
+                if (escorting)
+                {
+                    float gap = Horizontal(position - member.Position).magnitude;
+                    float catchUp = Mathf.InverseLerp(3f, 7.5f, gap);
+                    speed = Mathf.Lerp(speed, player.RunSpeed * 1.75f, catchUp);
+                }
                 Vector3 motion = direction.sqrMagnitude > .055f
                     ? Step(member.Position, direction, Mathf.Min(direction.magnitude, speed * dt), workSite, leader)
                     : Vector3.zero;
@@ -186,8 +194,23 @@ namespace MonsterDigger.Creatures
             }
 
             Vector3 path = Horizontal(TrailAt(member.TrailStep) - member.Position);
-            if (path.sqrMagnitude < .24f && member.TrailStep < latest)
-                path = Horizontal(TrailAt(++member.TrailStep) - member.Position);
+            // Skip intervening footprints only when the whole shortcut clears the creature's radius.
+            if (path.sqrMagnitude < 2.25f && member.TrailStep < latest)
+            {
+                int next = member.TrailStep + 1;
+                for (int i = Mathf.Min(latest, member.TrailStep + 5); i > next; i--)
+                {
+                    Vector3 ahead = Horizontal(TrailAt(i) - member.Position);
+                    if (!Clear(member.Position, ahead.normalized, ahead.magnitude)) continue;
+                    next = i;
+                    break;
+                }
+                if (next > member.TrailStep + 1 || path.sqrMagnitude < .24f)
+                {
+                    member.TrailStep = next;
+                    path = Horizontal(TrailAt(next) - member.Position);
+                }
+            }
             return member.TrailStep == latest && path.sqrMagnitude < .16f
                 ? Horizontal(leader - member.Position) : path;
         }
