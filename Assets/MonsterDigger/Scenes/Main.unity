@@ -136110,6 +136110,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e50c287dc26ad4046ab8c4fb1b51b8ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDigger.Exploration.GravediggerExploration
+  firstJourney: 3
+  controlPercent: 0
   player: {fileID: 1956860670}
   tools: {fileID: 737450208}
   effects: {fileID: 1899811110}
@@ -136428,7 +136430,7 @@ MonoBehaviour:
   persist: 1
   saveSlot: monster-digger-economy
   dailyRewardsEnabled: 0
-  coinsPerRewardDay: 20
+  coinsPerRewardDay: 5
   startingCoins: 0
 --- !u!114 &1899811115
 MonoBehaviour:
@@ -136553,8 +136555,8 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 10acd9df8f6a3d84d818c3e0b178e722, type: 2}
     - {fileID: 11400000, guid: 64deeec2bbfd65346b10a93b9c984cd2, type: 2}
     - {fileID: 11400000, guid: 35929fadc44b4394b85557ca48daa1d4, type: 2}
-    health: 45
-    damage: 3
+    health: 30
+    damage: 2
     speed: 1.62
     awareness: 4
     leash: 6
@@ -136568,7 +136570,7 @@ MonoBehaviour:
     arrivalDuration: 0
     slowEmergence: 0
     patrolOffset: {x: 0, y: 0}
-    victoryGold: 8
+    victoryGold: 20
     attackWindup: 0
     arena:
       serializedVersion: 2
@@ -136848,6 +136850,55 @@ MonoBehaviour:
     alternativeChance: 0
   - position: {x: 13, y: 0, z: 159}
     part: {fileID: 11400000, guid: 9865a0c124746f548951cbef47932ecf, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  titanDigs:
+  - position: {x: 2, y: 0, z: 477.81995}
+    part: {fileID: 11400000, guid: 31a0d2bebbb18144e8dc9357dc1e57ad, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -10, y: 0, z: 482.81995}
+    part: {fileID: 11400000, guid: 500597572e6f1c846b83e10b7ac0de93, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 11, y: 0, z: 486.81995}
+    part: {fileID: 11400000, guid: 1a14cb84f3170094981d8dfc88e9bffc, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 6, y: 0, z: 494.81995}
+    part: {fileID: 11400000, guid: c2c8e73876132b44b98c78baabdaadbe, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -8, y: 0, z: 497.81995}
+    part: {fileID: 11400000, guid: 78e4b2a7781302b4ea4223433f1fc4b3, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -14, y: 0, z: 508.81995}
+    part: {fileID: 11400000, guid: ab19fa3c61f940c4a99111cc8c37bf93, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 4, y: 0, z: 512.81995}
+    part: {fileID: 11400000, guid: e3be9d8702d445e459e76ee6567af139, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 12, y: 0, z: 518.81995}
+    part: {fileID: 11400000, guid: 83819b80d87e8164ba232151ee2d062f, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -9, y: 0, z: 525.81995}
+    part: {fileID: 11400000, guid: 2814dc5c902cab349a4df4c87bdd4768, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 6, y: 0, z: 533.81995}
+    part: {fileID: 11400000, guid: f2a133340a5773349a41668c944ea3d2, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: -12, y: 0, z: 540.81995}
+    part: {fileID: 11400000, guid: 3cd8d45aa1002d94b9d46f13dbff4699, type: 2}
+    alternative: {fileID: 0}
+    alternativeChance: 0
+  - position: {x: 13, y: 0, z: 547.81995}
+    part: {fileID: 11400000, guid: a3822d6a6829b6a459cdb014c48e3e33, type: 2}
     alternative: {fileID: 0}
     alternativeChance: 0
   ignisDigs:

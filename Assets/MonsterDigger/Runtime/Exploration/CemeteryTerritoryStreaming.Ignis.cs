@@ -18,7 +18,7 @@ namespace MonsterDigger.Exploration
 
         private bool TickIgnis()
         {
-            if (moonGate == null) return false;
+            if (titanor.isLoaded || moonGate == null) return false;
             if (ignis.isLoaded && moonGate.CanUnloadDestination(exploration.PlayerPosition) &&
                 Time.unscaledTime >= retainForTravelUntil && !laboratory.InCombat &&
                 !laboratory.HasCompanionBeyond(moonGate.Shore - 1f))

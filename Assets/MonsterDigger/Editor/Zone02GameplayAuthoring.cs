@@ -162,7 +162,7 @@ namespace MonsterDigger.Editor
             var encounters = data.FindProperty("encounters");
             encounters.arraySize = 6;
             WriteEncounter(encounters.GetArrayElementAtIndex(0), "first-skeleton", new Vector3(-2.2f, 0f, 27.1f),
-                Parts("Skeleton"), 45, 3, 1.62f, 4f, 6f, 1.52f, 1f, AnatomicalSlot.Head, ArmySector.Arrival.Buried);
+                Parts("Skeleton"), 30, 2, 1.62f, 4f, 6f, 1.52f, 1f, AnatomicalSlot.Head, ArmySector.Arrival.Buried);
             WriteEncounter(encounters.GetArrayElementAtIndex(1), "wild-skeleton", new Vector3(11.25f, 0f, 39.1f),
                 Parts("Skeleton"), 55, 4, 1.75f, 4.1f, 7f, 1.48f, 1f, AnatomicalSlot.LeftArm, ArmySector.Arrival.Patrol);
             WriteEncounter(encounters.GetArrayElementAtIndex(2), "corrupted-frankenstein", new Vector3(-10.2f, 0f, 36.3f),

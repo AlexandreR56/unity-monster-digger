@@ -228,7 +228,7 @@ namespace MonsterDigger.Editor
 
         internal static int VictoryGold(string id) => id switch
         {
-            "first-skeleton" => 8,
+            "first-skeleton" => 20,
             "wild-skeleton" => 10,
             "corrupted-frankenstein" => 24,
             "grave-hybrid" => 34,

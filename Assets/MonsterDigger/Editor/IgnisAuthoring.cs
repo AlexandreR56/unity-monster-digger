@@ -77,7 +77,7 @@ namespace MonsterDigger.Editor
             area.exit.transform.position = gate.transform.position+Vector3.forward*(anchor.z+168-pivot.position.z);
             using var end = new SerializedObject(area.exit);
             end.FindProperty("requirement").enumValueIndex=(int)CemeteryRoyalCrossing.Lock.Devil;
-            end.FindProperty("destinationScene").stringValue="";
+            end.FindProperty("destinationScene").stringValue=TitanRuins.ScenePath;
             end.ApplyModifiedPropertiesWithoutUndo();
             ((GameObject)end.FindProperty("provisionalStop").objectReferenceValue).SetActive(true);
             Physics.SyncTransforms();

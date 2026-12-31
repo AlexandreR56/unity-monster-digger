@@ -31471,7 +31471,7 @@ MonoBehaviour:
   preloadAnchor: {fileID: 953997924}
   arrivalAnchor: {fileID: 1427357744}
   returnAnchor: {fileID: 909923631}
-  destinationScene: 
+  destinationScene: Assets/MonsterDigger/Scenes/Zone07_TitanRuins.unity
   preloadDistance: 11
 --- !u!4 &1804594778
 Transform:

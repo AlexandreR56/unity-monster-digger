@@ -100,7 +100,7 @@ namespace MonsterDigger.Exploration
         private readonly List<RevivedMonster> monsters = new();
         private bool suspended;
         private CemeteryTerritoryStreaming territoryStreaming;
-        private bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest, inIgnis;
+        private bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest, inIgnis, inTitanor;
         private readonly List<ExcavationSite> activeSites = new();
         private ExcavationSite encounterTemplate;
         private const string LegendaryDigId = "legendary/offer";
@@ -110,7 +110,7 @@ namespace MonsterDigger.Exploration
         private bool legendaryDigClaimed, leftSafeSinceLegendaryClaim, legendaryAdPending;
         private bool watchAfterLegendaryDig;
         internal GameplayAnalytics Analytics { get; private set; }
-        internal int ZoneNumber => inIgnis ? 6 : inForest ? 5 : inNecropolis ? 4 : inSwamp ? 3 : abandonedCemetery ? 2 : 1;
+        internal int ZoneNumber => inTitanor ? 7 : inIgnis ? 6 : inForest ? 5 : inNecropolis ? 4 : inSwamp ? 3 : abandonedCemetery ? 2 : 1;
         internal event Action ProgressReset;
         internal event Action<string> CombatDropSaved;
         internal bool GateOpened => gateOpened;
@@ -120,17 +120,19 @@ namespace MonsterDigger.Exploration
 
         internal bool ResumeNecropolis => inNecropolis && ResumeSwamp && KnowsMapPoint(Necropolis.Ruins);
         internal bool ResumeForest => inForest && ResumeNecropolis && HasCombatDrop(Necropolis.Victory);
+        internal bool ResumeTitanor => inTitanor && ResumeIgnis && HasCombatDrop(InfernalLands.Victory);
         internal bool ResumeIgnis => inIgnis && ResumeForest && HasCombatDrop(WolfForest.Victory);
-        internal void RememberTerritory(bool abandoned, bool swamp, bool necropolis, bool forest, bool ignis)
+        internal void RememberTerritory(bool abandoned, bool swamp, bool necropolis, bool forest, bool ignis, bool titanor)
         {
             if (TestingGates) return;
-            if (abandonedCemetery == abandoned && inSwamp == swamp && inNecropolis == necropolis && inForest == forest && inIgnis == ignis) return;
+            if (abandonedCemetery == abandoned && inSwamp == swamp && inNecropolis == necropolis && inForest == forest && inIgnis == ignis && inTitanor == titanor) return;
             int previousZone = ZoneNumber;
             abandonedCemetery = abandoned;
             inSwamp = swamp;
             inNecropolis = necropolis;
             inForest = forest;
             inIgnis = ignis;
+            inTitanor = titanor;
             if (previousZone != ZoneNumber) Analytics?.Track("zone_enter", ("from_zone", previousZone));
             MarkArmyDirty();
         }
@@ -155,6 +157,7 @@ namespace MonsterDigger.Exploration
                     (excludePrefix && (site.SiteId.StartsWith("sector3/dig-", StringComparison.Ordinal) ||
                         site.SiteId.StartsWith("sector4/dig-", StringComparison.Ordinal) ||
                         site.SiteId.StartsWith("sector5/dig-", StringComparison.Ordinal) ||
+                        site.SiteId.StartsWith("sector7/dig-", StringComparison.Ordinal) ||
                         site.SiteId.StartsWith("sector6/dig-", StringComparison.Ordinal))) ||
                     matches == excludePrefix)
                     continue;
@@ -330,6 +333,7 @@ namespace MonsterDigger.Exploration
         {
             monster.damage = Mathf.Max(1, monster.health);
             if (!monsters.Remove(monster)) return;
+            monster.freeAt = DateTime.UtcNow.AddMinutes(15).Ticks;
             RememberFallen(monster);
             Analytics?.Track("monster_lost", ("power", monster.power));
             // Keep combat receipts, even when their part was consumed. Only introductory soil can refill.
@@ -411,7 +415,8 @@ namespace MonsterDigger.Exploration
             var drop = CreateEncounterFind(id, part, position, true, null);
             // Persist the drop before it can take ownership of the presentation.
             drop.SetStage(Stage.Unearthed, null, 0, false, queued: present);
-            if (!SaveSnapshot(inventory.Draft))
+            bool saved = id.StartsWith("encounter/", StringComparison.Ordinal) ? SaveVictory() : TrySaveArmy();
+            if (!saved)
             {
                 activeSites.Remove(drop);
                 Destroy(drop.gameObject);
@@ -598,6 +603,7 @@ namespace MonsterDigger.Exploration
             public int rewardedBagSlots;
             public StoredFind[] finds;
             public int starterProgress;
+            public DailyProgress journal;
             public long rareDay;
             public string rareDefinition;
             public bool legendaryDigClaimed;
@@ -606,7 +612,7 @@ namespace MonsterDigger.Exploration
             public long supplyUtc; // Legacy shared cooldown.
             public long[] supplyDeadlines;
             public string deliveredOrder;
-            public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest, inIgnis;
+            public bool gateOpened, firstRecoveryUsed, abandonedCemetery, inSwamp, inNecropolis, inForest, inIgnis, inTitanor;
             public string[] mapDiscoveries;
             public long lastInterstitialUtc; // Keep the existing key for the cooldown's start time.
             public long lastInterstitialActivityUtc;
@@ -702,6 +708,19 @@ namespace MonsterDigger.Exploration
             var part = site.Anatomy;
             int mask = AvailableSlots();
             bool starter = monsters.Count == 0 && !gateOpened;
+            if (Guided && starter && site.LootZone == 0 && CountSlots(mask) < 4)
+            {
+                var desired = new[] { AnatomicalSlot.Torso, AnatomicalSlot.LeftArm, AnatomicalSlot.LeftLeg, AnatomicalSlot.Head };
+                foreach (var slot in desired)
+                {
+                    if ((mask & (1 << (int)slot)) != 0) continue;
+                    var source = Array.Find(baseParts, candidate => candidate != null && candidate.Family == part.Family &&
+                        candidate.Slot == slot && candidate.Rarity == PartRarity.Common);
+                    if (source == null) continue;
+                    site.RestoreAnatomy(WithQuality(source, mask == 0 && starterProgress == 0 && part.Rarity < PartRarity.Rare ? PartRarity.Rare : part.Rarity));
+                    return;
+                }
+            }
             if (mask == 63 || (mask & (1 << (int)part.Slot)) == 0) return;
             if (!starter && monsters.Count > 0 && UnityEngine.Random.value >= .72f) return;
             BodyPartDefinition choice = null;
@@ -830,7 +849,7 @@ namespace MonsterDigger.Exploration
             var recovered = new RevivedMonster
             {
                 id = Guid.NewGuid().ToString("N"), parts = dead.parts, sources = new string[BodyPartInventory.SlotCount],
-                speed = dead.speed, power = dead.power, health = dead.health
+                speed = dead.speed, power = dead.power, health = dead.health, nickname = dead.Name, wins = dead.wins
             };
             int before = labStock.Count;
             for (int i = 0; i < dead.parts.Length; i++)
@@ -886,6 +905,7 @@ namespace MonsterDigger.Exploration
             for (int i = 0; i < parts.Length; i++) monster.sources[i] = Stock(parts[i]);
             inventory.RestoreMonster(monster);
             monsters.Add(monster);
+            LearnMapPoint(FamilyKey + Family(monster));
             LearnMapPoint(receipt);
             MarkArmyDirty();
             Commit();
@@ -963,9 +983,20 @@ namespace MonsterDigger.Exploration
             {
                 bool promise = journey == FirstJourney.RareDig && rarePart == null &&
                     !gateOpened && monsters.Count == 0 && fallen.Count == 0;
-                if (promise) PrepareExpedition();
+                if (promise)
+                {
+                    rarePart = SelectRarePart();
+                    rareDay = EconomyState.TodayUtc + 1;
+                }
+                RefreshJournal();
+                int priorCrafts = daily.crafts;
+                daily.crafts = 1;
+                string familyId = FamilyKey + inventory.DominantFamily;
+                bool discovered = mapDiscoveries.Add(familyId);
                 if (!WriteSnapshot(new string[BodyPartInventory.SlotCount], monster))
                 {
+                    daily.crafts = priorCrafts;
+                    if (discovered) mapDiscoveries.Remove(familyId);
                     if (promise) { rareDay = 0; rarePart = null; }
                     return false;
                 }
@@ -1032,8 +1063,12 @@ namespace MonsterDigger.Exploration
                 site.Prepare(effects.View);
                 site.PaintHole(holePalette);
             }
+            journalWallet = GetComponent<EconomyState>();
             SelectJourney();
             Restore();
+            RefreshJournal();
+            RegisterVeterans();
+            if (journalWallet != null) journalWallet.SetDailyRewardsEnabled(true);
             RecordInterstitialActivity(DateTime.UtcNow.Ticks);
             Analytics = new GameplayAnalytics(this, GetComponent<EconomyState>());
 #if UNITY_EDITOR
@@ -1224,6 +1259,17 @@ namespace MonsterDigger.Exploration
             }
         }
 
+        internal void RevealFirstSite()
+        {
+            var target = NearestStarterFind();
+            if (!target.HasValue) return;
+            var site = Array.Find(sites, item => item.Surface == target.Value);
+            if (site == null || site.State != Stage.Buried) return;
+            RollFind(site);
+            site.SetStage(Stage.Revealed, null, 0, false);
+            effects.Reveal(site, true);
+        }
+
         private void StartWave()
         {
             waveCenter = tools.ScanOrigin;
@@ -1325,6 +1371,7 @@ namespace MonsterDigger.Exploration
                     Quaternion.LookRotation(direction), 810f * dt);
 
             float duration = digDuration * digMultiplier;
+            if (Guided && !gateOpened && digging.LootZone == 0) duration = Mathf.Min(duration,1.65f);
             float before = digTime / duration;
             digTime += dt;
             float progress = Mathf.Clamp01(digTime / duration);
@@ -1354,7 +1401,10 @@ namespace MonsterDigger.Exploration
                 if (RecordStarterDig(completed))
                     completed.RestoreAnatomy(WithQuality(completed.Anatomy, PartRarity.Rare));
                 bool selectedRewardedVideo = completed == legendaryDig && watchAfterLegendaryDig;
-                if (completed == rareSite && !CompleteExpedition()) return;
+                RefreshJournal();
+                int priorDigs = daily.digs;
+                if (completed != legendaryDig) daily.digs = Mathf.Min(5, daily.digs + 1);
+                if (completed == rareSite && !CompleteExpedition()) { daily.digs = priorDigs; return; }
                 PresentReward(completed);
                 if (completed != rareSite) Commit();
                 Analytics?.Track("dig_complete");
@@ -1530,6 +1580,8 @@ namespace MonsterDigger.Exploration
             if (site.Anatomy != null)
                 Analytics?.Track("part_collected", ("slot", site.Anatomy.Slot), ("rarity", site.Anatomy.Rarity),
                     ("combat", site.IsCombatDrop ? 1 : 0));
+            if (site.Anatomy != null && site.Anatomy.Rarity >= PartRarity.Rare &&
+                TryGetComponent<LaboratoryController>(out var lab)) lab.CelebrateFind();
             effects.Pickup(BagFull);
             RefreshSearchPresentation();
             InventoryChanged?.Invoke();
@@ -1569,6 +1621,7 @@ namespace MonsterDigger.Exploration
                 return;
             ActiveSeconds = timeCheckpoint = Mathf.Clamp(load.Data.activeSeconds, 0f, 10800f);
             sequence = load.Data.sequence;
+            daily = load.Data.journal ?? new DailyProgress();
             rareDay = load.Data.rareDay;
             rarePart = string.IsNullOrEmpty(load.Data.rareDefinition) ? null : Definition(load.Data.rareDefinition);
             rewardedBagSlots = load.Data.rewardedBagSlots;
@@ -1580,6 +1633,7 @@ namespace MonsterDigger.Exploration
             inNecropolis = inSwamp && load.Data.inNecropolis;
             inForest = inNecropolis && load.Data.inForest;
             inIgnis = inForest && load.Data.inIgnis;
+            inTitanor = inIgnis && load.Data.inTitanor;
             firstRecoveryUsed = load.Data.firstRecoveryUsed;
             interstitialCooldownUtc = load.Data.lastInterstitialUtc;
             lastInterstitialActivityUtc = savedInterstitialActivityUtc = load.Data.lastInterstitialActivityUtc;
@@ -1625,7 +1679,8 @@ namespace MonsterDigger.Exploration
                 if (find.id == RareFindId) rareSite = site;
                 if (find.id.StartsWith("encounter/", StringComparison.Ordinal) &&
                     find.id != "encounter/skeleton-king" && find.id != "encounter/murka-frankenstein" &&
-                    find.id != Necropolis.Victory && find.id != WolfForest.Victory && find.id != InfernalLands.Victory)
+                    find.id != Necropolis.Victory && find.id != WolfForest.Victory && find.id != InfernalLands.Victory &&
+                    find.id != TitanRuins.Victory)
                     wonBattle = true;
                 Stage stage = (Stage)find.stage;
                 // Older saves have no counter. Reconstruct progress without changing past rewards.
@@ -1789,7 +1844,7 @@ namespace MonsterDigger.Exploration
             DeliveredOrder = null;
             interstitialCooldownUtc = lastInterstitialActivityUtc = savedInterstitialActivityUtc = 0;
             mapDiscoveries.Clear();
-            gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = inIgnis = false;
+            gateOpened = firstRecoveryUsed = abandonedCemetery = inSwamp = inNecropolis = inForest = inIgnis = inTitanor = false;
             GateGuide = null;
             LabGuideStartedAt = null;
             for (int i = activeSites.Count - 1; i >= 0; i--)
@@ -1799,6 +1854,7 @@ namespace MonsterDigger.Exploration
                 Destroy(activeSites[i].gameObject);
                 activeSites.RemoveAt(i);
             }
+            daily = new DailyProgress();
             rareSite = null; rarePart = null; rareDay = 0; wonBattle = false;
             ProgressReset?.Invoke();
             pulseTargets.Clear();
@@ -1861,12 +1917,12 @@ namespace MonsterDigger.Exploration
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
                     rewardedBagSlots = rewardedBagSlots,
-                    rareDay = rareDay, rareDefinition = rarePart?.DefinitionId,
+                    journal = daily, rareDay = rareDay, rareDefinition = rarePart?.DefinitionId,
                     starterProgress = starterProgress,
                     legendaryDigClaimed = legendaryDigClaimed,
                     deliveredOrder = DeliveredOrder,
                     draft = draft, monsters = collection, fallen = fallen.ToArray(), supplyDeadlines = supplyDeadlines, gateOpened = gateOpened, firstRecoveryUsed = firstRecoveryUsed,
-                    abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest, inIgnis = inIgnis,
+                    abandonedCemetery = abandonedCemetery, inSwamp = inSwamp, inNecropolis = inNecropolis, inForest = inForest, inIgnis = inIgnis, inTitanor = inTitanor,
                     activeSeconds = ActiveSeconds, mapDiscoveries = discoveries, lastInterstitialUtc = interstitialCooldownUtc,
                     lastInterstitialActivityUtc = lastInterstitialActivityUtc
                 };

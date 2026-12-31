@@ -68,7 +68,7 @@ namespace MonsterDigger.Exploration
             return target;
         }
 
-        private void PrepareExpedition()
+        private BodyPartDefinition SelectRarePart()
         {
             // Pick from the remaining stock, excluding the draft being consumed by this craft.
             int mask = 0;
@@ -83,10 +83,9 @@ namespace MonsterDigger.Exploration
                 var source = Array.Find(baseParts, p => p != null && p.Family == "Skeleton" &&
                     p.Slot == slot && p.Rarity == PartRarity.Common);
                 if (source == null) continue;
-                rarePart = WithQuality(source, PartRarity.Rare);
-                rareDay = EconomyState.TodayUtc + 1;
-                return;
+                return WithQuality(source, PartRarity.Rare);
             }
+            return null;
         }
 
         internal BodyPartDefinition PromisedPart => rarePart;

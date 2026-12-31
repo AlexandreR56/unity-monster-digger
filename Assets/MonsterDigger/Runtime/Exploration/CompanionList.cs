@@ -129,7 +129,7 @@ namespace MonsterDigger.Exploration
                 recovery.root.gameObject.SetActive(false);
             if (reset && sector.Laboratory?.CanShowRecoveryAd == true)
                 exploration.Analytics?.Offer("creature_recovery", true);
-            else if (reset && count > 0 && exploration.Monsters.Count < exploration.ArmyLimit)
+            else if (reset && count > 0 && recovery.creature.SecondsToFree > 0 && exploration.Monsters.Count < exploration.ArmyLimit)
                 exploration.Analytics?.Offer("creature_recovery", revive.interactable);
             empty.gameObject.SetActive(index == 0);
             content.sizeDelta = new Vector2(0, index * RowHeight);
@@ -155,8 +155,9 @@ namespace MonsterDigger.Exploration
             next.gameObject.SetActive(count > 1);
             recovery.health.SetText("DEAD {0}/{1}", selected + 1, count);
             bool full = exploration.Monsters.Count >= exploration.ArmyLimit;
-            bool available = exploration.CanRecover(dead) && sector.Laboratory?.AdReady == true;
-            ShowRecovery(full, available);
+            int wait = dead.SecondsToFree;
+            bool available = exploration.CanRecover(dead) && (wait == 0 || sector.Laboratory?.AdReady == true);
+            ShowRecovery(full, available, wait);
         }
 
         private void Bind(Row row, int index, RevivedMonster creature, bool reset)
@@ -170,26 +171,33 @@ namespace MonsterDigger.Exploration
             row.portrait.sprite = part?.Icon;
             row.portrait.enabled = row.portrait.sprite != null;
             row.portrait.color = dead ? new Color(.76f, .67f, .79f) : Color.white;
-            row.name.text = dead ? part?.Family : $"#{index + 1}  {part?.Family}";
+            row.name.enableAutoSizing = true;
+            row.name.fontSizeMin = 23;
+            row.name.fontSizeMax = 39;
+            row.name.text = $"{creature.Name}  •  LV {creature.Level}";
             row.force.SetText("{0}", creature.power);
             if (dead) return;
             row.health.color = creature.damage > 0 ? new Color(1f, .57f, .45f) : new Color(.64f, 1f, .59f);
             row.health.text = $"HP  {creature.health - creature.damage}/{creature.health}";
-            row.speed.text = $"Speed  {creature.speed}";
+            row.speed.enableAutoSizing = true;
+            row.speed.fontSizeMin = 23;
+            row.speed.fontSizeMax = 36;
+            row.speed.text = $"Speed {creature.speed}   •   " + (creature.Level >= 5 ? "MAX" : $"{creature.wins%3}/3 wins");
         }
 
-        private void ShowRecovery(bool full, bool available)
+        private void ShowRecovery(bool full, bool available, int wait)
         {
             string message = full ? "army full, buy upgrade to shop" :
-                available ? "REVIVE" : "REVIVE\n<size=70%>NO AD</size>";
+                wait == 0 ? "FREE REVIVE" : (available ? "REVIVE" : "NO AD") +
+                    $"\n<size=60%>Free in {wait/60:00}:{wait%60:00}</size>";
             if (caption.text == message) return;
             revive.interactable = available;
             revive.image.sprite = full ? button : sector.Laboratory.AssemblyUI.ReviveSprite;
             revive.image.type = full ? Image.Type.Sliced : Image.Type.Simple;
             revive.image.color = full ? Gold : available ? new Color(.50f, 1f, .66f) : new Color(.55f, .92f, .62f);
-            videoIcon.gameObject.SetActive(!full);
-            caption.rectTransform.sizeDelta = new Vector2(full ? 284 : 180, 104);
-            caption.rectTransform.anchoredPosition = full ? Vector2.zero : new Vector2(34, -4);
+            videoIcon.gameObject.SetActive(!full && wait > 0);
+            caption.rectTransform.sizeDelta = new Vector2(full || wait == 0 ? 284 : 214, 104);
+            caption.rectTransform.anchoredPosition = full || wait == 0 ? Vector2.zero : new Vector2(40, -4);
             caption.text = message;
         }
 

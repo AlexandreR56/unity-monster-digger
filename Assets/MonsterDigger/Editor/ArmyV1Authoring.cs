@@ -98,7 +98,7 @@ namespace MonsterDigger.Editor
             var encounters = data.FindProperty("encounters");
             encounters.arraySize = 5;
             WriteEncounter(encounters.GetArrayElementAtIndex(0), "first-skeleton",
-                ClearPoint(gatePosition + outward * 5.5f, 1.3f), Parts("Skeleton"), 45, 3, 1.62f, 4.5f, 9f, 1.52f,
+                ClearPoint(gatePosition + outward * 5.5f, 1.3f), Parts("Skeleton"), 30, 2, 1.62f, 4.5f, 9f, 1.52f,
                 1f, AnatomicalSlot.Head);
             WriteEncounter(encounters.GetArrayElementAtIndex(1), "wild-skeleton",
                 ClearPoint(new Vector3(6f, 0f, 32f), 1.3f), Parts("Skeleton"), 55, 4, 1.85f, 4.6f, 9f, 1.48f,

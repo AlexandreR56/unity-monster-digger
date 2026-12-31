@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace MonsterDigger.Creatures
 {
-    public sealed class LaboratoryController : MonoBehaviour
+    public sealed partial class LaboratoryController : MonoBehaviour
     {
         private enum Mode { Exploration, Preview, Settling, Entering, Assembly, Revival, Exiting }
 
@@ -43,6 +43,7 @@ namespace MonsterDigger.Creatures
             "khepra-setek" => "SETEK",
             "sylva-varko" => "VARKO",
             "ignis-azrak" => "AZRAK",
+            "titan-koro" => "KORO",
             _ => null
         };
         internal float IntroTime => revealTime;
@@ -148,6 +149,12 @@ namespace MonsterDigger.Creatures
             if (area != null) combat.Spawn(area.encounters, 4);
             else combat.RemoveTerritoryParty("khepra-");
         }
+        internal bool PlayerInTitanor => territoryStreaming != null && territoryStreaming.PlayerInTitanor;
+        internal void BindTitanor(TitanRuins area)
+        {
+            if (area != null) combat.Spawn(area.encounters, 7);
+            else combat.RemoveTerritoryParty("titan-");
+        }
         internal bool PlayerInIgnis => territoryStreaming != null && territoryStreaming.PlayerInIgnis;
         internal void BindIgnis(InfernalLands area)
         {
@@ -164,7 +171,7 @@ namespace MonsterDigger.Creatures
         }
         internal bool WadingInSwamp => PlayerInSwamp && !PlayerInNecropolis &&
             territoryStreaming.Water != null && territoryStreaming.Water.Contains(player.transform.position);
-        internal int CurrentWorld => PlayerInIgnis ? 6 : PlayerInForest ? 5 : PlayerInNecropolis ? 4 :
+        internal int CurrentWorld => PlayerInTitanor ? 7 : PlayerInIgnis ? 6 : PlayerInForest ? 5 : PlayerInNecropolis ? 4 :
             PlayerInSwamp ? 3 : PlayerInAbandonedCemetery ? 2 : 1;
         internal bool PlayerInSwamp => territoryStreaming != null && territoryStreaming.PlayerInSwamp;
         internal Renderer LaboratoryRoof => canopy.Roof;
@@ -248,7 +255,9 @@ namespace MonsterDigger.Creatures
 
         internal void WatchFor(RevivedMonster dead)
         {
-            if (!AdReady || !exploration.CanRecover(dead)) return;
+            if (!exploration.CanRecover(dead)) return;
+            if (dead.SecondsToFree == 0) { FinishRecovery(dead); return; }
+            if (!AdReady) return;
             recoveryAds.TryShowRewarded("creature_recovery", () => FinishRecovery(dead), null);
         }
 
@@ -313,6 +322,7 @@ namespace MonsterDigger.Creatures
                     if (sector.massiveTomb?.lid != null && sector.massiveTomb.rewards?.Length > 0)
                         massiveTomb = new MonumentalTomb(sector, exploration, combat, sector.massiveTomb);
                     exploration.ProgressReset += ResetArmy;
+                    BeginOpening();
                 }
             }
 
@@ -323,6 +333,7 @@ namespace MonsterDigger.Creatures
                 territoryStreaming?.InvalidateNavigation();
             }
 #endif
+            if (PlayOpening(dt)) return;
             if (mode == Mode.Preview)
             {
                 elapsed += dt;
@@ -787,7 +798,7 @@ namespace MonsterDigger.Creatures
                 table.gameObject.SetActive(false);
             }
             exploration.Analytics?.Screen("world");
-            rebuildDelay = revivalExit ? 2f : -1f;
+            rebuildDelay = revivalExit && exploration.ReadyForFirstBuild ? 2f : -1f;
             armed = false;
             revivalExit = false;
             mode = Mode.Exploration;
@@ -808,6 +819,7 @@ namespace MonsterDigger.Creatures
 
         private void OnDisable()
         {
+            EndOpening();
             shadows?.Hide();
             ClearEntrance();
             if (introducing != null && view != null && follow != null && player != null && exploration != null)

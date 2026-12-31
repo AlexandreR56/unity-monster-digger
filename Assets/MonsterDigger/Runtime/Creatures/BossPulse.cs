@@ -27,6 +27,7 @@ namespace MonsterDigger.Creatures
                 "murka-frankenstein" => (3.4f, 5),
                 "khepra-setek" => (3.65f, 7),
                 "sylva-varko" => (3.75f, 8),
+                "titan-koro" => (4.3f, 12),
                 "ignis-azrak" => (4f, 10),
                 _ => (3.65f, 5)
             };
@@ -35,6 +36,7 @@ namespace MonsterDigger.Creatures
                 "skeleton-king" => new Color(.78f,.51f,1),
                 "murka-frankenstein" => new Color(.23f,1,.85f),
                 "khepra-setek" => new Color(1,.67f,.18f),
+                "titan-koro" => new Color(.37f,.87f,1f),
                 "ignis-azrak" => new Color(1,.26f,.08f),
                 _ => new Color(.53f,.78f,1)
             };

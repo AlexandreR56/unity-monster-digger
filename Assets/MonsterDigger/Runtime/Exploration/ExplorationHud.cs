@@ -38,6 +38,7 @@ namespace MonsterDigger.Exploration
         private WorldMapView mapView;
         private CanvasGroup menuGroup;
         private MenuZoom menuZoom;
+        private ExpeditionJournal journal;
         private float menuProgress;
         private bool closingMenu;
         private bool mapGateKnown, mapGateState;
@@ -114,7 +115,8 @@ namespace MonsterDigger.Exploration
         {
             if (worldMap == null || sector.Laboratory == null) return;
             var parent = (RectTransform)shortcuts[4].transform.parent.parent;
-            string name = sector.Laboratory.BossName;
+            bool opening = sector.Laboratory.ShowingOpening;
+            string name = opening ? sector.Laboratory.OpeningCaption : sector.Laboratory.BossName;
             bool menuVisible = modal.activeSelf || mapView?.IsShowing == true;
             bool free = !menuVisible && pause.CanOpenMenu;
             float health = sector.Laboratory.BossHealth;
@@ -139,13 +141,13 @@ namespace MonsterDigger.Exploration
                         titleText = WorldMapUi.Label(bossTitle,gold.font,"BOSS",51,new Vector2(796,216),default);
                         titleText.outlineWidth = .31f;
                     }
-                    titleText.text = $"<color=#FFCC63>BOSS  ·  {worldMap.Current.title.ToUpperInvariant()}</color>\n<size=118%>{name}</size>";
+                    titleText.text = opening ? $"{name}\n<size=55%>TAP TO SKIP</size>" : $"<color=#FFCC63>BOSS  ·  {worldMap.Current.title.ToUpperInvariant()}</color>\n<size=118%>{name}</size>";
                 }
                 if (bossTitle != null) bossTitle.gameObject.SetActive(name != null);
             }
             if (name != null)
             {
-                float t = sector.Laboratory.IntroTime;
+                float t = opening ? 1f : sector.Laboratory.IntroTime;
                 bossTitle.localScale = Vector3.one*(Mathf.SmoothStep(0,1,Mathf.Min(t,3.15f-t)/.32f)
                     + .12f*Mathf.Sin(13*t)*Mathf.Exp(-2*t));
             }
@@ -233,6 +235,9 @@ namespace MonsterDigger.Exploration
 
         private void Start()
         {
+            journal = new ExpeditionJournal(exploration, economy, gold.font, payRecovery.image.sprite,
+                inventoryCell, pages[0].GetComponent<Image>().sprite, rewardedRecovery.image.sprite,
+                shortcuts[3].transform.parent.parent, modal.transform, () => Open(pages.Length), Close, coinFeedback);
             var settings = (RectTransform)shortcuts[4].transform;
             var skills = (RectTransform)shortcuts[3].transform;
             if (worldMap != null)
@@ -276,6 +281,8 @@ namespace MonsterDigger.Exploration
             }
             if (Time.unscaledTime >= refreshArmyAfter)
             {
+                journal.Tick(!modal.activeSelf && mapView?.IsShowing != true && pause.CanOpenMenu &&
+                    !exploration.Suspended && worldMap != null && worldMap.CanOpen);
                 RefreshArmy();
                 if (bagView != null && modal.activeSelf && pages[0].activeSelf)
                     bagView.RefreshSlotOffer();
@@ -692,7 +699,10 @@ namespace MonsterDigger.Exploration
                 pages[i].SetActive(i == page);
             // TMP needs its CanvasRenderer initialized before we apply the action button outline.
             modal.SetActive(true);
-            exploration.Analytics?.Screen(page == 0 ? "bag" : page == 1 ? "army" : "settings");
+            bool book = page == pages.Length;
+            journal.Panel.gameObject.SetActive(book);
+            if (book) journal.Show();
+            exploration.Analytics?.Screen(book ? "journal" : page == 0 ? "bag" : page == 1 ? "army" : "settings");
             if (page == 0)
             {
                 bagView ??= new BagView(exploration, (RectTransform)pages[0].transform, bagCell,
@@ -707,7 +717,7 @@ namespace MonsterDigger.Exploration
                 RefreshArmy(true);
             }
             closingMenu = false;
-            menuZoom = new MenuZoom((RectTransform)pages[page].transform, (RectTransform)shortcuts[page].transform);
+            menuZoom = book ? new MenuZoom(journal.Panel, journal.Shortcut) : new MenuZoom((RectTransform)pages[page].transform, (RectTransform)shortcuts[page].transform);
             SetMenuProgress(0f);
         }
 

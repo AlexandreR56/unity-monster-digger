@@ -92,8 +92,8 @@ namespace MonsterDigger.Editor
                 switch (item.FindPropertyRelative("id").stringValue)
                 {
                     case "first-skeleton":
-                        Tune(item, 45, 3, 1.52f);
-                        item.FindPropertyRelative("victoryGold").intValue = 8;
+                        Tune(item, 30, 2, 1.52f);
+                        item.FindPropertyRelative("victoryGold").intValue = 20;
                         break;
                     case "corrupted-frankenstein":
                         Tune(item, 60, 4, 1.58f);

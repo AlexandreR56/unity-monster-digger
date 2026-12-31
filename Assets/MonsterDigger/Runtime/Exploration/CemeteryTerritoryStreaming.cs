@@ -51,7 +51,7 @@ namespace MonsterDigger.Exploration
             royalCrossing != null ? royalCrossing.LinkWhenOpen(agentTypeId) : default;
         internal MeshCollider SwampSurface => swampSurface;
         internal SwampWater Water => PlayerInIgnis ? null : PlayerInForest ? forestWater : PlayerInNecropolis ? oasis : swampWater;
-        internal bool Includes(Scene scene) => scene == gameObject.scene || scene == territory || scene == swamp || scene == desert || scene == forest || scene == ignis;
+        internal bool Includes(Scene scene) => scene == gameObject.scene || scene == territory || scene == swamp || scene == desert || scene == forest || scene == ignis || scene == titanor;
         internal void InvalidateNavigation() => NavigationRevision++;
         internal bool PlayerOnDestination => territorySurface != null && exploration.PlayerPosition.z >= farShore;
         internal bool PlayerInSwamp => swampSurface != null && exploration.PlayerPosition.z >= royalCrossing.Shore;
@@ -59,6 +59,7 @@ namespace MonsterDigger.Exploration
         internal int NearbyEntrance(out float shore)
         {
             float z = exploration.PlayerPosition.z;
+            if (TitanorSurface != null && z > DevilGate.Shore - 5f) { shore = DevilGate.Shore; return 7; }
             if (IgnisSurface != null && moonGate != null && z > moonGate.Shore - 5f) { shore = moonGate.Shore; return 6; }
             if (ForestSurface != null && temple != null && z > temple.Shore - 5f) { shore = temple.Shore; return 5; }
             if (DesertSurface != null && ruins != null && z > ruins.Shore - 5f) { shore = ruins.Shore; return 4; }
@@ -71,6 +72,7 @@ namespace MonsterDigger.Exploration
         {
             // The authored deck has its own walk surface between the two earthen territories.
             if (Supports(RuinsBridge, position) || Supports(TempleBridge, position) || Supports(MoonBridge, position)) return false;
+            if (Supports(TitanorSurface, position)) return true;
             if (Supports(IgnisSurface, position)) return ignisArea.CanDig(position);
             if (Supports(ForestSurface, position)) return forestArea.CanDig(position) && !forestWater.Contains(position);
             if (Supports(DesertSurface, position)) return necropolis.CanDig(position) && !oasis.Contains(position);
@@ -110,7 +112,13 @@ namespace MonsterDigger.Exploration
                     if (temple == null || destination.z < temple.Shore) return true;
                     if (ForestSurface != null)
                     {
-                        if (moonGate == null || destination.z < moonGate.Shore || IgnisSurface != null) return true;
+                        if (moonGate == null || destination.z < moonGate.Shore) return true;
+                        if (IgnisSurface != null)
+                        {
+                            if (destination.z < DevilGate.Shore || TitanorSurface != null) return true;
+                            RequestTitanor();
+                            return false;
+                        }
                         RequestIgnis();
                         return false;
                     }
@@ -136,8 +144,8 @@ namespace MonsterDigger.Exploration
                 {
                     if (exploration.ResumeForest)
                     {
-                        if (ForestSurface == null) { ReadyForTravel(new Vector3(0f, 0f, float.MaxValue)); return; }
-                        Vector3 landing = exploration.ResumeIgnis ? IgnisArrival : ForestArrival;
+                        if (ForestSurface == null || (exploration.ResumeTitanor && IgnisSurface == null)) { ReadyForTravel(new Vector3(0f, 0f, float.MaxValue)); return; }
+                        Vector3 landing = exploration.ResumeTitanor ? TitanorArrival : exploration.ResumeIgnis ? IgnisArrival : ForestArrival;
                         if (ReadyForTravel(landing) && laboratory.TryWorldMapTravel(landing))
                             resumeUntil = 0f;
                         return;
@@ -157,6 +165,7 @@ namespace MonsterDigger.Exploration
             if (operation != null)
                 return;
             RememberTravelDestination();
+            if (TickTitanor()) return;
             if (TickIgnis()) return;
             if (TickForest()) return;
             if (!forest.isLoaded && desert.isLoaded && ruins.CanUnloadDestination(exploration.PlayerPosition) &&
@@ -405,6 +414,8 @@ namespace MonsterDigger.Exploration
             if (operation == null) return;
             operation.completed -= FinishDesertLoading;
             operation.completed -= FinishDesertUnloading;
+            operation.completed -= FinishTitanorLoading;
+            operation.completed -= FinishTitanorUnloading;
             operation.completed -= FinishIgnisLoading;
             operation.completed -= FinishIgnisUnloading;
             operation.completed -= FinishForestLoading;

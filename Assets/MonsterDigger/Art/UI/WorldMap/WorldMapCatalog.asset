@@ -737,25 +737,82 @@ MonoBehaviour:
     title: Titanor
     biome: Mountain
     boss: Koro
-    unlockHint: Coming soon
+    unlockHint: Defeat Azrak in Ignis
     neighbours:
     - infernal-lands
     - kingdom-of-the-dead
-    anatomyFamilies: []
-    access: 2
+    anatomyFamilies:
+    - Golem
+    - Demon
+    access: 7
     position: {x: 247, y: 480}
     size: {x: 500, y: 458}
     pathAnchor: {x: 0, y: -72}
     worldBounds:
       serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    landmarks: []
-    objectives: []
-    reward: {fileID: 0}
-    destinationId: 
+      x: -22
+      y: 470.81995
+      width: 44
+      height: 96
+    landmarks:
+    - id: titan-landing
+      title: Titan Pass
+      discoveryEncounter:
+      kind: 6
+      icon: {fileID: 0}
+      world: {x: 0, y: 0.02, z: 473.81995}
+      radius: 3.6
+    - id: titan-koro
+      title: Koro
+      discoveryEncounter: encounter/titan-koro
+      kind: 2
+      icon: {fileID: 21300000, guid: 434c4e41a5b1b1d41b703cd5d9d5e854, type: 3}
+      world: {x: 0, y: 0, z: 551.81995}
+      radius: 3.6
+    - id: zone07/cache-pass
+      title: Relic of the pass
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 0}
+      world: {x: -14, y: 0.41, z: 485.81995}
+      radius: 3.6
+    - id: zone07/cache-east
+      title: Relic of the east
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 0}
+      world: {x: 16, y: 0.41, z: 503.81995}
+      radius: 3.6
+    - id: zone07/cache-west
+      title: Relic of the west
+      discoveryEncounter:
+      kind: 4
+      icon: {fileID: 0}
+      world: {x: -15, y: 0.41, z: 522.81995}
+      radius: 3.6
+    objectives:
+    - kind: 2
+      id: encounter/titan-koro
+      excludePrefix: 0
+      count: 1
+    - kind: 0
+      id: sector7/dig-
+      excludePrefix: 0
+      count: 6
+    - kind: 3
+      id: zone07/cache-pass
+      excludePrefix: 0
+      count: 1
+    - kind: 3
+      id: zone07/cache-east
+      excludePrefix: 0
+      count: 1
+    - kind: 3
+      id: zone07/cache-west
+      excludePrefix: 0
+      count: 1
+    reward: {fileID: 11400000, guid: 31a0d2bebbb18144e8dc9357dc1e57ad, type: 2}
+    destinationId: titan-landing
   - id: kingdom-of-the-dead
     title: Noctis
     biome: Night Realm

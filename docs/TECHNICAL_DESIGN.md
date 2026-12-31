@@ -207,6 +207,23 @@ identifiant `luma/first-expedition` persiste dans les deux cas, de la découvert
 jusqu’à la consommation, y compris si le sac est plein. Une erreur d’écriture
 avant la présentation rétablit la fouille. Le cycle vidéo Legendary reste séparé.
 
+### Journal et compagnons
+
+`ExpeditionJournal` utilise le modal de l’interface d’exploration. Le calendrier
+utilise les dates, les reçus et la transaction de `EconomyState`. Les objectifs
+journaliers changent au prochain jour UTC. Les gains en pièces emploient des
+identifiants de mission datés et des identifiants permanents pour le bestiaire.
+La mission de création ajoute une pièce Rare au sac, avec un emplacement si
+nécessaire. Le reçu et la pièce sont enregistrés dans le même snapshot.
+La famille dominante du montage entre dans le bestiaire. Les anciennes équipes
+et les compagnons tombés alimentent aussi cette collection.
+
+Le butin de combat, le compteur quotidien et les victoires des compagnons
+vivants sont sauvegardés ensemble. Tous les trois succès jusqu’au niveau 5,
+un compagnon gagne 1 en puissance et 3 PV maximum. Son nom, ses victoires
+et ses statistiques sont repris à la récupération. Le délai de 15 minutes
+est une date UTC. Les décès antérieurs sans date permettent un retour gratuit.
+
 ## Suivi ByteBrew
 
 Dans Main, GravediggerExploration crée GameplayAnalytics après restauration.

@@ -22,7 +22,23 @@ namespace MonsterDigger.Creatures
         public string[] parts;
         public string[] sources;
         public int power, speed, health;
-        public int damage;
+        public int damage, wins;
+        public string nickname;
+        public long freeAt;
+        internal int Level => 1 + wins / 3;
+        internal int SecondsToFree => (int)Math.Max(0, Math.Ceiling((freeAt - DateTime.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond));
+        private static readonly string[] Starts = { "Bo", "Ru", "Lu", "Mo", "Ki", "Ba", "To", "Ze", "Pi", "Fo", "Ra", "No" };
+        private static readonly string[] Ends = { "ki", "go", "lo", "mi", "xo", "bi", "na", "rum", "zo", "sha", "rin", "tu" };
+        internal string Name
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(nickname)) return nickname;
+                int seed = 0;
+                foreach (char c in id) seed = (seed * 31 + c) % (Starts.Length * Ends.Length);
+                return nickname = Starts[seed / Ends.Length] + Ends[seed % Ends.Length];
+            }
+        }
         public long recoveryUtcTicks;
         public string recoveryPayment;
         public int recoveryCost;

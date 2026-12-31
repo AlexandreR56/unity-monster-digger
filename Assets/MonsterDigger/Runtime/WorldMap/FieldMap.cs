@@ -222,6 +222,7 @@ namespace MonsterDigger.WorldMap
             {
                 WorldMapCatalog.Access.RoyalGate => new Color32(75,172,140,128),
                 WorldMapCatalog.Access.RuinedGate => new Color32(233,169,96,128),
+                WorldMapCatalog.Access.DevilGate => new Color32(97,168,201,160),
                 WorldMapCatalog.Access.AlphaGate => new Color32(218,124,82,160),
                 WorldMapCatalog.Access.PharaohGate => new Color32(138,186,95,128),
                 _ => new Color32(181,149,201,128)

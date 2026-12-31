@@ -86,6 +86,7 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal Encounter[] encounters;
         [SerializeField] internal Dig[] digs;
         [SerializeField] internal Dig[] desertDigs = Array.Empty<Dig>();
+        [SerializeField] internal Dig[] titanDigs = Array.Empty<Dig>();
         [SerializeField] internal Dig[] ignisDigs = Array.Empty<Dig>();
         [SerializeField] internal Dig[] forestDigs = Array.Empty<Dig>();
         public Encounter[] swampEncounters = Array.Empty<Encounter>();
@@ -134,6 +135,7 @@ namespace MonsterDigger.Creatures
             RegisterDigs(desertDigs, 4, blocker);
             RegisterDigs(forestDigs, 5, blocker);
             RegisterDigs(ignisDigs, 6, blocker);
+            RegisterDigs(titanDigs, 7, blocker);
         }
 
         private void RegisterDigs(Dig[] sites, int zone, GameObject blocker)

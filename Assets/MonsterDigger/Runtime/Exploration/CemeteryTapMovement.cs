@@ -229,7 +229,7 @@ namespace MonsterDigger.Exploration
                     territoryStreaming.RoyalBridgeSurface, territoryStreaming.SwampSurface,
                     territoryStreaming.RuinsBridge, territoryStreaming.DesertSurface, territoryStreaming.TempleBridge,
                     territoryStreaming.ForestSurface, territoryStreaming.MoonBridge,
-                    territoryStreaming.IgnisSurface, territoryStreaming.InfernalExit })
+                    territoryStreaming.IgnisSurface, territoryStreaming.TitanorSurface, territoryStreaming.InfernalExit })
                     if (floor != null) bakeBounds.Encapsulate(floor.bounds);
             NavMeshBuilder.CollectSources(bakeBounds, Physics.DefaultRaycastLayers, NavMeshCollectGeometry.PhysicsColliders,
                 NotWalkable, markups, sources);
@@ -256,6 +256,7 @@ namespace MonsterDigger.Exploration
                 if (territoryStreaming.IgnisSurface != null)
                 {
                     AddSurface(territoryStreaming.IgnisSurface);
+                    if (territoryStreaming.TitanorSurface != null) AddSurface(territoryStreaming.TitanorSurface);
                     AddSurface(territoryStreaming.InfernalExit);
                     // Bake the decks once. Local carving blocks each gap until its last block settles.
                     foreach (var bridge in territoryStreaming.IgnisBridges)

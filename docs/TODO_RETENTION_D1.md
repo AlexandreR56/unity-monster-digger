@@ -3,7 +3,7 @@
 **Lots 0 à 3 validés le 31 décembre 2026.** La mesure locale et le parcours
 de jeu sont intégrés dans Unity. Les cases ouvertes recensent notamment les
 vérifications qui exigent un appareil ou des données réelles. Le calendrier du
-lot 4 reste désactivé et le lot 5 reste en attente.
+lot 4 est intégré au journal. Le lot 5 reste en attente. Voir le [relevé Unity](CONTROLE_CAMPAGNE.md).
 
 ## État de la livraison
 
@@ -199,23 +199,15 @@ même au joueur qui n’a pas encore battu Ossor.
 affectés, retrait effectif, nouvelle réanimation après retrait, D3. Une hausse
 des retraits seule ne valide pas l’expérience.
 
-## Lot 4 · Alternative plus légère, calendrier gratuit
+## Lot 4 · Calendrier gratuit
 
-- [ ] Tester séparément du lot 3. Dans Main, `dailyRewardsEnabled` vaut 0.
-  EconomyState et DailyRewardPanel existent déjà. Vérifier le branchement,
-  la date UTC et l’intégration graphique GUI-TheStone avant activation.
-- [ ] Prévoir une icône discrète après la première réanimation, consultable
-  librement, avec aperçu du prochain gain. Aucune remise à zéro après un jour
-  manqué, aucun affichage plein écran au lancement.
-- [ ] Simuler le portefeuille à J+1 et J+7. La base actuelle de 20 donne
-  20 puis 40 pièces, soit 560 sur sept retraits, contre 565 pour les cinq
-  achats de Command. Tester d’abord une base de 5, soit 140 sur sept retraits.
-  Les prix des ponts et les délais de Command restent inchangés.
-- [ ] Vérifier deux clics, relance, minuit, jour sauté, cycle après le septième
-  retrait et restauration de sauvegarde. Réutiliser la transaction du portefeuille.
-
-**Mesure** — D1, D3, D7, solde avant chaque achat, progression et retour au jeu
-après retrait. Choisir entre calendrier et fouille avant tout cumul.
+- [x] Accès volontaire dans JOURNAL après le premier portail. Sept retraits UTC
+  de 5 à 35 pièces, soit 140 par cycle. Un jour manqué conserve le rang.
+- [x] Vérifier le premier gain et le refus d’un deuxième retrait en Play Mode.
+- [x] Vérifier les jours sautés et le huitième retrait en dates simulées.
+- [ ] Vérifier minuit et la restauration sur téléphone. Comparer les soldes avant les achats de Command.
+- [ ] Suivre D1, D3 et D7 par version et parcours. La fouille Rare et le
+  calendrier coexistent. Leur effet individuel demande des cohortes distinctes.
 
 ## Lot 5 · Reprendre là où le joueur s’est arrêté
 

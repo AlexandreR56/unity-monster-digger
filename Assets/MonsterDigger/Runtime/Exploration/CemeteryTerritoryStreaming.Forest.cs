@@ -18,7 +18,7 @@ namespace MonsterDigger.Exploration
         private Vector3 ForestArrival => temple.ArrivalPosition + Vector3.forward * 3f + Vector3.up * .02f;
 
         internal void RememberTravelDestination() =>
-            exploration.RememberTerritory(PlayerOnDestination, PlayerInSwamp, PlayerInNecropolis, PlayerInForest, PlayerInIgnis);
+            exploration.RememberTerritory(PlayerOnDestination, PlayerInSwamp, PlayerInNecropolis, PlayerInForest, PlayerInIgnis, PlayerInTitanor);
 
         private bool TickForest()
         {
