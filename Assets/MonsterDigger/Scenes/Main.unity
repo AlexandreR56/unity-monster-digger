@@ -136547,7 +136547,7 @@ MonoBehaviour:
   - {x: 14.428756, y: -4.8604727}
   encounters:
   - id: first-skeleton
-    position: {x: 2.85, y: 0, z: 31.9}
+    position: {x: 0, y: 0, z: 26.6}
     parts:
     - {fileID: 11400000, guid: 9fe4e38f911b7204d97a9292bf76a2d1, type: 2}
     - {fileID: 11400000, guid: 81ac377f6d757a54a9266a6bd547d386, type: 2}
@@ -136566,7 +136566,7 @@ MonoBehaviour:
     reward: 0
     boss: 0
     arrival: 2
-    arrivalHeading: 205
+    arrivalHeading: 180
     arrivalDuration: 0
     slowEmergence: 0
     patrolOffset: {x: 0, y: 0}

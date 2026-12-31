@@ -196,7 +196,7 @@ namespace MonsterDigger.Editor
                 switch (entry.FindPropertyRelative("id").stringValue)
                 {
                     case "first-skeleton":
-                        Stage(ArmySector.Arrival.Buried, new Vector3(2.85f, 0f, 31.9f), 205f);
+                        Stage(ArmySector.Arrival.Buried, new Vector3(0f, 0f, 26.6f), 180f);
                         break;
                     case "wild-skeleton":
                         Stage(ArmySector.Arrival.Patrol, new Vector3(8.35f, 0f, 39.65f), 0f);

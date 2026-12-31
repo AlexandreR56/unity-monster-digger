@@ -209,6 +209,19 @@ namespace MonsterDigger.Creatures
 
         private void Update() => recoveryAds?.Tick();
 
+        internal void CelebrateFind()
+        {
+            if (InCombat || !CanOpenWorldMap) return;
+            bool audible = true;
+            foreach (var member in army.Members)
+            {
+                if (member.Record.Defeated || member.Target != null) continue;
+                member.Motion.BeginEscort(true);
+                combat.Play(sector.soulBurst,member.Position+Vector3.up*.6f,audible ? sector.gateClip : null);
+                audible = false;
+            }
+        }
+
         internal void WatchForGold(System.Action earned)
         {
             if (AdReady) recoveryAds.TryShowRewarded("merchant_gold", earned, null);
@@ -322,7 +335,6 @@ namespace MonsterDigger.Creatures
                     if (sector.massiveTomb?.lid != null && sector.massiveTomb.rewards?.Length > 0)
                         massiveTomb = new MonumentalTomb(sector, exploration, combat, sector.massiveTomb);
                     exploration.ProgressReset += ResetArmy;
-                    BeginOpening();
                 }
             }
 
@@ -333,7 +345,6 @@ namespace MonsterDigger.Creatures
                 territoryStreaming?.InvalidateNavigation();
             }
 #endif
-            if (PlayOpening(dt)) return;
             if (mode == Mode.Preview)
             {
                 elapsed += dt;
@@ -819,7 +830,6 @@ namespace MonsterDigger.Creatures
 
         private void OnDisable()
         {
-            EndOpening();
             shadows?.Hide();
             ClearEntrance();
             if (introducing != null && view != null && follow != null && player != null && exploration != null)

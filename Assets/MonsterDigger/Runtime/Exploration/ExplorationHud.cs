@@ -115,8 +115,7 @@ namespace MonsterDigger.Exploration
         {
             if (worldMap == null || sector.Laboratory == null) return;
             var parent = (RectTransform)shortcuts[4].transform.parent.parent;
-            bool opening = sector.Laboratory.ShowingOpening;
-            string name = opening ? sector.Laboratory.OpeningCaption : sector.Laboratory.BossName;
+            string name = sector.Laboratory.BossName;
             bool menuVisible = modal.activeSelf || mapView?.IsShowing == true;
             bool free = !menuVisible && pause.CanOpenMenu;
             float health = sector.Laboratory.BossHealth;
@@ -141,13 +140,13 @@ namespace MonsterDigger.Exploration
                         titleText = WorldMapUi.Label(bossTitle,gold.font,"BOSS",51,new Vector2(796,216),default);
                         titleText.outlineWidth = .31f;
                     }
-                    titleText.text = opening ? $"{name}\n<size=55%>TAP TO SKIP</size>" : $"<color=#FFCC63>BOSS  ·  {worldMap.Current.title.ToUpperInvariant()}</color>\n<size=118%>{name}</size>";
+                    titleText.text = $"<color=#FFCC63>BOSS  ·  {worldMap.Current.title.ToUpperInvariant()}</color>\n<size=118%>{name}</size>";
                 }
                 if (bossTitle != null) bossTitle.gameObject.SetActive(name != null);
             }
             if (name != null)
             {
-                float t = opening ? 1f : sector.Laboratory.IntroTime;
+                float t = sector.Laboratory.IntroTime;
                 bossTitle.localScale = Vector3.one*(Mathf.SmoothStep(0,1,Mathf.Min(t,3.15f-t)/.32f)
                     + .12f*Mathf.Sin(13*t)*Mathf.Exp(-2*t));
             }
@@ -237,7 +236,8 @@ namespace MonsterDigger.Exploration
         {
             journal = new ExpeditionJournal(exploration, economy, gold.font, payRecovery.image.sprite,
                 inventoryCell, pages[0].GetComponent<Image>().sprite, rewardedRecovery.image.sprite,
-                shortcuts[3].transform.parent.parent, modal.transform, () => Open(pages.Length), Close, coinFeedback);
+                shortcuts[3].transform.parent.parent, modal.transform, () => Open(pages.Length), Close, coinFeedback,
+                gold.transform.parent.Find("Icon_Coin").GetComponent<Image>().sprite);
             var settings = (RectTransform)shortcuts[4].transform;
             var skills = (RectTransform)shortcuts[3].transform;
             if (worldMap != null)
@@ -290,6 +290,7 @@ namespace MonsterDigger.Exploration
             }
             if (modal.activeSelf)
             {
+                if (journal.Panel.gameObject.activeSelf) journal.Animate();
                 if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Close();
                 if (closingMenu || menuProgress < 1f)
                 {
@@ -426,8 +427,8 @@ namespace MonsterDigger.Exploration
                     target = exploration.LaboratoryEntrance;
                     return "Build a creature at the lab";
                 }
-                target = exploration.NearestStarterFind();
-                if (!target.HasValue) return null;
+                target = exploration.FirstDigTarget;
+                if (!target.HasValue && exploration.DistinctPartCount == 0) return null;
                 if (!exploration.HasTorso && exploration.DistinctPartCount >= 3) return "Keep digging for a torso";
                 return exploration.DistinctPartCount == 0 ? "Stand still on a dig site" :
                     $"Collect different parts   {exploration.DistinctPartCount} / 4";

@@ -52,7 +52,10 @@ namespace MonsterDigger.Exploration
 
         internal bool HasTorso => (AvailableSlots() & (1 << (int)AnatomicalSlot.Torso)) != 0;
 
-        internal Vector3? NearestStarterFind()
+        private Vector3? firstDigSite;
+        internal Vector3? FirstDigTarget => starterProgress == 0 && !gateOpened ? firstDigSite : null;
+
+        private Vector3? NearestStarterFind()
         {
             float best = float.PositiveInfinity;
             Vector3? target = null;

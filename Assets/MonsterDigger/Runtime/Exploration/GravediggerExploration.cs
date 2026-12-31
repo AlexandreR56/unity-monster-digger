@@ -556,8 +556,13 @@ namespace MonsterDigger.Exploration
 
         private void WatchForLegendaryDig(ExcavationSite site)
         {
-            if (legendaryAdPending || legendaryDigClaimed || BagFull || !CanReceiveParts ||
+            if (legendaryAdPending || legendaryDigClaimed || !site.ReadyToCollect || !CanReceiveParts ||
                 legendaryLaboratory?.AdReady != true) return;
+            if (BagFull)
+            {
+                if (BagSlotAlsoClaimsLegendary) legendaryLaboratory.WatchForBagSlot(null);
+                return;
+            }
             legendaryAdPending = true;
             if (!legendaryLaboratory.WatchForLegendaryDig(
                     () => ClaimLegendaryDig(site), earned =>
@@ -1075,6 +1080,7 @@ namespace MonsterDigger.Exploration
             milestoneStart = Time.timeAsDouble;
 #endif
             inventory.SetUnlimited(AllowUnlimitedAssembly);
+            RevealFirstSite();
             RefreshSearchPresentation();
             RefreshCarriedDisplay();
             InventoryChanged?.Invoke();
@@ -1259,9 +1265,12 @@ namespace MonsterDigger.Exploration
             }
         }
 
-        internal void RevealFirstSite()
+        private void RevealFirstSite()
         {
-            var target = NearestStarterFind();
+            firstDigSite = null;
+            if (!Guided || TestingGates || gateOpened || monsters.Count != 0 || starterProgress != 0 ||
+                DistinctPartCount != 0 || !CanReceiveParts) return;
+            var target = firstDigSite = NearestStarterFind();
             if (!target.HasValue) return;
             var site = Array.Find(sites, item => item.Surface == target.Value);
             if (site == null || site.State != Stage.Buried) return;
@@ -1400,7 +1409,6 @@ namespace MonsterDigger.Exploration
                 CancelDig();
                 if (RecordStarterDig(completed))
                     completed.RestoreAnatomy(WithQuality(completed.Anatomy, PartRarity.Rare));
-                bool selectedRewardedVideo = completed == legendaryDig && watchAfterLegendaryDig;
                 RefreshJournal();
                 int priorDigs = daily.digs;
                 if (completed != legendaryDig) daily.digs = Mathf.Min(5, daily.digs + 1);
@@ -1408,8 +1416,8 @@ namespace MonsterDigger.Exploration
                 PresentReward(completed);
                 if (completed != rareSite) Commit();
                 Analytics?.Track("dig_complete");
-                // A video selected before digging takes priority when the part is revealed.
-                if (!selectedRewardedVideo && completed != rareSite)
+                // Never compete with a rewarded dig, even while MAX is loading.
+                if (completed != legendaryDig && completed != rareSite)
                     OfferActionInterstitial("dig_complete");
             }
         }
@@ -1869,6 +1877,7 @@ namespace MonsterDigger.Exploration
             foreach (ExcavationSite site in activeSites)
                 site.SetStage(Stage.Buried, null, 0, false);
             effects.Radar(Vector3.zero, 0, 1, 0);
+            RevealFirstSite();
             RefreshSearchPresentation();
             InventoryChanged?.Invoke();
         }

@@ -12,6 +12,7 @@ namespace MonsterDigger.Exploration
         private const float TapReach = .78f;
         private const float ApproachDistance = .55f;
         private const float StandToDigDelay = .45f;
+        private const float VideoHold = 2f;
 
         [SerializeField] private GravediggerExploration exploration;
         [SerializeField] private LaboratoryController laboratory;
@@ -20,7 +21,7 @@ namespace MonsterDigger.Exploration
         [SerializeField] private Sprite soil, discovery;
 
         private Transform ground;
-        private RectTransform patch, panel;
+        private RectTransform patch, panel, charge;
         private TMP_Text prompt;
         private float timeInReach;
 
@@ -28,7 +29,7 @@ namespace MonsterDigger.Exploration
             pause.CanOpenMenu && laboratory.CanOpenWorldMap && !laboratory.InCombat && !exploration.IsDigging;
 
         private bool CanStart => Available && exploration.CanReceiveParts &&
-            (!exploration.LegendaryDigReadyToClaim || (!exploration.BagFull && laboratory.AdReady));
+            (!exploration.LegendaryDigReadyToClaim || (laboratory.AdReady && (!exploration.BagFull || exploration.CanExpandBag)));
 
         private void Start()
         {
@@ -50,10 +51,16 @@ namespace MonsterDigger.Exploration
 
             // Both the patch and the cage-style offer lie on the same picking plane.
             panel = UI.RewardedBoard(ground, "Dig for video", new Vector3(.22f, 0f, -1.09f), 90f, new Vector2(420, 218));
+            var fill = UI.Picture(panel, "Charge", null, new Vector2(404, 202));
+            fill.color = new Color32(165, 88, 11, 255);
+            charge = fill.rectTransform;
+            charge.pivot = new Vector2(0, .5f);
+            charge.anchoredPosition = Vector2.left * 202;
+            charge.localScale = new Vector3(0, 1, 1);
             var font = laboratory.Sector.forceFont;
             UI.Picture(panel, "Video", hud.AdIcon, Vector2.one * 80, new Vector2(-145, 39));
             UI.Label(panel, font, "LEGENDARY", 48, new Vector2(290, 92), new Vector2(46, 39)).color = UI.RewardedGold;
-            prompt = UI.Label(panel, font, "STAND TO DIG", 43, new Vector2(350, 78), new Vector2(0, -51));
+            prompt = UI.Label(panel, font, "STAND TO DIG", 39, new Vector2(398, 78), new Vector2(0, -51));
             Refresh();
         }
 
@@ -61,18 +68,16 @@ namespace MonsterDigger.Exploration
         {
             if (Available && panel.rect.Contains(panel.InverseTransformPoint(exploration.PlayerPosition)))
                 exploration.RevealLegendaryDig();
+            bool holding = Available && PlayerOffset.sqrMagnitude <= TapReach * TapReach &&
+                exploration.CanStartLegendaryDigOnFoot;
+            bool video = holding && !exploration.BagFull && laboratory.AdReady;
+            timeInReach = holding ? timeInReach + Time.deltaTime : 0f;
+            if (charge != null)
+                charge.localScale = new Vector3(video ? Mathf.Clamp01(timeInReach / VideoHold) : 0, 1, 1);
             Refresh();
-            if (!Available || PlayerOffset.sqrMagnitude > TapReach * TapReach || !exploration.CanStartLegendaryDigOnFoot)
-            {
-                timeInReach = 0f;
-                return;
-            }
-            timeInReach += Time.deltaTime;
-            if (timeInReach >= StandToDigDelay)
-            {
-                timeInReach = 0f;
-                exploration.StartLegendaryDig(watchAfterDig: false);
-            }
+            if (timeInReach < (video ? VideoHold : StandToDigDelay)) return;
+            timeInReach = 0f;
+            exploration.StartLegendaryDig(watchAfterDig: video);
         }
 
         private void OnDisable()
@@ -93,7 +98,9 @@ namespace MonsterDigger.Exploration
                 string text = "STAND TO DIG";
                 if (!exploration.CanReceiveParts) text = "UNAVAILABLE";
                 else if (exploration.LegendaryDigReadyToClaim)
-                    text = exploration.BagFull ? "BAG FULL" : laboratory.AdReady ? "WATCH VIDEO" : "NO AD";
+                    text = !laboratory.AdReady ? "NO AD" : exploration.BagFull ? "FREE SLOT + ITEM" : "WATCH VIDEO";
+                else if (!exploration.BagFull && laboratory.AdReady)
+                    text = "STAY FOR VIDEO";
                 if (prompt.text != text) prompt.text = text;
             }
         }
@@ -122,7 +129,7 @@ namespace MonsterDigger.Exploration
         internal void DigAtArrival()
         {
             if (TryGetApproach(out var remaining) && !remaining.HasValue)
-                exploration.StartLegendaryDig(watchAfterDig: true);
+                exploration.StartLegendaryDig(watchAfterDig: laboratory.AdReady);
         }
 
         private Vector3 PlayerOffset => Vector3.ProjectOnPlane(exploration.PlayerPosition - transform.position, Vector3.up);

@@ -234,3 +234,26 @@ Le retrait du premier jour affiche 5 pièces au compteur et CLAIMED sur le
 bouton. Comparatif local des trois formats avant correction, après correction
 et après collecte dans `Temp-dev/Recette-campagne/Journal.html`.
 Contrôle en Play Mode uniquement. La validation sur Android reste à faire.
+
+## Démarrage, offre légendaire et journal
+
+Contrôle dans une copie de Main en Play Mode sur progression vierge. Le joueur
+a la main dès le départ. La cible de la première fouille se situe en X/Z
+(−2,80 / −4,08). Après la première collecte, la cible de fouille est vide.
+À Ossia, la position du premier squelette est libre sur un rayon de 55 cm
+et à environ 4,6 m du centre de chaque cage. La nouvelle position change
+le nombre de départs admissibles du test de retour. Les 728 retours aboutissent.
+
+Le simulateur MAX de l’éditeur a reçu la demande de vidéo après la fouille
+à pied. Un échec simulé laisse le butin disponible au sol. Après nouvelle
+tentative, deux confirmations successives donnent un seul torse de momie
+Legendary et le compteur passe de 1 à 2. Au cycle suivant, avec deux places
+occupées sur deux, la vidéo de place supplémentaire donne la jambe annoncée
+et le sac passe à 3/3. Les confirmations ont été injectées dans le composant
+publicitaire de l’éditeur. Aucune diffusion publicitaire Android vérifiée.
+
+Le journal sépare les cadeaux et les missions. Le bestiaire passe à deux
+familles par page. La navigation jusqu’à la cinquième page, le retour,
+le retrait quotidien et une récompense de famille ont été exercés avec des
+familles simulées. Les captures locales sont dans
+`Temp-dev/Recette-campagne/Journal.html`.

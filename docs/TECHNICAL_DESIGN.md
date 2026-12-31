@@ -186,7 +186,12 @@ ByteBrew conserve sa configuration locale indépendante.
 
 ## Première expédition
 
-Le parcours Guided affiche un objectif à la fois et réutilise la flèche au sol.
+Le joueur commence directement à Luma. Le parcours Guided révèle une
+première fouille et fixe sa flèche sur cette parcelle. La première fouille
+ordinaire terminée à Luma incrémente le compteur sauvegardé `starterProgress`
+et supprime les flèches de fouille du tutoriel. Les objectifs textuels, la
+direction du laboratoire et le guidage du premier combat restent actifs.
+Le squelette d’Ossia surgit sur l’axe du pont en (0, 26,6), avant les cages.
 Le retour au laboratoire est proposé dès quatre emplacements distincts dont
 le torse. Le calcul inclut le sac, la réserve et le brouillon. La première
 défaite totale conserve le secours de la carte. La proximité d’une arène
@@ -209,8 +214,11 @@ avant la présentation rétablit la fouille. Le cycle vidéo Legendary reste sé
 
 ### Journal et compagnons
 
-`ExpeditionJournal` utilise le modal de l’interface d’exploration. Le calendrier
-utilise les dates, les reçus et la transaction de `EconomyState`. Les objectifs
+`ExpeditionJournal` utilise le modal de l’interface d’exploration. Trois
+onglets séparent les cadeaux, les missions et le bestiaire. Les deux portraits
+par page indiquent la famille et son état. Les animations utilisent le temps
+non ralenti pendant la pause. Le calendrier utilise les dates, les reçus et
+la transaction de `EconomyState`. Les objectifs
 journaliers changent au prochain jour UTC. Les gains en pièces emploient des
 identifiants de mission datés et des identifiants permanents pour le bestiaire.
 La mission de création ajoute une pièce Rare au sac, avec un emplacement si

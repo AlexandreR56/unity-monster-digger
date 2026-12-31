@@ -64,17 +64,21 @@ Au nord-est de la tente du laboratoire, la dalle **LEGENDARY** reprend le fond
 violet, le cadre doré et l’icône vidéo des cages. Le repère **Legendary Dig Point**
 dans **Laboratory Terrace** fixe l’emplacement. Dès que le fossoyeur monte sur
 la dalle, le marqueur doré révèle la parcelle, même avec le détecteur coupé.
-Le fossoyeur creuse s’il s’arrête près de la parcelle, sans appui et même si
-la vidéo est indisponible. Toucher la dalle ou la parcelle révélée fait aussi
-approcher le fossoyeur et lance la fouille à l’arrêt. À chaque nouvelle offre,
-la pièce est tirée dans l’ensemble du catalogue et passe en rareté **Legendary**.
+Avec une vidéo disponible et une place libre, **STAY FOR VIDEO** annonce
+la récompense. Rester deux secondes près de la parcelle remplit la jauge.
+Partir avant son terme annule la demande. Toucher la dalle ou la parcelle
+permet d’approcher puis de creuser sans attendre la jauge. La vidéo est
+demandée après la présentation de la pièce. Aucun interstitiel de fin de
+fouille ne s’applique à cette parcelle.
 
-La pièce attend au sol avant la vidéo. Si le sac est plein, le cartouche
-**FULL** ouvre le sac. À portée de la pièce, la case vidéo **FREE SLOT** affiche
-**LEGENDARY**. Une seule confirmation ajoute une place et y range la pièce.
-La pièce rejoint la réserve à l’entrée au labo. Si le joueur libère une place en
-jetant une pièce, il peut utiliser **WATCH VIDEO** sur la dalle ou toucher
-la pièce déterrée. La dalle affiche **NO AD** tant que la vidéo est indisponible.
+Sans vidéo disponible ou avec un sac plein, la fouille reste possible après
+0,45 s à l’arrêt. La pièce reste au sol. **NO AD** indique l’indisponibilité.
+**WATCH VIDEO** permet de réessayer en touchant la pièce ou la dalle.
+Sac plein, **FULL** ouvre le sac et **FREE SLOT** y annonce **LEGENDARY**.
+Toucher directement la dalle **FREE SLOT + ITEM** ou la pièce à portée
+utilise la même offre. Une seule confirmation ajoute la place et la pièce.
+La pièce rejoint la réserve à l’entrée au labo. Le tirage aléatoire du
+catalogue reste en rareté **Legendary** pour chaque nouvelle offre.
 La pièce déterrée est conservée après fermeture sans récompense ou relance du
 jeu. L’offre se réarme après une sortie de la zone sûre suivie d’un retour.
 
