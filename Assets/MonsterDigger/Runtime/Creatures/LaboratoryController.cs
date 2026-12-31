@@ -333,7 +333,7 @@ namespace MonsterDigger.Creatures
                 table.SetLighting(blend);
                 if (elapsed >= 2.85f)
                 {
-                    if (exploration.CompleteSet)
+                    if (exploration.ShouldPreviewFirstBuild)
                         exploration.LearnMapPoint("tutorial/complete-set");
                     ResumeExploration();
                     exploration.LabGuideStartedAt = Time.time;
@@ -399,7 +399,7 @@ namespace MonsterDigger.Creatures
             {
                 case Mode.Exploration:
                     if (!exploration.GateOpened && !exploration.Suspended && !exploration.IsDigging &&
-                        exploration.CompleteSet && !exploration.KnowsMapPoint("tutorial/complete-set") &&
+                        exploration.ShouldPreviewFirstBuild && !exploration.KnowsMapPoint("tutorial/complete-set") &&
                         pause.CanOpenMenu && CanPreviewLab)
                     {
                         PreviewLab("tutorial");
@@ -462,7 +462,8 @@ namespace MonsterDigger.Creatures
             if (actor == null)
                 return;
             army.Add(arriving, actor);
-            OfferInterstitial("laboratory_revive");
+            if (exploration.GateOpened || !exploration.ProtectFirstJourney)
+                OfferInterstitial("laboratory_revive");
             if (gate != null && exploration.Monsters.Count == 1 && !exploration.GateOpened)
                 gateDelay = 2.45f;
             arriving = null;
@@ -516,6 +517,7 @@ namespace MonsterDigger.Creatures
 
         internal bool CanOpenWorldMap => mode == Mode.Exploration && !exploration.Suspended &&
             revealingGate == null && combat?.PlayerFalling != true;
+        internal System.Collections.Generic.IReadOnlyList<ArmyCombat.Enemy> Opponents => combat?.Enemies;
         internal bool InCombat => combat?.IsEngaged == true;
         internal bool CanOpenMerchant => CanOpenWorldMap && !exploration.IsDigging &&
             !InCombat && !PlayerInAbandonedCemetery;

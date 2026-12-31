@@ -130,8 +130,12 @@ namespace MonsterDigger.Exploration
             craft.interactable = canGuide && count > 0;
             const int total = Creatures.BodyPartInventory.SlotCount;
             hint.text = $"{count}/{total} PARTS";
+            bool first = exploration.Guided && exploration.Monsters.Count == 0;
+            if (first)
+                hint.text = exploration.ReadyForFirstBuild ? "READY TO CRAFT" :
+                    !exploration.HasTorso && count >= 3 ? "FIND A TORSO" : $"{count}/4 PARTS • TORSO REQUIRED";
             if (!canGuide && count > 0) hint.text += "  -  RETURN TO SAFE ZONE";
-            hint.color = count == total ? Gold : Paper;
+            hint.color = (first ? exploration.ReadyForFirstBuild : count == total) ? Gold : Paper;
         }
 
         internal void Open(bool canShowLab)

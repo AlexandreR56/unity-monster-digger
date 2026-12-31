@@ -13,6 +13,8 @@ namespace MonsterDigger.Exploration
     {
         private const string CheckUrl = "https://brototo.fr/";
         private BackgroundPause pause;
+        private GravediggerExploration game;
+        private float blockedAt;
         private FloatingJoystick joystick;
         private Sprite frame, warning, action;
         private TMP_FontAsset font;
@@ -25,9 +27,10 @@ namespace MonsterDigger.Exploration
         private int failures;
         private bool Visible => overlay != null && overlay.activeSelf;
 
-        internal void Configure(BackgroundPause owner, FloatingJoystick input, Sprite panel, Sprite icon,
+        internal void Configure(GravediggerExploration exploration, BackgroundPause owner, FloatingJoystick input, Sprite panel, Sprite icon,
             Sprite button, TMP_FontAsset typeface)
         {
+            game = exploration;
             pause = owner;
             joystick = input;
             frame = panel;
@@ -81,7 +84,11 @@ namespace MonsterDigger.Exploration
             {
                 failures = 0;
                 nextCheck = Time.unscaledTime + 30f;
-                if (Visible) Hide();
+                if (Visible)
+                {
+                    game.Analytics?.Track("connection_restored", ("elapsed_s", (int)(Time.unscaledTime - blockedAt)));
+                    Hide();
+                }
                 return;
             }
             if (!Visible && ++failures < 2)
@@ -96,6 +103,8 @@ namespace MonsterDigger.Exploration
                 message.text = "Still offline. Try again.";
                 return;
             }
+            blockedAt = Time.unscaledTime;
+            game.Analytics?.Track("connection_blocked", ("network", Application.internetReachability));
             pause.SetConnectionPaused(true);
             joystick.CancelInput();
             EventSystem.current?.SetSelectedGameObject(null);

@@ -9,7 +9,7 @@ using Stage = MonsterDigger.Exploration.ExcavationSite.Stage;
 
 namespace MonsterDigger.Exploration
 {
-    public sealed class GravediggerExploration : MonoBehaviour
+    public sealed partial class GravediggerExploration : MonoBehaviour
     {
         [SerializeField] private PlayerMovement player;
         [SerializeField] private GravediggerToolPose tools;
@@ -151,7 +151,7 @@ namespace MonsterDigger.Exploration
             foreach (var site in activeSites)
             {
                 bool matches = site.SiteId.StartsWith(sectorPrefix ?? string.Empty, StringComparison.Ordinal);
-                if (site.IsCombatDrop || site.State < Stage.Unearthed || site.Anatomy == null ||
+                if (site == rareSite || site.IsCombatDrop || site.State < Stage.Unearthed || site.Anatomy == null ||
                     (excludePrefix && (site.SiteId.StartsWith("sector3/dig-", StringComparison.Ordinal) ||
                         site.SiteId.StartsWith("sector4/dig-", StringComparison.Ordinal) ||
                         site.SiteId.StartsWith("sector5/dig-", StringComparison.Ordinal) ||
@@ -270,7 +270,7 @@ namespace MonsterDigger.Exploration
         private const long InterstitialBreakTicks = 30 * TimeSpan.TicksPerMinute;
         private long interstitialCooldownUtc, lastInterstitialActivityUtc, savedInterstitialActivityUtc;
         private float nextInterstitialActivitySample;
-        internal bool CanShowInterstitial => InterstitialElapsedTicks(DateTime.UtcNow.Ticks) > TimeSpan.TicksPerMinute;
+        internal bool CanShowInterstitial => !ProtectedStart && InterstitialElapsedTicks(DateTime.UtcNow.Ticks) > TimeSpan.TicksPerMinute;
 
         internal void OfferActionInterstitial(string location)
         {
@@ -440,6 +440,7 @@ namespace MonsterDigger.Exploration
             site.gameObject.SetActive(true);
             site.name = id;
             site.ConfigureEncounterFind(id, part, isDrop, gate);
+            if (id == RareFindId) site.GroundUnclaimedReward = true;
             site.Prepare(effects.View);
             site.PaintHole(holePalette);
             activeSites.Add(site);
@@ -597,6 +598,8 @@ namespace MonsterDigger.Exploration
             public int rewardedBagSlots;
             public StoredFind[] finds;
             public int starterProgress;
+            public long rareDay;
+            public string rareDefinition;
             public bool legendaryDigClaimed;
             public string[] draft;
             public RevivedMonster[] monsters, fallen;
@@ -682,7 +685,7 @@ namespace MonsterDigger.Exploration
         private float pickupUntil;
         internal ExcavationSite PresentedPart => revealedReward != null && revealedReward.ShowingAnatomy
             ? revealedReward : Time.time < pickupUntil ? lastCombatPickup : null;
-        internal bool GuideFirstDelivery => !suspended && monsters.Count == 0 && (BagFull || CompleteSet);
+        internal bool GuideFirstDelivery => !suspended && monsters.Count == 0 && (BagFull || ShouldPreviewFirstBuild);
         internal int DistinctPartCount => CountSlots(AvailableSlots());
         internal bool CompleteSet => AvailableSlots() == 63;
         private int AvailableSlots()
@@ -958,8 +961,14 @@ namespace MonsterDigger.Exploration
                 return false;
             if (!inventory.Unlimited)
             {
+                bool promise = journey == FirstJourney.RareDig && rarePart == null &&
+                    !gateOpened && monsters.Count == 0 && fallen.Count == 0;
+                if (promise) PrepareExpedition();
                 if (!WriteSnapshot(new string[BodyPartInventory.SlotCount], monster))
+                {
+                    if (promise) { rareDay = 0; rarePart = null; }
                     return false;
+                }
                 monsters.Add(monster);
             }
             int count = 0;
@@ -1023,6 +1032,7 @@ namespace MonsterDigger.Exploration
                 site.Prepare(effects.View);
                 site.PaintHole(holePalette);
             }
+            SelectJourney();
             Restore();
             RecordInterstitialActivity(DateTime.UtcNow.Ticks);
             Analytics = new GameplayAnalytics(this, GetComponent<EconomyState>());
@@ -1079,6 +1089,11 @@ namespace MonsterDigger.Exploration
                 TickDiscards(dt);
             if (dt <= 0f || suspended)
                 return;
+            if (rareSite == null && rarePart != null && Time.unscaledTime >= nextRareCheck)
+            {
+                nextRareCheck = Time.unscaledTime + 1f;
+                CheckExpedition(EconomyState.TodayUtc);
+            }
             if (revealedReward != null && (revealedReward.ReadyToCollect || !revealedReward.Accessible ||
                 (player.IsMoveRequested && revealedReward.HasAnatomyPresentation)))
                 FinishPresentation(revealedReward);
@@ -1102,7 +1117,8 @@ namespace MonsterDigger.Exploration
                 if (!tools.Swinging && (pulseTimer -= dt) <= 0)
                     StartWave();
             }
-            if (!BagFull || digging == legendaryDig || requestedDig == legendaryDig)
+            if (!BagFull || (legendaryDig != null && (digging == legendaryDig || requestedDig == legendaryDig)) ||
+                (rareSite != null && (digging == rareSite || nearby == rareSite)))
                 AdvanceDig(dt);
             else
                 CancelDig();
@@ -1125,7 +1141,7 @@ namespace MonsterDigger.Exploration
                 return;
             searchVisible = show;
             foreach (var site in activeSites)
-                site.SetSearchVisible(show);
+                site.SetSearchVisible(show || (site == rareSite && !suspended && digging == null));
             if (show)
                 pulseTimer = .28f;
             else
@@ -1338,11 +1354,12 @@ namespace MonsterDigger.Exploration
                 if (RecordStarterDig(completed))
                     completed.RestoreAnatomy(WithQuality(completed.Anatomy, PartRarity.Rare));
                 bool selectedRewardedVideo = completed == legendaryDig && watchAfterLegendaryDig;
+                if (completed == rareSite && !CompleteExpedition()) return;
                 PresentReward(completed);
-                Commit();
+                if (completed != rareSite) Commit();
                 Analytics?.Track("dig_complete");
                 // A video selected before digging takes priority when the part is revealed.
-                if (!selectedRewardedVideo)
+                if (!selectedRewardedVideo && completed != rareSite)
                     OfferActionInterstitial("dig_complete");
             }
         }
@@ -1386,7 +1403,7 @@ namespace MonsterDigger.Exploration
 
         private void PresentReward(ExcavationSite site)
         {
-            if (site == legendaryDig && BagFull)
+            if ((site == legendaryDig || site == rareSite) && BagFull)
             {
                 watchAfterLegendaryDig = false;
                 site.SetStage(Stage.Unearthed, null, 0, false);
@@ -1498,6 +1515,7 @@ namespace MonsterDigger.Exploration
                 ShowFullPickup(site);
                 return;
             }
+            bool expeditionPickup = site == rareSite && site.State == Stage.Unearthed;
             if (site.State == Stage.Dropped) discarded.Remove(site);
             if (site.IsCombatDrop)
             {
@@ -1508,6 +1526,7 @@ namespace MonsterDigger.Exploration
             if (revealedReward == site)
                 revealedReward = null;
             Commit();
+            if (expeditionPickup) Analytics?.Track("expedition_collected", ("slot", site.Anatomy.Slot));
             if (site.Anatomy != null)
                 Analytics?.Track("part_collected", ("slot", site.Anatomy.Slot), ("rarity", site.Anatomy.Rarity),
                     ("combat", site.IsCombatDrop ? 1 : 0));
@@ -1550,6 +1569,8 @@ namespace MonsterDigger.Exploration
                 return;
             ActiveSeconds = timeCheckpoint = Mathf.Clamp(load.Data.activeSeconds, 0f, 10800f);
             sequence = load.Data.sequence;
+            rareDay = load.Data.rareDay;
+            rarePart = string.IsNullOrEmpty(load.Data.rareDefinition) ? null : Definition(load.Data.rareDefinition);
             rewardedBagSlots = load.Data.rewardedBagSlots;
             starterProgress = Mathf.Clamp(load.Data.starterProgress, 0, StarterGuarantee);
             legendaryDigClaimed = load.Data.legendaryDigClaimed;
@@ -1585,14 +1606,14 @@ namespace MonsterDigger.Exploration
                 }
                 if (!byId.TryGetValue(find.id, out ExcavationSite site))
                 {
-                    if (!find.combatDrop)
+                    if (!find.combatDrop && find.id != RareFindId)
                         continue;
                     if (definition == null)
                     {
                         canWrite = false;
                         continue;
                     }
-                    site = CreateEncounterFind(find.id, definition, find.dropPosition, true, null);
+                    site = CreateEncounterFind(find.id, definition, find.dropPosition, find.combatDrop, null);
                 }
                 else if (definition != null)
                     site.RestoreAnatomy(definition);
@@ -1601,6 +1622,11 @@ namespace MonsterDigger.Exploration
                     canWrite = false;
                     Debug.LogWarning($"[Monster Digger] Missing anatomy definition {find.definition}. Save kept.", this);
                 }
+                if (find.id == RareFindId) rareSite = site;
+                if (find.id.StartsWith("encounter/", StringComparison.Ordinal) &&
+                    find.id != "encounter/skeleton-king" && find.id != "encounter/murka-frankenstein" &&
+                    find.id != Necropolis.Victory && find.id != WolfForest.Victory && find.id != InfernalLands.Victory)
+                    wonBattle = true;
                 Stage stage = (Stage)find.stage;
                 // Older saves have no counter. Reconstruct progress without changing past rewards.
                 if (load.Data.starterProgress == 0)
@@ -1768,11 +1794,12 @@ namespace MonsterDigger.Exploration
             LabGuideStartedAt = null;
             for (int i = activeSites.Count - 1; i >= 0; i--)
             {
-                if (!activeSites[i].IsCombatDrop)
+                if (!activeSites[i].IsCombatDrop && activeSites[i] != rareSite)
                     continue;
                 Destroy(activeSites[i].gameObject);
                 activeSites.RemoveAt(i);
             }
+            rareSite = null; rarePart = null; rareDay = 0; wonBattle = false;
             ProgressReset?.Invoke();
             pulseTargets.Clear();
             waveActive = false;
@@ -1816,7 +1843,7 @@ namespace MonsterDigger.Exploration
                         discardPosition = site.DiscardPosition,
                         secondsLeft = site.State == Stage.Dropped ? site.SecondsLeft : 0f,
                         leftPickupRange = site.LeftPickupRange,
-                        dropPosition = site.IsCombatDrop ? site.Surface : default,
+                        dropPosition = site.IsCombatDrop || site == rareSite ? site.Surface : default,
                         definition = site.State == Stage.Stored ? inventory.DefinitionAtSite(site.SiteId)?.DefinitionId :
                             site.Anatomy?.DefinitionId });
             try
@@ -1834,6 +1861,7 @@ namespace MonsterDigger.Exploration
                 {
                     schemaVersion = Schema, sequence = sequence + 1, finds = finds.ToArray(),
                     rewardedBagSlots = rewardedBagSlots,
+                    rareDay = rareDay, rareDefinition = rarePart?.DefinitionId,
                     starterProgress = starterProgress,
                     legendaryDigClaimed = legendaryDigClaimed,
                     deliveredOrder = DeliveredOrder,

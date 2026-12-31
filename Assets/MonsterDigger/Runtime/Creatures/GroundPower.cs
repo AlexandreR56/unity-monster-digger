@@ -11,6 +11,7 @@ namespace MonsterDigger.Creatures
         private readonly TextMeshPro label;
         private int last = -1;
         private readonly int target;
+        internal int Target => target;
         private readonly bool recommendation;
 
         internal GroundPower(ArmySector sector, Transform parent, Vector3 position, int target, Purpose purpose)

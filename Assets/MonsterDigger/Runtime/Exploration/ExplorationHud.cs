@@ -213,7 +213,7 @@ namespace MonsterDigger.Exploration
             // The laboratory disables this HUD. Keep the network check on the persistent gameplay root.
             if (Application.isMobilePlatform)
             {
-                pause.gameObject.AddComponent<ConnectionPopup>().Configure(pause, joystick,
+                pause.gameObject.AddComponent<ConnectionPopup>().Configure(exploration, pause, joystick,
                     pages[0].GetComponent<Image>().sprite, nearbyDanger.sprite, rewardedRecovery.image.sprite, gold.font);
             }
         }
@@ -391,11 +391,149 @@ namespace MonsterDigger.Exploration
             UpdateGroundGuide();
         }
 
+        private RectTransform objective;
+        private TextMeshProUGUI objectiveLabel;
+        private Image objectiveIcon;
+        private float nextObjective, previewSeconds;
+        private Vector3? objectiveTarget;
+        private bool previewing;
+
+        private string NextObjective(out Vector3? target, out Sprite icon)
+        {
+            icon = null;
+            target = null;
+            var lab = sector.Laboratory;
+            bool home = sector.IsSafe(exploration.PlayerPosition);
+            bool empty = exploration.Monsters.Count == 0;
+            if (worldMap.Rescue && !home) return null; // Existing map hand leads the rescue.
+            if (empty && !home && exploration.GateOpened) return "Return to Luma to rebuild";
+            if (exploration.BagFull)
+            {
+                if (home) target = exploration.LaboratoryEntrance;
+                return home ? "Bag full • Visit the lab" : "Bag full • Return to Luma";
+            }
+            if (empty && home)
+            {
+                if (exploration.ReadyForFirstBuild)
+                {
+                    target = exploration.LaboratoryEntrance;
+                    return "Build a creature at the lab";
+                }
+                target = exploration.NearestStarterFind();
+                if (!target.HasValue) return null;
+                if (!exploration.HasTorso && exploration.DistinctPartCount >= 3) return "Keep digging for a torso";
+                return exploration.DistinctPartCount == 0 ? "Stand still on a dig site" :
+                    $"Collect different parts   {exploration.DistinctPartCount} / 4";
+            }
+            var part = exploration.PromisedPart;
+            var site = exploration.ExpeditionSite;
+            if (part != null && (site == null || site.State <= ExcavationSite.Stage.Unearthed))
+            {
+                string limb = part.Slot switch
+                {
+                    AnatomicalSlot.Head => "head", AnatomicalSlot.Torso => "torso",
+                    AnatomicalSlot.LeftArm => "left arm", AnatomicalSlot.RightArm => "right arm",
+                    AnatomicalSlot.LeftLeg => "left leg", _ => "right leg"
+                };
+                if (site != null || exploration.ExpeditionDue)
+                {
+                    icon = part.Icon;
+                    if (!home) return $"Rare {limb} ready in Luma";
+                    if (site == null) return null;
+                    target = site.Surface;
+                    return site.State == ExcavationSite.Stage.Unearthed ?
+                        $"Pick up your rare {limb}" : $"Dig up your rare {limb}";
+                }
+                if (!exploration.KnowsMapPoint("tutorial/rare-preview"))
+                {
+                    icon = part.Icon;
+                    previewing = true;
+                    if (previewSeconds == 0) exploration.Analytics?.Track("expedition_preview", ("slot", part.Slot));
+                    return $"Tomorrow in Luma • Rare {limb}";
+                }
+            }
+            if (empty || !exploration.GateOpened || lab.Opponents == null) return null;
+            if (!exploration.FirstBattleWon && !lab.PlayerInSwamp)
+            {
+                foreach (var foe in lab.Opponents)
+                    if (!foe.Defeated && foe.Setup.id == "first-skeleton")
+                    {
+                        target = home ? sector.GatePosition : foe.Position;
+                        return home ? "Head to Ossia" : "Defeat the first skeleton";
+                    }
+            }
+            foreach (var boss in lab.Opponents)
+            {
+                if (boss.Defeated || boss.Recommendation == null || boss.World != lab.CurrentWorld ||
+                    (boss.Recommendation.Root.position - exploration.PlayerPosition).sqrMagnitude > 25f) continue;
+                int goal = boss.Recommendation.Target;
+                if (displayedPower >= 0 && displayedPower < goal)
+                    return $"Power {displayedPower} / {goal} • Dig for stronger parts";
+            }
+            return null;
+        }
+
+        private void UpdateObjective(bool visible)
+        {
+            if (!visible || !exploration.Guided || exploration.TestingGates)
+            {
+                if (objective != null) objective.gameObject.SetActive(false);
+                objectiveTarget = null;
+                previewing = false;
+                nextObjective = 0;
+                return;
+            }
+            if (previewing)
+            {
+                previewSeconds += Time.deltaTime;
+                if (previewSeconds >= 6f) exploration.LearnMapPoint("tutorial/rare-preview");
+            }
+            if (Time.time < nextObjective) return;
+            nextObjective = Time.time + .2f;
+            previewing = false;
+            string message = NextObjective(out objectiveTarget, out var icon);
+            if (message == null)
+            {
+                if (objective != null) objective.gameObject.SetActive(false);
+                return;
+            }
+            if (objective == null)
+            {
+                objective = WorldMapUi.Box(shortcuts[4].transform.parent.parent,"Expedition",new Vector2(586,84));
+                objective.anchorMin = objective.anchorMax = new Vector2(.5f,1);
+                objective.anchoredPosition = new Vector2(0,-428);
+                var plate = WorldMapUi.Picture(objective,"Frame",inventoryCell,objective.sizeDelta);
+                plate.type = Image.Type.Sliced;
+                plate.preserveAspect = false;
+                plate.color = new Color32(54,34,64,235);
+                objectiveLabel = WorldMapUi.Label(objective,gold.font,"Objective",38,new Vector2(548,72),default);
+                objectiveLabel.enableAutoSizing = true;
+                objectiveLabel.fontSizeMin = 23;
+                objectiveLabel.fontSizeMax = 38;
+                objectiveLabel.outlineWidth = .3f;
+                objectiveIcon = WorldMapUi.Picture(objective,"Part",null,Vector2.one*65,Vector2.left*246);
+            }
+            objective.gameObject.SetActive(true);
+            objectiveIcon.gameObject.SetActive(icon != null);
+            objectiveIcon.sprite = icon;
+            objectiveIcon.color = previewing ? Color.black : Color.white;
+            objectiveLabel.rectTransform.anchoredPosition = icon != null ? Vector2.right*35 : Vector2.zero;
+            objectiveLabel.rectTransform.sizeDelta = new Vector2(icon != null ? 475 : 548,72);
+            objectiveLabel.color = icon == null ? WorldMapUi.Gold : new Color32(126,211,255,255);
+            objectiveLabel.text = message;
+        }
+
         private void UpdateGroundGuide()
         {
+            var lab = sector?.Laboratory;
+            bool visible = lab != null && worldMap != null && lab.CanOpenWorldMap && !lab.InCombat &&
+                !modal.activeSelf && mapView?.IsShowing != true && pause.CanOpenMenu &&
+                exploration.Analytics?.InAd != true && !exploration.IsDigging &&
+                exploration.PresentedPart == null && lab.BossName == null && lab.BossHealth < 0 && Time.timeScale > 0;
+            UpdateObjective(visible);
             float? labGuide = exploration.LabGuideStartedAt;
-            bool guide = (labGuide.HasValue || exploration.GuideFirstDelivery || exploration.GateGuide.HasValue) &&
-                !exploration.Suspended && !modal.activeSelf && mapView?.IsShowing != true && pause.CanOpenMenu;
+            bool guide = visible && (exploration.Guided ? objectiveTarget.HasValue :
+                labGuide.HasValue || exploration.GuideFirstDelivery || exploration.GateGuide.HasValue);
             if (!guide)
             {
                 if (groundArrow != null) groundArrow.enabled = false;
@@ -413,8 +551,8 @@ namespace MonsterDigger.Exploration
             }
 
             Vector3 feet = exploration.PlayerPosition;
-            Vector3 target = labGuide.HasValue ? exploration.LaboratoryEntrance :
-                exploration.GateGuide ?? exploration.LaboratoryEntrance;
+            Vector3 target = objectiveTarget ?? (labGuide.HasValue ? exploration.LaboratoryEntrance :
+                exploration.GateGuide ?? exploration.LaboratoryEntrance);
             Vector3 delta = target - feet;
             delta.y = 0;
             float distance = delta.magnitude;
@@ -691,6 +829,7 @@ namespace MonsterDigger.Exploration
 
         private void OnDisable()
         {
+            if (objective != null) objective.gameObject.SetActive(false);
             mapView?.HideImmediately();
             HideMenu();
             bagHighlight = 0f;

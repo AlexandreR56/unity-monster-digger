@@ -1,6 +1,6 @@
 # État courant
 
-- [TODO rétention D1](../docs/TODO_RETENTION_D1.md). Propositions en attente de validation. Mesurer les cohortes et le premier parcours, protéger la première création, comparer une fouille à J+1 au calendrier existant. Aucun changement de monétisation activé.
+- [Rétention D1](../docs/TODO_RETENTION_D1.md), lots 0 à 3 validés le 31 décembre. First Journey = RareDig, témoins à 0 % par défaut. Interstitiels après 300 s actives et une victoire ordinaire, guidage à quatre pièces dont un torse, fouille Rare gratuite à Luma à partir du lendemain UTC du premier assemblage. Calendrier désactivé. [Fonctionnement](../docs/TECHNICAL_DESIGN.md#première-expédition). Play Mode isolé avec dates et inventaire simulés, fouille sac plein, relecture, deux pertes totales et retrait de secours à J+4 contrôlés. Restent les tests Android réels et l’analyse des cohortes AppLovin et ByteBrew.
 
 - [Difficulté de campagne](../docs/ARMY_V1.md#difficulté-de-campagne). Ossia à Ignis, 40 rencontres principales et 32 escortes, boss de 180 à 1 050 PV, puissance conseillée de 36 à 160. Fin des plafonds de dégâts et des durées minimales de combat. Ondes offensives, malus dans l’eau à Murka, brûlure d’Azrak. Les nouvelles pièces de terrain gagnent des statistiques selon leur monde dès Murka, avec identifiants persistants. Anciennes pièces conservées. En Play Mode isolé, contrôle des rencontres et relecture des cinq récompenses de boss. Trois squelettes communs battent Ossor mais perdent dans les quatre arènes suivantes. Campagne continue et téléphone à valider.
 

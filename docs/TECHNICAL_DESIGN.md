@@ -149,6 +149,20 @@ La confirmation ajoute une place et déclenche `bag_slot_claimed` avec
 `capacity` et `rewarded_slots`. La fermeture actualise la grille. Le sac garde
 la pause pendant la vidéo et jusqu’à sa fermeture par le joueur.
 
+Le réglage First Journey de GravediggerExploration sélectionne le parcours.
+RareDig est le réglage initial avec 0 % de témoins. Control conserve le parcours
+de référence, Protected ajoute le délai initial, Guided ajoute le guidage et
+RareDig inclut aussi la fouille à J+1. L’affectation est conservée dans
+`MonsterDigger.FirstJourney.v1` dans PlayerPrefs, y compris si la progression
+est effacée. Régler la proportion de témoins avant la première ouverture pour
+les essais comparatifs. Le calendrier de pièces reste désactivé.
+
+Hors témoin, aucun interstitiel avant 300 secondes actives cumulées et une
+première victoire ordinaire. Le reçu de combat est sauvegardé avant que la
+victoire soit comptée. Les vidéos volontaires restent accessibles. Le premier
+CRAFT avant l’ouverture du portail et la fouille gratuite à J+1 sont exemptés.
+Les délais ci-dessous restent applicables en plus de ces conditions.
+
 Le début de l’escorte après CRAFT au laboratoire et chaque traversée à pied
 d’un pont, dans les deux sens, peuvent déclencher un interstitiel. Le pont
 du cimetière et les quatre ponts de boss utilisent les mêmes règles. Il faut
@@ -170,6 +184,29 @@ Les délais propres à EverMaker restent prioritaires.
 Le site développeur attendu dans Google Play Console est https://evmkapps.com.
 ByteBrew conserve sa configuration locale indépendante.
 
+## Première expédition
+
+Le parcours Guided affiche un objectif à la fois et réutilise la flèche au sol.
+Le retour au laboratoire est proposé dès quatre emplacements distincts dont
+le torse. Le calcul inclut le sac, la réserve et le brouillon. La première
+défaite totale conserve le secours de la carte. La proximité d’une arène
+permet de comparer la puissance vivante à la recommandation de GroundPower.
+
+Le parcours RareDig ajoute `rareDay` et `rareDefinition` au snapshot de la
+première création avant le portail. Les sauvegardes déjà avancées ne reçoivent
+pas d’offre rétroactive. La définition est sélectionnée dans la famille
+Skeleton, en qualité Rare, selon les emplacements encore disponibles après
+le montage. Si le torse manque, il est prioritaire. La date UTC est celle
+du jour suivant la création, sans date de fin.
+
+Dans Luma, le NavMesh doit être prêt. La recherche d’un emplacement voisin
+d’une fouille consommée préserve les fouilles d’origine. Le site temporaire
+ne contribue pas aux objectifs anatomiques de la carte. Si aucun emplacement
+ne convient, la pièce apparaît au point de retour près du labo. Le même
+identifiant `luma/first-expedition` persiste dans les deux cas, de la découverte
+jusqu’à la consommation, y compris si le sac est plein. Une erreur d’écriture
+avant la présentation rétablit la fouille. Le cycle vidéo Legendary reste séparé.
+
 ## Suivi ByteBrew
 
 Dans Main, GravediggerExploration crée GameplayAnalytics après restauration.
@@ -179,6 +216,16 @@ laboratoire. Les libérations et les récupérations ont leurs propres événeme
 Le compteur de créations et le dernier contexte sont conservés dans PlayerPrefs
 et effacés avec la progression. Le point de reprise est enregistré au lancement,
 à la création, à la pause, à la reprise et toutes les 30 secondes.
+
+Chaque événement reçoit la variante, la version, la cohorte et `launch_s`,
+temps au premier plan pendant ce lancement, hors pause et publicité. Le champ
+`active_s` reste cumulatif. `play_day` identifie une première action par jour UTC
+(mouvement, fouille ou assemblage). `day_index` est relatif au premier lancement
+observé. Filtrer `cohort=new` pour séparer les anciens points de reprise.
+Un changement de jour pendant une session continue peut produire une action
+à J+1. Vérifier également l’ouverture ou la reprise pour mesurer un retour. Les événements game_start et app_resume portent aussi day_index.
+Les événements `connection_blocked` et `connection_restored` encadrent la
+fenêtre réseau. `first_victory` marque la première victoire hors boss.
 
 FullscreenAds distingue l’impression, la confirmation et la fermeture.
 Seul le callback de revenu MAX alimente TrackAdEvent, une fois par demande

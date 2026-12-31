@@ -1,9 +1,56 @@
 # Creatures Digger · Plan de travail pour le retour à J+1
 
-**Proposition à valider avant développement.** Chaque case est une tâche pour Codex.
-Aucun changement des publicités, du calendrier ou des récompenses n’est activé par ce document.
+**Lots 0 à 3 validés le 31 décembre 2026.** La mesure locale et le parcours
+de jeu sont intégrés dans Unity. Les cases ouvertes recensent notamment les
+vérifications qui exigent un appareil ou des données réelles. Le calendrier du
+lot 4 reste désactivé et le lot 5 reste en attente.
 
-## Décision proposée
+## État de la livraison
+
+- Dans Main, GravediggerExploration expose First Journey et Control Percent.
+  RareDig, réglage par défaut, inclut les lots 1 à 3. Par défaut toutes les
+  nouvelles installations reçoivent ce parcours. Pour isoler le lot 1 lors
+  d’une expérimentation, sélectionner Protected et régler le pourcentage de
+  témoins avant la première ouverture. Les installations déjà affectées gardent
+  leur groupe. Une comparaison avant/après de la version complète ne permet pas
+  d’attribuer une évolution à une seule fonctionnalité.
+- Le retour à J+1 est ancré au premier assemblage pour la récompense et au
+  premier lancement observé pour la mesure. L’heure de référence est minuit UTC.
+  Un joueur qui crée son monstre à J+2 débloque la fouille à J+3.
+- En Play Mode isolé, le premier assemblage de quatre pièces a créé une promesse
+  de torse Rare. La fouille s’est révélée à Luma le jour simulé suivant. Avec
+  une seule place déjà occupée, la pièce déterrée est restée au sol avec FULL.
+  Après relecture, une extension du sac a permis le ramassage automatique puis
+  une nouvelle relecture a confirmé la présence dans le sac.
+- Deux pertes totales consécutives ont rendu les quatre sources de départ
+  réutilisables. Le second assemblage a utilisé le même sol sans publicité
+  ni achat. Après un recul d’horloge puis un retour simulé à J+4 sans terrain
+  consommé, le retrait de secours près du labo a résisté à une nouvelle
+  demande puis au rechargement. Le contrôle a aussi vérifié l’absence
+  de protection et d’aide supplémentaire dans le groupe témoin.
+- Les contrôles de délai ont exercé 299, 300 et 301 secondes, l’absence de
+  victoire, une victoire simulée et une pause de 31 minutes. Pas de publicité
+  réseau réelle dans ces contrôles.
+- Rendus portrait de contrôle en 540 × 960 dans `Temp-dev/Retention-D1`.
+  La reprise simulée à J+1 a produit app_resume puis un seul play_day pour
+  deux actions successives. Ces observations concernent le journal Unity.
+- Données de production encore requises pour le lot 0. Le tableau de mesure
+  ci-dessous reste volontairement vide en attendant les exports. Aucun accès
+  au compte AppLovin ni au compte ByteBrew n’était disponible dans la session.
+
+| Jour UTC | Version et groupe | Installations éligibles | Retours J+1 | D1 | Action à J+1 | Premier CRAFT | Première victoire | Pertes avant sortie |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| À renseigner | Android | — | — | — | — | — | — | — |
+
+Dans ByteBrew, isoler la version et la variante avec `cohort=new`. Comparer les
+joueurs uniques du premier lancement à ceux revenus le jour suivant. Pour la
+mesure jouable, rechercher `play_day` avec `day_index=1`. Une session qui traverse
+minuit produit potentiellement une action sans réouverture. Segmenter ensuite
+`expedition_preview`, `expedition_ready`, `expedition_dug` et
+`expedition_collected`. La récupération de secours près du labo saute l’étape
+de fouille et porte `source=lab` sur l’événement de disponibilité.
+
+## Hypothèses de départ
 
 Je recommande de commencer par la mesure et la protection du premier compagnon,
 puis de tester une découverte qui attend le joueur le lendemain. Pouvoir jouer
@@ -21,6 +68,10 @@ d’attribuer les départs aux publicités ou à la difficulté.
 ## Lot 0 · Établir la mesure et chercher les blocages
 
 **Priorité immédiate.** Faire cette passe avant de comparer deux versions.
+
+- [x] Instrumenter le premier jour joué, le groupe, la version, le temps du
+  lancement, la première victoire et les blocages réseau. Voir le
+  [détail technique](TECHNICAL_DESIGN.md#suivi-bytebrew).
 
 - [ ] Exporter les cohortes Android de Creatures Digger et isoler la version
   publiée, le pays et la source d’acquisition quand ils sont disponibles.
@@ -76,15 +127,15 @@ le joueur attend de voir ce qu’il vient de fabriquer.
   le premier franchissement et le premier combat. Supprimer toute demande
   d’interstitiel avant la première victoire ordinaire et les cinq premières
   minutes actives cumulées. Les deux conditions doivent être satisfaites.
-- [ ] Centraliser cette décision dans la chaîne de LaboratoryController et
+- [x] Centraliser cette décision dans la chaîne de LaboratoryController et
   GravediggerExploration. Aujourd’hui ReceiveArrival propose une publicité
   avant le délai de 2,45 s du premier portail. Les ponts et CRAFT sont
   éligibles après 60 s et les fouilles et fins de combat de boss après 180 s.
-- [ ] Conserver le délai après une pause de plus de 30 minutes. Ne jamais
+- [x] Conserver le délai après une pause de plus de 30 minutes. Ne jamais
   mettre en attente une annonce refusée pour la rejouer au déverrouillage.
   Garder les vidéos volontaires disponibles. Ne pas déclencher deux formats
   sur la même interaction.
-- [ ] Déduire la première victoire des reçus existants et la mémoriser si
+- [x] Déduire la première victoire des reçus existants et la mémoriser si
   nécessaire. Vérifier les anciennes sauvegardes, les nouvelles installations,
   une fermeture après CRAFT, une vidéo annulée et un SDK indisponible.
 - [ ] Contrôler les limites à 299, 300 et 301 secondes, avant et après victoire.
@@ -99,20 +150,20 @@ aussi les impressions par joueur et la part de vidéos volontaires.
 **Hypothèse** — un joueur qui sait quoi faire après une fouille ou une défaite
 a davantage de chances de terminer sa première boucle.
 
-- [ ] Réutiliser WorldMapProgress, les aides de retour à Luma et les cartes du
+- [x] Réutiliser WorldMapProgress, les aides de retour à Luma et les cartes du
   laboratoire. Un seul objectif visible. Priorité au secours, puis au sac plein,
   au torse manquant, au premier assemblage et à la première victoire.
-- [ ] Adapter le texte aux règles réelles. Un torse et quatre pièces au total
+- [x] Adapter le texte aux règles réelles. Un torse et quatre pièces au total
   suffisent à la réanimation. Vérifier le brouillon, les pièces libres et celles
   transportées. Ne pas présenter six pièces comme une obligation.
-- [ ] Après le premier CRAFT, indiquer le chemin vers l’adversaire d’entrée
+- [x] Après le premier CRAFT, indiquer le chemin vers l’adversaire d’entrée
   d’Ossia. Avant le boss, montrer la puissance actuelle et un moyen gratuit
   d’améliorer l’équipe. Utiliser uniquement des objectifs encore accessibles.
 - [ ] Après une perte totale, vérifier que les fouilles renouvelées permettent
   de remonter une équipe. Tester une deuxième perte, sans pièce d’or, sans
   vidéo et sac plein. En cas de blocage réel, proposer un secours ciblé avant
   de créer une nouvelle source permanente de pièces.
-- [ ] Recalculer l’aide après relance depuis la progression sauvegardée. Masquer
+- [x] Recalculer l’aide après relance depuis la progression sauvegardée. Masquer
   pendant les combats, le labo, les annonces et les transitions de caméra.
   Aucun nouvel obstacle ou bâtiment à Luma.
 
@@ -125,18 +176,18 @@ première découverte, traiter ce lot avant l’expérience publicitaire.
 **Hypothèse** — une récompense utile et prévisible donne une raison de revenir
 même au joueur qui n’a pas encore battu Ossor.
 
-- [ ] Au premier assemblage, choisir un emplacement anatomique utile pour le
+- [x] Au premier assemblage, choisir un emplacement anatomique utile pour le
   prochain corps. Montrer une silhouette et le texte « Demain, le labo aura
   localisé un bras rare ». Adapter le membre et la langue. Aucune fenêtre
   bloquante et aucune annonce nécessaire.
-- [ ] À partir du jour UTC suivant, proposer une courte fouille sur un site
+- [x] À partir du jour UTC suivant, proposer une courte fouille sur un site
   accessible de Luma. Réutiliser le détecteur et la présentation des pièces.
   Préserver la zone légendaire vidéo et les fouilles du tutoriel. Si aucun
   site libre ne convient, proposer le retrait au laboratoire.
-- [ ] Pour le premier essai, offrir une seule pièce Rare, sans bonus de monde
+- [x] Pour le premier essai, offrir une seule pièce Rare, sans bonus de monde
   avancé. Ne jamais promettre une pièce qui sera retirée si le joueur saute
   une journée. Tester le retour à J+1 et à J+4.
-- [ ] Sauvegarder la définition choisie, le jour d’éligibilité et un reçu
+- [x] Sauvegarder la définition choisie, le jour d’éligibilité et un reçu
   unique avec le snapshot des trouvailles. Réutiliser les principes de
   CreateCombatDrop. Un sac plein laisse la pièce au sol avec FULL. Sauvegarder
   avant l’animation et reprendre le même objet après fermeture.
@@ -182,7 +233,7 @@ assemblage et D3. Cette aide intervient après le retour et vise surtout à
 
 ## Protocole de décision
 
-- [ ] Valider les lots et leurs paramètres avant de coder. Conserver un témoin,
+- [ ] Avant diffusion, fixer les paramètres de l’expérience. Conserver un témoin,
   une variante à la fois et une affectation stable par installation. À faible
   volume, commencer par observer quelques premières parties consenties et
   corriger les blocages reproductibles.

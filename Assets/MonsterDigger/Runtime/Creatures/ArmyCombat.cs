@@ -1054,6 +1054,7 @@ namespace MonsterDigger.Creatures
                 return;
             }
             enemy.Defeated = true;
+            if (!enemy.Setup.boss) exploration.RecordBattleWin();
             EndFight(enemy, "win");
             enemy.FallTime = .48f;
             enemy.Gauge.Hide();

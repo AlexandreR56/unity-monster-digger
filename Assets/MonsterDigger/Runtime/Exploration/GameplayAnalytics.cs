@@ -16,14 +16,17 @@ namespace MonsterDigger.Exploration
         {
             public int launch, created, zone, army, gold, seconds;
             public string action, screen, state, placement;
-            public int duringAd;
+            public int duringAd, sessionSeconds;
+            public long baselineDay, playedDay;
+            public string variant, version, cohort;
         }
 
         private readonly GravediggerExploration game;
         private readonly EconomyState wallet;
         private readonly Checkpoint current = new();
         private int balance;
-        private float nextSave;
+        private float nextSave, sessionTime;
+        internal bool InAd => adActive;
         private double lastAdClose = -1;
         private bool paused, adActive, moved;
         private string lastPlacement = "none";
@@ -42,12 +45,17 @@ namespace MonsterDigger.Exploration
                 if (PlayerPrefs.HasKey(Key)) previous = JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(Key));
             }
             catch (Exception) { Debug.LogWarning("[MD Analytics] Could not read checkpoint."); }
+            current.baselineDay = previous?.baselineDay > 0 ? previous.baselineDay : EconomyState.TodayUtc;
+            current.cohort = previous?.cohort ?? (previous == null && !game.GateOpened ? "new" : "existing");
+            current.playedDay = previous?.playedDay ?? 0;
+            current.variant = game.JourneyName;
+            current.version = Application.version;
             current.launch = (previous?.launch ?? 0) + 1;
             current.created = previous?.created ?? 0;
             current.screen = "world";
             current.state = "playing";
             current.placement = "none";
-            Track("game_start");
+            Track("game_start", ("day_index", EconomyState.TodayUtc - current.baselineDay));
             if (previous != null)
                 Send("previous_checkpoint", previous, ("last_action", previous.action), ("state", previous.state),
                     ("placement", previous.placement), ("created", previous.created), ("during_ad", previous.duringAd));
@@ -64,12 +72,17 @@ namespace MonsterDigger.Exploration
 
         internal void Tick(bool moving)
         {
+            if (paused) return;
+            if (Application.isFocused && !adActive && Time.timeScale > 0)
+            {
+                sessionTime += Mathf.Min(Time.unscaledDeltaTime, .25f);
+                if (moving) RecordPlayDay();
+            }
             if (!moved && moving)
             {
                 moved = true;
                 Track("movement_started");
             }
-            if (paused) return;
             if (waitingAfterAd && Application.isFocused)
             {
                 foregroundAfterAd += Mathf.Min(Time.unscaledDeltaTime, .25f);
@@ -85,6 +98,16 @@ namespace MonsterDigger.Exploration
             if (!ByteBrew.IsByteBrewInitialized())
                 Debug.LogWarning("[MD Analytics] No ByteBrew initialization callback yet. Check Android settings and connection.");
 #endif
+            Save();
+        }
+
+        private void RecordPlayDay()
+        {
+            long today = EconomyState.TodayUtc;
+            if (today <= current.playedDay || today < current.baselineDay) return;
+            current.playedDay = today;
+            Refresh();
+            Send("play_day", current, ("day_index", today - current.baselineDay));
             Save();
         }
 
@@ -115,6 +138,7 @@ namespace MonsterDigger.Exploration
             paused = value;
             Refresh();
             Send(value ? "app_background" : "app_resume", current, ("last_action", current.action),
+                ("day_index", EconomyState.TodayUtc - current.baselineDay),
                 ("created", current.created), ("during_ad", adActive ? 1 : 0), ("placement", lastPlacement),
                 ("since_ad_s", lastAdClose < 0 ? "none" : ((int)(Time.realtimeSinceStartupAsDouble - lastAdClose)).ToString()));
             Save();
@@ -173,6 +197,7 @@ namespace MonsterDigger.Exploration
 
         internal void Track(string name, params (string key, object value)[] fields)
         {
+            if (name is "dig_complete" or "assembly_changed" or "monster_created") RecordPlayDay();
             current.action = name;
             Refresh();
             Send(name, current, fields);
@@ -180,6 +205,7 @@ namespace MonsterDigger.Exploration
 
         private void Refresh()
         {
+            current.sessionSeconds = (int)sessionTime;
             current.zone = game.ZoneNumber;
             current.army = game.Monsters.Count;
             current.gold = balance;
@@ -221,6 +247,8 @@ namespace MonsterDigger.Exploration
             {
                 var data = new Dictionary<string, string>
                 {
+                    ["variant"] = point.variant ?? "previous", ["version"] = point.version ?? "previous",
+                    ["cohort"] = point.cohort ?? "existing", ["launch_s"] = point.sessionSeconds.ToString(),
                     ["launch"] = point.launch.ToString(), ["zone"] = point.zone.ToString(),
                     ["army_size"] = point.army.ToString(), ["gold"] = point.gold.ToString(),
                     ["active_s"] = point.seconds.ToString(), ["screen"] = point.screen
