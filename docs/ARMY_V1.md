@@ -376,3 +376,49 @@ groupe, la lisibilité des combats nombreux et la cible des 60 i/s restent
 et les options de récupération payante restent à éprouver dans une partie.
 Le retour du fossoyeur rétablit directement le cadrage au laboratoire.
 La transition de caméra reste à finir.
+
+## Lecture des impacts
+
+La pose de contact est calée sur les dégâts à 270 ms pour une frappe de
+580 ms, hors anticipation supplémentaire et accélération des boss.
+Le bassin avance au maximum de 23 cm pendant la frappe de mêlée.
+Seul le squelette animé bouge. Le buste réagit selon la provenance du
+coup pendant 210 ms en garde ou en attaque, avec une amplitude réduite
+pour un boss. Le son du tir accompagne le départ du projectile
+depuis la main. Les petites jauges des combattants gardent la portion
+perdue en or pendant 110 ms puis la résorbent à 2,4 barres par seconde.
+
+### Gestes des combattants
+
+Les adversaires et compagnons utilisent les mêmes poses pilotées par
+`CreatureLocomotion.Strikes.cs`. Le bras actif détermine le geste.
+La famille dominante garde la responsabilité du pouvoir. Après une
+attaque de mêlée terminée, les bras alternent si les deux sont utilisables.
+Un bouclier reste en garde si l’autre bras est disponible. Un corps sans bras
+frappe du buste. Les interruptions libèrent les appuis et conservent le délai
+de frappe déjà engagé.
+
+| Bras | Mouvement |
+| --- | --- |
+| Squelette | Direct |
+| Guerrier violet | Taille à l’épée ou garde au bouclier |
+| Pirate | Tir du pistolet ou pointe de dague si la mêlée est active |
+| Frankenstein | Poing levé, saut écrasant lors du spécial de mêlée |
+| Momie | Bras tendu vers la cible |
+| Loup-garou | Balayage des griffes |
+| Golem et Garde infernal | Coup lourd puis frappe des deux bras si les deux sont lourds |
+| Démon et Azrak | Crochet |
+| Cendré | Uppercut |
+
+Le pistolet part à 75 ms et le lancer d’os à 125 ms du début du geste,
+après l’éventuel avertissement. La durée du vol s’ajuste au temps restant
+avant l’impact. Le déclenchement des dégâts appartient toujours à
+`ArmyCombat`. Un tir interrompu après le départ peut finir sa trajectoire
+visuelle sans infliger de dégâts.
+
+Les créatures bipèdes compensent le déplacement du bassin par la flexion
+des jambes et un pas du côté actif. Les griffes et lames réutilisent les
+traînées de `StrikeEffects`, orientées selon la direction du coup.
+À contrôler dans Main sur une créature mixte, une créature incomplète,
+un tireur et une mêlée de groupe avec un boss. Vérifier les appuis,
+les transitions après interruption et le coût sur téléphone.

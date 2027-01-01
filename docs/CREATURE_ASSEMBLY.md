@@ -372,8 +372,10 @@ ou `Mutant Roaring` une fois à leur arrivée au sol, tant que l’escorte
 reste immobile. Le profil se recalcule à partir des pièces à chaque
 réanimation et à la reconstruction depuis une sauvegarde.
 
-`Kicking`, `Punching`, `Stabbing` et `Zombie Attack` sont importés pour les
-actions de combat à spécifier. Les clips les plus utiles à ajouter sont
+Les [gestes de combat](ARMY_V1.md#gestes-des-combattants) sont calculés
+sur le rig selon les membres présents. Les clips `Kicking`, `Punching`,
+`Stabbing` et `Zombie Attack` restent disponibles dans le projet.
+Les clips les plus utiles à ajouter sont
 une marche lourde, une marche légère, une marche de mort-vivant traînante,
 un déplacement sur une jambe avec un seul bras, et un repos au ras du sol
 pour les corps qui rampent. Des transitions debout-quadrupède permettraient

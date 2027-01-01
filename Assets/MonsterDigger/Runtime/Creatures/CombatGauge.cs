@@ -7,7 +7,8 @@ namespace MonsterDigger.Creatures
     [DefaultExecutionOrder(400)]
     internal sealed class CombatGauge : MonoBehaviour
     {
-        private Transform root, fill, flash, cameraTransform;
+        private Transform root, fill, recentDamage, flash, cameraTransform;
+        private float previousLife, trailingLife, holdUntil;
         private const float width = .76f, height = .074f;
         private void LateUpdate()
         {
@@ -80,8 +81,10 @@ namespace MonsterDigger.Creatures
                 Layer("Shadow",width+.10f,height+.095f,dark,0);
                 Layer("Rim",width+.065f,height+.057f,new Color(.65f,.45f,.29f),1);
                 Layer("Inset",width+.023f,height+.025f,dark,2);
-                fill = Layer("Life",width,height,color,3);
-                var shine = Layer("Reflection",width,height*.23f,Color.Lerp(color,Color.white,.52f),4);
+                if (!player)
+                    recentDamage = Layer("Recent damage", width, height, new Color(1f, .84f, .38f), 3);
+                fill = Layer("Life",width,height,color,4);
+                var shine = Layer("Reflection",width,height*.23f,Color.Lerp(color,Color.white,.52f),5);
                 shine.SetParent(fill,false);
                 shine.localScale = new Vector3(1,.23f,1);
                 shine.localPosition = Vector3.up*.31f;
@@ -89,8 +92,8 @@ namespace MonsterDigger.Creatures
                 {
                     for (int side = -1; side <= 1; side += 2)
                     {
-                        var edge = Layer("Diamond outline", .133f, .133f, Color.black, 5);
-                        var stud = Layer("Finial", .105f, .105f, new Color(1f, .72f, .31f), 6);
+                        var edge = Layer("Diamond outline", .133f, .133f, Color.black, 6);
+                        var stud = Layer("Finial", .105f, .105f, new Color(1f, .72f, .31f), 7);
                         edge.localPosition = stud.localPosition = Vector3.right * (side * (width * .5f + .045f));
                         edge.localRotation = stud.localRotation = Quaternion.Euler(0, 0, 45);
                     }
@@ -129,11 +132,26 @@ namespace MonsterDigger.Creatures
                 return;
             }
             cameraTransform = camera.transform;
-            if (!root.gameObject.activeSelf) root.gameObject.SetActive(true);
+            bool opening = !root.gameObject.activeSelf;
+            if (opening) root.gameObject.SetActive(true);
             if (fill != null)
             {
                 float amount = Mathf.Clamp01(fraction);
-                fill.localScale = new Vector3(width * amount / ArmyCombat.SpriteUtility.White.bounds.size.x,
+                float fullWidth = width / ArmyCombat.SpriteUtility.White.bounds.size.x;
+                if (recentDamage != null)
+                {
+                    if (opening || amount > previousLife)
+                        trailingLife = amount;
+                    else if (amount < previousLife)
+                        holdUntil = Time.time + .11f;
+                    else if (Time.time >= holdUntil)
+                        trailingLife = Mathf.MoveTowards(trailingLife, amount, 2.4f * Time.deltaTime);
+                    previousLife = amount;
+                    float lost = trailingLife - amount;
+                    recentDamage.localScale = new Vector3(fullWidth * lost, fill.localScale.y, 1);
+                    recentDamage.localPosition = Vector3.right * ((amount + lost * .5f - .5f) * width);
+                }
+                fill.localScale = new Vector3(fullWidth * amount,
                     fill.localScale.y, 1);
                 fill.localPosition = Vector3.left * ((1-amount)*width*.5f);
             }

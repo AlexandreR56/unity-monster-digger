@@ -4,7 +4,7 @@ using UnityEngine.Playables;
 
 namespace MonsterDigger.Creatures
 {
-    internal sealed class CreatureLocomotion
+    internal sealed partial class CreatureLocomotion
     {
         private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
         private static readonly Color WarmFill = new(.55f, .46f, .37f);
@@ -23,6 +23,9 @@ namespace MonsterDigger.Creatures
         internal void BeginEscort(bool celebrate)
         {
             DestroyWalk();
+            hitUntil = 0f;
+            alternate = false;
+            EndStrike();
             arrivalPending = celebrate && motionStyle.Arrival != null;
             arrivalTime = idle = 0f;
             rushing = false;
@@ -95,15 +98,30 @@ namespace MonsterDigger.Creatures
             "Mummy" => 1.1f + Dominance,
             _ => 0f
         };
-        internal Vector3 ShotOrigin => (shootsLeft ? leftHand : rightHand) is Transform hand && hand != null
-            ? hand.position : creature.position + Vector3.up;
-        internal void RollStrike() => Special = Random.Range(0, 6) == 0;
-        internal void EndStrike() => hips.localPosition = hipsRest;
-
         internal float ShotRange { get; private set; }
         internal float StrikeDelay { get; private set; }
         internal float ShieldReduction { get; private set; }
         private bool shootsLeft;
+        private Vector3 hitAxis;
+        private float hitUntil, hitAngle;
+
+        internal void ReactToHit(Vector3 source, float degrees)
+        {
+            Vector3 away = CreatureArmy.Horizontal(creature.position - source);
+            hitAxis = Vector3.Cross(Vector3.up, away).normalized;
+            hitAngle = degrees;
+            hitUntil = Time.time + .21f;
+        }
+
+        // Applied after a fresh pose, so simultaneous hits never accumulate rotation.
+        private void Flinch()
+        {
+            float remaining = hitUntil - Time.time;
+            if (remaining <= 0f || hitAxis.sqrMagnitude < .01f || spine.Bone == null) return;
+            float weight = Ease(remaining / .16f);
+            spine.Bone.rotation = Quaternion.AngleAxis(hitAngle * weight, hitAxis) * spine.Bone.rotation;
+        }
+
         private void BindCreature(MonsterRigBinder rig)
         {
             binder = rig;
@@ -113,7 +131,7 @@ namespace MonsterDigger.Creatures
             // Resolve once per actor. The torso breaks ties between equally represented families.
             Family = BodyPartInventory.Dominant(rig.PartAt, out int best);
             Dominance = best / 6f;
-            RollStrike();
+            RollSpecial();
             hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             hipsRest = hips.localPosition;
             hipsRestRotation = hips.localRotation;
@@ -136,6 +154,8 @@ namespace MonsterDigger.Creatures
             float leftRange = leftHand != null ? left?.ShotRange ?? 0f : 0f;
             float rightRange = rightHand != null ? right?.ShotRange ?? 0f : 0f;
             shootsLeft = leftRange > rightRange;
+            leftStyle = ArmStyle(leftHand != null ? left : null);
+            rightStyle = ArmStyle(rightHand != null ? right : null);
             ShotRange = Mathf.Max(leftRange, rightRange);
             StrikeDelay = Mathf.Min(left?.StrikeDelay ?? 1f, right?.StrikeDelay ?? 1f);
             ShieldReduction = Mathf.Max(left?.ShieldReduction ?? 0f, right?.ShieldReduction ?? 0f);
@@ -143,6 +163,8 @@ namespace MonsterDigger.Creatures
             {
                 leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
                 rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                leftFootRest = leftFoot.localRotation;
+                rightFootRest = rightFoot.localRotation;
                 leftSoleFrame = FootYaw.SoleFrame(creature, leftFoot, animator.GetBoneTransform(HumanBodyBones.LeftToes));
                 rightSoleFrame = FootYaw.SoleFrame(creature, rightFoot, animator.GetBoneTransform(HumanBodyBones.RightToes));
             }
@@ -217,27 +239,6 @@ namespace MonsterDigger.Creatures
                 SetFill(WarmFill * .34f);
         }
 
-        internal void Attack(Vector3 target, float phase, float dt, bool shot = false, bool royalPose = false)
-        {
-            DestroyWalk();
-            Vector3 direction = CreatureArmy.Horizontal(target - creature.position);
-            if (direction.sqrMagnitude > .001f)
-                creature.rotation = Quaternion.RotateTowards(creature.rotation, Facing(direction), 720f * dt);
-            if (Family == "Frankenstein" && Special)
-            {
-                float jump = Mathf.Sin(Mathf.PI * Mathf.Clamp01(phase / .47f)) * (.34f + .46f * Dominance);
-                hips.localPosition = hipsRest + hips.parent.InverseTransformVector(Vector3.up * jump);
-            }
-            float windup = Mathf.Sin(Mathf.PI * Mathf.Clamp01(phase / .52f));
-            float followThrough = Mathf.Sin(Mathf.PI * Mathf.Clamp01((phase - .29f) / .71f));
-            spine.Pose(-19f * windup + 25f * followThrough);
-            head.Pose(-9f * followThrough);
-            if (royalPose)
-                PoseRoyalArms(windup, followThrough);
-            else
-                PoseCombatArms(windup, followThrough, shot);
-        }
-
         internal void Push(Vector3 objectPosition, float phase, float dt)
         {
             DestroyWalk();
@@ -260,25 +261,8 @@ namespace MonsterDigger.Creatures
             if (direction.sqrMagnitude > .001f)
                 creature.rotation = Quaternion.RotateTowards(creature.rotation, Facing(direction), 720f * dt);
             PoseIdle(dt, poseArms: false);
-            if (royalPose)
-                PoseRoyalArms(Mathf.Sin(idle * 2.8f) * .09f, 0f);
-            else
-                PoseCombatArms(0f, 0f, false);
-        }
-
-        private void PoseCombatArms(float windup, float strike, bool shot)
-        {
-            bool leadLeft = shot ? shootsLeft : rightHand == null;
-            float sign = leadLeft ? -1f : 1f;
-            AimArm(!leadLeft, new Vector3(-sign * .34f, -.91f, .26f),
-                new Vector3(sign * .16f, -.33f, .87f));
-            Vector3 upper = shot
-                ? new Vector3(sign * .22f, -.31f, .91f)
-                : new Vector3(sign * (.34f + .1f * windup), -.90f + .65f * strike, .23f - .54f * windup + .63f * strike);
-            Vector3 lower = shot
-                ? new Vector3(sign * .03f, .08f + .23f * strike, .99f)
-                : new Vector3(-sign * (.10f + .36f * strike), -.33f + .75f * windup, .86f);
-            AimArm(leadLeft, upper, lower);
+            PoseGuard(royalPose ? .08f * Mathf.Sin(idle * 2.8f) : 0f);
+            Flinch();
         }
 
         private void AimArm(bool left, Vector3 upper, Vector3 lower)
@@ -290,20 +274,10 @@ namespace MonsterDigger.Creatures
             forearm.Aim(left ? leftHand : rightHand, creature.TransformDirection(lower));
         }
 
-        private void PoseRoyalArms(float windup, float strike)
-        {
-            // Aim along the arm segments from their bind pose. The two ARP arm chains have mirrored local axes.
-            leftArm.Aim(leftForearm.Bone, creature.TransformDirection(new Vector3(-.40f, -.88f, .26f)));
-            leftForearm.Aim(leftHand, creature.TransformDirection(new Vector3(.16f, -.40f, .89f)));
-            rightArm.Aim(rightForearm.Bone, creature.TransformDirection(new Vector3(.42f + .22f * windup,
-                -.86f + .69f * windup + .63f * strike, .32f + .76f * strike)));
-            rightForearm.Aim(rightHand, creature.TransformDirection(new Vector3(-.16f - .22f * strike,
-                -.35f + .76f * windup, .93f)));
-        }
-
         internal void Collapse(float progress)
         {
             DestroyWalk();
+            EndStrike();
             float fall = Ease(progress);
             Vector3 heading = CreatureArmy.Horizontal(creature.forward);
             if (heading.sqrMagnitude < .001f)
@@ -326,7 +300,7 @@ namespace MonsterDigger.Creatures
             hips.rotation = Quaternion.AngleAxis(tilt, creature.right) * hips.rotation;
             spine.Pose((lying ? 11f : 23f) * crouch);
             head.Pose(26f * crouch);
-            PoseCombatArms(0f, 0f, false);
+            PoseGuard(0f);
             leftLeg.Pose(-55f * crouch);
             rightLeg.Pose(-43f * crouch);
             leftShin.Pose(79f * crouch);

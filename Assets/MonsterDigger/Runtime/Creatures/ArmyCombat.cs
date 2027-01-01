@@ -41,7 +41,7 @@ namespace MonsterDigger.Creatures
             internal string DropId => "encounter/" + Setup.id;
         }
 
-        private const float StrikeDuration = .58f, ImpactAt = .27f;
+        internal const float StrikeDuration = .58f, ImpactAt = .27f;
         private const float Reach = 1.15f, RecallRange = 7.5f, EngageRange = 5.25f;
         private const int MeleeSlots = 8;
         private static readonly Vector3[] MeleeDirections = BuildMeleeDirections();
@@ -139,7 +139,11 @@ namespace MonsterDigger.Creatures
                 if (!enemy.Setup.id.StartsWith(prefix, System.StringComparison.Ordinal)) continue;
                 if (shovelTarget == enemy) shovelTarget = null;
                 foreach (var member in army.Members)
-                    if (member.Target == enemy) member.Target = null;
+                    if (member.Target == enemy)
+                    {
+                        member.InterruptStrike();
+                        member.Target = null;
+                    }
                 if (enemy.Recommendation != null) Object.Destroy(enemy.Recommendation.Root.gameObject);
                 enemy.Motion.DestroyWalk();
                 Object.Destroy(enemy.Root.gameObject);
@@ -402,8 +406,10 @@ namespace MonsterDigger.Creatures
                 if (!enemy.Awakened && !TickArrival(enemy, playerDistance, playerSafe, scan, dt))
                     continue;
 
+                enemy.HitTime -= dt;
                 if (enemy.Stunned > 0f)
                 {
+                    UpdateDisplay(enemy, true, false);
                     enemy.Stunned -= dt;
                     enemy.Motion.StandGuard(position, dt);
                     continue;
@@ -444,7 +450,6 @@ namespace MonsterDigger.Creatures
                 float attackDt = dt * attackRate;
                 enemy.Cooldown -= attackDt;
                 enemy.ForgetTime -= dt;
-                enemy.HitTime -= dt;
                 if (scan && !enemy.Returning && enemy.ForgetTime <= 0f)
                     ChooseTarget(enemy, position, playerDistance);
 
@@ -487,24 +492,20 @@ namespace MonsterDigger.Creatures
                     float windup = enemy.Setup.attackWindup;
                     float impactAt = ImpactAt + windup;
                     float duration = StrikeDuration + windup;
-                    enemy.Motion.Attack(goal, Mathf.Clamp01((enemy.AttackTime - windup) / StrikeDuration), dt,
-                        enemy.Shooting, royalPose: enemy.Setup.boss);
-                    if (enemy.Shooting && previous <= windup + .001f && enemy.AttackTime > windup + .001f)
-                        strikes.Fire(enemy.Motion, goal, ImpactAt / attackRate);
+                    AnimateStrike(enemy.Motion, goal, previous - windup, enemy.AttackTime - windup,
+                        dt, enemy.Shooting, windup, attackRate);
                     if (inRange && previous < impactAt && enemy.AttackTime >= impactAt)
                     {
                         RecordFight(enemy);
-                        if (enemy.Shooting) PlayShot(enemy.Position);
                         strikes.Impact(enemy.Motion, goal);
                         if (allyValid)
                         {
                             if (enemy.Motion.ControlDuration > 0)
                             {
                                 target.Stunned = enemy.Motion.ControlDuration;
-                                target.AttackTime = 0;
-                                target.Motion.EndStrike();
+                                target.InterruptStrike();
                             }
-                            HurtMember(target, enemy.Setup.damage);
+                            HurtMember(target, enemy.Setup.damage, enemy.Position);
                         }
                         else
                         {
@@ -514,8 +515,7 @@ namespace MonsterDigger.Creatures
                     }
                     if (enemy.AttackTime >= duration)
                     {
-                        enemy.Motion.EndStrike();
-                        enemy.Motion.RollStrike();
+                        enemy.Motion.CompleteStrike(enemy.Shooting);
                         enemy.AttackTime = 0f;
                     }
                     continue;
@@ -606,7 +606,7 @@ namespace MonsterDigger.Creatures
                 if (exploration.SwingingShovel && CanHitWithShovel(target, position, insideArena, sector.shovelReach))
                 {
                     exploration.ShovelHit(target.Position);
-                    HurtEnemy(target, sector.shovelDamage);
+                    HurtEnemy(target, sector.shovelDamage, position);
                     if (!target.Defeated && !target.ShovelAggro.HasValue)
                     {
                         // Roll once per opponent, never on a miss or on a periodic target scan.
@@ -700,11 +700,10 @@ namespace MonsterDigger.Creatures
                     Vector3 away = CreatureArmy.Horizontal(ally.Position-enemy.Position);
                     if (ally.Record.Defeated || away.sqrMagnitude > enemy.Pulse.Radius * enemy.Pulse.Radius ||
                         !ClearStrike(enemy.Position, ally.Position)) continue;
-                    HurtMember(ally, impact);
+                    HurtMember(ally, impact, enemy.Position);
                     if (ally.Record.Defeated) continue;
                     ally.Recoil = (away.sqrMagnitude < .001f ? Vector3.back : away.normalized) * 2.15f;
-                    ally.Motion.EndStrike();
-                    ally.AttackTime = 0;
+                    ally.InterruptStrike();
                     if (enemy.Setup.id == "murka-frankenstein") ally.Stunned = .9f;
                     if (enemy.Setup.id == "khepra-setek") ally.StrikeCooldown += 1.4f;
                 }
@@ -851,15 +850,13 @@ namespace MonsterDigger.Creatures
             {
                 member.Target = null;
                 member.AttackSlot = -1;
-                if (member.AttackTime > 0f) member.Motion.EndStrike();
-                member.AttackTime = 0f;
+                member.InterruptStrike();
                 return false;
             }
 
             if (member.Target == null || !CanEngage(member.Target, position))
             {
-                if (member.AttackTime > 0f) member.Motion.EndStrike();
-                member.AttackTime = 0f;
+                member.InterruptStrike();
                 member.Target = null;
                 member.AttackSlot = -1;
                 if (scanTime < .16f - dt)
@@ -893,7 +890,6 @@ namespace MonsterDigger.Creatures
                 if (positioned && inRange && member.StrikeCooldown <= 0f)
                 {
                     member.AttackTime = .001f;
-                    if (member.Shooting) strikes.Fire(member.Motion, target, ImpactAt);
                     member.StrikeCooldown = Mathf.Lerp(1.38f, .8f, Mathf.InverseLerp(6, 22, member.Record.speed))
                         * (member.Shooting ? 1.24f : member.Motion.StrikeDelay);
                 }
@@ -902,10 +898,9 @@ namespace MonsterDigger.Creatures
             {
                 float previous = member.AttackTime;
                 member.AttackTime += dt;
-                member.Motion.Attack(target, member.AttackTime / StrikeDuration, dt, member.Shooting);
+                AnimateStrike(member.Motion, target, previous, member.AttackTime, dt, member.Shooting);
                 if (inRange && previous < ImpactAt && member.AttackTime >= ImpactAt)
                 {
-                    if (member.Shooting) PlayShot(member.Position);
                     strikes.Impact(member.Motion, target);
                     if (member.Motion.ControlDuration > 0 && !enemy.Setup.boss)
                     {
@@ -914,12 +909,11 @@ namespace MonsterDigger.Creatures
                         enemy.Stunned = member.Motion.ControlDuration;
                     }
                     int hit = Mathf.Max(2, Mathf.RoundToInt(member.Record.power * .73f));
-                    HurtEnemy(enemy, hit);
+                    HurtEnemy(enemy, hit, member.Position);
                 }
                 if (member.AttackTime >= StrikeDuration)
                 {
-                    member.Motion.EndStrike();
-                    member.Motion.RollStrike();
+                    member.Motion.CompleteStrike(member.Shooting);
                     member.AttackTime = 0f;
                 }
                 return true;
@@ -1094,13 +1088,14 @@ namespace MonsterDigger.Creatures
             exploration.SaveArmy();
         }
 
-        private void HurtEnemy(Enemy enemy, int damage)
+        private void HurtEnemy(Enemy enemy, int damage, Vector3 source)
         {
             if (enemy.Defeated)
                 return;
             RecordFight(enemy);
             float shield = enemy.Motion.ShieldReduction;
             enemy.HealthPoints = Mathf.Max(0, enemy.HealthPoints - Mathf.Max(1, Mathf.RoundToInt(damage * (1f - shield))));
+            enemy.Motion.ReactToHit(source, enemy.Setup.boss ? 6f : 17f);
             enemy.HitTime = .17f;
             Play(sector.hitBurst, enemy.Position + Raised, sector.hitClip);
             if (enemy.HealthPoints > 0)
@@ -1128,7 +1123,7 @@ namespace MonsterDigger.Creatures
                 coinFeedback?.Play(position + Raised, position, setup.victoryGold);
         }
 
-        private void HurtMember(CreatureArmy.Member member, int damage)
+        private void HurtMember(CreatureArmy.Member member, int damage, Vector3 source)
         {
             if (member.Record.Defeated)
                 return;
@@ -1137,6 +1132,7 @@ namespace MonsterDigger.Creatures
             Play(sector.hitBurst, member.Position + Raised, sector.hitClip);
             if (next < Mathf.Max(1, member.Record.health))
             {
+                member.Motion.ReactToHit(source, 15f);
                 member.Record.damage = next;
                 exploration.MarkArmyDirty();
                 return;
@@ -1147,7 +1143,7 @@ namespace MonsterDigger.Creatures
             member.HitTime = .54f;
             member.Target = null;
             member.AttackSlot = -1;
-            member.AttackTime = 0f;
+            member.InterruptStrike();
             Play(sector.soulBurst, member.Position + Raised, sector.defeatClip);
         }
 
@@ -1282,7 +1278,15 @@ namespace MonsterDigger.Creatures
             else enemy.Gauge.Hide();
         }
 
-        private void PlayShot(Vector3 position) => Play(sector.hitBurst, position + Raised, sector.shotClip);
+        private void AnimateStrike(CreatureLocomotion actor, Vector3 target, float previous, float elapsed,
+            float dt, bool shooting, float warning = 0f, float rate = 1f)
+        {
+            actor.Attack(target, elapsed, dt, shooting, warning);
+            if (!shooting || previous >= actor.LaunchAt || elapsed < actor.LaunchAt) return;
+            // A long frame can cross both release and impact. Never spawn a projectile after its hit.
+            if (elapsed < ImpactAt) strikes.Fire(actor, target, (ImpactAt - elapsed) / rate);
+            Play(sector.hitBurst, actor.ShotOrigin, sector.shotClip);
+        }
 
         internal void Play(GameObject effect, Vector3 position, AudioClip clip)
         {

@@ -72,22 +72,26 @@ namespace MonsterDigger.Creatures
         {
             if (sector.strikeMaterial == null) return;
             float strength = actor.Dominance;
-            bool claw = actor.Family == "Werewolf";
-            bool wrap = actor.Family == "Mummy";
-            if (!claw && !actor.Special) return;
+            bool claw = actor.ClawSweep || actor.Family == "Werewolf";
+            bool wrap = actor.Family == "Mummy" && actor.Special;
+            if (claw || actor.BladeSweep)
+            {
+                Slash(actor, point, claw, strength);
+                if (!actor.Special || actor.Family == "Werewolf") return;
+            }
+            if (!actor.Special) return;
             Color color = actor.Family switch
             {
-                "Werewolf" => new Color(1f,.26f,.12f),
                 "Mummy" => new Color(1f,.79f,.39f),
                 "Frankenstein" => new Color(.22f,1f,.79f),
                 "Demon" => new Color(1f,.25f,.04f),
                 "Golem" => new Color(1f,.67f,.21f),
                 _ => new Color(.75f,.41f,1f)
             };
-            int count = claw ? 2 + Mathf.RoundToInt(2 * strength) : wrap ? 1 : 2;
+            int count = wrap ? 1 : 2;
             for (int j = 0; j < count; j++)
             {
-                int points = claw ? 9 : wrap ? 64 : 25;
+                int points = wrap ? 64 : 25;
                 var line = Rent(color, (.034f + .044f * strength) * (wrap ? 1.65f : 1f),
                     wrap ? actor.ControlDuration : .32f, points).Line;
                 for (int i = 0; i < points; i++)
@@ -95,10 +99,28 @@ namespace MonsterDigger.Creatures
                     float t = (float)i / (points - 1);
                     float angle = t * Mathf.PI * (wrap ? 7f : 2f);
                     float radius = wrap ? .42f : (.55f + j * .4f) * (.8f + strength * .55f);
-                    Vector3 offset = claw
-                        ? new Vector3((t - .5f) * (1f + strength * .55f), 1.28f - t + .13f * j, -.31f - .22f * Mathf.Sin(t * Mathf.PI))
-                        : new Vector3(Mathf.Cos(angle) * radius, wrap ? .15f + 1.2f * t : .19f + .07f * Mathf.Sin(7 * angle), Mathf.Sin(angle) * radius);
+                    Vector3 offset = new Vector3(Mathf.Cos(angle) * radius, wrap ? .15f + 1.2f * t : .19f + .07f * Mathf.Sin(7 * angle), Mathf.Sin(angle) * radius);
                     line.SetPosition(i, point + offset);
+                }
+            }
+        }
+
+        private void Slash(CreatureLocomotion actor, Vector3 point, bool claw, float strength)
+        {
+            Vector3 forward = CreatureArmy.Horizontal(point - actor.creature.position).normalized;
+            if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
+            Vector3 across = Vector3.Cross(Vector3.up, forward) * (actor.StrikesLeft ? -1f : 1f);
+            Color tint = claw ? new Color(1f, .32f, .14f) : new Color(1f, .87f, .5f);
+            int count = claw ? 2 + Mathf.RoundToInt(strength) : 1;
+            for (int j = 0; j < count; j++)
+            {
+                var line = Rent(tint, claw ? .045f : .07f, .18f, 9).Line;
+                Vector3 center = point + Vector3.up * (.83f + .13f * (j - (count - 1) * .5f));
+                for (int i = 0; i < 9; i++)
+                {
+                    float t = i / 8f;
+                    line.SetPosition(i, center + (across + Vector3.up * .74f) * ((.5f - t) * 1.15f)
+                        - forward * (.21f + .26f * Mathf.Sin(t * Mathf.PI)));
                 }
             }
         }

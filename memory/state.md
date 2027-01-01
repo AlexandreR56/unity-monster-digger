@@ -1,5 +1,7 @@
 # État courant
 
+- 1er janvier 2027. [Lecture des impacts](../docs/ARMY_V1.md#lecture-des-impacts). Frappe calée sur les dégâts, réaction directionnelle du buste, son au départ du tir et perte de PV en doré. [Gestes de combat](../docs/ARMY_V1.md#gestes-des-combattants) selon les bras équipés, alternance, appuis bipèdes, tir et traces orientées. Relecture statique uniquement. Rendu, compilation et performances sur téléphone à confirmer.
+
 - [Sols et tracés après e7ab68ae](../docs/CONTROLE_CAMPAGNE.md#sols-et-tracés-après-e7ab68ae). Ossia, Murka, Khepra, Sylva et Titanor. Reprise des chemins avec les matériaux existants, sans déplacement des obstacles. Comparatif local dans `Temp-dev/Level-design/Sols/index.html`.
 
 - 31 décembre 2026. [Démarrage, offre légendaire et journal](../docs/CONTROLE_CAMPAGNE.md#démarrage-offre-légendaire-et-journal). Intro retirée, seule la première fouille de départ est fléchée. Premier squelette avant les cages à Ossia. Jauge vidéo de deux secondes, reprise et sac plein contrôlés avec MAX éditeur. Trois onglets et deux familles par page. Vidéo sur Android à valider.

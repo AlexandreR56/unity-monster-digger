@@ -29,6 +29,12 @@ namespace MonsterDigger.Creatures
             }
 
             internal Vector3 Position => Motion.creature.position;
+
+            internal void InterruptStrike()
+            {
+                if (AttackTime > 0f) Motion.EndStrike();
+                AttackTime = 0f;
+            }
         }
 
         private const int TrailSize = 192;
@@ -264,6 +270,7 @@ namespace MonsterDigger.Creatures
             int slot = 0;
             foreach (var member in members)
             {
+                member.InterruptStrike();
                 member.Target = null;
                 member.AttackSlot = -1;
                 member.Recalling = false;
