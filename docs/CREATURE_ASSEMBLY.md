@@ -361,8 +361,8 @@ jeu. Les changements d’allure utilisent un fondu sur le même Animator.
 | Démon | Cadence nerveuse et `Mutant Run` |
 | Loup-garou avec quatre membres | `Running Crawl` à vive allure |
 | Loup-garou à deux jambes avec un bras manquant | Course bipède `Running` |
-| Créature à zéro ou une jambe avec deux bras | `Zombie Crawl` calé sur les appuis des bras |
-| Créature à une jambe avec un seul bras | Balancement asymétrique et foulée procédurale |
+| Créature sans jambe avec deux bras | `Zombie Crawl` calé sur les appuis des bras |
+| Créature avec une jambe | Bonds sur le pied présent, avec ou sans bras |
 
 Une paire de jambes de la même famille donne la démarche. Le torse tranche
 pour les jambes mixtes. Les torses de Momie et Frankenstein utilisent
@@ -376,10 +376,24 @@ Les [gestes de combat](ARMY_V1.md#gestes-des-combattants) sont calculés
 sur le rig selon les membres présents. Les clips `Kicking`, `Punching`,
 `Stabbing` et `Zombie Attack` restent disponibles dans le projet.
 Les clips les plus utiles à ajouter sont
-une marche lourde, une marche légère, une marche de mort-vivant traînante,
-un déplacement sur une jambe avec un seul bras, et un repos au ras du sol
+une marche lourde, une marche légère, une marche de mort-vivant traînante
+et un repos au ras du sol
 pour les corps qui rampent. Des transitions debout-quadrupède permettraient
 de donner davantage de poids au passage en course du Loup-garou.
+
+### Appuis et gestes hors combat
+
+Pour une jambe, la sortie du laboratoire et l’escorte partagent le même cycle.
+La vitesse pilote la cadence et la hauteur du bond (8,5 à 19 cm).
+Une flexion absorbe le contact, le pied se replie en vol et les bras présents
+équilibrent le torse. Le mouvement porte sur le squelette animé. La trajectoire
+et les collisions restent gérées par l’escorte. Les actions de combat et de
+poussée libèrent l’appui avant de prendre la main.
+
+Les travailleurs orientent les bras vers le bord du couvercle, puis les
+relâchent à la fin de la glissade. Les cages, le passage de la table au sol,
+la reprise d’escorte et la chute ont une pose explicite des bras pour éviter
+l’apparition de la pose en T du modèle.
 
 ## Contrôle de l’atelier en Play Mode
 

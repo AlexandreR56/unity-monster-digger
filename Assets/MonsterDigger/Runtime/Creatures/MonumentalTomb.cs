@@ -149,7 +149,16 @@ namespace MonsterDigger.Creatures
                 return null;
             goal = WorkerPosition(index);
             pushing = CreatureArmy.Horizontal(goal - member.Position).sqrMagnitude <= .32f;
-            if (pushing) member.Motion.Push(lid.parent.position, progress, dt);
+            if (pushing)
+            {
+                Bounds bounds = lidRenderer.bounds;
+                Vector3 contact = bounds.ClosestPoint(member.Position);
+                contact.y = bounds.max.y;
+                // Keep facing the tomb as the lid slides away and the worker lets go.
+                Vector3 center = lid.parent.position;
+                center.y = contact.y;
+                member.Motion.Push(Vector3.Lerp(contact, center, Mathf.InverseLerp(.45f, .72f, progress)), progress, dt);
+            }
             return lid.parent;
         }
 

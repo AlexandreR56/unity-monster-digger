@@ -68,8 +68,23 @@ Le module Input System transmet à OnScreenStick les événements du premier doi
 Le joystick montre sa base au point de contact et lit la valeur analogique sans
 traitement intermédiaire. PlayerMovement applique la zone morte, la courbe à
 deux vitesses, l’accélération, le freinage et le pivot. CharacterController
-calcule le contact et la vitesse réelle utilisée par PlayerAnimation. La caméra
-garde son angle et suit au sol avec le lissage hérité.
+calcule le contact et la vitesse réelle utilisée par PlayerAnimation. Par défaut,
+la caméra garde son angle et suit au sol avec le lissage hérité.
+
+Dans `Main`, les paramètres de `ExplorationHud` réutilisent le panneau et
+le curseur GUI-TheStone. Les préférences locales `MonsterDigger.Camera.FirstPerson`
+et `MonsterDigger.Camera.Distance` conservent le mode et la distance TPS de 0 à 1.
+À 1, le jeu retrouve le cadrage de scène et le joystick plein écran.
+En rapprochant la TPS, l’inclinaison descend de 48° à 13° et le champ vertical
+s’élargit de 36° à 66°. En FPS, la vue se place à 1,08 m avec un champ de 76°.
+La hauteur des yeux et la distance rapprochée sont exposées sur PlayerCameraFollow.
+
+En vue rapprochée ou FPS, un doigt à gauche dirige le mouvement relatif à
+la caméra. Un glissement à droite pivote la vue, avec inclinaison verticale
+en FPS. Une pression brève garde le déplacement au toucher. La caméra suit
+la zone de fouille pendant l’extraction. Le corps et les objets portés sont
+masqués en FPS. Les séquences du laboratoire, des boss et des portails
+retrouvent le cadrage de scène avant de restituer le réglage choisi.
 
 `Press → capture → lecture analogique → déplacement/rotation → animation → relâchement`
 

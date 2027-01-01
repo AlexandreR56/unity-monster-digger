@@ -210,6 +210,7 @@ namespace MonsterDigger.Creatures
             pose.head.Pose(tremor * 4f - look * 12f - pride * 9f, Mathf.Sin(time * 3f) * display * 9f);
             pose.leftArm.Pose(tremor * 12f - arms * 36f + seated * 20f - pride * 12f, 0f, 13f * stand);
             pose.rightArm.Pose(-tremor * 12f - Pulse(wake, .10f, .59f) * 24f + seated * 12f - pride * 10f, 0f, -13f * stand);
+            pose.PoseArrivalArms(stand, .26f * pride);
             pose.leftLeg.Bend(creature, tremor * 4f - legs * 9f - seated * 56f);
             pose.rightLeg.Bend(creature, -tremor * 4f - Pulse(wake, .27f, .72f) * 7f - seated * 48f);
             pose.leftShin.Bend(creature, legs * 13f + seated * 67f);
@@ -269,8 +270,7 @@ namespace MonsterDigger.Creatures
             if (descending)
                 position.y = Mathf.Lerp(start.y, end.y, Ease(jump));
             bool crawling = !descending && !pose.CanWalk && pose.motionStyle.Crawl != null;
-            float hop = descending ? .13f * Mathf.Sin(Mathf.PI * jump) :
-                (!pose.CanWalk && pose.HasLeg && !crawling ? .10f * Mathf.Abs(stride) : 0f);
+            float hop = descending ? .13f * Mathf.Sin(Mathf.PI * jump) : 0f;
             Vector3 heading = Vector3.ProjectOnPlane(end - start, Vector3.up);
             if (heading.sqrMagnitude > .001f)
             {
@@ -284,8 +284,7 @@ namespace MonsterDigger.Creatures
             }
             if (descending)
             {
-                pose.leftArm.Pose(-21f * stride, 0f, 12f);
-                pose.rightArm.Pose(-14f * stride, 0f, -12f);
+                pose.PoseArrivalArms(1f, .42f * stride);
                 pose.leftLeg.Bend(creature, -25f * stride);
                 pose.rightLeg.Bend(creature, 13f * stride);
                 pose.leftShin.Bend(creature, 35f * stride);
@@ -306,7 +305,7 @@ namespace MonsterDigger.Creatures
                         pose.GroundCrawl(includeFeet: false);
                 }
                 else
-                    pose.PoseMissingLegStride(stride);
+                    pose.PoseStride(heading.magnitude / gatheringDuration, dt);
             }
             if (travel >= total)
                 Arrive(celebrate: true);

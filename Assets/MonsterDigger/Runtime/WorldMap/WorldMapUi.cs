@@ -194,7 +194,7 @@ namespace MonsterDigger.WorldMap
             var button = face.gameObject.AddComponent<Button>();
             button.targetGraphic = face;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.onClick.AddListener(action);
+            if (action != null) button.onClick.AddListener(action);
             face.gameObject.AddComponent<Brototo.Gameplay.ButtonPressBounce>();
             var label = Label(rect, font, title, height * .42f, default, default);
             Stretch(label.rectTransform);

@@ -46,6 +46,9 @@ namespace MonsterDigger.Exploration
         private int displayedActive = -1, displayedPower = -1, displayedLimit = -1;
         private float refreshArmyAfter;
         private bool preferencesChanged;
+        private const string FirstPersonKey = "MonsterDigger.Camera.FirstPerson";
+        private const string DistanceKey = "MonsterDigger.Camera.Distance";
+        private PlayerCameraFollow cameraFollow;
         private float footerHeight;
         private float bottomInset = -1f;
         private int lastCarried;
@@ -238,6 +241,8 @@ namespace MonsterDigger.Exploration
                 inventoryCell, pages[0].GetComponent<Image>().sprite, rewardedRecovery.image.sprite,
                 shortcuts[3].transform.parent.parent, modal.transform, () => Open(pages.Length), Close, coinFeedback,
                 gold.transform.parent.Find("Icon_Coin").GetComponent<Image>().sprite);
+            cameraFollow = sector.Laboratory.ExplorationFollow;
+            BuildCameraSettings((RectTransform)pages[4].transform);
             var settings = (RectTransform)shortcuts[4].transform;
             var skills = (RectTransform)shortcuts[3].transform;
             if (worldMap != null)
@@ -269,6 +274,7 @@ namespace MonsterDigger.Exploration
 
         private void Update()
         {
+            cameraFollow.FocusPoint = exploration.DigSurface;
             ShowRoute();
             ExtendFooterUnderSafeArea();
             if (worldMap != null && (!mapGateKnown ||
@@ -751,7 +757,7 @@ namespace MonsterDigger.Exploration
             modal.SetActive(false);
             menuZoom.Apply(1f);
             exploration.Analytics?.Screen("world");
-            SaveAudio();
+            SavePreferences();
             pause.CloseMenu(this);
         }
 
@@ -814,6 +820,83 @@ namespace MonsterDigger.Exploration
             lastCarried = exploration.CarriedCount;
         }
 
+        private void BuildCameraSettings(RectTransform panel)
+        {
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 1160f);
+            var audioGroup = (RectTransform)sound.transform.parent.parent;
+            audioGroup.anchoredPosition = Vector2.up * 244f;
+
+            bool fps = PlayerPrefs.GetInt(FirstPersonKey, 0) != 0;
+            float distance = Mathf.Clamp01(PlayerPrefs.GetFloat(DistanceKey, 1f));
+            WorldMapUi.Label(panel, gold.font, "CAMERA", 54, new Vector2(700, 68), new Vector2(0, 47));
+            Button Mode(string title, float x)
+            {
+                var button = WorldMapUi.MenuButton(panel, payRecovery.image.sprite, gold.font, title,
+                    null, 114f);
+                button.image.rectTransform.sizeDelta = new Vector2(344f, 114f);
+                button.image.rectTransform.anchoredPosition = new Vector2(x, -66f);
+                return button;
+            }
+            var third = Mode("TPS", -188f);
+            var first = Mode("FPS", 188f);
+            var thirdLabel = third.GetComponentInChildren<TMP_Text>(true);
+            var firstLabel = first.GetComponentInChildren<TMP_Text>(true);
+            var controls = WorldMapUi.Box(panel, "TPS distance", new Vector2(900, 174), new Vector2(0, -235));
+            WorldMapUi.Label(controls, gold.font, "DISTANCE", 42, new Vector2(550, 56), Vector2.up * 47f);
+            WorldMapUi.Label(controls, gold.font, "NEAR", 36, new Vector2(160, 62), new Vector2(-380, -30));
+            WorldMapUi.Label(controls, gold.font, "FAR", 36, new Vector2(160, 62), new Vector2(380, -30));
+            var slider = Instantiate(music, controls, false);
+            slider.name = "Camera distance";
+            var bar = (RectTransform)slider.transform;
+            bar.localScale = Vector3.one;
+            bar.anchoredPosition = Vector2.down * 30f;
+            bar.sizeDelta = new Vector2(534, 35);
+            var touch = WorldMapUi.Picture(bar, "Touch", null, new Vector2(550, 104));
+            touch.color = Color.clear;
+            touch.raycastTarget = true;
+            slider.onValueChanged = new Slider.SliderEvent();
+            slider.wholeNumbers = false;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.SetValueWithoutNotify(distance);
+            slider.navigation = new Navigation { mode = Navigation.Mode.None };
+            var hint = WorldMapUi.Label(panel, gold.font, "", 36, new Vector2(1040, 108), new Vector2(0, -402));
+            third.onClick.AddListener(() => SelectMode(false));
+            first.onClick.AddListener(() => SelectMode(true));
+            slider.onValueChanged.AddListener(value =>
+            {
+                distance = value;
+                PlayerPrefs.SetFloat(DistanceKey, value);
+                preferencesChanged = true;
+                Apply();
+            });
+            Apply();
+
+            void SelectMode(bool selected)
+            {
+                if (fps == selected) return;
+                fps = selected;
+                PlayerPrefs.SetInt(FirstPersonKey, fps ? 1 : 0);
+                preferencesChanged = true;
+                Apply();
+            }
+
+            void Apply()
+            {
+                third.image.color = fps ? Color.gray : Color.white;
+                first.image.color = fps ? Color.white : Color.gray;
+                thirdLabel.text = fps ? "TPS" : "• TPS •";
+                firstLabel.text = fps ? "• FPS •" : "FPS";
+                controls.gameObject.SetActive(!fps);
+                hint.rectTransform.anchoredPosition = Vector2.down * (fps ? 252f : 400f);
+                hint.text = fps || distance < 1f
+                    ? "Move on the left • Swipe on the right to look"
+                    : "Move anywhere • Tap the ground to walk";
+                exploration.FirstPersonView = fps;
+                cameraFollow.SetPerspective(joystick, fps, distance);
+            }
+        }
+
         private void BindVolume(Slider slider, GameAudioMix.Channel channel)
         {
             slider.SetValueWithoutNotify(GameAudioMix.Level(channel));
@@ -824,7 +907,7 @@ namespace MonsterDigger.Exploration
             });
         }
 
-        private void SaveAudio()
+        private void SavePreferences()
         {
             if (!preferencesChanged)
                 return;
@@ -835,7 +918,7 @@ namespace MonsterDigger.Exploration
         private void OnApplicationPause(bool paused)
         {
             if (paused)
-                SaveAudio();
+                SavePreferences();
         }
 
         private void OnDisable()

@@ -58,8 +58,8 @@ namespace MonsterDigger.Creatures
             rightLeg.Pose(0);
             leftShin.Pose(0);
             rightShin.Pose(0);
-            leftFoot.localRotation = leftFootRest;
-            rightFoot.localRotation = rightFootRest;
+            if (leftFoot != null) leftFoot.localRotation = leftFootRest;
+            if (rightFoot != null) rightFoot.localRotation = rightFootRest;
         }
 
         // Solve in world space so the stance works for both companions and scaled bosses.

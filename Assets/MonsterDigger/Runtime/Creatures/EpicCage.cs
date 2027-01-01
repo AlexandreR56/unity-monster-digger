@@ -51,6 +51,7 @@ namespace MonsterDigger.Creatures
             var rig = CreatureArmy.CreateRig(template,root,position + Vector3.up*.12f,Quaternion.identity,parts);
             captive = revival.CreateActor(rig);
             captive.creature.rotation = captive.Facing(Vector3.back);
+            captive.StandGuard(root.position + Vector3.back, 0f);
 
             metal = new Material(Shader.Find("Universal Render Pipeline/Lit")) { enableInstancing = true };
             var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");

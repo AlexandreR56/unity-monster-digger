@@ -310,10 +310,9 @@ namespace MonsterDigger.Exploration
 
             if (presentingAnatomy)
             {
-                // Frame the lifted piece in the upper third at its existing depth.
-                float viewDepth = view.WorldToViewportPoint(RewardCenter).z;
-                if (viewDepth > view.nearClipPlane)
-                    RewardCenter = view.ViewportToWorldPoint(new Vector3(RewardViewportX, RewardViewportHeight, viewDepth));
+                // At eye level the lifted piece can be above or behind the lens.
+                float viewDepth = Mathf.Max(view.nearClipPlane + .65f, view.WorldToViewportPoint(RewardCenter).z);
+                RewardCenter = view.ViewportToWorldPoint(new Vector3(RewardViewportX, RewardViewportHeight, viewDepth));
             }
             else if (!IsCombatDrop)
             {
@@ -486,6 +485,7 @@ namespace MonsterDigger.Exploration
             else if (stage == Stage.Unearthed && !waitingForPresentation && Accessible)
             {
                 flightTime = Mathf.Min(flightTime + Time.deltaTime, RevealTime);
+                if (ShowingAnatomy) FrameReward();
                 float rise = ExtractionProgress;
                 float emerge = 1f - (1f - rise) * (1f - rise);
                 float hold = Mathf.Max(0f, flightTime - ExtractionFlight);

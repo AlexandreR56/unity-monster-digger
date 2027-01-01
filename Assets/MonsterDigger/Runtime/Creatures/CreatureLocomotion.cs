@@ -29,6 +29,7 @@ namespace MonsterDigger.Creatures
             arrivalPending = celebrate && motionStyle.Arrival != null;
             arrivalTime = idle = 0f;
             rushing = false;
+            PoseIdle(0f);
             SetFill(WarmFill * .34f);
         }
 
@@ -87,6 +88,7 @@ namespace MonsterDigger.Creatures
         private const float ClipBlendDuration = .14f;
 
         internal bool CanWalk => leftLeg.Bone != null && rightLeg.Bone != null;
+        private bool OneLeg => HasLeg && !CanWalk;
         internal bool HasLeg => leftLeg.Bone != null || rightLeg.Bone != null;
         internal string Family { get; private set; }
         internal float Dominance { get; private set; }
@@ -159,13 +161,16 @@ namespace MonsterDigger.Creatures
             ShotRange = Mathf.Max(leftRange, rightRange);
             StrikeDelay = Mathf.Min(left?.StrikeDelay ?? 1f, right?.StrikeDelay ?? 1f);
             ShieldReduction = Mathf.Max(left?.ShieldReduction ?? 0f, right?.ShieldReduction ?? 0f);
-            if (CanWalk)
+            if (leftLeg.Bone != null)
             {
                 leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
-                rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
                 leftFootRest = leftFoot.localRotation;
-                rightFootRest = rightFoot.localRotation;
                 leftSoleFrame = FootYaw.SoleFrame(creature, leftFoot, animator.GetBoneTransform(HumanBodyBones.LeftToes));
+            }
+            if (rightLeg.Bone != null)
+            {
+                rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                rightFootRest = rightFoot.localRotation;
                 rightSoleFrame = FootYaw.SoleFrame(creature, rightFoot, animator.GetBoneTransform(HumanBodyBones.RightToes));
             }
         }
@@ -176,7 +181,7 @@ namespace MonsterDigger.Creatures
         {
             if (motion.sqrMagnitude > .000001f)
             {
-                float motionSpeed = motion.magnitude / dt;
+                float motionSpeed = motion.magnitude / Mathf.Max(.0001f, dt);
                 float runThreshold = Mathf.Lerp(walkSpeed, runSpeed, rushing ? .28f : .52f);
                 rushing = motionSpeed >= runThreshold;
                 AnimationClip clip = CanWalk ? (rushing ? motionStyle.Run ?? walk : walk) : motionStyle.Crawl;
@@ -206,14 +211,18 @@ namespace MonsterDigger.Creatures
                 {
                     if (walkGraph.IsValid())
                         DestroyWalk();
-                    idle += dt;
-                    PoseMissingLegStride(Mathf.Sin(idle * 11f * motionStyle.Pace));
+                    PoseStride(motionSpeed, dt);
                 }
                 return;
             }
 
             rushing = false;
             idle += dt;
+            if (hopWeight > 0f)
+            {
+                PoseStride(0f, dt);
+                if (hopWeight > 0f) return;
+            }
             if (arrivalPending)
             {
                 arrivalTime += dt;
@@ -239,18 +248,59 @@ namespace MonsterDigger.Creatures
                 SetFill(WarmFill * .34f);
         }
 
-        internal void Push(Vector3 objectPosition, float phase, float dt)
+        internal void Push(Vector3 contact, float phase, float dt)
         {
             DestroyWalk();
-            Vector3 direction = CreatureArmy.Horizontal(objectPosition - creature.position);
+            arrivalPending = false;
+            Vector3 direction = CreatureArmy.Horizontal(contact - creature.position);
             if (direction.sqrMagnitude > .001f)
                 creature.rotation = Quaternion.RotateTowards(creature.rotation, Facing(direction), 720f * dt);
-            float pressure = Mathf.Sin(phase * Mathf.PI);
-            spine.Pose(16f + pressure * 13f);
-            leftArm.Pose(-68f - pressure * 13f, 0f, 8f);
-            rightArm.Pose(-68f - pressure * 13f, 0f, -8f);
-            leftLeg.Pose(-6f * pressure);
-            rightLeg.Pose(11f * pressure);
+            float effort = Mathf.Sin(phase * Mathf.PI);
+            float release = Ease((phase - .68f) / .24f);
+            float press = (1f - release) * (.42f + .58f * effort);
+            spine.Pose(motionStyle.Lean + 24f * press);
+            head.Pose(-5f - 10f * press);
+            leftLeg.Bend(creature, -14f * press);
+            rightLeg.Bend(creature, -6f * press);
+            leftShin.Bend(creature, 21f * press);
+            rightShin.Bend(creature, 11f * press);
+            PushArm(true, contact, release);
+            PushArm(false, contact, release);
+        }
+
+        private void PushArm(bool left, Vector3 contact, float release)
+        {
+            Joint arm = left ? leftArm : rightArm;
+            if (arm.Bone == null) return;
+            float side = left ? -1f : 1f;
+            Vector3 delta = creature.InverseTransformDirection(contact - arm.Bone.position);
+            delta.x = Mathf.Clamp(delta.x, -.14f, .14f);
+            delta.z = Mathf.Max(.28f, delta.z);
+            delta.y = Mathf.Clamp(delta.y, -.7f, .35f);
+            Vector3 reach = delta.normalized;
+            Vector3 upper = reach + new Vector3(side * .32f, -.46f, 0f);
+            Vector3 lower = reach + new Vector3(-side * .23f, .46f, 0f);
+            AimArm(left, Vector3.Lerp(upper, new Vector3(side * .25f, -.94f, .09f), release),
+                Vector3.Lerp(lower, new Vector3(side * .04f, -.94f, .22f), release));
+        }
+
+        internal void PoseArrivalArms(float blend, float spread)
+        {
+            if (blend <= 0f) return;
+            ArrivalArm(true, blend, spread);
+            ArrivalArm(false, blend, spread);
+        }
+
+        private void ArrivalArm(bool left, float blend, float spread)
+        {
+            Transform arm = left ? leftArm.Bone : rightArm.Bone;
+            Transform elbow = left ? leftForearm.Bone : rightForearm.Bone;
+            if (arm == null || elbow == null) return;
+            Quaternion start = arm.localRotation;
+            float side = left ? -1f : 1f;
+            AimArm(left, new Vector3(side * (.28f + spread), -.87f, .23f), new Vector3(side * .12f, -.67f, .54f));
+            arm.localRotation = Quaternion.Slerp(start, arm.localRotation, blend);
+            elbow.localRotation = Quaternion.Slerp(left ? leftForearm.Rest : rightForearm.Rest, elbow.localRotation, blend);
         }
 
         internal void StandGuard(Vector3 target, float dt, bool royalPose = false)
@@ -285,6 +335,8 @@ namespace MonsterDigger.Creatures
             creature.rotation = Quaternion.LookRotation(heading) * Quaternion.Euler(0f, 0f, 87f * fall);
             spine.Pose(28f * fall);
             head.Pose(19f * fall);
+            AimArm(true, new Vector3(-.35f, -.8f, .31f), new Vector3(.38f, -.56f, .61f));
+            AimArm(false, new Vector3(.23f, -.87f, .24f), new Vector3(-.41f, -.5f, .51f));
         }
 
         internal void Rise(ArmySector.Arrival arrival, float progress, bool alternate)
@@ -313,17 +365,77 @@ namespace MonsterDigger.Creatures
             }
         }
 
-        internal void PoseMissingLegStride(float stride)
+        private float hopPhase, hopWeight, hopSpeed;
+
+        internal void PoseStride(float speed, float dt)
         {
-            float balance = leftLeg.Bone != null ? 8f : -8f;
-            spine.Pose(motionStyle.Lean + stride * (HasLeg ? 6f : 11f), 0f, HasLeg ? balance : stride * 9f);
-            head.Pose(-4f + stride * 5f);
-            leftArm.Pose(-stride * 28f, 0f, 13f);
-            rightArm.Pose(stride * 28f, 0f, -13f);
-            leftLeg.Pose(-18f * stride);
-            rightLeg.Pose(-18f * stride);
-            leftShin.Pose(20f * Mathf.Max(0f, stride));
-            rightShin.Pose(20f * Mathf.Max(0f, stride));
+            if (CanWalk)
+            {
+                idle += dt;
+                PoseIdle(dt);
+                return;
+            }
+            if (!OneLeg)
+            {
+                // Incomplete crawlers can only pull with the arms they actually have.
+                idle += dt;
+                float pull = Mathf.Sin(idle * 9f * motionStyle.Pace);
+                spine.Pose(motionStyle.Lean + pull * 9f, 0f, pull * 6f);
+                head.Pose(-6f + pull * 4f);
+                AimArm(true, new Vector3(-.32f, -.7f, .34f + .5f * pull), new Vector3(.1f, -.5f, .85f));
+                AimArm(false, new Vector3(.32f, -.7f, .34f - .5f * pull), new Vector3(-.1f, -.5f, .85f));
+                return;
+            }
+
+            bool moving = speed > .01f;
+            hopWeight = Mathf.MoveTowards(hopWeight, moving ? 1f : 0f, dt / (moving ? .08f : .14f));
+            if (hopWeight <= 0f)
+            {
+                ClearHop();
+                return;
+            }
+            if (moving) hopSpeed = Mathf.Lerp(hopSpeed, speed, 1f - Mathf.Exp(-18f * dt));
+            float pace = Mathf.InverseLerp(.6f, 5.2f, hopSpeed);
+            float frequency = Mathf.Lerp(1.95f, 3.35f, pace) * Mathf.Sqrt(motionStyle.Pace);
+            float support = Mathf.Lerp(.39f, .23f, pace);
+            hopPhase = Mathf.Repeat(hopPhase + dt * frequency, 1f);
+            float planted = Mathf.Clamp01(hopPhase / support);
+            float air = Mathf.Clamp01((hopPhase - support) / (1f - support));
+            float lift = 4f * air * (1f - air) * hopWeight;
+            float compression = Mathf.Sin(Mathf.PI * planted) * hopWeight;
+            float reach = Mathf.Min(.16f, .5f * support * hopSpeed / frequency) * hopWeight;
+            float sweep = reach * (1f - 2f * planted + 2f * Ease(air));
+            float height = Mathf.Lerp(.085f, .19f, pace) * lift;
+            float dip = .09f * compression + .85f * sweep * sweep;
+            bool left = leftFoot != null;
+            float side = left ? -1f : 1f;
+            Vector3 shift = creature.right * (side * .055f * hopWeight);
+            hips.localPosition = hipsRest + hips.parent.InverseTransformVector(shift + Vector3.up * (height - dip));
+
+            // Keep the sole back through take-off, tuck the knee, then reach for the next landing.
+            ResetStance();
+            Vector3 correction = creature.forward * sweep + Vector3.up * (dip + .105f * lift) - shift;
+            Brace(left ? leftLeg : rightLeg, left ? leftShin : rightShin, left ? leftFoot : rightFoot, correction);
+            LimitWalkYaw(hopWeight);
+            float swing = (lift - compression) * side;
+            spine.Pose(motionStyle.Lean + 12f * compression + 5f * lift, 8f * swing, -side * 6f * hopWeight);
+            head.Pose(-5f - 7f * compression, -5f * swing);
+            BalanceArm(true, swing);
+            BalanceArm(false, -swing);
+        }
+
+        private void BalanceArm(bool left, float swing)
+        {
+            float side = left ? -1f : 1f;
+            AimArm(left, new Vector3(side * (.25f + .26f * hopWeight), -.94f + .32f * hopWeight, .09f + .62f * swing),
+                new Vector3(side * .04f, -.94f + .71f * hopWeight, .22f + .59f * hopWeight));
+        }
+
+        private void ClearHop()
+        {
+            hopWeight = hopPhase = hopSpeed = 0f;
+            hips.localPosition = hipsRest;
+            ResetStance();
         }
 
         private void PoseIdle(float dt, bool poseArms = true)
@@ -412,6 +524,7 @@ namespace MonsterDigger.Creatures
 
         internal void DestroyWalk()
         {
+            if (hopWeight > 0f) ClearHop();
             if (walkGraph.IsValid())
             {
                 // Return un-driven joints (hands and feet) to the shared rig pose.

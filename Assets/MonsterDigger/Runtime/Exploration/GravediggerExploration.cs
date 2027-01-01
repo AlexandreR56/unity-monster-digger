@@ -1166,9 +1166,11 @@ namespace MonsterDigger.Exploration
             RefreshCarriedDisplay();
         }
 
+        internal bool FirstPersonView { get; set; }
+
         private void RefreshCarriedDisplay()
         {
-            bool interaction = DigSurface.HasValue;
+            bool interaction = FirstPersonView || DigSurface.HasValue;
             int first = Mathf.Max(0, carried.Count - ExcavationSite.VisibleCarryLimit);
             for (int i = 0; i < carried.Count; i++)
                 carried[i].ShowCarried(i - first, !interaction && i >= first);

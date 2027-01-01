@@ -51,6 +51,7 @@ namespace MonsterDigger.Creatures
         internal void Begin(PlayerCameraFollow follow, GravediggerExploration exploration)
         {
             time = 0f;
+            follow.FrameOverview();
             cameraRest = follow.transform.position;
             cameraGate = cameraRest + CreatureArmy.Horizontal(Position - exploration.PlayerPosition);
             follow.enabled = false;

@@ -21,6 +21,11 @@ namespace Brototo.Movement
         private float pressedAt;
 
         public event Action<Vector2, Vector2> Tapped;
+        public event Action<Vector2> LookDragged;
+        private PointerEventData lookPointer;
+        private int lookId;
+        private bool turning;
+        private float lookStarted;
 
         // PlayerMovement owns the dead zone; avoid applying the Gamepad's dead zone as well.
         public bool HasPointer => activePointer != null;
@@ -41,8 +46,18 @@ namespace Brototo.Movement
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (!isActiveAndEnabled || stick == null || activePointer != null || eventData.button != PointerEventData.InputButton.Left ||
+            if (!isActiveAndEnabled || stick == null || eventData.button != PointerEventData.InputButton.Left ||
                 !Screen.safeArea.Contains(eventData.position)) return;
+            if (LookDragged != null && eventData.position.x >= Screen.safeArea.center.x)
+            {
+                if (lookPointer != null) return;
+                lookPointer = eventData;
+                lookId = eventData.pointerId;
+                lookStarted = Time.unscaledTime;
+                turning = false;
+                return;
+            }
+            if (activePointer != null) return;
             activePointer = eventData;
             activePointerId = eventData.pointerId;
             movedBeyondTapThreshold = false;
@@ -55,6 +70,12 @@ namespace Brototo.Movement
 
         public void OnDrag(PointerEventData eventData)
         {
+            if (lookPointer != null && eventData.pointerId == lookId)
+            {
+                turning |= MovedBeyondTapThreshold(eventData);
+                if (turning) LookDragged?.Invoke(eventData.delta);
+                return;
+            }
             if (activePointer == null || activePointerId != eventData.pointerId) return;
             movedBeyondTapThreshold |= MovedBeyondTapThreshold(eventData);
             stick.OnDrag(eventData);
@@ -63,6 +84,15 @@ namespace Brototo.Movement
 
         public void OnPointerUp(PointerEventData eventData)
         {
+            if (lookPointer != null && eventData.pointerId == lookId)
+            {
+                lookPointer = null;
+                if (!turning && !MovedBeyondTapThreshold(eventData) && activePointer == null &&
+                    Time.unscaledTime - lookStarted <= TapDuration && eventData.pointerCurrentRaycast.gameObject == gameObject &&
+                    Screen.safeArea.Contains(eventData.position))
+                    Tapped?.Invoke(eventData.pressPosition, eventData.position);
+                return;
+            }
             if (activePointer == null || activePointerId != eventData.pointerId) return;
             // The full-screen joystick receives taps on the ground through the UI event system.
             bool tapped = !movedBeyondTapThreshold && !MovedBeyondTapThreshold(eventData)
@@ -71,7 +101,7 @@ namespace Brototo.Movement
                 && Screen.safeArea.Contains(eventData.position);
             Vector2 pressed = eventData.pressPosition;
             Vector2 released = eventData.position;
-            CancelInput();
+            ReleaseStick();
             if (tapped) Tapped?.Invoke(pressed, released);
         }
 
@@ -82,6 +112,12 @@ namespace Brototo.Movement
         }
 
         public void CancelInput()
+        {
+            lookPointer = null;
+            ReleaseStick();
+        }
+
+        private void ReleaseStick()
         {
             if (activePointer != null && stick != null) stick.OnPointerUp(activePointer);
             activePointer = null;

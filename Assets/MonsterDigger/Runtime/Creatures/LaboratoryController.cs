@@ -60,6 +60,7 @@ namespace MonsterDigger.Creatures
                 if (introducing == null) return false;
                 introducing.Gauge.Hide();
                 revealTime = 0;
+                follow.FrameOverview();
                 overhead = (view.transform.position, view.transform.rotation, view.fieldOfView);
                 player.SetInputSuppressed(true);
                 exploration.SuspendForLaboratory(true);
@@ -702,6 +703,7 @@ namespace MonsterDigger.Creatures
 
         private void FocusLaboratory()
         {
+            follow.FrameOverview();
             overhead = (view.transform.position, view.transform.rotation, view.fieldOfView);
             arrivalPosition = player.transform.position;
             follow.enabled = false;

@@ -47,7 +47,7 @@ namespace MonsterDigger.Creatures
                 _ => null
             } : null;
             AnimationClip idle = twoLegs && (torso is "Frankenstein" or "Mummy") ? zombieIdle : null;
-            AnimationClip crawl = !twoLegs && twoArms ? zombieCrawl : null;
+            AnimationClip crawl = leftLeg == null && rightLeg == null && twoArms ? zombieCrawl : null;
             return legs switch
             {
                 "Golem" or "InfernalGuard" or "Azrak" => new(CreatureGait.Heavy, .83f, 4f, mutantRun, idle, arrival, crawl),
