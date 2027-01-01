@@ -21,7 +21,7 @@ namespace Brototo.Movement
         private Renderer[] body;
         private readonly List<Renderer> hidden = new();
         public Vector3? FocusPoint { get; set; }
-        private bool FreeLook => firstPerson || distance < 1f;
+        private bool CustomView => firstPerson || distance < 1f;
 
         public void Configure(Transform player)
         {
@@ -47,10 +47,10 @@ namespace Brototo.Movement
         {
             if (input != null) input.LookDragged -= Look;
             input = joystick;
-            if (fps && !firstPerson && !FreeLook && target != null) yaw = target.eulerAngles.y;
+            if (fps && !firstPerson && target != null) yaw = target.eulerAngles.y;
             firstPerson = fps;
-            distance = Mathf.Clamp01(normalizedDistance);
-            if (!FreeLook) yaw = overview.eulerAngles.y;
+            distance = Mathf.Lerp(.5f, 1f, normalizedDistance);
+            if (!firstPerson) yaw = overview.eulerAngles.y;
             if (isActiveAndEnabled) ApplyPerspective();
         }
 
@@ -70,7 +70,7 @@ namespace Brototo.Movement
             if (input != null)
             {
                 input.LookDragged -= Look;
-                if (FreeLook) input.LookDragged += Look;
+                if (firstPerson) input.LookDragged += Look;
             }
             view.fieldOfView = firstPerson ? 76f : Mathf.Lerp(66f, overviewFov, distance);
             if (firstPerson && target != null && hidden.Count == 0)
@@ -96,7 +96,7 @@ namespace Brototo.Movement
         // Staged sequences were authored relative to the original overhead camera.
         public void FrameOverview()
         {
-            if (!FreeLook || target == null) return;
+            if (!CustomView || target == null) return;
             ShowTarget();
             transform.SetPositionAndRotation(GroundPosition(target) + offset, overview);
             view.fieldOfView = overviewFov;
@@ -114,7 +114,7 @@ namespace Brototo.Movement
         {
             if (target == null) return;
             velocity = Vector3.zero;
-            if (FreeLook) FrameClose(0f);
+            if (CustomView) FrameClose(0f);
             else
             {
                 transform.position = GroundPosition(target) + offset;
@@ -125,7 +125,7 @@ namespace Brototo.Movement
         private void LateUpdate()
         {
             if (target == null || Time.deltaTime <= 0f) return;
-            if (FreeLook)
+            if (CustomView)
             {
                 FrameClose(Time.deltaTime);
                 return;
@@ -141,13 +141,12 @@ namespace Brototo.Movement
             Vector3 origin = target.position;
             float tilt = firstPerson ? pitch : Mathf.Lerp(13f, overview.eulerAngles.x, distance);
             float blend = dt <= 0f ? 1f : 1f - Mathf.Exp(-14f * dt);
-            if (FocusPoint is Vector3 point)
+            if (firstPerson && FocusPoint is Vector3 point)
             {
                 Vector3 bearing = Vector3.ProjectOnPlane(point - origin, Vector3.up);
                 if (bearing.sqrMagnitude > .001f)
                     yaw = Mathf.LerpAngle(yaw, Quaternion.LookRotation(bearing).eulerAngles.y, blend);
-                tilt = firstPerson ? Mathf.Atan2(eyeHeight, Mathf.Max(.35f, bearing.magnitude)) * Mathf.Rad2Deg - 9f
-                    : Mathf.Lerp(30f, overview.eulerAngles.x, distance);
+                tilt = Mathf.Atan2(eyeHeight, Mathf.Max(.35f, bearing.magnitude)) * Mathf.Rad2Deg - 9f;
             }
             float heading = Mathf.LerpAngle(transform.eulerAngles.y, yaw, blend);
             float elevation = Mathf.LerpAngle(transform.eulerAngles.x, tilt, blend);

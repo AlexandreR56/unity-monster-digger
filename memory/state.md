@@ -1,5 +1,7 @@
 # État courant
 
+- 1er janvier 2027. [Retours et revanches](../docs/ARMY_V1.md#retour-des-adversaires-et-revanches) après 339a16ab. Ennemis ordinaires partiels après 4 à 9 minutes, hors champ. Dalle gratuite Respawn Boss et cinématique. TPS fixe avec moitié du zoom, rotation libre en FPS. Relecture statique seulement. À vérifier en jeu sur sauvegarde existante, retour après pause, changements de monde, interruption avant versement et visibilité FPS/TPS.
+
 - 1er janvier 2027. [Bonds sur une jambe et poses hors combat](../docs/CREATURE_ASSEMBLY.md#appuis-et-gestes-hors-combat), poussée des cercueils, arrivée du labo, cage et chute. [FPS et distance TPS](../docs/TECHNICAL_DESIGN.md#déplacement-brototo) dans les paramètres de Main. TPS éloignée par défaut. Relecture statique uniquement. À vérifier en jeu sur les deux jambes isolées, un cercueil, les fouilles, les séquences caméra et le tactile à deux doigts.
 
 - 1er janvier 2027. [Lecture des impacts](../docs/ARMY_V1.md#lecture-des-impacts). Frappe calée sur les dégâts, réaction directionnelle du buste, son au départ du tir et perte de PV en doré. [Gestes de combat](../docs/ARMY_V1.md#gestes-des-combattants) selon les bras équipés, alternance, appuis bipèdes, tir et traces orientées. Relecture statique uniquement. Rendu, compilation et performances sur téléphone à confirmer.

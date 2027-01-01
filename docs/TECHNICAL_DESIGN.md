@@ -74,16 +74,16 @@ la caméra garde son angle et suit au sol avec le lissage hérité.
 Dans `Main`, les paramètres de `ExplorationHud` réutilisent le panneau et
 le curseur GUI-TheStone. Les préférences locales `MonsterDigger.Camera.FirstPerson`
 et `MonsterDigger.Camera.Distance` conservent le mode et la distance TPS de 0 à 1.
-À 1, le jeu retrouve le cadrage de scène et le joystick plein écran.
-En rapprochant la TPS, l’inclinaison descend de 48° à 13° et le champ vertical
-s’élargit de 36° à 66°. En FPS, la vue se place à 1,08 m avec un champ de 76°.
-La hauteur des yeux et la distance rapprochée sont exposées sur PlayerCameraFollow.
+En TPS, le curseur couvre la moitié éloignée du trajet de caméra initial.
+L’inclinaison descend de 48° à 30,5° et le champ vertical passe de 36° à 51°.
+L’orientation horizontale de la scène reste fixe et le joystick fonctionne
+sur toute la surface de jeu, quelle que soit la distance.
 
-En vue rapprochée ou FPS, un doigt à gauche dirige le mouvement relatif à
-la caméra. Un glissement à droite pivote la vue, avec inclinaison verticale
-en FPS. Une pression brève garde le déplacement au toucher. La caméra suit
-la zone de fouille pendant l’extraction. Le corps et les objets portés sont
-masqués en FPS. Les séquences du laboratoire, des boss et des portails
+En FPS, la vue se place à 1,08 m avec un champ de 76°. Le pouce gauche
+dirige le mouvement relatif à la caméra et un glissement à droite pivote
+la vue dans les deux axes. Une pression brève garde le déplacement au toucher.
+La caméra FPS suit la fouille pendant l’extraction. Le corps et les objets portés
+sont masqués en FPS. Les séquences du laboratoire, des boss et des portails
 retrouvent le cadrage de scène avant de restituer le réglage choisi.
 
 `Press → capture → lecture analogique → déplacement/rotation → animation → relâchement`

@@ -36,6 +36,7 @@ namespace MonsterDigger.Creatures
         private float elapsed;
         private ArmyCombat.Enemy introducing;
         private float revealTime;
+        private Vector3 bossScale;
         internal string BossName => introducing?.Setup.id switch
         {
             "skeleton-king" => "OSSOR",
@@ -54,11 +55,19 @@ namespace MonsterDigger.Creatures
         {
             if (introducing == null)
             {
-                if (combat == null || !CanOpenWorldMap || exploration.IsDigging || !follow.enabled || !pause.CanOpenMenu)
-                    return false;
-                introducing = combat.ArenaAt(player.transform.position);
+                if (combat == null) return false;
+                bool available = CanOpenWorldMap && !exploration.IsDigging && follow.enabled && pause.CanOpenMenu;
+                var rematch = combat.TickBossPad(dt, available);
+                if (!available) return false;
+                introducing = rematch ?? combat.ArenaAt(player.transform.position);
                 if (introducing == null) return false;
                 introducing.Gauge.Hide();
+                bossScale = introducing.Root.localScale;
+                if (rematch != null)
+                {
+                    introducing.Root.localScale = bossScale * .001f;
+                    combat.Play(sector.gateBurst, introducing.Position + Vector3.up * .32f, sector.gateClip);
+                }
                 revealTime = 0;
                 follow.FrameOverview();
                 overhead = (view.transform.position, view.transform.rotation, view.fieldOfView);
@@ -76,6 +85,11 @@ namespace MonsterDigger.Creatures
                 Vector3 focus = center - view.transform.forward * Vector3.Distance(overhead.Position,player.transform.position);
                 view.transform.position = Vector3.Lerp(overhead.Position,focus,t);
                 view.fieldOfView = overhead.Fov * (1f-.1f*t);
+                if (introducing.PreviousVictory != null)
+                {
+                    float appear = Mathf.SmoothStep(.001f, 1f, (revealTime - .38f) / .86f);
+                    introducing.Root.localScale = bossScale * appear;
+                }
                 introducing.Motion.StandGuard(player.transform.position,dt,true);
                 if (revealTime < length) return true;
                 exploration.LearnMapPoint(introducing.Intro);
@@ -86,6 +100,7 @@ namespace MonsterDigger.Creatures
 
         private void FinishBossReveal()
         {
+            if (introducing?.Root != null) introducing.Root.localScale = bossScale;
             introducing = null;
             view.fieldOfView = overhead.Fov;
             follow.enabled = true;

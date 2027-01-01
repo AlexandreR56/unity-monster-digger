@@ -37,6 +37,8 @@ namespace MonsterDigger.Exploration
         private Outline silhouette;
 
         internal bool IsCombatDrop { get; private set; }
+        internal long ReturnAfterUtc;
+        internal int RematchWins;
         private Vector3 moundScale;
         private Vector3 findScale;
         private float revealTime;

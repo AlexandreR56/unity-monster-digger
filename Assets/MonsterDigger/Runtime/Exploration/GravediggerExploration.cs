@@ -395,13 +395,29 @@ namespace MonsterDigger.Exploration
         internal void DisturbGrave(Vector3 position, bool erupting) => effects.DisturbGrave(position, erupting);
         internal void ShowDefeat() => effects.React(ExplorationEffects.Reaction.Surprise, 1.1f);
 
-        internal bool HasCombatDrop(string id)
+        internal bool HasCombatDrop(string id) => CombatDrop(id) != null;
+
+        internal ExcavationSite CombatDrop(string id)
         {
             foreach (var site in activeSites)
-                if (site.SiteId == id) return true;
+                if (site.SiteId == id) return site;
+            return null;
+        }
+
+        // Reuse the original victory receipt even after its anatomy has been crafted or sold.
+        internal bool SaveRematch(ExcavationSite receipt, long deadline)
+        {
+            long prior = receipt.ReturnAfterUtc;
+            receipt.ReturnAfterUtc = deadline;
+            receipt.RematchWins++;
+            if (SaveVictory()) return true;
+            receipt.RematchWins--;
+            receipt.ReturnAfterUtc = prior;
             return false;
         }
-        internal bool CreateCombatDrop(string id, BodyPartDefinition part, Vector3 position, bool present = true, int world = 0)
+
+        internal bool CreateCombatDrop(string id, BodyPartDefinition part, Vector3 position, bool present = true,
+            int world = 0, long returnAfterUtc = 0)
         {
             if (part == null || HasCombatDrop(id))
                 return false;
@@ -413,6 +429,7 @@ namespace MonsterDigger.Exploration
                 if (part == null) return false;
             }
             var drop = CreateEncounterFind(id, part, position, true, null);
+            drop.ReturnAfterUtc = returnAfterUtc;
             // Persist the drop before it can take ownership of the presentation.
             drop.SetStage(Stage.Unearthed, null, 0, false, queued: present);
             bool saved = id.StartsWith("encounter/", StringComparison.Ordinal) ? SaveVictory() : TrySaveArmy();
@@ -598,6 +615,8 @@ namespace MonsterDigger.Exploration
             public int stage;
             public string definition;
             public bool combatDrop;
+            public long returnAfterUtc;
+            public int rematchWins;
             public Vector3 dropPosition, discardPosition;
             public float secondsLeft;
             public bool leftPickupRange;
@@ -1686,6 +1705,8 @@ namespace MonsterDigger.Exploration
                     canWrite = false;
                     Debug.LogWarning($"[Monster Digger] Missing anatomy definition {find.definition}. Save kept.", this);
                 }
+                site.ReturnAfterUtc = find.returnAfterUtc;
+                site.RematchWins = find.rematchWins;
                 if (find.id == RareFindId) rareSite = site;
                 if (find.id.StartsWith("encounter/", StringComparison.Ordinal) &&
                     find.id != "encounter/skeleton-king" && find.id != "encounter/murka-frankenstein" &&
@@ -1746,6 +1767,7 @@ namespace MonsterDigger.Exploration
             foreach (StoredFind find in snapshot.finds)
             {
                 if (find == null || string.IsNullOrEmpty(find.id) || !ids.Add(find.id) ||
+                    find.returnAfterUtc < 0 || find.returnAfterUtc > DateTime.MaxValue.Ticks || find.rematchWins < 0 ||
                     find.stage < (int)Stage.Unearthed || find.stage > (int)Stage.Expired ||
                     (find.stage > (int)Stage.Stored && snapshot.schemaVersion < 7) ||
                     (find.stage == (int)Stage.Dropped && (!(find.secondsLeft > 0f && find.secondsLeft <= DiscardLifetime) ||
@@ -1906,7 +1928,7 @@ namespace MonsterDigger.Exploration
             foreach (ExcavationSite site in activeSites)
                 if (site.State >= Stage.Unearthed && (site != legendaryDig || !legendaryDigClaimed))
                     finds.Add(new StoredFind { id = site.SiteId, stage = (int)site.State,
-                        combatDrop = site.IsCombatDrop,
+                        combatDrop = site.IsCombatDrop, returnAfterUtc = site.ReturnAfterUtc, rematchWins = site.RematchWins,
                         discardPosition = site.DiscardPosition,
                         secondsLeft = site.State == Stage.Dropped ? site.SecondsLeft : 0f,
                         leftPickupRange = site.LeftPickupRange,

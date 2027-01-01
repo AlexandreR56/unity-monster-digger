@@ -422,3 +422,36 @@ traînées de `StrikeEffects`, orientées selon la direction du coup.
 À contrôler dans Main sur une créature mixte, une créature incomplète,
 un tireur et une mêlée de groupe avec un boss. Vérifier les appuis,
 les transitions après interruption et le coût sur téléphone.
+
+## Retour des adversaires et revanches
+
+Une victoire ordinaire sur un adversaire principal fixe une échéance UTC
+aléatoire de 4 à 9 minutes. Les anciennes victoires sans échéance sont
+éligibles immédiatement. Le retour effectif se fait en exploration, dans
+le monde courant, hors fouille, combat et zone sûre. Une seule apparition
+est permise à la fois, puis les suivantes sont espacées de 14 à 32 secondes
+dans ce monde. La cible simultanée est de 40 % des adversaires principaux
+déjà vaincus, arrondie au plus proche avec un minimum de un. Les escortes
+et les boss sont exclus de ce tirage.
+
+`ArmyCombat.Returns` tire un lieu éligible au hasard et cherche un emplacement
+sur le NavMesh à proximité. Les contrôles portent sur le volume visible par
+la caméra, les 9 m autour du joueur, le cône frontal jusqu’à 16 m, la distance
+aux alliés et ennemis, la lave, les arènes et les surfaces autorisées.
+En cas de refus, la tentative suivante est différée. Un adversaire initialement
+fixe a 55 % de chances de recevoir une petite patrouille.
+
+Les six boss reviennent exclusivement sur demande. Après la chute ou la
+relecture de la victoire, une dalle **Respawn Boss** remplace la puissance
+recommandée à l’entrée. Un arrêt de 1,5 s hors combat relance gratuitement
+la présentation puis le boss seul à pleine vie. Le départ annule la charge.
+Aucune vidéo ni dépense. La première victoire et les portails restent acquis.
+
+Les champs facultatifs `returnAfterUtc` et `rematchWins` du butin initial
+suivent les retours dans la sauvegarde existante. Les revanches font progresser
+le journal et les compagnons sans créer de seconde pièce. Le portefeuille
+attribue 25 % de l’or initial arrondi, avec un reçu par numéro de revanche.
+La relecture reprend le dernier versement interrompu. Les placements,
+patrouilles et affrontements en cours sont temporaires. Après déchargement,
+un boss déjà vaincu se redemande sur sa dalle. Les réglages de délai,
+densité, distance minimale et prime sont dans `ArmySector`.

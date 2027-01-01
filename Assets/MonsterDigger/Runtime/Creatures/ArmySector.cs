@@ -119,6 +119,13 @@ namespace MonsterDigger.Creatures
         [SerializeField] internal bool protectBridgeFromCombat;
         [SerializeField] internal float combatSouthEdge = 23.2f;
         [SerializeField, Min(1)] internal int simultaneousArrivals = 1;
+        [Header("Returning enemies")]
+        [SerializeField, Min(1f)] internal float earliestReturnMinutes = 4f;
+        [SerializeField, Min(1f)] internal float latestReturnMinutes = 9f;
+        [SerializeField, Range(.1f, .8f)] internal float returningFraction = .4f;
+        [SerializeField, Min(6f)] internal float minimumReturnDistance = 9f;
+        [SerializeField, Range(0f, 1f)] internal float rematchGoldFraction = .25f;
+
         internal LaboratoryController Laboratory { get; set; }
         internal Vector3 GatePosition { get; private set; }
         internal bool RecoveryInReach => CreatureArmy.Horizontal(exploration.PlayerPosition - exploration.LaboratoryEntrance)

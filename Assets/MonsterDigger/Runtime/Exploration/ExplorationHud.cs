@@ -889,7 +889,7 @@ namespace MonsterDigger.Exploration
                 firstLabel.text = fps ? "• FPS •" : "FPS";
                 controls.gameObject.SetActive(!fps);
                 hint.rectTransform.anchoredPosition = Vector2.down * (fps ? 252f : 400f);
-                hint.text = fps || distance < 1f
+                hint.text = fps
                     ? "Move on the left • Swipe on the right to look"
                     : "Move anywhere • Tap the ground to walk";
                 exploration.FirstPersonView = fps;

@@ -9,11 +9,12 @@ using Object = UnityEngine.Object;
 
 namespace MonsterDigger.Creatures
 {
-    internal sealed class ArmyCombat
+    internal sealed partial class ArmyCombat
     {
         internal sealed class Enemy
         {
             internal ArmySector.Encounter Setup;
+            internal ExcavationSite PreviousVictory;
             internal CreatureLocomotion Motion;
             internal Transform Root;
             internal CombatGauge Gauge;
@@ -28,6 +29,8 @@ namespace MonsterDigger.Creatures
             internal float AttackTime, Cooldown, HitTime, FallTime, ForgetTime;
             internal float RiseTime;
             internal Vector3 Home, PatrolEnd;
+            internal Vector2 PatrolOffset;
+            internal bool Patrol => Setup.arrival == ArmySector.Arrival.Patrol || PatrolOffset.sqrMagnitude > 0f;
             internal Detour Route;
             internal float PatrolUntil, RestUntil;
             internal bool Emerged, NeedsFloor;
@@ -133,77 +136,93 @@ namespace MonsterDigger.Creatures
 
         internal void RemoveTerritoryParty(string prefix)
         {
+            ClearReturns(prefix);
             for (int i = enemies.Count - 1; i >= 0; i--)
-            {
-                var enemy = enemies[i];
-                if (!enemy.Setup.id.StartsWith(prefix, System.StringComparison.Ordinal)) continue;
-                if (shovelTarget == enemy) shovelTarget = null;
-                foreach (var member in army.Members)
-                    if (member.Target == enemy)
-                    {
-                        member.InterruptStrike();
-                        member.Target = null;
-                    }
-                if (enemy.Recommendation != null) Object.Destroy(enemy.Recommendation.Root.gameObject);
-                enemy.Motion.DestroyWalk();
-                Object.Destroy(enemy.Root.gameObject);
-                enemies.RemoveAt(i);
-            }
+                if (enemies[i].Setup.id.StartsWith(prefix, StringComparison.Ordinal)) RemoveEnemyAt(i);
+        }
+
+        private void RemoveEnemyAt(int index)
+        {
+            var enemy = enemies[index];
+            if (shovelTarget == enemy) shovelTarget = null;
+            if (ArenaBoss == enemy) ArenaBoss = null;
+            foreach (var member in army.Members)
+                if (member.Target == enemy)
+                {
+                    member.InterruptStrike();
+                    member.Target = null;
+                }
+            if (enemy.Recommendation != null) Object.Destroy(enemy.Recommendation.Root.gameObject);
+            enemy.Motion.DestroyWalk();
+            Object.Destroy(enemy.Root.gameObject);
+            enemies.RemoveAt(index);
         }
 
         internal void Spawn(ArmySector.Encounter[] encounters = null, int world = 2)
         {
             foreach (var setup in Formations(encounters ?? sector.encounters))
             {
-                if (exploration.HasCombatDrop("encounter/" + setup.id))
+                var receipt = exploration.CombatDrop("encounter/" + setup.id);
+                if (receipt == null)
                 {
-                    AwardVictoryGold(setup, setup.position, false);
+                    SpawnActor(setup, world, setup.position);
                     continue;
                 }
-                bool ready = setup.arrival is ArmySector.Arrival.Standing or ArmySector.Arrival.Patrol;
-                var heading = Quaternion.Euler(0f, setup.boss ? 180f : ready ? 0f : setup.arrivalHeading, 0f);
-                var head = setup.parts[(int)AnatomicalSlot.Head];
-                if (enemyInk == null)
-                {
-                    enemyInk = new Material(head.Materials[2]);
-                    enemyInk.SetColor("_OutlineColor", Color.red);
-                }
-                var rig = CreatureArmy.CreateRig(template, sector.transform, setup.position, heading, setup.parts, enemyInk);
-                rig.name = setup.id;
-                rig.transform.localScale *= setup.scale * (setup.boss ? 1.24f : 1f);
-                var motion = revival.CreateActor(rig);
-                motion.BeginEscort(false);
-                if (setup.boss && head.Family != "Azrak" && head.RigidAccessory == null && sector.crown != null && motion.head.Bone != null)
-                {
-                    var accessory = Object.Instantiate(sector.crown, motion.head.Bone);
-                    accessory.transform.SetLocalPositionAndRotation(new Vector3(0f, .20f, 0f), Quaternion.identity);
-                    MonsterRigBinder.OutlineAccessory(accessory, head.Materials[1], enemyInk);
-                }
-
-                var enemy = new Enemy
-                {
-                    Setup = setup, Motion = motion, Root = rig.transform, World = world,
-                    Awakened = ready, Dormant = true, Home = setup.position, PatrolEnd = setup.position,
-                    NeedsFloor = setup.id.Contains("-escort-")
-                };
-                if (!enemy.Awakened)
-                {
-                    motion.Rise(setup.arrival, 0f, setup.slowEmergence);
-                    motion.SetFill(Color.black);
-                }
-                enemy.HealthPoints = enemy.MaxHealth;
-                if (setup.boss)
-                {
-                    enemy.Intro = "boss-intro/" + setup.id;
-                    enemy.Pulse = new BossPulse(sector, enemy.Root, setup.id);
-                    int target = world switch { 2 => 36, 3 => 55, 4 => 80, 5 => 115, 6 => 160, _ => 210 };
-                    enemy.Recommendation = new GroundPower(sector, sector.transform,
-                        new Vector3(setup.position.x, 0f, setup.arena.yMin - .65f), target, GroundPower.Purpose.Boss);
-                }
-                enemy.Gauge = CombatGauge.Create(enemy.Root,sector,setup.boss,false);
-                enemy.Root.gameObject.SetActive(false);
-                enemies.Add(enemy);
+                AwardVictoryGold(setup, setup.position, false);
+                if (receipt.RematchWins > 0) AwardVictoryGold(setup, setup.position, false, receipt.RematchWins);
+                QueueReturn(setup, world, receipt);
             }
+        }
+
+        private Enemy SpawnActor(ArmySector.Encounter setup, int world, Vector3 position,
+            ExcavationSite previousVictory = null)
+        {
+            bool ready = previousVictory != null || (setup.arrival is ArmySector.Arrival.Standing or ArmySector.Arrival.Patrol);
+            var heading = Quaternion.Euler(0f, setup.boss ? 180f : ready ? 0f : setup.arrivalHeading, 0f);
+            var head = setup.parts[(int)AnatomicalSlot.Head];
+            if (enemyInk == null)
+            {
+                enemyInk = new Material(head.Materials[2]);
+                enemyInk.SetColor("_OutlineColor", Color.red);
+            }
+            var rig = CreatureArmy.CreateRig(template, sector.transform, position, heading, setup.parts, enemyInk);
+            rig.name = setup.id;
+            rig.transform.localScale *= setup.scale * (setup.boss ? 1.24f : 1f);
+            var motion = revival.CreateActor(rig);
+            motion.BeginEscort(false);
+            if (setup.boss && head.Family != "Azrak" && head.RigidAccessory == null && sector.crown != null && motion.head.Bone != null)
+            {
+                var accessory = Object.Instantiate(sector.crown, motion.head.Bone);
+                accessory.transform.SetLocalPositionAndRotation(new Vector3(0f, .20f, 0f), Quaternion.identity);
+                MonsterRigBinder.OutlineAccessory(accessory, head.Materials[1], enemyInk);
+            }
+
+            var enemy = new Enemy
+            {
+                Setup = setup, Motion = motion, Root = rig.transform, World = world,
+                Awakened = ready, Emerged = previousVictory != null, Dormant = true,
+                Home = position, PatrolEnd = position, PreviousVictory = previousVictory,
+                PatrolOffset = setup.arrival == ArmySector.Arrival.Patrol ? setup.patrolOffset : Vector2.zero,
+                NeedsFloor = setup.id.Contains("-escort-")
+            };
+            if (!enemy.Awakened)
+            {
+                motion.Rise(setup.arrival, 0f, setup.slowEmergence);
+                motion.SetFill(Color.black);
+            }
+            enemy.HealthPoints = enemy.MaxHealth;
+            if (setup.boss)
+            {
+                enemy.Intro = "boss-intro/" + setup.id;
+                enemy.Pulse = new BossPulse(sector, enemy.Root, setup.id);
+                int target = world switch { 2 => 36, 3 => 55, 4 => 80, 5 => 115, 6 => 160, _ => 210 };
+                enemy.Recommendation = new GroundPower(sector, sector.transform,
+                    new Vector3(setup.position.x, 0f, setup.arena.yMin - .65f), target, GroundPower.Purpose.Boss);
+            }
+            enemy.Gauge = CombatGauge.Create(enemy.Root,sector,setup.boss,false);
+            enemy.Root.gameObject.SetActive(false);
+            enemies.Add(enemy);
+            return enemy;
         }
 
         internal bool TickPlayerDefeat(float dt)
@@ -335,6 +354,7 @@ namespace MonsterDigger.Creatures
             }
             Vector3 position = player.transform.position;
             bool playerSafe = !sector.CanFightAt(position);
+            if (!playerSafe && !groupEngaged && !exploration.IsDigging) TickReturns(position);
             // Once inside, finish the arena encounter without pulling in the approach patrol.
             ArenaBoss = null;
             foreach (var boss in enemies)
@@ -350,12 +370,12 @@ namespace MonsterDigger.Creatures
 
             foreach (var enemy in enemies)
             {
-                if (enemy.Recommendation != null)
+                if (enemy.Recommendation != null && !enemy.Defeated)
                 {
                     int force = 0;
                     foreach (var ally in army.Members)
                         if (!ally.Record.Defeated) force += ally.Record.power;
-                    enemy.Recommendation.Show(!enemy.Defeated && Distance(position, enemy.Recommendation.Root.position) < 6f, force);
+                    enemy.Recommendation.Show(Distance(position, enemy.Recommendation.Root.position) < 6f, force);
                 }
                 if (enemy.Defeated)
                 {
@@ -366,7 +386,9 @@ namespace MonsterDigger.Creatures
                     if (enemy.FallTime <= 0f)
                     {
                         enemy.Root.gameObject.SetActive(false);
-                        AwardVictoryGold(enemy.Setup, enemy.Position, true);
+                        var receipt = enemy.PreviousVictory ?? exploration.CombatDrop(enemy.DropId);
+                        AwardVictoryGold(enemy.Setup, enemy.Position, true, receipt.RematchWins);
+                        QueueReturn(enemy.Setup, enemy.World, receipt);
                     }
                     continue;
                 }
@@ -376,7 +398,7 @@ namespace MonsterDigger.Creatures
                 {
                     enemy.TestedMeleeSlots = enemy.OpenMeleeSlots = 0;
                     bool dormant = !sector.Laboratory.CombatTerritoryResident ||
-                        (playerDistance > 29f && (enemy.Setup.arrival == ArmySector.Arrival.Patrol ||
+                        (enemy.PreviousVictory == null && playerDistance > 29f && (enemy.Setup.arrival == ArmySector.Arrival.Patrol ||
                             Distance(enemy.Home, enemy.Position) < .7f));
                     if (enemy.Dormant != dormant)
                     {
@@ -388,6 +410,8 @@ namespace MonsterDigger.Creatures
                 }
                 if (enemy.Dormant)
                     continue;
+                if (enemy.PreviousVictory != null && playerDistance > 29f && !enemy.Returning &&
+                    !enemy.ThreatensPlayer && enemy.Target == null) continue;
                 if (enemy.NeedsFloor && navigation != null)
                 {
                     if (!scan || !navigation.EnsureNavigationReady() ||
@@ -414,7 +438,7 @@ namespace MonsterDigger.Creatures
                     enemy.Motion.StandGuard(position, dt);
                     continue;
                 }
-                bool patrol = enemy.Setup.arrival == ArmySector.Arrival.Patrol;
+                bool patrol = enemy.Patrol;
                 bool pursuing = enemy.ThreatensPlayer || enemy.Target != null;
                 bool exceedsLeash = Distance(enemy.Position, enemy.Home) > enemy.Setup.leash ||
                     ((!patrol || pursuing) && Distance(position, enemy.Home) > enemy.Setup.leash + 2f);
@@ -646,7 +670,7 @@ namespace MonsterDigger.Creatures
 
         private Vector3 IdleGoal(Enemy enemy, bool scan)
         {
-            if (enemy.Returning || enemy.Setup.arrival != ArmySector.Arrival.Patrol) return enemy.Home;
+            if (enemy.Returning || !enemy.Patrol) return enemy.Home;
             if (Distance(enemy.Position, enemy.PatrolEnd) > .36f && Time.time < enemy.PatrolUntil)
                 return enemy.PatrolEnd;
             if (!scan || Time.time < enemy.RestUntil) return enemy.Position;
@@ -657,12 +681,13 @@ namespace MonsterDigger.Creatures
             }
             enemy.RestUntil = 0f;
             if (navigation != null && !navigation.EnsureNavigationReady()) return enemy.Position;
-            Vector2 axis = enemy.Setup.patrolOffset;
+            Vector2 axis = enemy.PatrolOffset;
             for (int attempt = 0; attempt < 4; attempt++)
             {
                 Vector2 point = axis*.36f + UnityEngine.Random.insideUnitCircle * Mathf.Min(axis.magnitude,2.6f);
                 Vector3 end = enemy.Home + new Vector3(point.x,0,point.y);
                 if (Distance(enemy.Position,end) < .75f || !sector.CanFightAt(end) ||
+                    (enemy.PreviousVictory != null && (InBossArena(end) || (Ignis != null && Ignis.OnLava(end)))) ||
                     !exploration.CanExcavateAt(end) || (navigation != null &&
                     (!navigation.TrySampleWalkable(end,.4f,out end) || !navigation.HasWalkableSegment(enemy.Position,end))) ||
                     !CreatureArmy.Clear(enemy.Position,(end-enemy.Position).normalized,Distance(enemy.Position,end))) continue;
@@ -675,7 +700,7 @@ namespace MonsterDigger.Creatures
         internal Enemy ArenaAt(Vector3 position)
         {
             foreach (var e in enemies)
-                if (e.Setup.boss && !e.Defeated && !e.Dormant &&
+                if (e.Setup.boss && e.PreviousVictory == null && !e.Defeated && !e.Dormant &&
                     Distance(position,e.Recommendation.Root.position) < 3.8f &&
                     !exploration.KnowsMapPoint(e.Intro)) return e;
             return null;
@@ -1071,7 +1096,7 @@ namespace MonsterDigger.Creatures
             enemy.FirstStrike = null;
             exploration.Analytics?.Track("combat_end", ("enemy", enemy.Setup.id), ("boss", enemy.Setup.boss ? 1 : 0),
                 ("result", result), ("duration_s", seconds));
-            if (enemy.Setup.boss)
+            if (enemy.Setup.boss && enemy.PreviousVictory == null)
                 exploration.OfferActionInterstitial("boss_end");
         }
 
@@ -1100,14 +1125,24 @@ namespace MonsterDigger.Creatures
             Play(sector.hitBurst, enemy.Position + Raised, sector.hitClip);
             if (enemy.HealthPoints > 0)
                 return;
-            var reward = enemy.Setup.rewardOverride != null ? enemy.Setup.rewardOverride : enemy.Setup.parts[(int)enemy.Setup.reward];
-            if (enemy.Setup.boss) reward = exploration.WithQuality(reward, PartRarity.Legendary);
-            if (!exploration.CreateCombatDrop(enemy.DropId, reward, enemy.Position, present: false, world: enemy.World))
+            long deadline = ReturnDeadline(enemy.Setup);
+            bool saved;
+            if (enemy.PreviousVictory != null)
+                saved = exploration.SaveRematch(enemy.PreviousVictory, deadline);
+            else
+            {
+                var reward = enemy.Setup.rewardOverride != null ? enemy.Setup.rewardOverride : enemy.Setup.parts[(int)enemy.Setup.reward];
+                if (enemy.Setup.boss) reward = exploration.WithQuality(reward, PartRarity.Legendary);
+                saved = exploration.CreateCombatDrop(enemy.DropId, reward, enemy.Position,
+                    present: false, world: enemy.World, returnAfterUtc: deadline);
+            }
+            if (!saved)
             {
                 enemy.HealthPoints = 1;
                 return;
             }
             enemy.Defeated = true;
+            enemy.Recommendation?.Show(false, 0);
             if (!enemy.Setup.boss) exploration.RecordBattleWin();
             EndFight(enemy, "win");
             enemy.FallTime = .48f;
@@ -1116,11 +1151,12 @@ namespace MonsterDigger.Creatures
             Play(sector.soulBurst, enemy.Position + Raised, null);
         }
 
-        private void AwardVictoryGold(ArmySector.Encounter setup, Vector3 position, bool animate)
+        private void AwardVictoryGold(ArmySector.Encounter setup, Vector3 position, bool animate, int rematch = 0)
         {
-            if (setup.victoryGold > 0 && sector.economy != null &&
-                sector.economy.TryClaimCoinReward("victory/" + setup.id, setup.victoryGold) && animate)
-                coinFeedback?.Play(position + Raised, position, setup.victoryGold);
+            int amount = rematch == 0 ? setup.victoryGold : Mathf.RoundToInt(setup.victoryGold * sector.rematchGoldFraction);
+            string key = rematch == 0 ? "victory/" + setup.id : $"rematch/{setup.id}/{rematch}";
+            if (amount > 0 && sector.economy != null && sector.economy.TryClaimCoinReward(key, amount) && animate)
+                coinFeedback?.Play(position + Raised, position, amount);
         }
 
         private void HurtMember(CreatureArmy.Member member, int damage, Vector3 source)
@@ -1356,6 +1392,7 @@ namespace MonsterDigger.Creatures
             shovelTarget = null;
             nextShovelStrike = 0f;
             if (exploration != null) exploration.ReserveShovelForCombat(false);
+            ClearReturns();
             strikes.Dispose();
             if (enemyInk != null) Object.Destroy(enemyInk);
             foreach (var enemy in enemies)
