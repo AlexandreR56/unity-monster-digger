@@ -202,38 +202,79 @@ namespace MonsterDigger.Editor
             var v = new List<Vector3>();
             var f = new List<int>();
             var uv = new List<Vector2>();
-            void Slab(Vector2 center,Vector2 heading,float width,float depth)
+            void Slab(Vector2 from,Vector2 to,Vector2 baseEdge,Vector2 endEdge,int tile,
+                float left=-.5f,float right=.5f)
             {
-                var across = new Vector2(heading.y,-heading.x) * width * .5f;
-                var along = heading * depth * .5f;
                 int start = v.Count;
-                foreach(var p in new[]{center-across-along,center-across+along,center+across+along,center+across-along})
+                // Keep one atlas tile per stone, even where the causeway changes direction.
+                float chip=.1f+.18f*Mathf.PerlinNoise(from.x+31,from.y);
+                void Corner(float x,float y)
                 {
+                    var p=Vector2.Lerp(from,to,y)+Vector2.Lerp(baseEdge,endEdge,y)*Mathf.Lerp(left,right,x);
                     v.Add(new Vector3(p.x,.018f,p.y));
-                    uv.Add(p/5);
+                    uv.Add(new Vector2((tile%3+.055f+x*.89f)/3,(3-tile/3+.07f+y*.86f)/4));
                 }
-                f.AddRange(new[]{start,start+1,start+2,start,start+2,start+3});
+                Corner(0,chip); Corner(.04f,.93f); Corner(.15f,1); Corner(1-chip,1);
+                Corner(1,.92f); Corner(.96f,.06f); Corner(.81f,0); Corner(.12f,.03f);
+                for(int i=1;i<7;i++) Triangle(f,start,start+i,start+i+1);
             }
-            Vector2[] trail = {new(0,1),new(0,9),new(7,17),new(7,21),new(-8,29),
-                new(-8,35),new(1,43),new(1,47),new(-6,54),new(-4,61),new(0,69)};
-            for (int i=1;i<trail.Length;i++)
+            // The broad processional road winds through the ridge openings. Smaller broken
+            // flagstones lead off to the three relics and the eastern dig terraces.
+            void Walk(float width, params Vector2[] trail)
             {
-                Vector2 d = trail[i]-trail[i-1];
-                int n = Mathf.CeilToInt(d.magnitude/1.6f);
-                for (int j=0;j<n;j++)
+                // Adjacent rows share a bisector so the inside edges never cross on bends.
+                Vector2 Cross(int index)
                 {
-                    int k = v.Count/4;
-                    if ((i+j)%7==0) continue;
-                    Slab(trail[i-1]+d*((j+.5f)/n),d.normalized,2.55f+.31f*Mathf.Sin(k*73),
-                        d.magnitude/n*(j==0||j==n-1?.48f:.91f));
+                    var before=trail[index]-trail[Mathf.Max(0,index-1)];
+                    var after=trail[Mathf.Min(index+1,trail.Length-1)]-trail[index];
+                    var dir=(before.normalized+after.normalized).normalized;
+                    return new Vector2(dir.y,-dir.x);
+                }
+                float distance=0;
+                for (int i=1;i<trail.Length;i++)
+                {
+                    Vector2 d = trail[i]-trail[i-1];
+                    int n = Mathf.CeilToInt(d.magnitude/1.53f);
+                    Vector2 side = Cross(i-1), next = Cross(i);
+                    for (int j=0;j<n;j++)
+                    {
+                        distance+=d.magnitude/n;
+                        float wear=Mathf.PerlinNoise(distance*.67f,trail[0].y+.42f);
+                        if (wear < (width<2 ? .23f : .14f)) continue;
+                        float u=(j+.06f)/n, w=(j+.94f)/n;
+                        float size=width*(.72f+.47f*wear);
+                        var a=Vector2.Lerp(side,next,u);
+                        var b=Vector2.Lerp(side,next,w);
+                        var from=trail[i-1]+d*u+a*((wear-.5f)*.38f);
+                        var to=trail[i-1]+d*w+b*((wear-.5f)*.38f);
+                        if(width>2 && wear<.55f)
+                        {
+                            float crack=.75f*(wear-.4f);
+                            Slab(from,to,a*size,b*size,6,-.5f,crack-.023f);
+                            Slab(from,to,a*size,b*size,6,crack+.023f,.5f);
+                        }
+                        else Slab(from,to,a*size,b*size,width<2 ? 1 : wear>.67f ? 3 : 6);
+                    }
                 }
             }
+            Walk(2.58f,new(0,1),new(-.62f,6),new(.84f,9.5f),new(5.62f,14.4f),new(7,18.22f),
+                new(6.3f,21.3f),new(2.18f,24.53f),new(-4.37f,26.35f),new(-7.65f,29.24f),new(-8,34.41f),
+                new(-4.72f,38),new(.62f,41.28f),new(1.81f,44.7f),new(1,47.36f),new(-5.21f,52.92f),
+                new(-6.34f,56.5f),new(-4.7f,61.83f),new(-.6f,66.4f),new(0,70));
+            Walk(1.52f,new(-2,10),new(-6,10.43f),new(-9.85f,12.67f),new(-13.25f,14.21f));
+            Walk(1.42f,new(7.92f,16.76f),new(10.73f,16),new(13.38f,19.5f),new(12.54f,26),new(15.62f,31.9f));
+            Walk(1.4f,new(-9.61f,35.81f),new(-13.46f,38.04f));
+            Walk(1.64f,new(3.43f,42.1f),new(6.74f,42.67f),new(9,46),new(11.9f,48));
+            Walk(1.56f,new(-6.7f,51.61f),new(-9.35f,50.5f),new(-14.11f,51.86f));
+            Walk(1.44f,new(-2.51f,61.53f),new(2.63f,60.9f),new(6,63));
             for (int i=0;i<36;i++)
             {
                 float a=i*Mathf.PI/18;
                 var dir = new Vector2(Mathf.Sin(a),Mathf.Cos(a));
-                Slab(new Vector2(0,81)+dir*9.5f,dir,1.48f,1.35f);
-                if (i%3==0) Slab(new Vector2(0,81)+dir*7.9f,dir,.64f,1.56f);
+                var side = new Vector2(dir.y,-dir.x);
+                var center = new Vector2(0,81);
+                Slab(center+dir*8.83f,center+dir*10.17f,side*1.41f,side*1.58f,3);
+                if (i%3==0) Slab(center+dir*7.12f,center+dir*8.68f,side*.54f,side*.71f,5);
             }
             var mosaic = new GameObject("Processional road").transform;
             mosaic.SetParent(root,false);

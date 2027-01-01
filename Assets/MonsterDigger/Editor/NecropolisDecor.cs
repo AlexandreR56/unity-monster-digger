@@ -445,11 +445,18 @@ namespace MonsterDigger.Editor
                 halo.position=At(fire)+Vector3.up*.035f;
                 halo.gameObject.AddComponent<FakeLightSource>().Configure(lighting,new Color(1,.52f,.1f),1.25f,.31f);
             }
+            TintGround(root.GetComponent<MeshFilter>().sharedMesh,tall.GetComponentsInChildren<Collider>());
+            Mist(root);
+            Details(root,mat);
+        }
+
+        internal static void TintGround(Mesh floor,IEnumerable<Collider> surfaces)
+        {
             // Bake shallow ambient contact into the existing terrain blend, with no projected lights.
-            var floor=root.GetComponent<MeshFilter>().sharedMesh;
+
             var tint=floor.colors;
             var points=floor.vertices;
-            foreach(var surface in tall.GetComponentsInChildren<Collider>())
+            foreach(var surface in surfaces)
             {
                 var bounds=surface.bounds;
                 for(int i=0;i<points.Length;i++)
@@ -463,8 +470,6 @@ namespace MonsterDigger.Editor
             }
             floor.colors=tint;
             EditorUtility.SetDirty(floor);
-            Mist(root);
-            Details(root,mat);
         }
 
         private static void Mist(Transform root)

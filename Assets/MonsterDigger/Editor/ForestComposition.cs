@@ -56,6 +56,30 @@ namespace MonsterDigger.Editor
                 SaveMesh("Woodland shade",vertices,faces,uv,colors,Art),mat);
         }
 
+        private static Mesh PaintFloor(Vector3 anchor,Vector2[] rim,List<Vector2> cover)
+        {
+            Color Blend(Vector2 pos)
+            {
+                Vector2 p=pos-new Vector2(anchor.x,anchor.z);
+                float flecks=Mathf.PerlinNoise(p.x*.31f+12,p.y*.31f+7);
+                float patch=Mathf.PerlinNoise(p.x*.091f+13,p.y*.081f+8);
+                float width=.68f+.95f*Mathf.PerlinNoise(p.x*.074f,p.y*.069f);
+                float track=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(width,width+1.16f,
+                    DistanceToRoutes(p,Tracks,1)+(flecks-.5f)*1.43f));
+                track*=Mathf.Lerp(.77f,1,flecks);
+                track=Mathf.Max(track,.91f*Mathf.Clamp01(1-Digs.Min(d=>(d-p).sqrMagnitude)/8));
+                float nearest=float.MaxValue;
+                foreach(var tree in cover) nearest=Mathf.Min(nearest,(tree-p).sqrMagnitude);
+                float shade=1-Mathf.Clamp01(nearest/9f);
+                // Let the tree roots reclaim the tread along the outside of bends.
+                track*=Mathf.SmoothStep(.05f,1f,Mathf.InverseLerp(.12f,2.52f,nearest));
+                float moss=Mathf.Clamp01(patch*.54f+shade*.73f)*(1-track);
+                float warm=1-Mathf.Clamp01(Lights.Min(t=>(t-p).sqrMagnitude)/9);
+                return new Color(track,moss,shade,warm);
+            }
+            return MakeGround(rim,Bake(new(0,56),anchor),Blend,"Sylva ground",Art,3);
+        }
+
         private static void ComposeGround(Transform root,Vector3 anchor,Vector2[] rim,List<Vector2> cover,System.Random random)
         {
             var mat=MaterialAt("Sylva moss and tracks","Monster Digger/Sylva Ground",Art);
@@ -63,24 +87,7 @@ namespace MonsterDigger.Editor
             mat.SetTexture("_Track",Texture("trail",false,Art));
             mat.SetTexture("_Thicket",Texture("understory",false,Art));
             EditorUtility.SetDirty(mat);
-            Color Blend(Vector2 pos)
-            {
-                Vector2 p=pos-new Vector2(anchor.x,anchor.z);
-                float flecks=Mathf.PerlinNoise(p.x*.31f+12,p.y*.31f+7);
-                float patch=Mathf.PerlinNoise(p.x*.091f+13,p.y*.081f+8);
-                float width=.61f+.83f*Mathf.PerlinNoise(p.x*.074f,p.y*.069f);
-                float track=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(width,width+1.16f,
-                    DistanceToRoutes(p,Tracks)+(flecks-.5f)*1.78f));
-                track*=Mathf.Lerp(.77f,1,flecks);
-                track=Mathf.Max(track,.91f*Mathf.Clamp01(1-Digs.Min(d=>(d-p).sqrMagnitude)/8));
-                float nearest=float.MaxValue;
-                foreach(var tree in cover) nearest=Mathf.Min(nearest,(tree-p).sqrMagnitude);
-                float shade=1-Mathf.Clamp01(nearest/9f);
-                float moss=Mathf.Clamp01(patch*.54f+shade*.73f)*(1-track);
-                float warm=1-Mathf.Clamp01(Lights.Min(t=>(t-p).sqrMagnitude)/9);
-                return new Color(track,moss,shade,warm);
-            }
-            var ground=MakeGround(rim,Bake(new(0,56),anchor),Blend,"Sylva ground",Art);
+            var ground=PaintFloor(anchor,rim,cover);
             Render(root.Find("Walkable forest"),ground,mat);
             var layer=CemeteryMapAuthoring.Group(root,"Blue hour");
             layer.position=At(new(0,54),anchor);

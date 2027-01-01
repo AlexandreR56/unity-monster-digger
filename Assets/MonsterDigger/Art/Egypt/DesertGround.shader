@@ -49,7 +49,9 @@ Shader "Monster Digger/Desert Ground"
                 half3 sand = SAMPLE_TEXTURE2D(_Sand, sampler_Sand, uv).rgb;
                 half3 packed = SAMPLE_TEXTURE2D(_Packed, sampler_Packed, uv * .85 + float2(.23, .42)).rgb;
                 half3 soil = SAMPLE_TEXTURE2D(_Soil, sampler_Soil, uv * 1.07 + float2(.73, .18)).rgb;
-                half3 ground = lerp(sand, packed, input.blend.r);
+                // Patches of blown sand soften the edges of the worn sandstone.
+                half tread = smoothstep(.14h,.9h,input.blend.r + (packed.r - sand.r) * .43h);
+                half3 ground = lerp(sand, packed * half3(1.2h,.91h,.68h), tread);
                 ground = lerp(ground, soil, input.blend.g);
                 ground *= lerp(.75h, 1.05h, input.blend.b);
                 // Vertex alpha marks pools of lantern light painted into the ground mesh.

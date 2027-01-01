@@ -54,7 +54,9 @@ Shader "Monster Digger/Swamp Ground"
                 half3 stone = SAMPLE_TEXTURE2D(_Stones, sampler_Stones, uv * 1.14).rgb;
                 half3 ground = lerp(mud, wet, input.blend.r);
                 ground = lerp(ground, growth, input.blend.g);
-                ground = lerp(ground, stone, input.blend.b);
+                // Broken cobbles catch warm light above the dark banks.
+                half tread = smoothstep(.08h,.65h,input.blend.b + (stone.g - mud.g) * .55h);
+                ground = lerp(ground * half3(.77h,.87h,.79h), stone * half3(1.56h,1.37h,1.08h), tread);
                 // Vertex alpha marks pools of lantern light painted into the ground mesh.
                 half3 daylight = ground * _DayTint.rgb + _SkyFill.rgb;
                 return half4(daylight + input.blend.a * half3(.072,.037,.009), 1);

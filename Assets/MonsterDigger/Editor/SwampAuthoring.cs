@@ -50,10 +50,18 @@ namespace MonsterDigger.Editor
 
         private static readonly Vector2[][] Routes =
         {
-            new Vector2[] { new(0,79), new(-.2f,84), new(1,88), new(-2,93), new(-4.8f,97),
-                new(-2.3f,102), new(2.1f,105.5f), new(2.3f,111), new(-2.1f,115.5f), new(-2.4f,121) },
-            new Vector2[] { new(-4,97), new(-8.8f,99.3f), new(-12.2f,101.6f), new(-17.4f,103.9f) },
-            new Vector2[] { new(1,88), new(5.2f,89.8f), new(8.8f,94.2f), new(7.5f,98.8f), new(2,106) }
+            // Two banks around the sunken causeway. Leave the water surface uninterrupted.
+            new Vector2[] { new(0,78),new(-.41f,83),new(.12f,86.6f),new(-2,89.3f),new(-3.62f,92),
+                new(-4.8f,93.5f),new(-5.44f,96.68f),new(-8.05f,99.17f),new(-8.4f,102.2f),
+                new(-6.87f,104.12f),new(-4.42f,105.27f),new(-2.68f,109.54f),new(-2.4f,113.8f),
+                new(-2.83f,117.51f),new(-2.4f,119.7f),new(-.8f,122.4f),new(0,123.64f) },
+            new Vector2[] { new(.12f,86.6f),new(2.57f,87.49f),new(4.47f,91.13f),new(4.05f,95.3f),
+                new(6.6f,98.12f),new(7.03f,101.31f),new(4.82f,103.71f),new(2.46f,106.34f),
+                new(-.4f,108.7f),new(-2.4f,113.8f) },
+            new Vector2[] { new(-8.05f,99.17f),new(-11.72f,100.45f),new(-13.8f,102.8f),new(-16.91f,104.22f) },
+            new Vector2[] { new(2.57f,87.49f),new(6.43f,86.75f),new(9,85.22f),new(12.9f,86) },
+            new Vector2[] { new(7.03f,101.31f),new(10.77f,100.23f),new(14.03f,100.74f),new(17.25f,103.26f) },
+            new Vector2[] { new(-.4f,108.7f),new(3.49f,112.81f),new(7.72f,114.02f),new(11.45f,115.21f),new(14,115) }
         };
 
         private static readonly Vector2[] Lamps =
@@ -91,7 +99,7 @@ namespace MonsterDigger.Editor
 
             var root = new GameObject("Murka").transform;
             Zone02GameplayAuthoring.EntranceSign(root, 3, Shore[0].y);
-            var ground = MakeGround(Shore, Center, GroundBlend, "Murka ground");
+            var ground = MakeGround(Shore, Center, GroundBlend, "Murka ground", detail: 2);
             Render(root, ground, GroundMaterial());
             root.gameObject.AddComponent<MeshCollider>().sharedMesh = MakeFooting(Shore, Center, "Murka footing");
             MakeWater(root, Pools, LanternGlow, "Murka");
@@ -132,11 +140,14 @@ namespace MonsterDigger.Editor
         private static SwampWater.Pool Pond(float x, float z, float width, float length, float angle, float phase) =>
             new() { center = new Vector2(x, z), radii = new Vector2(width, length), orientation = angle, phase = phase };
 
-        internal static Mesh MakeGround(Vector2[] rimPoints, Vector2 center, Func<Vector2, Color> blend, string label, string folder = Art)
+        internal static Mesh MakeGround(Vector2[] rimPoints, Vector2 center, Func<Vector2, Color> blend, string label,
+            string folder = Art, int detail = 1)
         {
-            const int radialBands = 26;
-            Vector2[] rim = Enumerable.Range(0, rimPoints.Length * 3).Select(i =>
-                Vector2.Lerp(rimPoints[i / 3], rimPoints[(i / 3 + 1) % rimPoints.Length], (i % 3) / 3f)).ToArray();
+            // Extra samples only on painted surfaces. Footing and water colliders stay unchanged.
+            int radialBands = 26 * detail;
+            int steps = 3 * detail;
+            Vector2[] rim = Enumerable.Range(0, rimPoints.Length * steps).Select(i =>
+                Vector2.Lerp(rimPoints[i / steps], rimPoints[(i / steps + 1) % rimPoints.Length], (i % steps) / (float)steps)).ToArray();
             var vertices = new List<Vector3> { ToWorld(center) };
             var colors = new List<Color> { blend(center) };
             var indices = new List<int>();
@@ -173,7 +184,7 @@ namespace MonsterDigger.Editor
 
         private static Color GroundBlend(Vector2 point)
         {
-            float route = DistanceToRoutes(point);
+            float route = DistanceToRoutes(point, Routes, 2);
             float mottling = Mathf.PerlinNoise(point.x * .27f + 25f, point.y * .24f);
             float plants = Mathf.SmoothStep(0f, .79f, Mathf.InverseLerp(1.7f, 6.8f, route + 1.8f * (mottling - .5f)));
             float low = 0f;
@@ -183,21 +194,27 @@ namespace MonsterDigger.Editor
                 float r = delta.magnitude / Mathf.Max(pool.radii.x, pool.radii.y);
                 low = Mathf.Max(low, Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(.58f, 1.38f, r)));
             }
-            float stone = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(.15f, 2.2f, route)) *
-                Mathf.SmoothStep(.15f, .85f, Mathf.PerlinNoise(point.x * .47f, point.y * .31f)) * (1f - low * .72f);
+            float edge = Mathf.PerlinNoise(point.x*.74f + 32, point.y*.61f);
+            float stone = Mathf.SmoothStep(1,0,Mathf.InverseLerp(.47f,2.12f,route+(edge-.5f)*1.13f)) *
+                Mathf.Lerp(.61f,1f,mottling) * (1f - low * .44f);
             return new Color(low * .8f, plants * (.65f + .35f * mottling), stone, LanternGlow(point));
         }
 
-        internal static float DistanceToRoutes(Vector2 point, Vector2[][] routes = null)
+        internal static float DistanceToRoutes(Vector2 point, Vector2[][] routes = null, int mainRoutes = int.MaxValue)
         {
             float distance = float.PositiveInfinity;
-            foreach (var route in routes ?? Routes)
+            routes ??= Routes;
+            for (int r = 0; r < routes.Length; r++)
+            {
+                var route = routes[r];
+                float weight = r < mainRoutes ? 1f : 2.25f;
                 for (int i = 1; i < route.Length; i++)
                 {
                     Vector2 edge = route[i] - route[i - 1];
                     float along = Mathf.Clamp01(Vector2.Dot(point - route[i - 1], edge) / edge.sqrMagnitude);
-                    distance = Mathf.Min(distance, (point - route[i - 1] - edge * along).sqrMagnitude);
+                    distance = Mathf.Min(distance, (point - route[i - 1] - edge * along).sqrMagnitude * weight);
                 }
+            }
             return Mathf.Sqrt(distance);
         }
 

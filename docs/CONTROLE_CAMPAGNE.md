@@ -257,3 +257,32 @@ familles par page. La navigation jusqu’à la cinquième page, le retour,
 le retrait quotidien et une récompense de famille ont été exercés avec des
 familles simulées. Les captures locales sont dans
 `Temp-dev/Recette-campagne/Journal.html`.
+
+## Sols et tracés après e7ab68ae
+
+Le comparatif local `Temp-dev/Level-design/Sols/index.html` présente chaque
+scène vue du dessus, en entier puis en détail. Il montre les décors fixes
+en édition. Les cages, les combats et les personnages créés au lancement
+ne figurent pas dans ces vues. Luma et Ignis restent inchangées.
+
+| Monde | Chemin principal | Embranchements |
+|---|---|---|
+| Ossia | Pavés entre les cages puis à l’est des arbres et à l’ouest du muret | Terre usée vers les tombes et les stèles, pavés vers le coffre |
+| Murka | Deux berges de pierres plus claires autour du bassin | Sentiers de vase vers les caches et la rive aux champignons |
+| Khepra | Sable tassé contournant les cours en grès | Caveau, tribut, oasis et fouilles |
+| Sylva | Terre entre les sapins, avec de la mousse près des racines | Loge, camp, tanière, clairières et tronc creux |
+| Titanor | Dalles de pierre sombre avec incrustations, disposées dans les cols | Petites dalles de terre cuite vers les reliques et fouilles |
+
+Le rendu utilise les textures en place. Les coordonnées des chemins sont
+définies dans les outils d’édition de chaque monde. Les maillages visuels
+enregistrent le mélange des textures par sommet à Murka, Khepra et Sylva.
+Les surfaces de marche, les colliders et les points d’intérêt restent en
+place. Le maillage de rendu passe à 11 857 sommets à Murka, 11 545 à Khepra
+et 25 975 à Sylva. L’impact sur téléphone reste à mesurer.
+
+En éditeur, une sphère de rayon 31 cm à 39 cm du sol teste le centre des
+chemins, hors sol et déclencheurs. Aucun chevauchement avec un collider fixe
+de la scène sur les 4 291 points contrôlés, dont 214 à Ossia, 628 à Murka,
+976 à Khepra, 2 268 à Sylva et 205 à Titanor. Le contrôle échantillonne les
+pavés ou les lignes centrales. Il ne garantit pas la largeur libre aux bords
+ni le passage d’un groupe en combat.

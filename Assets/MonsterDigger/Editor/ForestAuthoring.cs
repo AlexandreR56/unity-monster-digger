@@ -35,14 +35,22 @@ namespace MonsterDigger.Editor
             ShorePoints.Select((p,i)=>Bake(new Vector2(i is 0 or 1 or 19 or 20 ? p.x : p.x*1.132f,p.y),anchor)).ToArray();
 
         private static readonly Vector2[][] Tracks = {
-            new Vector2[]{new(0,0),new(.6f,6),new(-2,12),new(-3,17),new(1,24),new(2,30),new(6,35),new(4,40),new(-4,46),new(-6,51),new(0,56),new(1,62),new(-4,69),new(-3,75),new(2,81),new(2,90),new(-1,98),new(0,106)},
-            new Vector2[]{new(1,24),new(-7,23),new(-15,26),new(-18,32),new(-26,36),new(-31,43),new(-35,46),new(-35,51),new(-31,56),new(-25,62),new(-28,69),new(-25,76),new(-20,78),new(-11,73),new(-4,69)},
-            new Vector2[]{new(6,35),new(13,36),new(21,31),new(26,30),new(33,34),new(36,39),new(32,47),new(34,50),new(37,58),new(34,64),new(30,68),new(29,73),new(22,76),new(13,74),new(2,81)},
-            new Vector2[]{new(0,56),new(7,58),new(14,55),new(20,50),new(25,49),new(34,50)},
-            new Vector2[]{new(-25,62),new(-20,57),new(-14,56),new(-8,59),new(0,56)},
-            new Vector2[]{new(-26,36),new(-18,42),new(-9,42),new(-4,46)},
-            new Vector2[]{new(34,64),new(26,62),new(19,65),new(12,65),new(1,62)},
-            new Vector2[]{new(-28,69),new(-35,66),new(-39,66)}
+            // Follow the clearing east of the first stand, then curl behind the western end of the ridge.
+            new Vector2[]{new(0,0),new(.6f,6),new(-2,12),new(-3.37f,17.42f),new(-3.23f,19.51f),new(-.2f,21.1f),new(1,24),
+                new(2,29.3f),new(4.6f,32.7f),new(5.17f,35.87f),new(3.15f,39.46f),new(.22f,43.92f),
+                new(-.07f,46.94f),new(1.71f,51.58f),new(0,56),new(-4.63f,58.19f),new(-9.45f,58.82f),
+                new(-12.04f,60.61f),new(-13.32f,62.88f),new(-11.7f,65.35f),new(-10.25f,67.64f),
+                new(-7,69.65f),new(-4,69),new(-3,75),new(2,81),new(2,90),new(-.9f,93.1f),new(-1,98),new(0,105.16f)},
+            new Vector2[]{new(1,24),new(-4.3f,23.28f),new(-7,23),new(-15,26),new(-18.64f,27.28f),new(-18,32),new(-26,36),new(-30.8f,41.25f),new(-33.41f,40.46f),new(-36.53f,42.24f),new(-36.13f,46),new(-35,51),new(-31,56),new(-25,62),new(-27.89f,64.22f),new(-28,69),new(-25,76),new(-20,78),new(-11,73),new(-4,69)},
+            new Vector2[]{new(5.17f,35.87f),new(13,36),new(21,31),new(23.47f,31.61f),new(26,30),new(29.79f,29.52f),new(31.87f,31.26f),new(33,34),new(36,39),new(32,47),new(34,50),new(37,58),new(34,64),new(30,68),new(29,73),new(22,76),new(13,74),new(9,76),new(2,81)},
+            new Vector2[]{new(0,56),new(7,58),new(14,55),new(20,50),new(25,49),new(29.5f,50.83f),new(34,50)},
+            new Vector2[]{new(-25,62),new(-20,57),new(-14,56),new(-9.45f,58.82f)},
+            new Vector2[]{new(-26,36),new(-18,42),new(-9,42),new(-4,46),new(-.07f,46.94f)},
+            new Vector2[]{new(34,64),new(26,62),new(19,65),new(15.27f,63.36f),new(14,55)},
+            new Vector2[]{new(-28,69),new(-35,66),new(-39,66)},
+            new Vector2[]{new(-7,23),new(-8.13f,21.52f),new(-8,19)},
+            new Vector2[]{new(23.47f,31.61f),new(23.43f,34.06f),new(25,36)},
+            new Vector2[]{new(34,64),new(31,64),new(30,68)}
         };
         private static readonly (Vector2 at, float radius)[] OpenSpaces = {
             (new(0,13),7),(new(1,24),7),(new(-31,45),11),(new(-26,69),8),(new(26,35),10),

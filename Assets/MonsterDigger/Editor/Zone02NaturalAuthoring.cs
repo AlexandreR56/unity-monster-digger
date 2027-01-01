@@ -39,29 +39,32 @@ namespace MonsterDigger.Editor
         // Approach widths are in world units. The end of each branch follows its point of interest.
         private static readonly Vector3[] MainWalk =
         {
-            new(0f,23f,4.35f), new(.13f,26.8f,3.8f), new(-1.28f,31.4f,3.3f), new(-2.05f,36.4f,2.95f),
-            new(-.55f,40.5f,4.25f), new(.45f,43.8f,4.5f), new(2.05f,47.7f,3.35f), new(2.95f,52f,3.1f),
-            new(1.25f,55.6f,3.9f), new(0f,58.4f,3.7f), new(0f,59.9f,2.65f)
+            // Between the cages, around the fallen trees to the east, then through the west breach.
+            new(0,23,3.8f), new(-.24f,26.8f,3.3f), new(.08f,30.7f,2.1f), new(1.7f,32.85f,2.7f),
+            new(3.9f,34.45f,2.55f), new(4.14f,36.73f,2.25f), new(2.48f,39.12f,2.94f),
+            new(.25f,41.28f,3.8f), new(-.97f,43.2f,3.35f), new(-2.39f,45.55f,2.43f),
+            new(-1.84f,47.26f,2.44f), new(1.35f,49.5f,3.15f), new(2.92f,52.86f,2.57f),
+            new(1.11f,56.2f,3.81f), new(0,58.4f,3.72f), new(0,59.9f,2.65f)
         };
         private static readonly Vector3[] LowerWalk =
         {
-            new(-1.6f,34f,1.8f), new(-4.2f,35.65f,2.1f), new(-7.4f,36.6f,1.83f),
-            new(-10.25f,38f,2.3f), new(-13.8f,38.5f,1.75f)
+            new(1.72f,32.85f,2.42f), new(-1.17f,33.73f,1.79f), new(-5.3f,34.08f,1.36f),
+            new(-7.2f,35.18f,1.73f), new(-8.57f,37.42f,2.11f), new(-11.92f,38.12f,1.57f), new(-14,39,2.55f)
         };
         private static readonly Vector3[] WarriorWalk =
         {
-            new(.6f,44.5f,1.7f), new(-2.9f,45.55f,1.65f), new(-6.5f,47.45f,1.35f),
-            new(-9.45f,49.5f,2f), new(-11.7f,53.35f,1.75f)
+            new(-2.13f,45.38f,2.32f), new(-4.42f,46.94f,1.51f), new(-7.56f,46.98f,1.44f),
+            new(-8.57f,48.55f,1.72f), new(-9.63f,50.12f,1.34f), new(-11.7f,53.35f,1.78f)
         };
         private static readonly Vector3[] TreasuryWalk =
         {
-            new(.65f,43.5f,1.9f), new(4.85f,42.85f,2.3f), new(8.35f,40.3f,1.6f),
-            new(11.9f,40.6f,2.25f), new(13.5f,40.2f,2.1f)
+            new(.55f,40.86f,2.77f), new(4.6f,41.95f,1.99f), new(7.21f,41.44f,1.64f),
+            new(9.46f,39.84f,1.8f), new(11.9f,39.48f,2.15f), new(13.45f,40.2f,1.73f)
         };
         private static readonly Vector3[] CryptWalk =
         {
-            new(2.85f,51.25f,1.8f), new(6.7f,51.9f,1.65f), new(10.3f,54.1f,1.9f),
-            new(14.55f,56.15f,1.5f), new(17.7f,57.4f,2.25f)
+            new(1.35f,49.5f,2.36f), new(4.22f,50.35f,1.95f), new(7.64f,52.8f,1.32f),
+            new(10.27f,53.13f,2.53f), new(12.85f,53.65f,1.97f), new(15.06f,56.15f,1.58f), new(18.35f,57.4f,2.33f)
         };
 
         [MenuItem("Tools/Monster Digger/Compose natural Zone 02")]
@@ -385,14 +388,15 @@ namespace MonsterDigger.Editor
                 if (main) fade = Mathf.Lerp(.70f, 1f, fade);
                 for (int j = 0; j < across.Length; j++)
                 {
-                    float roughness = Mathf.Lerp(1f, 1f + .13f * Mathf.Sin(distance * 2f + j * 2.24f), Mathf.Min(1f, row / 5f));
+                    float wear = Mathf.PerlinNoise(distance * .92f, j * 3.2f + .45f);
+                    float roughness = 1f + (wear - .5f) * .64f * Mathf.Min(1f, row / 5f);
                     Vector2 point = at + side * (p.z * .5f * across[j] * roughness);
                     vertices.Add(World(point, y));
-                    tex.Add(point / (main ? 2.85f : 2.55f));
+                    tex.Add(main ? new Vector2(.94f*point.x-.34f*point.y,.34f*point.x+.94f*point.y)/3.17f : point/2.55f);
                     float intensity = .92f + .07f * Mathf.Sin(distance * 1.15f + j * 1.47f);
                     Color tint = main ? new Color(.79f, .79f, .86f) : new Color(.48f, .57f, .72f);
                     tint *= intensity;
-                    tint.a = j is 0 or 4 ? 0f : opacity * fade;
+                    tint.a = j is 0 or 4 ? 0f : opacity * fade * (.62f + .48f * wear);
                     colors.Add(tint);
                     if (row == 0 || j == 4) continue;
                     int v = vertices.Count - 1;

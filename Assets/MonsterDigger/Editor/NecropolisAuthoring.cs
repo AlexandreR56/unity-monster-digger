@@ -36,10 +36,20 @@ namespace MonsterDigger.Editor
         };
         private static readonly Vector2[][] Roads =
         {
-            new Vector2[]{new(0.0f,130),new(-.4f,136),new(-4.8f,142),new(-2.4f,148),new(2.4f,155),new(1.5f,161),new(-1.2f,167),new(0.0f,173)},
-            new Vector2[]{new(-4.8f,142),new(-13.2f,145),new(-18.0f,151),new(-16.8f,158),new(-9.6f,161),new(1.5f,161)},
-            new Vector2[]{new(2.4f,155),new(9.6f,158),new(16.8f,162),new(14.4f,166),new(6.0f,168),new(-1.2f,167)},
-            new Vector2[]{new(9.6f,158),new(14.4f,151),new(13.2f,143),new(7.2f,139),new(-.4f,136)}
+            // Enter east of the low court. The last bend approaches the temple from the west.
+            new Vector2[]{new(0,129),new(-.4f,134),new(.65f,136.72f),new(4.32f,139.26f),new(5.52f,142.48f),
+                new(5.14f,146.48f),new(5.58f,149.31f),new(4.82f,151.67f),new(2.07f,153.81f),new(-1.36f,154.84f),new(-3.54f,156.06f),
+                new(-4.33f,158.48f),new(-4.18f,162.33f),new(-1.3f,165.48f),new(0,168.45f),new(0,174)},
+            new Vector2[]{new(.65f,136.72f),new(-3.03f,138.9f),new(-7.21f,139.16f),new(-10.6f,141.9f),
+                new(-14.55f,143.63f),new(-17.18f,142.88f),new(-19.42f,144.98f),new(-20.4f,149),new(-19.1f,153.28f),
+                new(-16.41f,157.58f),new(-13,160.19f),new(-8.1f,159),new(-4.33f,158.48f)},
+            new Vector2[]{new(-10.6f,141.9f),new(-8.46f,145.25f),new(-9.24f,149.1f),new(-8.54f,151.52f),new(-5.65f,152.79f),new(-1.89f,151.81f),new(2.07f,153.81f)},
+            new Vector2[]{new(5.52f,142.48f),new(8.61f,143.76f),new(12.51f,144.12f),new(11.57f,148.48f),
+                new(11.62f,153.72f),new(11.1f,157.52f),new(13.78f,159.55f),new(17.25f,160.64f),new(16.51f,162.92f),new(12.71f,163.4f),
+                new(9.92f,164.88f),new(5.15f,163.62f),new(2.62f,164.92f),new(.14f,168.18f)},
+            new Vector2[]{new(2.07f,153.81f),new(5.18f,153.42f),new(8.53f,152.18f),new(10.98f,152.27f),new(11.62f,153.72f)},
+            new Vector2[]{new(5.14f,146.48f),new(7,147),new(10.31f,145),new(12.51f,144.12f)},
+            new Vector2[]{new(-13,160.19f),new(-11.12f,163.86f),new(-8.4f,165),new(-4.82f,164.31f),new(-1.3f,165.48f)}
         };
         private static readonly Vector2[] Finds =
         {
@@ -60,11 +70,13 @@ namespace MonsterDigger.Editor
         private static Color Blend(Vector2 p)
         {
             float noise = Mathf.PerlinNoise(p.x*.34f + 50,p.y*.31f);
-            float trail = Mathf.InverseLerp(3.3f, .4f, DistanceToRoutes(p,Roads) + noise * 2 - 1);
+            float sand = Mathf.PerlinNoise(p.x*.62f,p.y*.19f + 84);
+            float trail = Mathf.SmoothStep(1,0,Mathf.InverseLerp(.58f,2.38f,
+                DistanceToRoutes(p,Roads,1) + (noise-.5f)*1.32f + (sand-.5f)*.8f));
             float dig = Finds.Min(f => (f-p).magnitude);
             float earth = Mathf.InverseLerp(3.2f,.3f,dig+noise*1.35f);
             float oasis = Mathf.InverseLerp(5,2,(p-Pools[0].center).magnitude);
-            return new Color(.73f*trail, Mathf.Max(.79f*earth,oasis),noise,Glow(p));
+            return new Color(.95f*trail, Mathf.Max(.79f*earth,oasis),Mathf.Clamp01(noise-.3f*trail),Glow(p));
         }
 
         [MenuItem("Tools/Monster Digger/Install Khepra necropolis")]
@@ -85,7 +97,7 @@ namespace MonsterDigger.Editor
             foreach (var old in scene.GetRootGameObjects().Where(o=>o.name=="Khepra")) Object.DestroyImmediate(old);
             var root = new GameObject("Khepra").transform;
             Zone02GameplayAuthoring.EntranceSign(root, 4, Rim[0].y);
-            var ground = MakeGround(Rim,Center,Blend,"Khepra dunes",Art);
+            var ground = MakeGround(Rim,Center,Blend,"Khepra dunes",Art,2);
             var sand = MaterialAt("Sand","Monster Digger/Desert Ground",Art);
             sand.SetTexture("_Sand",Texture("01_sand",false,Art));
             sand.SetTexture("_Packed",Texture("02_compacted_sand_derived",false,Art));
