@@ -102,6 +102,9 @@ namespace MonsterDigger.Creatures
         [SerializeField, Min(0)] internal int requiredTombPower;
         [SerializeField] internal TMPro.TMP_Text tombPowerLabel;
         [SerializeField] internal CollectiveTomb massiveTomb;
+        [Header("Tomb reopenings")]
+        [SerializeField, Range(.01f, 1f)] internal float tombPowerStep = .20f;
+        [SerializeField, Range(.01f, 1f)] internal float tombPromotionStep = .10f;
         [SerializeField] internal MonsterRigBinder rigTemplate;
         [SerializeField] internal EconomyState economy;
         [SerializeField] internal Material strikeMaterial;

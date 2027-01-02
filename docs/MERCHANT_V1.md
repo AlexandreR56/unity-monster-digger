@@ -52,20 +52,20 @@ livraison interrompue. La commande suivante exige la confirmation de la précéd
 
 ## Ouverture, or et migration
 
-Au premier retour en zone sûre après le combat contre le roi squelette
-d’Ossia, l’échoppe apparaît et le catalogue s’ouvre automatiquement. Le premier impact porté ou
-reçu, ou le déclenchement de l’attaque spéciale du roi, suffit. L’introduction
-de l’arène seule ne compte pas. Une retraite ou une défaite conserve la visite
-en attente. La commande attend que le joueur soit disponible en zone sûre.
-Le reçu `merchant/king-return` débloque les achats et évite une seconde
-ouverture automatique.
+Dès le départ, une dalle SHOP à Luma indique le montant restant sur les
+10 pièces d’or et la carte indique son emplacement. Toucher la dalle
+guide le joueur au comptoir. Un arrêt de 0,35 s lance les versements
+d’une pièce toutes les 0,1 s. Bouger, ouvrir un menu ou manquer d’or
+interrompt les versements. Chaque débit enregistre le niveau de
+`merchant/access` dans la même sauvegarde Brototo. Le niveau 1 correspond
+à zéro versement, le niveau 11 à la boutique acquise définitivement.
+Le gobelin et son échoppe apparaissent au dernier versement.
 
+Le combat du roi et les coffres sont indépendants de cet achat.
+Les anciens clients conservent l’accès via le reçu `merchant/king-return`,
+le salut enregistré ou une première amélioration déjà acquise.
 Le coffre gardé conserve ses 75 or et son reçu `zone02/guarded-chest`.
-Il ne fait plus apparaître la boutique. Une ancienne partie où le joueur
-avait déjà rencontré le vendeur ou acheté une amélioration conserve
-l’échoppe. Une victoire enregistrée avant l’ajout du marqueur de combat
-compte également comme une rencontre avec le roi. Le coffre royal conserve son reçu, ses 38 or et sa
-récompense anatomique.
+Le coffre royal conserve son reçu, ses 38 or et sa récompense anatomique.
 
 | Source unique | Or |
 | --- | ---: |
@@ -170,7 +170,7 @@ débité du côté web n’a été communiqué.
 Ouvrir `Main` et lancer **Tools / Monster Digger / Validate Merchant V1**.
 La recette utilise une copie temporaire de la scène et un portefeuille isolé.
 Elle vérifie le coffre réel dans la scène additive sans vaincre
-les gardes, l’absence du magasin avant le retour, le salut à la première visite, les prix et les niveaux,
+les gardes, la dalle dès le départ, le paiement partiel et sa reprise, le salut à la première visite, les prix et les niveaux,
 le double clic, le solde insuffisant, la fermeture, la réouverture tactile, le schéma 3 et le
 refus d’une transaction quand le fichier temporaire n’est pas accessible.
 Les injections servent à couvrir les paliers. Le rythme économique

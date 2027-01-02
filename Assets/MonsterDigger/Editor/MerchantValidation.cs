@@ -166,8 +166,21 @@ namespace MonsterDigger.Editor
             var command = offers.SelectOffer(MerchantUpgrades.Equipment.Command);
             Require(wallet.Coins == 0 && !Property<bool>(upgrade, "IsUnlocked") &&
                 Purchase(upgrade, detector, 1) == "Locked", "New save keeps the shop closed");
+            bool Deposit(int quote) => (bool)typeof(MerchantUpgrades).GetMethod("Deposit", Instance)
+                .Invoke(upgrade, new object[] { quote });
+            var pad = Field<RectTransform>(shop, "accessPad");
+            Require(pad.gameObject.activeInHierarchy && MerchantUpgrades.AccessPrice == 10 &&
+                !Deposit(10) && Property<int>(upgrade, "AccessRemaining") == 10, "Visible shop pad, empty wallet");
             Require(wallet.TryClaimCoinReward("validation/first-fight", 8) &&
                 !Property<bool>(upgrade, "IsUnlocked"), "Fight reward alone does not unlock the shop");
+            Require(Deposit(10) && !Deposit(10) && wallet.Coins == 7, "Reject duplicate deposit");
+            for (int quote = 9; quote > 2; quote--) Require(Deposit(quote), "Early deposit before Ossia");
+            Require(!Deposit(2) && wallet.Coins == 0 && Property<int>(upgrade, "AccessRemaining") == 2,
+                "Empty wallet preserves eight deposits");
+            var partialWallet = OpenWallet(SessionState.GetString(Key + ".slot", string.Empty));
+            Require(partialWallet.Coins == 0 && partialWallet.CoinUpgradeLevel("merchant/access") == 9,
+                "Interrupted payment survives reload");
+            Object.Destroy(partialWallet.gameObject);
             var pause = Object.FindFirstObjectByType<BackgroundPause>();
             void KeepFocused()
             {
@@ -195,7 +208,7 @@ namespace MonsterDigger.Editor
             Require(!Property<bool>(upgrade, "IsUnlocked") && !stall.gameObject.activeSelf &&
                 !stall.Find("Shop footprint").gameObject.activeInHierarchy &&
                 !Field<Transform>(shop, "labSign").IsChildOf(stall), "The chest alone cannot reveal the shop");
-            Require(wallet.Coins == 8 + MerchantUpgrades.FirstChestCoins &&
+            Require(wallet.Coins == MerchantUpgrades.FirstChestCoins &&
                 !wallet.TryClaimCoinReward(MerchantUpgrades.UnlockReceipt, MerchantUpgrades.FirstChestCoins),
                 $"The real chest opens once without combat. Balance {wallet.Coins}.");
             Require(Purchase(upgrade, boots, 1) == "Locked", "Advanced equipment waits for the first purchase");
@@ -206,6 +219,7 @@ namespace MonsterDigger.Editor
                 && Mathf.Abs(ground.point.y - interaction.position.y) < .35f, "Ground beneath the merchant");
             typeof(GravediggerExploration).GetMethod("LearnMapPoint", Instance)
                 .Invoke(exploration, new object[] { "encounter/skeleton-king/engaged" });
+            Require(!Property<bool>(upgrade, "IsUnlocked"), "King encounter grants no access");
             PlacePlayer(player, interaction.position);
             Object.FindFirstObjectByType<PlayerCameraFollow>().SnapToTarget();
             var unloading = SceneManager.UnloadSceneAsync(Zone);
@@ -221,6 +235,8 @@ namespace MonsterDigger.Editor
                 typeof(MerchantShop).GetField("sampleAt", Instance).SetValue(shop, 0f);
                 typeof(MerchantShop).GetMethod("Update", Instance).Invoke(shop, null);
             }
+            Require(!pad.gameObject.activeSelf && !Deposit(1) && wallet.Coins == MerchantUpgrades.FirstChestCoins - 2,
+                "Last two gold unlock the shop once");
             Require(stall.gameObject.activeInHierarchy && panel.activeSelf && Mathf.Approximately(Time.timeScale, 0f),
                 $"One modal opens. Visible {panel.activeSelf}, time scale {Time.timeScale}, player {player.transform.position}, counter {interaction.position}.");
             var shopView = Field<Camera>(shop, "view");
@@ -267,7 +283,7 @@ namespace MonsterDigger.Editor
             buy.onClick.Invoke();
             buy.onClick.Invoke();
             Require(wallet.CoinUpgradeLevel(detector.id) == 2 &&
-                wallet.Coins == 8 + MerchantUpgrades.FirstChestCoins - detector.levels[1].price, "One exact purchase");
+                wallet.Coins == MerchantUpgrades.FirstChestCoins - 2 - detector.levels[1].price, "One exact purchase");
             Require(Purchase(upgrade, detector, 1) == "Stale", "Reject the same quoted level after purchase");
             Require(Purchase(upgrade, detector, 2) == "Insufficient", "Reject insufficient balance");
             Require(Mathf.Approximately(Field<float>(exploration, "radarMultiplier"), detector.levels[1].value),
@@ -335,7 +351,7 @@ namespace MonsterDigger.Editor
             string slot = SessionState.GetString(Key + ".slot", string.Empty);
             EconomyState reloaded = OpenWallet(slot);
             Require(reloaded.Coins == wallet.Coins && reloaded.CoinUpgradeLevel(detector.id) == 3 &&
-                reloaded.HasClaimedCoinReward(MerchantUpgrades.UnlockReceipt), "Reload the wallet, receipt and tiers together");
+                reloaded.CoinUpgradeLevel("merchant/access") == 11 && reloaded.HasClaimedCoinReward(MerchantUpgrades.UnlockReceipt), "Reload the wallet, receipt and tiers together");
 
             int committed = wallet.Coins;
             string blockingDirectory = WalletPath(slot) + ".tmp";

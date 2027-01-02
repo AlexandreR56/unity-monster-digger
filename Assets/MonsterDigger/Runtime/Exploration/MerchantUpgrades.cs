@@ -11,6 +11,8 @@ namespace MonsterDigger.Exploration
     {
         public const string UnlockReceipt = "zone02/guarded-chest";
         public const int FirstChestCoins = 75;
+        public const int AccessPrice = 10;
+        private const string AccessId = "merchant/access";
         private const string ReturnReceipt = "merchant/king-return";
         private const string IntroductionReceipt = "merchant/introduced";
 
@@ -88,18 +90,20 @@ namespace MonsterDigger.Exploration
 
         internal Offer[] Offers => offers;
         internal int Coins => wallet.Coins;
-        // Preserve existing customers. The chest receipt alone only records its gold.
-        internal bool IsUnlocked => wallet.HasClaimedCoinReward(ReturnReceipt) || Introduced || HasFirstPurchase;
-        private bool returnShown;
-        internal bool AwaitingKingReturn => !returnShown && exploration.KnowsMapPoint(ArmyCombat.KingFight) &&
-            !IsUnlocked;
+        // Each level above one is a committed deposit, as on the Ignis bridge.
+        internal int AccessRemaining => Mathf.Max(0, AccessPrice - (wallet.CoinUpgradeLevel(AccessId) - 1));
+        internal bool IsUnlocked => AccessRemaining == 0 || wallet.HasClaimedCoinReward(ReturnReceipt) ||
+            Introduced || HasFirstPurchase;
 
-        internal void MarkKingReturn()
+        internal bool Deposit(int remaining)
         {
-            // A read-only wallet must never trap the player in a reopening modal.
-            returnShown = true;
-            wallet.TryRecordMilestone(ReturnReceipt);
+            if (!valid || IsUnlocked || remaining != AccessRemaining ||
+                !wallet.TryPurchaseCoinUpgrade(AccessId, AccessPrice - remaining + 1, 1)) return false;
+            if (remaining == 1)
+                exploration.Analytics?.Track("merchant_purchase", ("item", AccessId), ("kind", "access"), ("price", AccessPrice));
+            return true;
         }
+
         internal bool Introduced => wallet.HasClaimedCoinReward(IntroductionReceipt);
         internal bool MarkIntroduced() => wallet.TryRecordMilestone(IntroductionReceipt);
         private bool wasUnlocked;

@@ -535,7 +535,7 @@ namespace MonsterDigger.Exploration
         }
 
         private bool CanOpenLegendaryDig() => !suspended && !shovelReservedForCombat && !tools.Swinging &&
-            !player.IsMoveRequested && !player.HasRoute && player.Speed <= .09f && CanExcavateAt(player.transform.position);
+            PlayerStopped && CanExcavateAt(player.transform.position);
 
         internal void RearmLegendaryDig()
         {
@@ -759,6 +759,7 @@ namespace MonsterDigger.Exploration
             site.RestoreAnatomy(WorldPart(choice, part.OriginWorld, part.Rarity));
         }
         internal Vector3 LaboratoryEntrance => laboratory.position;
+        internal bool PlayerStopped => !player.IsMoveRequested && !player.HasRoute && player.Speed <= .09f;
         internal Vector3 PlayerPosition => player.transform.position;
         internal Camera View => effects.View;
         internal BodyPartInventory Anatomy => inventory;
@@ -1602,6 +1603,8 @@ namespace MonsterDigger.Exploration
                 pickupUntil = Time.time + 1.65f;
             }
             Carry(site);
+            // Save the cooldown with the last pickup, even if the player quits on this frame.
+            if (site.TombLoot != null) MonumentalTomb.StartCooldown(site.TombLoot);
             if (revealedReward == site)
                 revealedReward = null;
             Commit();

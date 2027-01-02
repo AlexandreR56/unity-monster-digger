@@ -189,8 +189,9 @@ rapide conserve l’horodatage du délai en cours. La fermeture d’une publicit
 plein écran, vidéo récompensée comprise, relance aussi ce délai. Les ponts et
 CRAFT exigent plus de 60 secondes écoulées.
 
-Après **180 secondes**, la fin d’une fouille ou d’un combat de boss peut
-déclencher un interstitiel. La fouille doit
+Après **180 secondes**, la fin d’une fouille, la fin d’un combat de boss
+ou l’ouverture d’un tombeau peut déclencher un interstitiel. Le tombeau
+attend la sauvegarde de toutes les pièces du lot avant cet appel. La fouille doit
 atteindre 100 % et la vidéo récompensée déjà choisie pour LEGENDARY a priorité.
 Le combat compte dès le premier coup porté ou reçu par le boss et se termine
 par une victoire, une défaite ou une retraite. Une tentative publicitaire

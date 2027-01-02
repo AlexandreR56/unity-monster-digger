@@ -1087,8 +1087,6 @@ namespace MonsterDigger.Creatures
             enemy.AttackTime = 0f;
         }
 
-        internal const string KingFight = "encounter/skeleton-king/engaged";
-
         private void EndFight(Enemy enemy, string result)
         {
             if (!enemy.FirstStrike.HasValue) return;
@@ -1107,10 +1105,6 @@ namespace MonsterDigger.Creatures
                 enemy.FirstStrike = Time.time;
                 exploration.Analytics?.Track("combat_start", ("enemy", enemy.Setup.id), ("boss", enemy.Setup.boss ? 1 : 0));
             }
-            if (!enemy.Setup.boss || enemy.Setup.id != "skeleton-king" || exploration.KnowsMapPoint(KingFight)) return;
-            // Keep a retreat or defeat distinct from the victory drop that opens the gate.
-            exploration.LearnMapPoint(KingFight);
-            exploration.SaveArmy();
         }
 
         private void HurtEnemy(Enemy enemy, int damage, Vector3 source)

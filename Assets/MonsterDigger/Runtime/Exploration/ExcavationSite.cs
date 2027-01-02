@@ -38,6 +38,7 @@ namespace MonsterDigger.Exploration
 
         internal bool IsCombatDrop { get; private set; }
         internal long ReturnAfterUtc;
+        internal ExcavationSite[] TombLoot;
         internal int RematchWins;
         private Vector3 moundScale;
         private Vector3 findScale;

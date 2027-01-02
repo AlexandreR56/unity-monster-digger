@@ -39,6 +39,10 @@ namespace Brototo.Gameplay
         private Quaternion flatRotation = Quaternion.identity;
         private float restingHeight = .016f;
         private Vector3 walletScale;
+        public CoinPaymentFeedback CreatePaymentFeedback(Transform parent, int capacity) =>
+            coinPrefab != null ? new CoinPaymentFeedback(coinPrefab, parent, capacity) : null;
+
+        public AudioClip CoinClip => collectSound != null ? collectSound.clip : null;
         public bool IsPlaying => airborneValue > 0 || arrivingValue > 0f || walletPulse > 0f;
         public int DisplayBalance(int committed) => Mathf.Max(0, committed - airborneValue - Mathf.CeilToInt(arrivingValue));
 

@@ -66,6 +66,12 @@ namespace MonsterDigger.Exploration
         private int selected, displayedLevel;
         private const float ShopFov = 43f;
         private bool waitForExit;
+        private RectTransform accessPad, accessProgress;
+        private TMP_Text accessPrice;
+        private CoinPaymentFeedback deposits;
+        private AudioClip depositClip;
+        private float depositDelay = .35f;
+        private bool depositFailed;
         private RectTransform wallet;
         private Transform walletParent;
         private int walletIndex;
@@ -108,14 +114,12 @@ namespace MonsterDigger.Exploration
             labSign = Instantiate(shopSign, stall.parent, true);
             labSign.name = "Lab sign";
             labRoof = laboratory.LaboratoryRoof;
-            // Saves predating the fight marker can already have a king victory.
-            if (!upgrades.IsUnlocked && CemeteryRoyalCrossing.Unlocked(exploration))
-                exploration.LearnMapPoint(ArmyCombat.KingFight);
             labTop = RoofTop(labRoof);
             BuildSign(shopSign, "SHOP");
             BuildSign(labSign, "LABO");
             var hud = worldHud.GetComponent<ExplorationHud>();
-            hud.Compass?.TrackShop(stall);
+            if (!upgrades.IsUnlocked) BuildAccessPad();
+            hud.Compass?.TrackShop(accessPad != null ? accessPad : stall);
             wallet = hud.Wallet;
             commandIcon = hud.CommandIcon;
             inventoryCell = hud.BagFrame;
@@ -307,8 +311,60 @@ namespace MonsterDigger.Exploration
             finally { buying = false; }
         }
 
+        private void BuildAccessPad()
+        {
+            accessPad = UI.RewardedBoard(stall.parent, "Buy shop", Vector3.zero, 90f, new Vector2(448, 264));
+            accessPad.position = interaction.position + Vector3.up * .055f;
+            UI.Picture(accessPad, "Locked", lockIcon, Vector2.one * 72, new Vector2(-133, 63));
+            UI.Label(accessPad, buyLabel.font, "SHOP", 82, new Vector2(280, 100), new Vector2(44, 63));
+            UI.Picture(accessPad, "Gold", goldIcon, Vector2.one * 92, new Vector2(-74, -41));
+            accessPrice = UI.Label(accessPad, buyLabel.font, MerchantUpgrades.AccessPrice.ToString(), 98, new Vector2(160, 112), new Vector2(57, -41));
+            UI.Picture(accessPad, "Track", null, new Vector2(390, 14), new Vector2(0, -104)).color = Color.black;
+            var fill = UI.Picture(accessPad, "Paid", null, new Vector2(390, 14));
+            fill.color = UI.RewardedGold;
+            accessProgress = fill.rectTransform;
+            accessProgress.pivot = new Vector2(0, .5f);
+            accessProgress.anchoredPosition = new Vector2(-195, -104);
+            var coins = laboratory.Sector.economy.GetComponent<CoinRewardFeedback>();
+            deposits = coins?.CreatePaymentFeedback(stall.parent, 4);
+            depositClip = coins?.CoinClip;
+        }
+
+        private void TickAccess()
+        {
+            if (accessPad == null || !accessPad.gameObject.activeInHierarchy || !pause.CanOpenMenu ||
+                !laboratory.CanOpenMerchant || !exploration.PlayerStopped ||
+                !WithinReach(interaction.position, .82f))
+            {
+                depositDelay = .35f;
+                if (depositFailed)
+                {
+                    depositFailed = false;
+                    Refresh();
+                }
+                return;
+            }
+            if (depositFailed || upgrades.Coins <= 0) return;
+            depositDelay -= Time.deltaTime;
+            if (depositDelay > 0f) return;
+            int remaining = upgrades.AccessRemaining;
+            if (!upgrades.Deposit(remaining))
+            {
+                depositFailed = true;
+                accessPrice.text = "!";
+                accessPrice.color = Color.red;
+                return;
+            }
+            depositDelay = .1f;
+            deposits?.Launch(exploration.PlayerPosition + Vector3.up, interaction, Vector3.up * .15f,
+                .23f, .52f, remaining == 1);
+            if (depositClip != null) sound.PlayOneShot(depositClip, .5f);
+        }
+
         private void OnDestroy()
         {
+            deposits?.Dispose();
+            if (accessPad != null) Destroy(accessPad.gameObject);
             if (upgrades != null)
             {
                 upgrades.Changed -= Refresh;
@@ -319,6 +375,8 @@ namespace MonsterDigger.Exploration
         private void OnDisable()
         {
             Close();
+            deposits?.Clear();
+            depositDelay = .35f;
             Highlight(false);
             if (vendor != null) vendor.enabled = false;
             if (sideFill != null) sideFill.enabled = false;
@@ -341,7 +399,16 @@ namespace MonsterDigger.Exploration
         internal bool TryHandleTap(Ray ray, out Vector3? destination)
         {
             destination = null;
-            if (!isActiveAndEnabled || !stall.gameObject.activeInHierarchy || open || !pause.CanOpenMenu || !laboratory.CanOpenMerchant) return false;
+            if (!isActiveAndEnabled || open || !pause.CanOpenMenu || !laboratory.CanOpenMerchant) return false;
+            if (!upgrades.IsUnlocked)
+            {
+                if (accessPad == null || !accessPad.gameObject.activeInHierarchy ||
+                    !new Plane(accessPad.forward, accessPad.position).Raycast(ray, out float distance) ||
+                    !accessPad.rect.Contains(accessPad.InverseTransformPoint(ray.GetPoint(distance)))) return false;
+                destination = interaction.position;
+                return true;
+            }
+            if (!stall.gameObject.activeInHierarchy) return false;
             // Local picking volumes include the roof and hat without adding obstacles to the NavMesh.
             var local = new Ray(stall.InverseTransformPoint(ray.origin), stall.InverseTransformDirection(ray.direction));
             var building = new Bounds(Vector3.up * 1.55f, new Vector3(3.9f, 3.1f, 2.7f));
@@ -393,15 +460,15 @@ namespace MonsterDigger.Exploration
                 return;
             }
 
+            if (deposits != null && deposits.ActiveCount > 0) deposits.Tick(Time.deltaTime);
+            if (!stall.gameObject.activeSelf)
+            {
+                TickAccess();
+                return;
+            }
             if (now < sampleAt) return;
             sampleAt = now + .12f;
             bool available = pause.CanOpenMenu && laboratory.CanOpenMerchant;
-            if (!stall.gameObject.activeSelf)
-            {
-                if (available && upgrades.AwaitingKingReturn && laboratory.Sector.IsSafe(exploration.PlayerPosition))
-                    Open();
-                return;
-            }
             sideFill.enabled = Near(greetRadius + 1f);
             TickVendor(available, now);
             if (waitForExit)
@@ -447,6 +514,8 @@ namespace MonsterDigger.Exploration
 
         private void ShowUnlock()
         {
+            sampleAt = Time.unscaledTime + .45f;
+            worldHud.GetComponent<ExplorationHud>().Compass?.TrackShop(stall);
             toast.gameObject.SetActive(true);
             toastUntil = Time.unscaledTime + 3.2f;
             sound.PlayOneShot(unlockSound);
@@ -454,20 +523,8 @@ namespace MonsterDigger.Exploration
 
         private void Open()
         {
-            if (!pause.TryOpenMenu(this))
-                return;
-            // Reserve the modal before consuming the visit. Travel and defeat can
-            // both return the player while another screen still owns the pause.
-            if (!upgrades.IsUnlocked)
-            {
-                if (upgrades.AwaitingKingReturn && laboratory.Sector.IsSafe(exploration.PlayerPosition))
-                    upgrades.MarkKingReturn();
-                if (!upgrades.IsUnlocked)
-                {
-                    pause.CloseMenu(this);
-                    return;
-                }
-            }
+            if (!upgrades.IsUnlocked || !pause.TryOpenMenu(this)) return;
+            deposits?.Clear();
             upgrades.DeliverPaidPart();
             open = true;
             exploration.Analytics?.Screen("merchant");
@@ -583,6 +640,17 @@ namespace MonsterDigger.Exploration
         private void Refresh()
         {
             bool unlocked = upgrades.IsUnlocked;
+            if (accessPad != null && accessPad.gameObject.activeSelf)
+            {
+                if (unlocked) accessPad.gameObject.SetActive(false);
+                else
+                {
+                    int remaining = upgrades.AccessRemaining;
+                    accessPrice.text = remaining.ToString();
+                    accessPrice.color = upgrades.Coins > 0 ? UI.RewardedGold : new Color32(255, 135, 105, 255);
+                    accessProgress.localScale = new Vector3(1f - (float)remaining / MerchantUpgrades.AccessPrice, 1, 1);
+                }
+            }
             if (stall.gameObject.activeSelf != unlocked)
             {
                 stall.gameObject.SetActive(unlocked);

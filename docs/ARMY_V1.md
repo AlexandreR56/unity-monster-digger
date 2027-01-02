@@ -165,6 +165,30 @@ gardent leur délai et la condition de sortie de portée.
   Le couvercle et le corps du tombeau reprennent deux pièces séparées dans
   Blender à partir du sarcophage déjà intégré.
 
+### Réouverture des tombeaux
+
+La première ouverture conserve les récompenses prévues dans la scène.
+Quand la dernière pièce entre dans le sac, le couvercle revient en 0,75 s.
+Un sac plein laisse la pièce au sol et la tombe ouverte. La plaque au sol
+affiche le temps restant et le prochain seuil à moins de 4,1 m. Chaque
+tombe attend entre 60 et 180 secondes, même si le jeu est fermé.
+
+Après n ouvertures entièrement ramassées, la puissance requise augmente
+de 20 % du seuil initial par ouverture, avec arrondi du total au supérieur.
+Le seuil de 24 passe à 29, puis à 34. Chaque pièce a une probabilité de
+promotion de 10 % × n, plafonnée à 100 %. Après chaque promotion réussie,
+la probabilité est divisée par deux pour le palier suivant du même tirage,
+jusqu’à Legendary. Les deux coefficients se règlent dans ArmySector.
+
+Chaque cycle conserve ses propres sources d’inventaire. La première ouverture
+garde les identifiants de carte et les suivantes ajoutent `/repeat/n`. Le
+premier reçu du lot porte l’échéance UTC, enregistrée avec le dernier ramassage.
+Une ancienne tombe déjà vidée démarre son premier décompte au chargement.
+L’interstitiel `tomb_open` suit le délai partagé de trois minutes à chaque
+ouverture réussie, une seule fois pour tout le lot.
+
+### Jauges des PNJ
+
 Les jauges des PNJ s’orientent après les déplacements et rotations des
 combattants. La jauge de boss occupe le haut de la zone sûre tant que le
 joueur reste dans l’arène. À la victoire, le reçu du butin déclenche

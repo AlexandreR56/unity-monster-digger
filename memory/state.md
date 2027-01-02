@@ -1,5 +1,9 @@
 # État courant
 
+- 2 janvier 2027. [Réouverture des tombeaux](../docs/ARMY_V1.md#réouverture-des-tombeaux) après collecte intégrale, délai de 1 à 3 minutes sauvegardé, puissance et probabilité de promotion croissantes. Interstitiel à l’ouverture sous le délai partagé de 180 s. À vérifier en jeu avec sac plein, double butin, reprise et vidéo récompensée récente.
+
+- 2 janvier 2027. [Marchand de Luma](../docs/MERCHANT_V1.md#ouverture-or-et-migration) accessible dès le départ pour 10 or sur la dalle SHOP. Versements sauvegardés, anciens clients conservés, fin du déblocage au retour du roi. Recette éditeur adaptée, relecture statique uniquement.
+
 - 1er janvier 2027. [Retours et revanches](../docs/ARMY_V1.md#retour-des-adversaires-et-revanches) après 339a16ab. Ennemis ordinaires partiels après 4 à 9 minutes, hors champ. Dalle gratuite Respawn Boss et cinématique. TPS fixe avec moitié du zoom, rotation libre en FPS. Relecture statique seulement. À vérifier en jeu sur sauvegarde existante, retour après pause, changements de monde, interruption avant versement et visibilité FPS/TPS.
 
 - 1er janvier 2027. [Bonds sur une jambe et poses hors combat](../docs/CREATURE_ASSEMBLY.md#appuis-et-gestes-hors-combat), poussée des cercueils, arrivée du labo, cage et chute. [FPS et distance TPS](../docs/TECHNICAL_DESIGN.md#déplacement-brototo) dans les paramètres de Main. TPS éloignée par défaut. Relecture statique uniquement. À vérifier en jeu sur les deux jambes isolées, un cercueil, les fouilles, les séquences caméra et le tactile à deux doigts.
@@ -91,7 +95,7 @@
 
 - [ByteBrew Android](../docs/TECHNICAL_DESIGN.md#suivi-bytebrew) suit exploration, laboratoire, combats, économie, pauses et pubs MAX. Guide local dans `temp-dev/ByteBrew.md`. Réception sur téléphone à vérifier. Icône fournie intégrée aux réglages Android. [Clé d’envoi chiffrée et deuxième poste](../docs/TECHNICAL_DESIGN.md#signature-android-sur-un-deuxième-poste). APK et AAB signés 1.0.0 (code 2) générés avec succès. Test téléphone à réaliser par le propriétaire. Les prises publicitaires et captures Play Store utilisent une copie de Main isolée sous Temp-agent et restent dans `temp-dev`, hors Git.
 
-- Les [aperçus MAX](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) sont actifs en Play Mode hors enregistrement automatique. Le [marchand](../docs/MERCHANT_V1.md#ouverture-or-et-migration) et son bâtiment apparaissent au premier retour en zone sûre après avoir affronté le roi squelette, même sans victoire ni coffre.
+- Les [aperçus MAX](../docs/TECHNICAL_DESIGN.md#monétisation-et-identité) sont actifs en Play Mode hors enregistrement automatique.
 
 - Dans Main, [Effacer la progression](../docs/EXPLORATION.md#réinitialiser-la-progression) réinitialise également l’économie. La commande arrête le Play Mode si la session est en cours.
 

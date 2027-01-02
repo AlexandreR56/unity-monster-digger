@@ -10,7 +10,7 @@ namespace MonsterDigger.Creatures
         internal readonly Transform Root;
         private readonly TextMeshPro label;
         private int last = -1;
-        private readonly int target;
+        private int target;
         internal int Target => target;
         private readonly bool recommendation;
 
@@ -56,6 +56,20 @@ namespace MonsterDigger.Creatures
             label.fontSizeMax = 5.2f;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             Root.gameObject.SetActive(false);
+        }
+
+        internal void SetTarget(int value)
+        {
+            target = value;
+            last = -1;
+        }
+
+        internal void Countdown(int seconds)
+        {
+            if (!Root.gameObject.activeSelf) Root.gameObject.SetActive(true);
+            if (last == -seconds - 1) return;
+            last = -seconds - 1;
+            label.text = $"<color=#FFD473>{seconds / 60}:{seconds % 60:00}</color>\n<size=75%>{target}</size>";
         }
 
         internal void Show(bool visible, int power)
